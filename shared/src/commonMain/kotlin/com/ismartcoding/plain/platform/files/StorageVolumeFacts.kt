@@ -3,6 +3,7 @@ package com.ismartcoding.plain.platform.files
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.app_data
+import com.ismartcoding.plain.i18n.folder
 import com.ismartcoding.plain.i18n.sdcard
 import com.ismartcoding.plain.i18n.usb_storage
 import com.ismartcoding.plain.platform.system.appDir
@@ -12,7 +13,7 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 internal fun storageVolumeFacts(
     roots: () -> List<StorageRoot> = ::storageRoots,
     statsForPath: (String) -> StorageStats? = ::storageStats,
-    grants: List<String> = grantedStorageDirectories(),
+    grants: Map<String, String> = grantedStorageDirectories(),
     appPath: String = appDir(),
     name: (DriveType) -> String = { type ->
         when (type) {
@@ -22,6 +23,7 @@ internal fun storageVolumeFacts(
             DriveType.APP -> LocaleHelper.getString(Res.string.app_data)
         }
     },
+    grantedFolderFallback: () -> String = { LocaleHelper.getString(Res.string.folder) },
 ): List<MountFacts> = buildList {
     var usbCount = 0
     for ((path, type) in roots()) {
@@ -29,8 +31,8 @@ internal fun storageVolumeFacts(
         val label = if (type == DriveType.USB_STORAGE) "${name(type)} ${++usbCount}" else name(type)
         add(MountFacts(label, path, stats.totalBytes, stats.freeBytes, type))
     }
-    for (path in grants) {
-        add(MountFacts(path.substringAfterLast('/'), path, 0, 0, DriveType.INTERNAL_STORAGE))
+    for ((path, displayName) in grants) {
+        add(MountFacts(grantedDirectoryTitle(displayName, grantedFolderFallback), path, 0, 0, DriveType.INTERNAL_STORAGE))
     }
     if (appPath.isNotEmpty()) add(MountFacts(name(DriveType.APP), appPath, 0, 0, DriveType.APP))
 }

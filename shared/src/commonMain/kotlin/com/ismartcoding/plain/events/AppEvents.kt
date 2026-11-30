@@ -16,6 +16,7 @@ class ExportFileEvent(val type: ExportFileType, val fileName: String) : ChannelE
 class ExportFileResultEvent(val type: ExportFileType, val uri: String) : ChannelEvent()
 class PickFileEvent(val tag: PickFileTag, val type: PickFileType, val multiple: Boolean) : ChannelEvent()
 class PickFileResultEvent(val tag: PickFileTag, val type: PickFileType, val uris: Set<String>) : ChannelEvent()
+internal class StorageDirectoryPickedEvent(val path: String?) : ChannelEvent()
 
 object AppEvents {
     fun register() = coMain {

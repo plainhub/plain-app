@@ -11,11 +11,11 @@ class FolderOptionsTest {
     @Test
     fun grantedDirectoriesAreBrowseableAlongsideTheAppDocuments() {
         val documents = "/plain-app/Documents"
-        val granted = "/file-provider/Sample Folder"
+        val granted = "/file-provider/File Provider Storage"
         val appData = "/plain-app/Library/Application Support"
         val options = localFolderOptions(
             roots = listOf(StorageRoot(documents, DriveType.INTERNAL_STORAGE)),
-            grants = listOf(granted, granted, documents, appData),
+            grants = mapOf(granted to "File Provider Storage", documents to "Documents", appData to "App Data"),
             appPath = appData,
             favoriteFolders = emptyList(),
             selectedPath = "$granted/Child",
@@ -25,12 +25,13 @@ class FolderOptionsTest {
             sdcardText = "SD Card",
             usbStorageText = "USB Storage",
             appDataText = "App Data",
+            folderText = "Folder",
         )
 
         assertEquals(listOf("", documents, granted, appData), options.map { it.rootPath })
         val selected = options.single { it.isChecked }
         assertEquals(granted, selected.fullPath)
-        assertEquals("Sample Folder", selected.title)
+        assertEquals("Folder", selected.title)
         assertTrue(options.none { it.isFavoriteFolder })
     }
 }

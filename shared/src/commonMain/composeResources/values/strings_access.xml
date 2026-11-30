@@ -29,4 +29,6 @@
     <string name="access_sms">SMS</string>
     <string name="access_call_logs">Call logs</string>
     <string name="access_phone_number">Phone numbers</string>
+    <string name="files_choose_folder">Choose folder</string>
+    <string name="files_choose_folder_help">Choose a folder in “On My iPhone” or iCloud Drive.</string>
 </resources>

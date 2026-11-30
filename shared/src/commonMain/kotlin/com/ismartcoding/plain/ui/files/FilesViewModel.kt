@@ -31,6 +31,9 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
+import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
+import com.ismartcoding.plain.platform.files.grantedStorageDirectories
+import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.platform.files.storageRoots
 import com.ismartcoding.plain.ui.components.DialogHelper
@@ -211,7 +214,10 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     fun canNavigateBack(): Boolean = navigationHistoryInternal.isNotEmpty()
 
     fun getRootDisplayName(): String = when (type) {
-        FilesType.INTERNAL_STORAGE -> getInternalStorageName()
+        FilesType.INTERNAL_STORAGE -> if (supportsDirectorySelection && source is ContentSource.Local) {
+            grantedStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.folder) } }
+                ?: getInternalStorageName()
+        } else getInternalStorageName()
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)
         FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
         FilesType.USB_STORAGE -> LocaleHelper.getString(Res.string.usb_storage)

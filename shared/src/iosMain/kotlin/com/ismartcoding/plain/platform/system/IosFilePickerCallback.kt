@@ -5,8 +5,10 @@ import com.ismartcoding.plain.features.files.PickFileTag
 import com.ismartcoding.plain.features.files.PickFileType
 import com.ismartcoding.plain.events.ExportFileResultEvent
 import com.ismartcoding.plain.events.PickFileResultEvent
+import com.ismartcoding.plain.events.StorageDirectoryPickedEvent
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.sendEvent
+import platform.Foundation.NSURL
 
 /**
  * Singleton entry point that Swift calls after an iOS file pick / export
@@ -28,9 +30,11 @@ object IosFilePickerCallback {
     fun onPickResult(tag: String, type: String, uris: List<String>) {
         LogCat.d("IosFilePickerCallback: pickResult tag=$tag type=$type count=${uris.size}")
         if (tag == PickFileTag.DIRECTORY_ACCESS.name) {
+            val path = uris.firstOrNull()?.let { NSURL.URLWithString(it)?.path }
             sendEvent(com.ismartcoding.plain.events.PermissionsResultEvent(mapOf(
-                com.ismartcoding.plain.platform.permissions.Permission.WRITE_EXTERNAL_STORAGE.toSysPermission() to uris.isNotEmpty(),
+                com.ismartcoding.plain.platform.permissions.Permission.WRITE_EXTERNAL_STORAGE.toSysPermission() to (path != null),
             )))
+            sendEvent(StorageDirectoryPickedEvent(path))
             return
         }
         if (uris.isEmpty()) return

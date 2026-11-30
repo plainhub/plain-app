@@ -29,4 +29,6 @@
     <string name="access_sms">簡訊</string>
     <string name="access_call_logs">通話記錄</string>
     <string name="access_phone_number">電話號碼</string>
+    <string name="files_choose_folder">選擇資料夾</string>
+    <string name="files_choose_folder_help">在「我的 iPhone」或 iCloud Drive 中選擇一個資料夾。</string>
 </resources>

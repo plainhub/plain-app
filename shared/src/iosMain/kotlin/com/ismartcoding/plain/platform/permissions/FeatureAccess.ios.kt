@@ -40,16 +40,7 @@ internal actual suspend fun Set<AccessFeature>.requestSystemAccess(): Boolean {
         if (!permission.isGranted()) return false
     }
     if (any { it == AccessFeature.FILES || it == AccessFeature.AUDIO || it == AccessFeature.DOCS }) {
-        com.ismartcoding.plain.lib.Channel.sharedFlow
-            .onSubscription {
-                com.ismartcoding.plain.lib.sendEvent(com.ismartcoding.plain.events.PickFileEvent(
-                    com.ismartcoding.plain.features.files.PickFileTag.DIRECTORY_ACCESS,
-                    com.ismartcoding.plain.features.files.PickFileType.FOLDER,
-                    multiple = false,
-                ))
-            }
-            .filterIsInstance<com.ismartcoding.plain.events.PermissionsResultEvent>()
-            .first { it.has(Permission.WRITE_EXTERNAL_STORAGE) }
+        pickStorageDirectory()
     }
     return accessIssues().none { it.isError || it.action == AccessAction.FOLDER }
 }

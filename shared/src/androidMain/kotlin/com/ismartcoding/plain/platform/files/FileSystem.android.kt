@@ -23,4 +23,4 @@ internal actual fun storageStats(path: String): StorageStats? = try {
     null
 }
 
-internal actual fun grantedStorageDirectories(): List<String> = emptyList()
+internal actual fun grantedStorageDirectories(): Map<String, String> = emptyMap()

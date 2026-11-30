@@ -28,14 +28,19 @@ final class FilePickerController: NSObject, IosFilePicker {
     private var documentDelegate: DocumentPickerDelegate?
     private let directoryAccess = DirectoryAccess()
 
-    func grantedDirectories() -> [String] { directoryAccess.directories() }
+    func grantedDirectories() -> [String: String] { directoryAccess.directories() }
     func hasUnavailableDirectories() -> Bool { directoryAccess.hasUnavailableDirectories() }
 
     func pickFile(tag: String, type: String, multiple: Bool) {
         DispatchQueue.main.async {
             self.currentTag = tag
             self.currentType = type
-            guard let rootVC = self.topViewController() else { return }
+            guard let rootVC = self.topViewController() else {
+                if tag == "DIRECTORY_ACCESS" {
+                    IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: [])
+                }
+                return
+            }
             switch type {
             case "IMAGE", "IMAGE_VIDEO":
                 self.presentPhotoPicker(multiple: multiple, from: rootVC)
@@ -82,13 +87,15 @@ final class FilePickerController: NSObject, IosFilePicker {
         delegate.onComplete = { [weak self] uris in
             guard let self = self else { return }
             do {
-                if self.currentType == "FOLDER" {
-                    for uri in uris {
+                let picked = if self.currentType == "FOLDER" {
+                    try uris.map { uri in
                         guard let url = URL(string: uri) else { throw CocoaError(.fileReadUnsupportedScheme) }
-                        try self.directoryAccess.add(url)
+                        return try self.directoryAccess.add(url).absoluteString
                     }
+                } else {
+                    uris
                 }
-                IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: uris)
+                IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: picked)
             } catch {
                 if self.currentTag == "DIRECTORY_ACCESS" {
                     IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: [])

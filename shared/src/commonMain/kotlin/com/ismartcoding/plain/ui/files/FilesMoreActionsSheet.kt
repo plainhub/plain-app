@@ -3,8 +3,6 @@ package com.ismartcoding.plain.ui.files
 import com.ismartcoding.plain.ui.components.PSwitch
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
-import com.ismartcoding.plain.features.web.AccessFeature
-import com.ismartcoding.plain.platform.permissions.requestSystemAccess
 
 import com.ismartcoding.plain.preferences.*
 
@@ -44,7 +42,7 @@ import com.ismartcoding.plain.i18n.sort
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit) {
+fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit, onAddFolder: () -> Unit) {
     val scope = rememberCoroutineScope()
     val showHiddenFiles by Prefs.showHiddenFiles.collectAsState()
     val isZip = ZipBrowserHelper.isZipPath(filesVM.selectedPath)
@@ -90,7 +88,7 @@ fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit) {
                     if (filesVM.source == ContentSource.Local && supportsDirectorySelection) {
                         PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.add_folder)) {
                             onDismiss()
-                            scope.launch { setOf(AccessFeature.FILES).requestSystemAccess() }
+                            onAddFolder()
                         }
                     }
                     PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {

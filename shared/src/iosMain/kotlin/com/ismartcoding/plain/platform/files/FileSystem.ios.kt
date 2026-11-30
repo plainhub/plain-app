@@ -33,5 +33,5 @@ internal actual fun storageStats(path: String): StorageStats? {
     }
 }
 
-internal actual fun grantedStorageDirectories(): List<String> =
+internal actual fun grantedStorageDirectories(): Map<String, String> =
     checkNotNull(com.ismartcoding.plain.platform.system.IosPlatformRegistry.filePicker()).grantedDirectories()

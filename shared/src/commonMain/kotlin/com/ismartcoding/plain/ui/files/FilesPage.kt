@@ -39,6 +39,10 @@ import androidx.navigation.NavHostController
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.features.files.FilesType
+import com.ismartcoding.plain.platform.files.grantedStorageDirectories
+import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
+import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
+import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.components.ActionButtonSearch
 import com.ismartcoding.plain.ui.base.HorizontalSpace
 import com.ismartcoding.plain.ui.components.NavigationCloseIcon
@@ -95,6 +99,33 @@ fun FilesPage(
     val visibleFiles = if (systemExpanded) systemFiles + regularFiles else regularFiles
     var showMoreSheet by remember { mutableStateOf(false) }
     val canBrowse = filesVM.source is ContentSource.Local || filesVM.hasPermission.value
+    val canChooseFolder = supportsDirectorySelection && filesVM.source is ContentSource.Local
+    val showFolderAccess = canChooseFolder && !showTrash && !filesVM.isLoading.value &&
+        !filesVM.showSearchBar.value && itemsState.isEmpty() &&
+        filesVM.type == FilesType.INTERNAL_STORAGE && filesVM.selectedPath == filesVM.source.rootPath &&
+        grantedStorageDirectories().isEmpty()
+    fun openFolder(rootPath: String, path: String, type: FilesType, favoriteTitle: String? = null) {
+        filesVM.exitSelectMode()
+        showTrash = false
+        filesVM.offset = 0
+        filesVM.drawerFolderTitle.value = favoriteTitle?.let { path to it }
+        filesVM.initSelectedPath(rootPath, type, path, path)
+        scope.launch(Dispatchers.Default) { filesVM.loadAsync() }
+    }
+    var choosingFolder by remember(source) { mutableStateOf(false) }
+    val chooseFolder: () -> Unit = {
+        if (!choosingFolder) {
+            choosingFolder = true
+            scope.launchSafe {
+                try {
+                    val path = pickStorageDirectory()
+                    if (path != null) openFolder(path, path, filesVM.inferFileTypeFromRoot(path))
+                } finally {
+                    choosingFolder = false
+                }
+            }
+        }
+    }
     LaunchedEffect(canBrowse) {
         if (!canBrowse) {
             showMoreSheet = false
@@ -106,7 +137,7 @@ fun FilesPage(
     if (canListFiles) FileInfoBottomSheet(filesVM, showingTrash = showTrash)
 
     if (canBrowse && !showTrash && showMoreSheet) {
-        FilesMoreActionsSheet(filesVM = filesVM, onDismiss = { showMoreSheet = false })
+        FilesMoreActionsSheet(filesVM = filesVM, onDismiss = { showMoreSheet = false }, onAddFolder = chooseFolder)
     }
 
     PBackHandler(enabled = showTrash && !drawerState.isOpen && !filesVM.selectMode.value && !previewerState.visible) {
@@ -151,12 +182,7 @@ fun FilesPage(
                         scope.launch { drawerState.close() }
                     },
                     onSelect = { folder ->
-                        filesVM.exitSelectMode()
-                        showTrash = false
-                        filesVM.offset = 0
-                        filesVM.drawerFolderTitle.value = if (folder.isFavoriteFolder) folder.fullPath to folder.title else null
-                        filesVM.initSelectedPath(folder.rootPath, folder.type, folder.fullPath, folder.fullPath)
-                        scope.launch(Dispatchers.Default) { filesVM.loadAsync() }
+                        openFolder(folder.rootPath, folder.fullPath, folder.type, folder.title.takeIf { folder.isFavoriteFolder })
                         scope.launch { drawerState.close() }
                     },
                 )
@@ -228,6 +254,10 @@ fun FilesPage(
         ) {
             if (!canListFiles) {
                 NeedPermissionColumn(UiRes.drawable.ui_drawable_folder, AppFeatureType.FILES.getPermission()!!)
+                return@Column
+            }
+            if (showFolderAccess) {
+                FilesFolderAccessPrompt(choosingFolder = choosingFolder, onChooseFolder = chooseFolder)
                 return@Column
             }
             if (!showTrash && filesVM.type != FilesType.RECENTS) {

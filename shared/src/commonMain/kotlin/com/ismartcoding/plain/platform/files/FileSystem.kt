@@ -9,4 +9,7 @@ expect fun getInternalStorageName(): String
 
 internal expect fun storageRoots(): List<StorageRoot>
 internal expect fun storageStats(path: String): StorageStats?
-internal expect fun grantedStorageDirectories(): List<String>
+internal expect fun grantedStorageDirectories(): Map<String, String>
+
+internal fun grantedDirectoryTitle(name: String, fallback: () -> String): String =
+    if (name.isBlank() || name == "File Provider Storage") fallback() else name

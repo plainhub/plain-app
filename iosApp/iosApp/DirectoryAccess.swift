@@ -39,17 +39,18 @@ final class DirectoryAccess {
         for grant in grants where grant.scoped { grant.url?.stopAccessingSecurityScopedResource() }
     }
 
-    func add(_ url: URL) throws {
+    func add(_ url: URL) throws -> URL {
         let scoped = url.startAccessingSecurityScopedResource()
         do {
             let values = try url.resourceValues(forKeys: [.isDirectoryKey])
             guard values.isDirectory == true else { throw CocoaError(.fileReadUnsupportedScheme) }
             guard FileManager.default.isReadableFile(atPath: url.path) else { throw CocoaError(.fileReadNoPermission) }
             let bookmark = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+            let resolvedURL = url.resolvingSymlinksInPath()
             lock.lock()
             defer { lock.unlock() }
             let grant = Grant(bookmark: bookmark, url: url, scoped: scoped)
-            if let index = grants.firstIndex(where: { $0.url?.resolvingSymlinksInPath().path == url.resolvingSymlinksInPath().path }) {
+            if let index = grants.firstIndex(where: { $0.url?.resolvingSymlinksInPath().path == resolvedURL.path }) {
                 let previous = grants[index]
                 grants[index] = grant
                 if previous.scoped { previous.url?.stopAccessingSecurityScopedResource() }
@@ -57,6 +58,7 @@ final class DirectoryAccess {
                 grants.append(grant)
             }
             defaults.set(grants.map { $0.bookmark }, forKey: key)
+            return resolvedURL
         } catch {
             if scoped { url.stopAccessingSecurityScopedResource() }
             throw error
@@ -74,13 +76,15 @@ final class DirectoryAccess {
         }
     }
 
-    func directories() -> [String] {
+    func directories() -> [String: String] {
         lock.lock()
         defer { lock.unlock() }
         return grants.compactMap { $0.url }.filter {
             var directory: ObjCBool = false
             return FileManager.default.fileExists(atPath: $0.path, isDirectory: &directory) &&
                 directory.boolValue && FileManager.default.isReadableFile(atPath: $0.path)
-        }.map { $0.resolvingSymlinksInPath().path }
+        }.reduce(into: [:]) { result, url in
+            result[url.resolvingSymlinksInPath().path] = FileManager.default.displayName(atPath: url.path)
+        }
     }
 }

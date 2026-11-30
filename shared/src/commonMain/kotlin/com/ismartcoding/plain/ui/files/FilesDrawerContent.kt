@@ -75,6 +75,7 @@ fun FilesDrawerContent(
     val internalStorageText = stringResource(Res.string.internal_storage)
     val sdcardText = stringResource(Res.string.sdcard)
     val usbStorageText = stringResource(Res.string.usb_storage)
+    val folderText = stringResource(Res.string.folder)
     val fileTransferAssistantText = stringResource(Res.string.app_data)
     val scope = rememberCoroutineScope()
     val favoriteFolders by filesVM.source.favorites.items.collectAsState()
@@ -97,7 +98,7 @@ fun FilesDrawerContent(
     val directoryGrantsRefresh = supportsDirectorySelection && drawerState.isOpen
     LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue, directoryGrantsRefresh) {
         try {
-            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText)
+            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText, folderText)
             options.clear()
             options.addAll(items)
         } catch (canceled: CancellationException) { throw canceled }

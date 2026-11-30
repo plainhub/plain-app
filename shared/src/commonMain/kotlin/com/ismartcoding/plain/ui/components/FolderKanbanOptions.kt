@@ -7,6 +7,7 @@ import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
 import com.ismartcoding.plain.platform.files.grantedStorageDirectories
+import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
 import com.ismartcoding.plain.platform.files.StorageRoot
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.platform.files.storageRoots
@@ -22,6 +23,7 @@ suspend fun buildFolderOptions(
     sdcardText: String,
     usbStorageText: String,
     fileTransferAssistantText: String,
+    folderText: String,
 ): List<FolderOption> = withIO {
     val source = filesVM.source
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
@@ -52,12 +54,13 @@ suspend fun buildFolderOptions(
         sdcardText = sdcardText,
         usbStorageText = usbStorageText,
         appDataText = fileTransferAssistantText,
+        folderText = folderText,
     )
 }
 
 internal fun localFolderOptions(
     roots: List<StorageRoot>,
-    grants: List<String>,
+    grants: Map<String, String>,
     appPath: String,
     favoriteFolders: List<FavoriteFolder>,
     selectedPath: String,
@@ -67,14 +70,15 @@ internal fun localFolderOptions(
     sdcardText: String,
     usbStorageText: String,
     appDataText: String,
+    folderText: String,
 ): List<FolderOption> {
     val internalStoragePath = roots.firstOrNull { it.type == DriveType.INTERNAL_STORAGE }?.path
     val sdPaths = roots.filter { it.type == DriveType.SDCARD }.map { it.path }
     val usbPaths = roots.filter { it.type == DriveType.USB_STORAGE }.map { it.path }
 
     val builtInPaths = roots.map { it.path } + appPath
-    val grantedPaths = grants.distinct().filterNot { it in builtInPaths }
-    val allPaths = builtInPaths + grantedPaths + favoriteFolders.map { it.fullPath }
+    val grantedPaths = grants.filterKeys { it !in builtInPaths }
+    val allPaths = builtInPaths + grantedPaths.keys + favoriteFolders.map { it.fullPath }
     val longestMatchPath = allPaths.filter { selectedPath.startsWith(it) }.maxByOrNull { it.length } ?: ""
 
     val menuItems = mutableListOf(
@@ -90,8 +94,8 @@ internal fun localFolderOptions(
     usbPaths.forEachIndexed { index, path ->
         menuItems.add(FolderOption(rootPath = path, fullPath = path, type = FilesType.USB_STORAGE, isChecked = longestMatchPath == path, title = "$usbStorageText ${index + 1}"))
     }
-    grantedPaths.forEach { path ->
-        menuItems.add(FolderOption(rootPath = path, fullPath = path, type = FilesType.INTERNAL_STORAGE, isChecked = longestMatchPath == path, title = path.getFilenameFromPath()))
+    grantedPaths.forEach { (path, name) ->
+        menuItems.add(FolderOption(rootPath = path, fullPath = path, type = FilesType.INTERNAL_STORAGE, isChecked = longestMatchPath == path, title = grantedDirectoryTitle(name) { folderText }))
     }
     menuItems.add(FolderOption(rootPath = appPath, fullPath = appPath, type = FilesType.APP, isChecked = longestMatchPath == appPath, title = appDataText))
 
