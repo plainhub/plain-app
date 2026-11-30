@@ -55,7 +55,9 @@ import platform.UIKit.UIView
 import platform.UIKit.UIViewAutoresizingFlexibleHeight
 import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_queue_create
 import platform.Foundation.NSData
 
 private val SCAN_METADATA_TYPES = listOf(
@@ -81,66 +83,86 @@ actual fun ScanCameraView(
     modifier: Modifier,
     onScanResult: (List<ScannedCode>) -> Unit,
 ) {
-    val session = remember { AVCaptureSession() }
     val layerHolder = remember { PreviewLayerHolder() }
     val delegate = remember { ScanMetadataDelegate(cameraDetecting, layerHolder, onScanResult) }
+    val capture = remember { ScanCaptureSession(delegate) }
 
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.Default) {
-            session.beginConfiguration()
-            session.sessionPreset = AVCaptureSessionPresetHigh
-            val device = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo)
-            if (device != null) {
-                memScoped {
-                    val errorPtr: ObjCObjectVar<NSError?> = alloc<ObjCObjectVar<NSError?>>()
-                    val input = AVCaptureDeviceInput(device, errorPtr.ptr)
-                    if (input != null && session.canAddInput(input)) {
-                        session.addInput(input)
-                    }
-                }
-            }
-            val metadataOutput = AVCaptureMetadataOutput()
-            if (session.canAddOutput(metadataOutput)) {
-                session.addOutput(metadataOutput)
-                metadataOutput.setMetadataObjectsDelegate(delegate, dispatch_get_main_queue())
-                metadataOutput.metadataObjectTypes = SCAN_METADATA_TYPES
-            }
-            session.commitConfiguration()
-            session.startRunning()
-        }
-    }
-
-    // freeze = stop the session; the preview layer holds the last frame until resumed
     LaunchedEffect(cameraDetecting.value) {
-        withContext(Dispatchers.Default) {
-            if (cameraDetecting.value) {
-                if (!session.isRunning()) session.startRunning()
-            } else {
-                if (session.isRunning()) session.stopRunning()
-            }
-        }
+        capture.setDetecting(cameraDetecting.value)
     }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            session.stopRunning()
-        }
+    DisposableEffect(capture) {
+        onDispose { capture.close() }
     }
 
     UIKitView(
         factory = {
             CameraPreviewContainerView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)).apply {
-                attachSession(session)
+                attachSession(capture.session)
                 layerHolder.layer = previewLayer
                 autoresizingMask = UIViewAutoresizingFlexibleWidth or UIViewAutoresizingFlexibleHeight
             }
         },
         modifier = modifier.fillMaxSize(),
         update = { view ->
-            view.attachSession(session)
+            view.attachSession(capture.session)
             layerHolder.layer = view.previewLayer
         },
     )
+}
+
+// A null queue attribute selects a serial queue. All capture operations use this queue.
+private val scanCaptureQueue = dispatch_queue_create("com.ismartcoding.plain.scan-capture", null)!!
+
+private class ScanCaptureSession(private val delegate: ScanMetadataDelegate) {
+    val session = AVCaptureSession()
+    private var configured = false
+    private var closed = false
+
+    fun setDetecting(detecting: Boolean) {
+        dispatch_async(scanCaptureQueue) {
+            if (closed) return@dispatch_async
+            if (detecting) {
+                if (!configured) configured = configure()
+                if (configured && !session.isRunning()) session.startRunning()
+            } else if (session.isRunning()) {
+                // The preview layer keeps the last frame while the scanner shows a result.
+                session.stopRunning()
+            }
+        }
+    }
+
+    fun close() {
+        dispatch_async(scanCaptureQueue) {
+            closed = true
+            if (session.isRunning()) session.stopRunning()
+        }
+    }
+
+    private fun configure(): Boolean {
+        val device = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) ?: return false
+        val input = memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            AVCaptureDeviceInput(device, error.ptr)
+        } ?: return false
+        val output = AVCaptureMetadataOutput()
+        session.beginConfiguration()
+        try {
+            if (!session.canAddInput(input)) return false
+            session.sessionPreset = AVCaptureSessionPresetHigh
+            session.addInput(input)
+            if (!session.canAddOutput(output)) {
+                session.removeInput(input)
+                return false
+            }
+            session.addOutput(output)
+            output.setMetadataObjectsDelegate(delegate, dispatch_get_main_queue())
+            output.metadataObjectTypes = SCAN_METADATA_TYPES.filter { it in output.availableMetadataObjectTypes }
+            return true
+        } finally {
+            session.commitConfiguration()
+        }
+    }
 }
 
 internal class CameraPreviewContainerView : UIView {
