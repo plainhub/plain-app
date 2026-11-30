@@ -14,6 +14,7 @@ import com.ismartcoding.plain.features.shares.SharesClient
 import com.ismartcoding.plain.models.ManagedDeviceInfo
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStoragePath
+import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.platform.system.appDir
 
 sealed class ContentSource(val api: GraphqlClient) {
@@ -23,6 +24,8 @@ sealed class ContentSource(val api: GraphqlClient) {
     }
 
     val key: String get() = when (this) { Local -> "local"; is Remote -> client.key }
+
+    internal val usesSystemDirectoryPicker: Boolean get() = this === Local && supportsDirectorySelection
 
     internal val cast by lazy { when (this) {
         Local -> com.ismartcoding.plain.features.dlna.sender.RustDlnaSender

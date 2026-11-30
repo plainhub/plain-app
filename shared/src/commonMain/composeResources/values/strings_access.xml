@@ -31,4 +31,5 @@
     <string name="access_phone_number">Phone numbers</string>
     <string name="files_choose_folder">Choose folder</string>
     <string name="files_choose_folder_help">Choose a folder in “On My iPhone” or iCloud Drive.</string>
+    <string name="files_local_storage">Local Files</string>
 </resources>

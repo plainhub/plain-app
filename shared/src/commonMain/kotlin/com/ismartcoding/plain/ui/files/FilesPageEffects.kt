@@ -62,10 +62,9 @@ internal fun FilesPageEffects(
         try {
             withContext(Dispatchers.Default) {
                 if (folderPath.isNotEmpty()) {
-                    if (filesVM.source.exists(folderPath)) {
-                        val appDataPath = filesVM.source.appPath
-                        val type = if (folderPath.startsWith(appDataPath)) FilesType.APP else FilesType.INTERNAL_STORAGE
-                        val rootPath = when (type) { FilesType.APP -> appDataPath; else -> filesVM.source.rootPath }
+                    val rootPath = filesVM.storageRootForPath(folderPath)
+                    if (rootPath != null && filesVM.source.exists(folderPath)) {
+                        val type = if (rootPath == filesVM.source.appPath) FilesType.APP else FilesType.INTERNAL_STORAGE
                         filesVM.initSelectedPath(rootPath, type, folderPath, folderPath)
                     } else {
                         filesVM.loadLastPathAsync()

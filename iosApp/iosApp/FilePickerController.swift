@@ -17,10 +17,6 @@ import UIKit
 /// `importChatFile` without security-scope concerns. On completion Swift calls
 /// `IosFilePickerCallback.onPickResult`, which sends `PickFileResultEvent`.
 ///
-/// `exportFile(type:fileName:)` resolves to a writable URL inside the app's
-/// Documents directory (visible in the Files app) and reports it via
-/// `IosFilePickerCallback.onExportResult`. This matches Android's
-/// ACTION_CREATE_DOCUMENT contract (consumer writes to the returned URI).
 final class FilePickerController: NSObject, IosFilePicker {
     private var currentTag: String = ""
     private var currentType: String = ""
@@ -49,14 +45,6 @@ final class FilePickerController: NSObject, IosFilePicker {
             default:
                 self.presentDocumentPicker(contentTypes: [UTType.item], multiple: multiple, from: rootVC)
             }
-        }
-    }
-
-    func exportFile(type: String, fileName: String) {
-        DispatchQueue.main.async {
-            let docsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-            let destURL = docsDir.appendingPathComponent(fileName)
-            IosFilePickerCallback.shared.onExportResult(type: type, uri: destURL.absoluteString)
         }
     }
 

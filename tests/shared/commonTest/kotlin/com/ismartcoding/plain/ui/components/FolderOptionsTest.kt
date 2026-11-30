@@ -36,19 +36,19 @@ class FolderOptionsTest {
     }
 
     @Test
-    fun internalStorageOpensTheAppFolderAndGrantsByTheirRealPaths() {
+    fun internalStorageListsOnlySystemGrantsByTheirRealPaths() {
         val documents = "/plain-app/Documents"
         val appData = "/plain-app/Library/Application Support"
         val downloads = "/file-provider/Downloads"
         val systemRoot = "/file-provider/File Provider Storage"
 
         val locations = internalStorageLocations(
-            documents, appData,
-            mapOf(documents to "Documents", appData to "App Data", downloads to "Downloads", systemRoot to "File Provider Storage"),
-            "PlainApp", "Folder",
+            "Local Files", documents, appData,
+            mapOf(documents to "Documents", "$documents/downloads" to "Private Downloads",
+                appData to "App Data", downloads to "Downloads", systemRoot to "File Provider Storage"),
         )
 
-        assertEquals(listOf(documents, downloads, systemRoot), locations.keys.toList())
-        assertEquals(listOf("PlainApp", "Downloads", "Folder"), locations.values.toList())
+        assertEquals(listOf(downloads, systemRoot), locations.keys.toList())
+        assertEquals(listOf("Downloads", "Local Files"), locations.values.toList())
     }
 }

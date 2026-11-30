@@ -42,11 +42,15 @@ final class DirectoryAccess {
     func add(_ url: URL) throws -> URL {
         let scoped = url.startAccessingSecurityScopedResource()
         do {
+            let resolvedURL = url.resolvingSymlinksInPath()
+            let appHome = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
+            guard resolvedURL.path != appHome && !resolvedURL.path.hasPrefix(appHome + "/") else {
+                throw CocoaError(.fileReadNoPermission)
+            }
             let values = try url.resourceValues(forKeys: [.isDirectoryKey])
             guard values.isDirectory == true else { throw CocoaError(.fileReadUnsupportedScheme) }
             guard FileManager.default.isReadableFile(atPath: url.path) else { throw CocoaError(.fileReadNoPermission) }
             let bookmark = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-            let resolvedURL = url.resolvingSymlinksInPath()
             lock.lock()
             defer { lock.unlock() }
             let grant = Grant(bookmark: bookmark, url: url, scoped: scoped)

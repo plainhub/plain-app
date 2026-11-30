@@ -32,8 +32,9 @@ import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
 import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
-import com.ismartcoding.plain.platform.files.grantedStorageDirectories
-import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
+import com.ismartcoding.plain.platform.files.isInStorageDirectory
+import com.ismartcoding.plain.platform.files.systemStorageDirectories
+import com.ismartcoding.plain.platform.files.systemStorageRoot
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.platform.files.storageRoots
 import com.ismartcoding.plain.ui.components.DialogHelper
@@ -136,15 +137,24 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     suspend fun loadLastPathAsync() = withIO {
         val version = selectedPathVersion.intValue
         val data = source.locations.lastPath()
-        val exists = data.selectedPath.isNotEmpty() && source.exists(data.selectedPath)
+        val savedRoot = if (source.usesSystemDirectoryPicker) storageRootForPath(data.selectedPath) else data.rootPath
+        val exists = savedRoot != null && data.selectedPath.isNotEmpty() && source.exists(data.selectedPath)
         if (version != selectedPathVersion.intValue) return@withIO
-        if (exists) {
-            type = inferFileTypeFromRoot(data.rootPath)
-            initSelectedPath(data.rootPath, type, data.selectedPath, data.selectedPath)
+        if (exists && savedRoot != null) {
+            type = inferFileTypeFromRoot(savedRoot)
+            initSelectedPath(savedRoot, type, data.selectedPath, data.selectedPath)
         } else {
             type = inferFileTypeFromRoot(rootPath)
             updateRootBreadcrumb()
         }
+    }
+
+    internal fun storageRootForPath(path: String): String? = if (source.usesSystemDirectoryPicker) {
+        val appData = source.appPath
+        if (path.isInStorageDirectory(appData)) appData else systemStorageRoot(path)
+    } else {
+        val appData = source.appPath
+        if (path.startsWith(appData)) appData else source.rootPath
     }
 
     fun inferFileTypeFromRoot(rootPath: String): FilesType {
@@ -214,10 +224,9 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     fun canNavigateBack(): Boolean = navigationHistoryInternal.isNotEmpty()
 
     fun getRootDisplayName(): String = when (type) {
-        FilesType.INTERNAL_STORAGE -> if (supportsDirectorySelection && source is ContentSource.Local) {
-            if (rootPath == source.rootPath) LocaleHelper.getString(Res.string.app_name)
-            else grantedStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.folder) } }
-                ?: getInternalStorageName()
+        FilesType.INTERNAL_STORAGE -> if (source.usesSystemDirectoryPicker) {
+            systemStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.files_local_storage) } }
+                ?: LocaleHelper.getString(Res.string.internal_storage)
         } else getInternalStorageName()
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)
         FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
@@ -237,9 +246,12 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
                 val path = selectedPath
                 val query = getQuery()
                 val files = when {
+                    source.usesSystemDirectoryPicker && type == FilesType.INTERNAL_STORAGE && storageRootForPath(path) == null -> emptyList()
                     ZipBrowserHelper.isZipPath(path) -> source.files.list(path, true, sortBy.value)
                     showSearchBar.value && query.isNotEmpty() -> source.files.searchName(query, path, showHiddenFiles, sortBy.value)
-                    type == FilesType.RECENTS -> source.files.recent()
+                    type == FilesType.RECENTS -> if (source.usesSystemDirectoryPicker && systemStorageDirectories().isEmpty()) {
+                        emptyList()
+                    } else source.files.recent()
                     else -> source.files.list(path, showHiddenFiles, sortBy.value)
                 }
                 if (version == selectedPathVersion.intValue) _itemsFlow.value = files

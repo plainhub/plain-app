@@ -39,9 +39,7 @@ import androidx.navigation.NavHostController
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.features.files.FilesType
-import com.ismartcoding.plain.platform.files.grantedStorageDirectories
 import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
-import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.components.ActionButtonSearch
 import com.ismartcoding.plain.ui.base.HorizontalSpace
@@ -102,12 +100,10 @@ fun FilesPage(
     val visibleFiles = if (systemExpanded) systemFiles + regularFiles else regularFiles
     var showMoreSheet by remember { mutableStateOf(false) }
     val canBrowse = filesVM.source is ContentSource.Local || filesVM.hasPermission.value
-    val canChooseFolder = supportsDirectorySelection && filesVM.source is ContentSource.Local
-    val showingStorageLocations = storageScreen == FilesStorageScreen.LOCATIONS
-    val showFolderAccess = canChooseFolder && !showTrash && !filesVM.isLoading.value &&
-        !filesVM.showSearchBar.value && itemsState.isEmpty() &&
-        filesVM.type == FilesType.INTERNAL_STORAGE && filesVM.selectedPath == filesVM.source.rootPath &&
-        grantedStorageDirectories().isEmpty()
+    val canChooseFolder = filesVM.source.usesSystemDirectoryPicker
+    val showingStorageLocations = storageScreen == FilesStorageScreen.LOCATIONS ||
+        canChooseFolder && !showTrash && filesVM.type == FilesType.INTERNAL_STORAGE &&
+        filesVM.selectedPath == filesVM.source.rootPath
     fun openFolder(rootPath: String, path: String, type: FilesType, favoriteTitle: String? = null) {
         filesVM.exitSelectMode()
         showTrash = false
@@ -291,11 +287,7 @@ fun FilesPage(
                 return@Column
             }
             if (showingStorageLocations) {
-                InternalStorageLocations(filesVM.source.rootPath, filesVM.source.appPath, ::openStorageLocation)
-                return@Column
-            }
-            if (showFolderAccess) {
-                FilesFolderAccessPrompt(choosingFolder = choosingFolder, onChooseFolder = chooseFolder)
+                InternalStorageLocations(choosingFolder, chooseFolder, ::openStorageLocation)
                 return@Column
             }
             if (!showTrash && filesVM.type != FilesType.RECENTS) {

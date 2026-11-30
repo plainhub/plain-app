@@ -1,30 +1,13 @@
 package com.ismartcoding.plain.platform.system
 
-import com.ismartcoding.plain.features.files.ExportFileType
 import com.ismartcoding.plain.features.files.PickFileTag
 import com.ismartcoding.plain.features.files.PickFileType
-import com.ismartcoding.plain.events.ExportFileResultEvent
 import com.ismartcoding.plain.events.PickFileResultEvent
 import com.ismartcoding.plain.events.StorageDirectoryPickedEvent
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.sendEvent
 import platform.Foundation.NSURL
 
-/**
- * Singleton entry point that Swift calls after an iOS file pick / export
- * operation completes. Exposed to Swift via the PlainShared framework header.
- *
- * Swift's `FilePickerController` presents `PHPickerViewController` /
- * `UIDocumentPickerViewController`. When the user selects files (or cancels),
- * Swift calls back here:
- *  - [onPickResult] sends [PickFileResultEvent] so commonMain consumers
- *    (`ChatPage`, `FeedsPageEffects`, `BackupRestorePage`, …) can process the
- *    picked URIs. [uris] are `file://` URLs for the picked items.
- *  - [onExportResult] sends [ExportFileResultEvent] with the destination URI.
- *
- * Cancellation is logged but emits no event (commonMain consumers only react
- * to a real result).
- */
 object IosFilePickerCallback {
 
     fun onPickResult(tag: String, type: String, uris: List<String>) {
@@ -56,12 +39,4 @@ object IosFilePickerCallback {
         }
     }
 
-    fun onExportResult(type: String, uri: String) {
-        LogCat.d("IosFilePickerCallback: exportResult type=$type uri=$uri")
-        val exportType = runCatching { ExportFileType.valueOf(type) }.getOrNull() ?: run {
-            LogCat.w("IosFilePickerCallback: unknown ExportFileType $type")
-            return
-        }
-        sendEvent(ExportFileResultEvent(exportType, uri))
-    }
 }

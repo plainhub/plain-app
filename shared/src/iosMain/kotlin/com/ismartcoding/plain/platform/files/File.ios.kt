@@ -6,10 +6,8 @@ import com.ismartcoding.plain.features.files.FileTaskClient
 import com.ismartcoding.plain.features.files.FileTaskOp
 import com.ismartcoding.plain.features.files.FileTaskStatus
 import com.ismartcoding.plain.features.files.FileTaskType
-import com.ismartcoding.plain.features.files.FilesClient
 
 import com.ismartcoding.plain.platform.getContentTypeForPath
-import com.ismartcoding.plain.platform.media.getDownloadsDirPath
 
 import com.ismartcoding.plain.models.File as FileEntry
 
@@ -78,7 +76,7 @@ actual fun writeBytesToPath(path: String, bytes: ByteArray): Boolean {
 }
 
 actual suspend fun saveFileToDownloads(path: String, fileName: String): String =
-    FilesClient.copyToDirectory(path, getDownloadsDirPath(), fileName)
+    error("iOS requires a selected download folder")
 
 actual suspend fun copyFileToUri(path: String, uriStr: String): Boolean = withIO {
     val destination = if (uriStr.startsWith("/")) NSURL.fileURLWithPath(uriStr)
@@ -86,7 +84,7 @@ actual suspend fun copyFileToUri(path: String, uriStr: String): Boolean = withIO
     val accessed = destination.startAccessingSecurityScopedResource()
     try {
         val destinationPath = destination.path ?: return@withIO false
-        val task = FileTaskClient.execute(FileTaskType.COPY, listOf(FileTaskOp(path, destinationPath, overwrite = true)))
+        val task = FileTaskClient.execute(FileTaskType.COPY, listOf(FileTaskOp(path, destinationPath)))
         check(task.status == FileTaskStatus.DONE) { task.error }
         true
     } catch (canceled: CancellationException) {

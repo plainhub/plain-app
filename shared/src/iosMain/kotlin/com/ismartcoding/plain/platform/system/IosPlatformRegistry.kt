@@ -23,7 +23,6 @@ interface IosFilePicker {
     fun grantedDirectories(): Map<String, String>
     fun hasUnavailableDirectories(): Boolean
     fun pickFile(tag: String, type: String, multiple: Boolean)
-    fun exportFile(type: String, fileName: String)
 }
 
 interface IosSystemUiController {

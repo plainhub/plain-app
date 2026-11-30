@@ -1,26 +1,21 @@
 package com.ismartcoding.plain.platform.system
 
 import com.ismartcoding.plain.events.ExportFileEvent
+import com.ismartcoding.plain.events.ExportFileResultEvent
 import com.ismartcoding.plain.events.PickFileEvent
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.receiveEventHandler
+import com.ismartcoding.plain.lib.sendEvent
+import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.platform.files.fileExists
+import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
+import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.Job
 
-/**
- * Registers handlers for [PickFileEvent] and [ExportFileEvent] on iOS. When
- * commonMain UI (chat input, feed import, backup/restore, etc.) emits one of
- * these events, the handler delegates to Swift via [IosPlatformRegistry.filePicker].
- *
- * Swift presents `PHPickerViewController` (IMAGE / IMAGE_VIDEO) or
- * `UIDocumentPickerViewController` (FILE / FOLDER) / `UIDocumentPickerViewController`
- * for export (ACTION_CREATE_DOCUMENT equivalent). On completion Swift calls
- * [IosFilePickerCallback.onPickResult] / [IosFilePickerCallback.onExportResult],
- * which send `PickFileResultEvent` / `ExportFileResultEvent` back to commonMain.
- *
- */
 object IosFilePickerEvents {
     private var pickJob: Job? = null
     private var exportJob: Job? = null
+    private var activeExport: Job? = null
 
     fun register() {
         if (pickJob?.isActive == true) return
@@ -34,13 +29,18 @@ object IosFilePickerEvents {
             picker.pickFile(event.tag.name, event.type.name, event.multiple)
         }
         exportJob = receiveEventHandler<ExportFileEvent> { event ->
-            val picker = IosPlatformRegistry.filePicker()
-            if (picker == null) {
-                LogCat.w("IosFilePickerEvents: no file picker registered, dropping ExportFileEvent")
-                return@receiveEventHandler
+            if (activeExport?.isActive != true) activeExport = launchSafe {
+                pickIosExportDestination(event)?.let { sendEvent(it) }
             }
-            LogCat.d("IosFilePickerEvents: exportFile type=${event.type} fileName=${event.fileName}")
-            picker.exportFile(event.type.name, event.fileName)
         }
     }
+}
+
+internal suspend fun pickIosExportDestination(event: ExportFileEvent): ExportFileResultEvent? {
+    val name = event.fileName
+    require(name.isNotBlank() && '/' !in name && name != "." && name != "..")
+    val directory = pickStorageDirectory() ?: return null
+    val path = directory.trimEnd('/') + "/" + name
+    check(!withIO { fileExists(path) }) { "A file named $name already exists in the selected folder" }
+    return ExportFileResultEvent(event.type, path)
 }

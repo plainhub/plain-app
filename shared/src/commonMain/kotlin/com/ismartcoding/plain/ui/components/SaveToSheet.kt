@@ -30,6 +30,9 @@ import com.ismartcoding.plain.i18n.download_to_downloads
 import com.ismartcoding.plain.i18n.download_zip
 import com.ismartcoding.plain.i18n.pick_directory
 import com.ismartcoding.plain.platform.media.getDownloadsDirPath
+import com.ismartcoding.plain.platform.files.systemStorageDirectories
+import com.ismartcoding.plain.platform.files.systemStorageRoot
+import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.PBottomSheetTopAppBar
 import com.ismartcoding.plain.ui.base.PListItem
@@ -62,20 +65,40 @@ fun SaveToSheet(
     onDismiss: () -> Unit,
     onDownloads: () -> Unit,
     onDirectory: (dirPath: String) -> Unit,
-    onZip: (() -> Unit)? = null,
+    onZip: ((dirPath: String) -> Unit)? = null,
     source: com.ismartcoding.plain.rust.graphql.ContentSource = com.ismartcoding.plain.ui.navigation.LocalContentSource.current,
     downloadsAvailable: Boolean = (if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) source.info.downloadsDir else getDownloadsDirPath()).isNotEmpty(),
 ) {
     val scope = rememberCoroutineScope()
     var recentDirs by remember { mutableStateOf<List<String>>(emptyList()) }
-    LaunchedEffect(source) { launchSafe { recentDirs = source.locations.recentSaveDirs() }.join() }
+    LaunchedEffect(source) {
+        launchSafe {
+            val dirs = source.locations.recentSaveDirs()
+            recentDirs = if (source.usesSystemDirectoryPicker) {
+                val roots = systemStorageDirectories().keys
+                dirs.filter { systemStorageRoot(it, roots) != null }
+            } else dirs
+        }.join()
+    }
     var showFolderPick by remember { mutableStateOf(false) }
+    var choosingFolder by remember(source) { mutableStateOf(false) }
 
-    fun useDirectory(dir: String) {
+    fun useDirectory(dir: String, save: (String) -> Unit = onDirectory) {
         scope.launchSafe {
             source.locations.recordSaveDir(dir)
-            onDirectory(dir)
+            save(dir)
             onDismiss()
+        }
+    }
+    fun chooseSystemDirectory(save: (String) -> Unit) {
+        if (choosingFolder) return
+        choosingFolder = true
+        scope.launchSafe {
+            try {
+                pickStorageDirectory()?.let { useDirectory(it, save) }
+            } finally {
+                choosingFolder = false
+            }
         }
     }
 
@@ -84,31 +107,36 @@ fun SaveToSheet(
             PBottomSheetTopAppBar(
                 title = title,
             )
-            PSheetActionCard {
-                if (downloadsAvailable) {
-                    PSheetActionRow(UiRes.drawable.ui_drawable_download, stringResource(Res.string.download_to_downloads)) {
-                        onDismiss()
-                        onDownloads()
+            if (!source.usesSystemDirectoryPicker || recentDirs.isNotEmpty()) {
+                PSheetActionCard {
+                    if (downloadsAvailable) {
+                        PSheetActionRow(UiRes.drawable.ui_drawable_download, stringResource(Res.string.download_to_downloads)) {
+                            onDismiss()
+                            onDownloads()
+                        }
+                    }
+                    recentDirs.forEach { dir ->
+                        PListItem(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { useDirectory(dir) },
+                            title = dir.substringAfterLast('/'),
+                            subtitle = dir,
+                            icon = UiRes.drawable.ui_drawable_folder,
+                        )
                     }
                 }
-                recentDirs.forEach { dir ->
-                    PListItem(
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { useDirectory(dir) },
-                        title = dir.substringAfterLast('/'),
-                        subtitle = dir,
-                        icon = UiRes.drawable.ui_drawable_folder,
-                    )
-                }
+                VerticalSpace(16.dp)
             }
-            VerticalSpace(16.dp)
             PSheetActionCard {
                 PSheetActionRow(UiRes.drawable.ui_drawable_folders, stringResource(Res.string.pick_directory)) {
-                    showFolderPick = true
+                    if (source.usesSystemDirectoryPicker) chooseSystemDirectory(onDirectory) else showFolderPick = true
                 }
                 if (onZip != null) {
                     PSheetActionRow(UiRes.drawable.ui_drawable_download, stringResource(Res.string.download_zip)) {
-                        onDismiss()
-                        onZip()
+                        if (source.usesSystemDirectoryPicker) chooseSystemDirectory(onZip)
+                        else {
+                            onDismiss()
+                            onZip("")
+                        }
                     }
                 }
             }

@@ -195,8 +195,8 @@ internal class SharedFolderState(
         download(listOf(target), targetDir)
     }
 
-    fun enqueueEntryZip(target: ShareFile) {
-        download(listOf(target), "", "${target.name}.zip")
+    fun enqueueEntryZip(target: ShareFile, targetDir: String) {
+        download(listOf(target), targetDir, "${target.name}.zip")
     }
 
     fun enqueueSelection(targetDir: String) {
@@ -204,9 +204,9 @@ internal class SharedFolderState(
         if (download(sortedSelection(), targetDir)) clearSelection()
     }
 
-    fun enqueueSelectionZip() {
+    fun enqueueSelectionZip(targetDir: String) {
         if (selected.isEmpty()) return
-        if (download(sortedSelection(), "", (shareMsg?.name ?: "shared") + "_selected.zip")) clearSelection()
+        if (download(sortedSelection(), targetDir, (shareMsg?.name ?: "shared") + "_selected.zip")) clearSelection()
     }
 
     private fun download(entries: List<ShareFile>, targetDir: String, zipName: String? = null): Boolean =

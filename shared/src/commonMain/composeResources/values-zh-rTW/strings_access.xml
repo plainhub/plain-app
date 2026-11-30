@@ -31,4 +31,5 @@
     <string name="access_phone_number">電話號碼</string>
     <string name="files_choose_folder">選擇資料夾</string>
     <string name="files_choose_folder_help">在「我的 iPhone」或 iCloud Drive 中選擇一個資料夾。</string>
+    <string name="files_local_storage">本機檔案</string>
 </resources>

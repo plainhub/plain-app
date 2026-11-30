@@ -28,9 +28,9 @@ internal fun SharedFolderDownloadSheet(
             state.enqueueEntry(target, dir)
         },
         onZip = target.takeIf { it.isDir }?.let { entry ->
-            {
+            { dir ->
                 state.downloadTarget = null
-                state.enqueueEntryZip(entry)
+                state.enqueueEntryZip(entry, dir)
             }
         },
     )
@@ -51,9 +51,9 @@ internal fun SharedFolderSaveSelectionSheet(state: SharedFolderState) {
             state.showSaveSelectedSheet = false
             state.enqueueSelection(dir)
         },
-        onZip = {
+        onZip = { dir ->
             state.showSaveSelectedSheet = false
-            state.enqueueSelectionZip()
+            state.enqueueSelectionZip(dir)
         },
     )
 }
