@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.add_folder
 import com.ismartcoding.plain.i18n.files_local_storage
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
@@ -21,6 +23,7 @@ import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PListItem
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
+import com.ismartcoding.plain.ui.resources.folder_plus as ui_drawable_folder_plus
 import org.jetbrains.compose.resources.stringResource
 
 internal fun internalStorageLocations(
@@ -55,6 +58,17 @@ internal fun InternalStorageLocations(choosingFolder: Boolean, onChooseFolder: (
                 title = title,
                 icon = UiRes.drawable.ui_drawable_folder,
                 modifier = Modifier.fillMaxWidth().clickable { onOpen(path) },
+            )
+        }
+        item {
+            PListItem(
+                title = stringResource(Res.string.add_folder),
+                icon = UiRes.drawable.ui_drawable_folder_plus,
+                modifier = Modifier.fillMaxWidth().clickable(
+                    enabled = !choosingFolder,
+                    role = Role.Button,
+                    onClick = onChooseFolder,
+                ),
             )
         }
     }
