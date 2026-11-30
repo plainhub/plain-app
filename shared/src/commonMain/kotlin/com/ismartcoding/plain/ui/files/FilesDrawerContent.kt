@@ -28,6 +28,7 @@ import com.ismartcoding.plain.ui.resources.trash_2
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.models.Share
+import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
@@ -93,7 +94,8 @@ fun FilesDrawerContent(
         }
     }
 
-    LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue) {
+    val directoryGrantsRefresh = supportsDirectorySelection && drawerState.isOpen
+    LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue, directoryGrantsRefresh) {
         try {
             val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText)
             options.clear()
