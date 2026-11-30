@@ -15,19 +15,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.platform.system.DataType
-import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
+import com.ismartcoding.plain.lib.extensions.formatDurationMs
 import com.ismartcoding.plain.platform.media.audioIsPlayingFlow
 import com.ismartcoding.plain.platform.media.getMediaItemUriString
 import com.ismartcoding.plain.ui.base.HorizontalSpace
@@ -36,7 +37,10 @@ import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.DocItem
 import com.ismartcoding.plain.ui.notes.components.NoteListItem
 import com.ismartcoding.plain.ui.apps.components.PackageListItem
-import com.ismartcoding.plain.ui.media.viewer.previewer.TransformImageViewWithUri
+import com.ismartcoding.plain.ui.media.MediaGridThumbnail
+import com.ismartcoding.plain.ui.media.SizeLabel
+import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
+import com.ismartcoding.plain.ui.navigation.LocalContentSource
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformItemState
 import com.ismartcoding.plain.ui.media.viewer.previewer.rememberTransformItemState
 import com.ismartcoding.plain.ui.search.GlobalSearchHit
@@ -58,9 +62,8 @@ fun GlobalSearchRow(
     query: String,
     ctx: GlobalSearchRowContext,
     onOpen: (GlobalSearchHit) -> Unit,
-    onPreviewMedia: (GlobalSearchHit, TransformItemState) -> Unit = { _, _ -> },
 ) {
-    androidx.compose.runtime.CompositionLocalProvider(com.ismartcoding.plain.ui.navigation.LocalContentSource provides hit.device) {
+    CompositionLocalProvider(LocalContentSource provides hit.device) {
     when (val src = hit.source) {
         is GlobalSearchSource.Note -> CardSpace {
             NoteListItem(
@@ -87,43 +90,7 @@ fun GlobalSearchRow(
             )
         }
 
-        is GlobalSearchSource.Image, is GlobalSearchSource.Video -> {
-            // Register the row thumbnail with the previewer's transform layer
-            // (same as ImageGridItem) so open/close zoom to and from the thumb.
-            val itemState = rememberTransformItemState()
-            val widthPx = with(LocalDensity.current) { 40.dp.toPx() }.toInt()
-            GlobalSearchHitRow(
-                hit = hit,
-                query = query,
-                onOpen = { onPreviewMedia(hit, itemState) },
-                thumb = {
-                    when (src) {
-                        is GlobalSearchSource.Image -> TransformImageViewWithUri(
-                            modifier = Modifier.size(40.dp),
-                            path = src.image.path,
-                            fileName = src.image.path.getFilenameFromPath(),
-                            key = hit.key,
-                            uri = getMediaItemUriString(DataType.IMAGE, src.image.id, src.image.path),
-                            itemState = itemState,
-                            previewerState = ctx.previewerState,
-                            widthPx = widthPx,
-                        )
-
-                        is GlobalSearchSource.Video -> TransformImageViewWithUri(
-                            modifier = Modifier.size(40.dp),
-                            path = src.video.path,
-                            fileName = src.video.path.getFilenameFromPath(),
-                            key = hit.key,
-                            uri = getMediaItemUriString(DataType.VIDEO, src.video.id, src.video.path),
-                            itemState = itemState,
-                            previewerState = ctx.previewerState,
-                            widthPx = widthPx,
-                        )
-
-                    }
-                },
-            )
-        }
+        is GlobalSearchSource.Image, is GlobalSearchSource.Video -> Unit
 
         is GlobalSearchSource.Doc -> CardSpace {
             DocItem(
@@ -177,6 +144,42 @@ fun GlobalSearchRow(
 }
 
 /** 8dp gap between stacked cards: 4dp below each card row. */
+@Composable
+internal fun GlobalSearchMediaTile(
+    hit: GlobalSearchHit,
+    previewerState: MediaPreviewerState,
+    onPreview: (GlobalSearchHit, TransformItemState) -> Unit,
+) {
+    val image = (hit.source as? GlobalSearchSource.Image)?.image
+    val video = (hit.source as? GlobalSearchSource.Video)?.video
+    val media = image ?: video ?: return
+    val type = if (video == null) DataType.IMAGE else DataType.VIDEO
+    val itemState = rememberTransformItemState()
+    CompositionLocalProvider(LocalContentSource provides hit.device) {
+        Box(
+            Modifier
+                .padding(bottom = 4.dp)
+                .semantics { contentDescription = hit.title }
+                .clickable { onPreview(hit, itemState) },
+        ) {
+            MediaGridThumbnail(
+                uri = getMediaItemUriString(type, media.id, media.path),
+                path = media.path,
+                key = hit.key,
+                updatedAt = media.updatedAt,
+                thumbHash = image?.thumbHash ?: video?.thumbHash,
+                itemState = itemState,
+                previewerState = previewerState,
+            )
+            if (video != null) {
+                Box(Modifier.align(Alignment.BottomEnd)) {
+                    SizeLabel(video.durationMs.formatDurationMs())
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun CardSpace(content: @Composable () -> Unit) {
     Box(Modifier.padding(vertical = 4.dp)) { content() }

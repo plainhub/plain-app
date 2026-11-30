@@ -57,6 +57,17 @@ class GlobalSearchControlsTest {
     }
 
     @Test
+    fun mediaHitsUseGalleryTilesAndOtherHitsSpanTheWholeGrid() {
+        val results = searchSource("GlobalSearchResults")
+        val rows = searchSource("GlobalSearchRows")
+        assertTrue("LazyVerticalGrid(" in results)
+        assertTrue("if (hit.source.isSearchMedia()) 1 else maxLineSpan" in results)
+        assertTrue("GlobalSearchMediaTile(" in results)
+        assertTrue("MediaGridThumbnail(" in rows)
+        assertFalse("TransformImageViewWithUri(" in rows)
+    }
+
+    @Test
     fun emptySearchKeepsItsTopControlsWithoutExtraButtonsOrHistory() {
         val results = searchSource("GlobalSearchResults")
         assertFalse("Res.string.search_in_all_types" in results)

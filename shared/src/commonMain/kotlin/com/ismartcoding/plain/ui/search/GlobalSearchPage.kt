@@ -36,6 +36,7 @@ import com.ismartcoding.plain.ui.navigation.MainNavScaffold
 import com.ismartcoding.plain.ui.app.MainViewModel
 import com.ismartcoding.plain.ui.base.AlertType
 import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.ui.state.launchSafe
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import kotlinx.coroutines.Dispatchers
@@ -105,15 +106,13 @@ fun GlobalSearchPage(
     val onPreviewMedia: (GlobalSearchHit, TransformItemState) -> Unit = { hit, itemState ->
         val domain = if (hit.source is GlobalSearchSource.Video) GlobalSearchDomain.VIDEOS else GlobalSearchDomain.IMAGES
         val hits = viewModel.domainStates[domain]?.hits?.value ?: emptyList()
-        scope.launch {
-            withIO {
-                val selected = hit.previewItem() ?: return@withIO
-                MediaPreviewData.setDataAsync(itemState, hits.mapNotNull { it.previewItem() }, selected)
-            }
-            val index = MediaPreviewData.items.indexOfFirst { it.id == hit.previewItem()?.id }
-            if (index >= 0) {
-                rowContext.previewerState.openTransform(index = index, itemState = itemState)
-            }
+        scope.launchSafe {
+            val selected = hit.previewItem() ?: return@launchSafe
+            val items = hits.mapNotNull { it.previewItem() }
+            val index = items.indexOfFirst { it.id == selected.id }
+            if (index < 0) return@launchSafe
+            withIO { MediaPreviewData.setDataAsync(itemState, items, selected) }
+            rowContext.previewerState.openTransform(index = index, itemState = itemState)
         }
     }
 

@@ -76,14 +76,15 @@ object MediaPreviewData {
         previewItems: List<PreviewItem>,
         selectedItem: PreviewItem
     ) {
-        MediaPreviewData.items = previewItems
-        items.find { it.id == selectedItem.id }?.let {
-            if (it.isVideo()) {
-                it.initVideoAsync()
-            } else if (it.isImage()) {
-                it.initImageAsync()
+        previewItems.find { it.id == selectedItem.id }?.let { item ->
+            if (item.intrinsicSize.width <= 0 || item.intrinsicSize.height <= 0) {
+                when {
+                    item.isVideo() -> item.initVideoAsync()
+                    item.isImage() -> item.initImageAsync()
+                }
             }
-            itemState.updateIntrinsicSize(it.intrinsicSize.toSize())
+            itemState.updateIntrinsicSize(item.intrinsicSize.toSize())
         }
+        MediaPreviewData.items = previewItems
     }
 }

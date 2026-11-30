@@ -15,9 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -35,9 +39,6 @@ import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PIcon
 import com.ismartcoding.plain.ui.base.POutlinedButton
-import com.ismartcoding.plain.ui.search.GlobalSearchDomain
-import com.ismartcoding.plain.ui.search.GlobalSearchHit
-import com.ismartcoding.plain.ui.search.GlobalSearchViewModel
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformItemState
 import com.ismartcoding.plain.ui.theme.cardBackgroundNormal
 import org.jetbrains.compose.resources.stringResource
@@ -46,7 +47,7 @@ import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.search as ui_drawable_search
 import com.ismartcoding.plain.i18n.search
 
-/** Result list while a query is active: one section per domain, rows rendered by [GlobalSearchRow]. */
+/** Grouped results in one scrolling grid. Non-media results span the full width. */
 @Composable
 internal fun SearchResults(
     viewModel: GlobalSearchViewModel,
@@ -72,21 +73,19 @@ internal fun SearchResults(
         return
     }
 
-    // The last visible section pages itself in on scroll at 20 rows per page
-    // (a scoped filter is always last; in All it is the trailing section).
-    // Other grouped sections show a more button that appends 8 rows per tap.
+    // The last visible section pages on scroll; earlier sections use Show more.
     val visibleSections = sectionDomains.filter {
         val s = viewModel.domainStates[it]
         (s?.total?.value ?: 0) > 0 || s?.loading?.value == true || s?.hasErrors?.value == true
     }
     val lastSection = visibleSections.lastOrNull()
 
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     LaunchedEffect(lastSection) {
         if (lastSection == null) return@LaunchedEffect
         snapshotFlow {
-            val info = listState.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: -1) to info.totalItemsCount
+            val info = gridState.layoutInfo
+            (info.visibleItemsInfo.maxOfOrNull { it.index } ?: -1) to info.totalItemsCount
         }.collect { (lastVisible, totalItems) ->
             if (totalItems > 0 && lastVisible >= totalItems - 4) {
                 viewModel.loadMore(lastSection, GlobalSearchViewModel.SCROLL_PAGE_SIZE)
@@ -97,9 +96,14 @@ internal fun SearchResults(
     val audioErrors = viewModel.domainStates[GlobalSearchDomain.AUDIO]?.devices.orEmpty().associate { device ->
         device.device to if (device.hits.value.isNotEmpty()) rowContexts.getValue(device.device).audioQueueVM.error.value else null
     }
-    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(104.dp),
+        modifier = Modifier.fillMaxSize(),
+        state = gridState,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         viewModel.deviceErrors.value.forEachIndexed { index, error ->
-            item(key = "device_error_$index") {
+            fullRow("device_error_$index") {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(error.name, style = MaterialTheme.typography.titleMedium)
                     com.ismartcoding.plain.ui.tools.ManagedError(error.error)
@@ -113,14 +117,14 @@ internal fun SearchResults(
             if (total == 0 && !state.loading.value && !state.hasErrors.value) return@forEach
 
             val isLast = d == lastSection
-            item(key = "header_${d.name}") {
+            fullRow("header_${d.name}") {
                 SectionHeader(d, total, state.loading.value)
             }
             state.devices.forEach { device ->
                 val error = device.error.value ?: if (d == GlobalSearchDomain.AUDIO) audioErrors[device.device] else null
                 if (device.hits.value.isNotEmpty() || error != null) {
                     if (state.devices.size > 1 || device.device is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
-                        item(key = "device_${d.name}_${device.device.key}") {
+                        fullRow("device_${d.name}_${device.device.key}") {
                             Text(
                                 text = if (device.device is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) device.device.info.deviceName else localDeviceName,
                                 style = MaterialTheme.typography.titleSmall,
@@ -128,17 +132,29 @@ internal fun SearchResults(
                             )
                         }
                     }
-                    if (error == null) items(device.hits.value, key = { it.key }) { hit ->
-                        GlobalSearchRow(hit = hit, query = query, ctx = rowContexts.getValue(device.device), onOpen = onOpen, onPreviewMedia = onPreviewMedia)
+                    if (error == null) {
+                        items(
+                            items = device.hits.value,
+                            key = { it.key },
+                            span = { hit -> GridItemSpan(if (hit.source.isSearchMedia()) 1 else maxLineSpan) },
+                            contentType = { hit -> if (hit.source.isSearchMedia()) "media" else d },
+                        ) { hit ->
+                            val context = rowContexts.getValue(device.device)
+                            if (hit.source.isSearchMedia()) {
+                                GlobalSearchMediaTile(hit, context.previewerState, onPreviewMedia)
+                            } else {
+                                GlobalSearchRow(hit, query, context, onOpen)
+                            }
+                        }
                     }
                     error?.let { error ->
-                        item(key = "error_${d.name}_${device.device.key}") { SearchDeviceError(viewModel, d, device, error) }
+                        fullRow("error_${d.name}_${device.device.key}") { SearchDeviceError(viewModel, d, device, error) }
                     }
                 }
             }
             if (isLast) {
                 if (state.loading.value) {
-                    item(key = "loading_${d.name}") {
+                    fullRow("loading_${d.name}") {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -153,7 +169,7 @@ internal fun SearchResults(
                     }
                 }
             } else if (state.loaded.value < total) {
-                item(key = "more_${d.name}") {
+                fullRow("more_${d.name}") {
                     SectionFooterButton(
                         stringResource(Res.string.show_more_n, state.loaded.value, total),
                     ) {
@@ -162,9 +178,15 @@ internal fun SearchResults(
                 }
             }
         }
-        item(key = "bottomSpace") { BottomSpace(paddingValues) }
+        fullRow("bottomSpace") { BottomSpace(paddingValues) }
     }
 }
+
+private fun GlobalSearchSource?.isSearchMedia(): Boolean =
+    this is GlobalSearchSource.Image || this is GlobalSearchSource.Video
+
+private fun LazyGridScope.fullRow(key: String, content: @Composable LazyGridItemScope.() -> Unit) =
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, content = content)
 
 @Composable
 private fun SearchDeviceError(viewModel: GlobalSearchViewModel, domain: GlobalSearchDomain, state: GlobalSearchDeviceState, error: Throwable) {

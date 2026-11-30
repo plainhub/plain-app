@@ -46,8 +46,16 @@ data class PreviewItem(
         }
     }
 
-    var intrinsicSize: IntSize = IntSize.Zero
-    var rotation: Int = -1
+    var intrinsicSize: IntSize = when (data) {
+        is MediaImage -> data.getRotatedSize()
+        is MediaVideo -> data.getRotatedSize()
+        else -> IntSize.Zero
+    }
+    var rotation: Int = when (data) {
+        is MediaImage -> data.rotation
+        is MediaVideo -> data.rotation
+        else -> -1
+    }
 
     fun isVideo(): Boolean {
         pickedMediaType?.let { return it == MediaType.VIDEO }
