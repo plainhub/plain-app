@@ -215,7 +215,8 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
 
     fun getRootDisplayName(): String = when (type) {
         FilesType.INTERNAL_STORAGE -> if (supportsDirectorySelection && source is ContentSource.Local) {
-            grantedStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.folder) } }
+            if (rootPath == source.rootPath) LocaleHelper.getString(Res.string.app_name)
+            else grantedStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.folder) } }
                 ?: getInternalStorageName()
         } else getInternalStorageName()
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)

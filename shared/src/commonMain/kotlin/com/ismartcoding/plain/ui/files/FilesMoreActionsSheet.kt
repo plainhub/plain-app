@@ -42,7 +42,12 @@ import com.ismartcoding.plain.i18n.sort
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit, onAddFolder: () -> Unit) {
+fun FilesMoreActionsSheet(
+    filesVM: FilesViewModel,
+    showingStorageLocations: Boolean,
+    onDismiss: () -> Unit,
+    onAddFolder: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val showHiddenFiles by Prefs.showHiddenFiles.collectAsState()
     val isZip = ZipBrowserHelper.isZipPath(filesVM.selectedPath)
@@ -50,40 +55,42 @@ fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit, onAddF
     PModalBottomSheet(onDismissRequest = onDismiss) {
         Column {
             VerticalSpace(16.dp)
-            PSheetActionCard {
-                if (!isZip) {
-                    PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                        onDismiss()
-                        filesVM.enterSelectMode()
+            if (!showingStorageLocations) {
+                PSheetActionCard {
+                    if (!isZip) {
+                        PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
+                            onDismiss()
+                            filesVM.enterSelectMode()
+                        }
                     }
-                }
-                PSheetActionRow(UiRes.drawable.ui_drawable_sort, stringResource(Res.string.sort)) {
-                    onDismiss()
-                    filesVM.showSortDialog.value = true
-                }
-                PListItem(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            onDismiss()
-                            scope.launch(Dispatchers.Default) {
-                                Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, !showHiddenFiles)
-                            }
+                    PSheetActionRow(UiRes.drawable.ui_drawable_sort, stringResource(Res.string.sort)) {
+                        onDismiss()
+                        filesVM.showSortDialog.value = true
+                    }
+                    PListItem(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                onDismiss()
+                                scope.launch(Dispatchers.Default) {
+                                    Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, !showHiddenFiles)
+                                }
+                            },
+                        icon = if (showHiddenFiles) UiRes.drawable.ui_drawable_eye else UiRes.drawable.ui_drawable_eye_off,
+                        title = stringResource(Res.string.show_hidden_files),
+                        action = {
+                            PSwitch(checked = showHiddenFiles, onCheckedChange = { enabled ->
+                                onDismiss()
+                                scope.launch(Dispatchers.Default) {
+                                    Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, enabled)
+                                }
+                            })
                         },
-                    icon = if (showHiddenFiles) UiRes.drawable.ui_drawable_eye else UiRes.drawable.ui_drawable_eye_off,
-                    title = stringResource(Res.string.show_hidden_files),
-                    action = {
-                        PSwitch(checked = showHiddenFiles, onCheckedChange = { enabled ->
-                            onDismiss()
-                            scope.launch(Dispatchers.Default) {
-                                Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, enabled)
-                            }
-                        })
-                    },
-                )
+                    )
+                }
             }
-            if (!isZip) {
-                VerticalSpace(16.dp)
+            if (showingStorageLocations || !isZip) {
+                if (!showingStorageLocations) VerticalSpace(16.dp)
                 PSheetActionCard {
                     if (filesVM.source == ContentSource.Local && supportsDirectorySelection) {
                         PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.add_folder)) {
@@ -91,13 +98,15 @@ fun FilesMoreActionsSheet(filesVM: FilesViewModel, onDismiss: () -> Unit, onAddF
                             onAddFolder()
                         }
                     }
-                    PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {
-                        onDismiss()
-                        filesVM.showCreateFolderDialog.value = true
-                    }
-                    PSheetActionRow(UiRes.drawable.ui_drawable_file_plus, stringResource(Res.string.create_file)) {
-                        onDismiss()
-                        filesVM.showCreateFileDialog.value = true
+                    if (!showingStorageLocations) {
+                        PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {
+                            onDismiss()
+                            filesVM.showCreateFolderDialog.value = true
+                        }
+                        PSheetActionRow(UiRes.drawable.ui_drawable_file_plus, stringResource(Res.string.create_file)) {
+                            onDismiss()
+                            filesVM.showCreateFileDialog.value = true
+                        }
                     }
                 }
             }

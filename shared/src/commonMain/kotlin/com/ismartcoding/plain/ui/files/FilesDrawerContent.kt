@@ -68,6 +68,7 @@ fun FilesDrawerContent(
     drawerState: DrawerState,
     navController: NavHostController,
     showingTrash: Boolean,
+    showingInternalStorageLocations: Boolean,
     onTrash: () -> Unit,
     onSelect: (FolderOption) -> Unit,
 ) {
@@ -75,7 +76,6 @@ fun FilesDrawerContent(
     val internalStorageText = stringResource(Res.string.internal_storage)
     val sdcardText = stringResource(Res.string.sdcard)
     val usbStorageText = stringResource(Res.string.usb_storage)
-    val folderText = stringResource(Res.string.folder)
     val fileTransferAssistantText = stringResource(Res.string.app_data)
     val scope = rememberCoroutineScope()
     val favoriteFolders by filesVM.source.favorites.items.collectAsState()
@@ -98,7 +98,7 @@ fun FilesDrawerContent(
     val directoryGrantsRefresh = supportsDirectorySelection && drawerState.isOpen
     LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue, directoryGrantsRefresh) {
         try {
-            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText, folderText)
+            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText)
             options.clear()
             options.addAll(items)
         } catch (canceled: CancellationException) { throw canceled }
@@ -125,7 +125,7 @@ fun FilesDrawerContent(
             SidebarItem(
                 label = item.title,
                 icon = if (item.type == FilesType.RECENTS) UiRes.drawable.ui_drawable_history else UiRes.drawable.ui_drawable_folder,
-                isSelected = !showingTrash && item.isChecked,
+                isSelected = !showingTrash && if (showingInternalStorageLocations) item.type == FilesType.INTERNAL_STORAGE else item.isChecked,
                 onClick = { onSelect(item) }
             )
             if (item.type == FilesType.RECENTS) {
@@ -146,7 +146,7 @@ fun FilesDrawerContent(
                         SidebarItem(
                             label = item.title,
                             icon = UiRes.drawable.ui_drawable_folder,
-                            isSelected = !showingTrash && item.isChecked,
+                            isSelected = !showingTrash && !showingInternalStorageLocations && item.isChecked,
                             onLongClick = { contextMenuPath = item.fullPath },
                             onClick = { onSelect(item) }
                         )

@@ -72,6 +72,8 @@ import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.left_panel_open as ui_drawable_left_panel_open
 import com.ismartcoding.plain.i18n.folder
 
+private enum class FilesStorageScreen { CONTENT, LOCATIONS, LOCATION_CONTENT }
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun FilesPage(
@@ -84,6 +86,7 @@ fun FilesPage(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var showTrash by rememberSaveable(source) { mutableStateOf(false) }
+    var storageScreen by remember(source) { mutableStateOf(FilesStorageScreen.CONTENT) }
     val previewerState = rememberPreviewerState()
     val itemsState by filesVM.itemsFlow.collectAsState()
     var systemExpanded by remember(filesVM.selectedPath, filesVM.queryText.value) { mutableStateOf(false) }
@@ -100,6 +103,7 @@ fun FilesPage(
     var showMoreSheet by remember { mutableStateOf(false) }
     val canBrowse = filesVM.source is ContentSource.Local || filesVM.hasPermission.value
     val canChooseFolder = supportsDirectorySelection && filesVM.source is ContentSource.Local
+    val showingStorageLocations = storageScreen == FilesStorageScreen.LOCATIONS
     val showFolderAccess = canChooseFolder && !showTrash && !filesVM.isLoading.value &&
         !filesVM.showSearchBar.value && itemsState.isEmpty() &&
         filesVM.type == FilesType.INTERNAL_STORAGE && filesVM.selectedPath == filesVM.source.rootPath &&
@@ -112,6 +116,10 @@ fun FilesPage(
         filesVM.initSelectedPath(rootPath, type, path, path)
         scope.launch(Dispatchers.Default) { filesVM.loadAsync() }
     }
+    fun openStorageLocation(path: String) {
+        storageScreen = FilesStorageScreen.LOCATION_CONTENT
+        openFolder(path, path, filesVM.inferFileTypeFromRoot(path))
+    }
     var choosingFolder by remember(source) { mutableStateOf(false) }
     val chooseFolder: () -> Unit = {
         if (!choosingFolder) {
@@ -119,7 +127,7 @@ fun FilesPage(
             scope.launchSafe {
                 try {
                     val path = pickStorageDirectory()
-                    if (path != null) openFolder(path, path, filesVM.inferFileTypeFromRoot(path))
+                    if (path != null) openStorageLocation(path)
                 } finally {
                     choosingFolder = false
                 }
@@ -137,7 +145,21 @@ fun FilesPage(
     if (canListFiles) FileInfoBottomSheet(filesVM, showingTrash = showTrash)
 
     if (canBrowse && !showTrash && showMoreSheet) {
-        FilesMoreActionsSheet(filesVM = filesVM, onDismiss = { showMoreSheet = false }, onAddFolder = chooseFolder)
+        FilesMoreActionsSheet(
+            filesVM = filesVM,
+            showingStorageLocations = showingStorageLocations,
+            onDismiss = { showMoreSheet = false },
+            onAddFolder = chooseFolder,
+        )
+    }
+
+    PBackHandler(
+        enabled = !drawerState.isOpen && !showMoreSheet && !previewerState.visible &&
+            (showingStorageLocations || storageScreen == FilesStorageScreen.LOCATION_CONTENT &&
+                !showTrash && !filesVM.selectMode.value && !filesVM.showSearchBar.value &&
+                !filesVM.showPasteBar.value && !filesVM.canNavigateBack()),
+    ) {
+        if (showingStorageLocations) navController.navigateUp() else storageScreen = FilesStorageScreen.LOCATIONS
     }
 
     PBackHandler(enabled = showTrash && !drawerState.isOpen && !filesVM.selectMode.value && !previewerState.visible) {
@@ -147,6 +169,7 @@ fun FilesPage(
 
     val drawerFolderTitle = filesVM.currentFolderTitleOverride()
     val title = when {
+        showingStorageLocations -> stringResource(Res.string.internal_storage)
         filesVM.selectMode.value -> stringResource(Res.string.x_selected, filesVM.selectedIds.size)
 
         showTrash -> stringResource(Res.string.trash)
@@ -154,9 +177,10 @@ fun FilesPage(
         filesVM.type == FilesType.RECENTS -> stringResource(Res.string.recents)
         ZipBrowserHelper.isZipPath(filesVM.selectedPath) -> ZipBrowserHelper.getDisplayName(filesVM.selectedPath)
         filesVM.selectedPath != filesVM.rootPath -> filesVM.selectedPath.getFilenameFromPath()
+        storageScreen == FilesStorageScreen.LOCATION_CONTENT -> filesVM.getRootDisplayName()
         else -> stringResource(Res.string.files)
     }
-    val subtitle = if (!filesVM.selectMode.value) {
+    val subtitle = if (!showingStorageLocations && !filesVM.selectMode.value) {
         val fc = regularFiles.count { it.isDir };
         val flc = regularFiles.count { !it.isDir }
         val sl = mutableListOf<String>()
@@ -175,14 +199,24 @@ fun FilesPage(
                     drawerState = drawerState,
                     navController = navController,
                     showingTrash = showTrash,
+                    showingInternalStorageLocations = showingStorageLocations,
                     onTrash = {
+                        storageScreen = FilesStorageScreen.CONTENT
                         filesVM.exitSelectMode()
                         filesVM.exitSearchMode()
                         showTrash = true
                         scope.launch { drawerState.close() }
                     },
                     onSelect = { folder ->
-                        openFolder(folder.rootPath, folder.fullPath, folder.type, folder.title.takeIf { folder.isFavoriteFolder })
+                        if (canChooseFolder && folder.type == FilesType.INTERNAL_STORAGE && !folder.isFavoriteFolder) {
+                            filesVM.exitSelectMode()
+                            filesVM.exitSearchMode()
+                            showTrash = false
+                            storageScreen = FilesStorageScreen.LOCATIONS
+                        } else {
+                            storageScreen = FilesStorageScreen.CONTENT
+                            openFolder(folder.rootPath, folder.fullPath, folder.type, folder.title.takeIf { folder.isFavoriteFolder })
+                        }
                         scope.launch { drawerState.close() }
                     },
                 )
@@ -202,7 +236,7 @@ fun FilesPage(
             navigationIcon = { if (filesVM.selectMode.value) NavigationCloseIcon { filesVM.exitSelectMode() } else PIconButton(icon = UiRes.drawable.ui_drawable_left_panel_open, contentDescription = stringResource(Res.string.folders), click = { scope.launch { if (drawerState.isOpen) drawerState.close() else drawerState.open() } }) },
             actions = {
                 if (!showTrash && !filesVM.selectMode.value) {
-                    ActionButtonSearch { filesVM.enterSearchMode() }
+                    if (!showingStorageLocations) ActionButtonSearch { filesVM.enterSearchMode() }
                     PCapsuleMoreClose(
                         onClose = { navController.navigateUp() },
                         onMore = { showMoreSheet = true },
@@ -230,7 +264,7 @@ fun FilesPage(
         if (showTrash) {
             if (canBrowse && filesVM.showBottomActions()) FilesTrashActions(source, filesVM.selectedIds.toSet())
         } else AnimatedVisibility(
-            visible = canBrowse && filesVM.showBottomActions() && !ZipBrowserHelper.isZipPath(filesVM.selectedPath),
+            visible = !showingStorageLocations && canBrowse && filesVM.showBottomActions() && !ZipBrowserHelper.isZipPath(filesVM.selectedPath),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut()) {
             FilesSelectModeBottomActions(
@@ -238,7 +272,7 @@ fun FilesPage(
                 onShowPasteBar = { filesVM.showPasteBar.value = it })
         }
         AnimatedVisibility(
-            visible = !showTrash && canBrowse && filesVM.showPasteBar.value && !ZipBrowserHelper.isZipPath(filesVM.selectedPath),
+            visible = !showingStorageLocations && !showTrash && canBrowse && filesVM.showPasteBar.value && !ZipBrowserHelper.isZipPath(filesVM.selectedPath),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut()) {
             FilePasteBar(
@@ -254,6 +288,10 @@ fun FilesPage(
         ) {
             if (!canListFiles) {
                 NeedPermissionColumn(UiRes.drawable.ui_drawable_folder, AppFeatureType.FILES.getPermission()!!)
+                return@Column
+            }
+            if (showingStorageLocations) {
+                InternalStorageLocations(filesVM.source.rootPath, filesVM.source.appPath, ::openStorageLocation)
                 return@Column
             }
             if (showFolderAccess) {

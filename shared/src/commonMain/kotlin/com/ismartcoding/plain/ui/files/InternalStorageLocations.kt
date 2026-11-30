@@ -1,0 +1,60 @@
+package com.ismartcoding.plain.ui.files
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Modifier
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.app_name
+import com.ismartcoding.plain.i18n.folder
+import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
+import com.ismartcoding.plain.platform.files.grantedStorageDirectories
+import com.ismartcoding.plain.ui.base.NoDataColumn
+import com.ismartcoding.plain.ui.base.PListItem
+import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
+import org.jetbrains.compose.resources.stringResource
+
+internal fun internalStorageLocations(
+    documentsPath: String,
+    appDataPath: String,
+    grants: Map<String, String>,
+    appName: String,
+    folderName: String,
+): Map<String, String> = buildMap {
+    put(documentsPath, appName)
+    grants.forEach { (path, name) ->
+        if (path != documentsPath && path != appDataPath) put(path, grantedDirectoryTitle(name) { folderName })
+    }
+}
+
+@Composable
+internal fun InternalStorageLocations(documentsPath: String, appDataPath: String, onOpen: (String) -> Unit) {
+    val appName = stringResource(Res.string.app_name)
+    val folderName = stringResource(Res.string.folder)
+    val locations by produceState<Map<String, String>?>(null, documentsPath, appDataPath, appName, folderName) {
+        value = withIO {
+            internalStorageLocations(documentsPath, appDataPath, grantedStorageDirectories(), appName, folderName)
+        }
+    }
+    val rows = locations
+    if (rows == null) {
+        NoDataColumn(loading = true)
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(rows.entries.toList(), key = { it.key }) { (path, title) ->
+            PListItem(
+                title = title,
+                icon = UiRes.drawable.ui_drawable_folder,
+                modifier = Modifier.fillMaxWidth().clickable { onOpen(path) },
+            )
+        }
+    }
+}
