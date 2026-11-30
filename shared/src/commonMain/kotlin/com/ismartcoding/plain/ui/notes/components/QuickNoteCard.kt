@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.Res
@@ -40,6 +42,7 @@ import com.ismartcoding.plain.ui.base.PCard
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.ui.components.ToastType
+import com.ismartcoding.plain.ui.components.rememberDismissKeyboard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -59,10 +62,13 @@ fun QuickNoteCard(
     modifier: Modifier = Modifier,
     onOpenNote: (String) -> Unit,
     onEmptyExpand: () -> Unit,
+    onEditorFocused: (Boolean) -> Unit,
+    onEditorPositioned: (LayoutCoordinates) -> Unit,
 ) {
     val source = com.ismartcoding.plain.ui.navigation.LocalContentSource.current
     val drafts = QuickNoteDraftCache.drafts
     val scope = rememberCoroutineScope()
+    val dismissKeyboard = rememberDismissKeyboard()
     var text by remember(source.key) { mutableStateOf(drafts[source.key] ?: "") }
     var isFocused by remember { mutableStateOf(false) }
 
@@ -122,7 +128,11 @@ fun QuickNoteCard(
                     onValueChange = { text = it },
                     modifier = Modifier.weight(1f)
                         .heightIn(min = 48.dp, max = 112.dp)
-                        .onFocusChanged { isFocused = it.isFocused },
+                        .onGloballyPositioned(onEditorPositioned)
+                        .onFocusChanged {
+                            isFocused = it.isFocused
+                            onEditorFocused(it.isFocused)
+                        },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -147,6 +157,7 @@ fun QuickNoteCard(
                     iconSize = 20.dp,
                     contentDescription = stringResource(Res.string.edit),
                     click = {
+                        dismissKeyboard()
                         if (canSave) saveAsync(onSaved = onOpenNote)
                         else onEmptyExpand()
                     },
@@ -159,6 +170,7 @@ fun QuickNoteCard(
                         contentDescription = stringResource(Res.string.save),
                         tint = MaterialTheme.colorScheme.primary,
                         click = {
+                            dismissKeyboard()
                             val draft = text
                             saveAsync { id ->
                                 ToastManager.showToast(

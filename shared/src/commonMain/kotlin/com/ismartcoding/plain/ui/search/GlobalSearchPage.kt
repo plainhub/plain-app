@@ -15,12 +15,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
@@ -29,6 +23,8 @@ import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.platform.media.checkAudioPlaybackPermission
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.PAlert
+import com.ismartcoding.plain.ui.components.dismissKeyboardOnRelease
+import com.ismartcoding.plain.ui.components.rememberDismissKeyboard
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.media.MediaPreviewData
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformItemState
@@ -37,8 +33,6 @@ import com.ismartcoding.plain.ui.app.MainViewModel
 import com.ismartcoding.plain.ui.base.AlertType
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.state.launchSafe
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -52,8 +46,7 @@ fun GlobalSearchPage(
     onTabSelected: (Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
+    val dismissKeyboard = rememberDismissKeyboard()
     val domains = viewModel.domains.value
     val query = viewModel.queryText.value
     val domainScope = viewModel.domain.value
@@ -125,7 +118,7 @@ fun GlobalSearchPage(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
-                .hideKeyboardOnTap(focusManager, keyboard),
+                .dismissKeyboardOnRelease(dismissKeyboard),
         ) {
             GlobalSearchTabs(
                 selected = domainScope,
@@ -175,16 +168,3 @@ fun GlobalSearchPage(
 
     MediaPreviewer(state = rowContext.previewerState)
 }
-
-private fun Modifier.hideKeyboardOnTap(focusManager: FocusManager, keyboard: SoftwareKeyboardController?): Modifier =
-    pointerInput(focusManager) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.changes.none { it.pressed }) break
-            }
-            focusManager.clearFocus()
-            keyboard?.hide()
-        }
-    }

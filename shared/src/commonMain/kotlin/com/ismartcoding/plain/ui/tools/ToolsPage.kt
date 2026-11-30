@@ -15,6 +15,9 @@ import com.ismartcoding.plain.ui.casting.CastViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.base.pullrefresh.PullToRefresh
@@ -23,6 +26,8 @@ import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
 import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.platform.system.AppFeatureType
@@ -34,6 +39,8 @@ import com.ismartcoding.plain.i18n.customize_features
 import com.ismartcoding.plain.i18n.launcher_shortcuts
 import com.ismartcoding.plain.ui.components.ActionButtonMoreWithMenu
 import com.ismartcoding.plain.ui.components.ToastManager
+import com.ismartcoding.plain.ui.components.dismissKeyboardOnRelease
+import com.ismartcoding.plain.ui.components.rememberDismissKeyboard
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
 import com.ismartcoding.plain.ui.navigation.DeviceTopAppBar
 import com.ismartcoding.plain.ui.base.StatusIndicator
@@ -73,6 +80,10 @@ fun ToolsPage(
     val cast = viewModel(key = "tools-cast:${source.key}") { CastViewModel(source) }
     val currentUri by cast.currentUri.collectAsState()
     val notesEnabled = AppFeatureType.NOTES.name in enabledFeatures
+    var noteFocused by remember { mutableStateOf(false) }
+    var noteEditor by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var toolsContent by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val dismissKeyboard = rememberDismissKeyboard()
 
     MainNavScaffold(
         selectedIndex = 2,
@@ -117,7 +128,27 @@ fun ToolsPage(
     ) { paddingValues ->
         PullToRefresh(
             refreshLayoutState = refresh,
-            modifier = Modifier.fillMaxSize().padding(top = paddingValues.calculateTopPadding()),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = paddingValues.calculateTopPadding())
+                .onGloballyPositioned { toolsContent = it }
+                .then(
+                    if (notesEnabled && noteFocused) {
+                        Modifier.dismissKeyboardOnRelease(dismissKeyboard, tapsOnly = true) { position ->
+                            val outer = toolsContent?.takeIf { it.isAttached }
+                            val input = noteEditor?.takeIf { it.isAttached }
+                            if (outer == null || input == null) {
+                                false
+                            } else {
+                                val point = input.localPositionOf(outer, position)
+                                point.x < 0f || point.x >= input.size.width ||
+                                    point.y < 0f || point.y >= input.size.height
+                            }
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
         ) {
             HomeFeatureItemsGrid(
                 navController = navController,
@@ -149,6 +180,8 @@ fun ToolsPage(
                             QuickNoteCard(
                                 onOpenNote = { id -> navController.navigate(Routing.NoteDetail(id)) },
                                 onEmptyExpand = { navController.navigate(Routing.NotesCreate("")) },
+                                onEditorFocused = { noteFocused = it },
+                                onEditorPositioned = { noteEditor = it },
                             )
                         }
                     }
