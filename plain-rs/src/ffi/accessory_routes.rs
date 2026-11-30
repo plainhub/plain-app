@@ -1,7 +1,10 @@
 // PlainApp-specific policy for the generic USB streams.
 use plain_libs::{protocols::http_client::Url, serde_json::Value};
 type Result<T> = std::result::Result<T, u16>;
-use super::remote::Route;
+use super::remote::{
+    Route,
+    operation::{OPEN_HTTP, OPEN_SOCKET},
+};
 pub(super) fn resolve(op: u8, metadata: &[u8]) -> Result<Route> {
     let meta: Value = plain_libs::serde_json::from_slice(metadata).map_err(|_| 400u16)?;
     let id = meta["clientId"].as_str().ok_or(400u16)?;
@@ -10,12 +13,29 @@ pub(super) fn resolve(op: u8, metadata: &[u8]) -> Result<Route> {
     }
     let path = meta["path"].as_str().ok_or(400u16)?;
     let (name, query) = path.split_once('?').unwrap_or((path, ""));
+    let resource = if let Some(rest) = name.strip_prefix("/proxy/") {
+        let (peer, resource) = rest.split_at(rest.find('/').ok_or(403u16)?);
+        if !plain_rs::features::client_identity::is_valid(peer) {
+            return Err(403);
+        }
+        resource
+    } else {
+        name
+    };
     let method = meta["method"].as_str().ok_or(400u16)?;
     let mut headers = vec![];
-    let path = match (op, method, name) {
-        (2, "GET", "/auth" | "/graphql") if query.is_empty() => format!("{name}?cid={id}"),
-        (1, "POST", "/init" | "/graphql") if query.is_empty() => name.to_owned(),
-        (1, "POST", "/upload" | "/upload_chunk") if query.is_empty() => {
+    let path = match (op, method, resource) {
+        (OPEN_SOCKET, "GET", "/auth" | "/graphql" | "/screen" | "/image_editor")
+            if query.is_empty() =>
+        {
+            format!("{name}?cid={id}")
+        }
+        (OPEN_HTTP, "POST", "/init" | "/graphql")
+            if query.is_empty() && (resource != "/init" || name == resource) =>
+        {
+            name.to_owned()
+        }
+        (OPEN_HTTP, "POST", "/upload" | "/upload_chunk") if query.is_empty() => {
             let mime = meta["contentType"].as_str().ok_or(400u16)?;
             let boundary = mime
                 .strip_prefix("multipart/form-data; boundary=")
@@ -31,8 +51,8 @@ pub(super) fn resolve(op: u8, metadata: &[u8]) -> Result<Route> {
             headers.push(("content-type", mime.to_owned()));
             name.to_owned()
         }
-        (1, "GET", "/fs") => {
-            let url = Url::parse(&format!("http://localhost/fs?{query}")).map_err(|_| 400u16)?;
+        (OPEN_HTTP, "GET", "/fs" | "/zip/dir" | "/zip/files") => {
+            let url = Url::parse(&format!("http://localhost{name}?{query}")).map_err(|_| 400u16)?;
             let mut ids = url.query_pairs().filter(|(k, _)| k == "id");
             if !ids
                 .next()
@@ -44,7 +64,7 @@ pub(super) fn resolve(op: u8, metadata: &[u8]) -> Result<Route> {
             if let Some(range) = meta["range"].as_str() {
                 headers.push(("range", range.to_owned()));
             }
-            format!("/fs?{}", url.query().unwrap_or(""))
+            format!("{name}?{}", url.query().unwrap_or(""))
         }
         _ => return Err(403),
     };

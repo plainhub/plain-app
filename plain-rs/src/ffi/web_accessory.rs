@@ -45,7 +45,7 @@ fn serve(mut accessory: File) -> io::Result<()> {
             return Ok(());
         }
         if request[0] < 32 {
-            let reply = if request[0] == 29 {
+            let reply = if request[0] == remote::operation::EXTENDED {
                 let length = request[1..count]
                     .try_into()
                     .ok()
