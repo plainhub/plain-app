@@ -8,7 +8,7 @@ final class DirectoryAccess {
     }
 
     private let defaults: UserDefaults
-    private let key = "directoryAccessBookmarks"
+    private let key = "folder_bookmarks"
     private let lock = NSLock()
     private var grants: [Grant] = []
 
