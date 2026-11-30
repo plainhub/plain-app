@@ -46,15 +46,24 @@ data class PreviewItem(
         }
     }
 
-    var intrinsicSize: IntSize = when (data) {
-        is MediaImage -> data.getRotatedSize()
-        is MediaVideo -> data.getRotatedSize()
-        else -> IntSize.Zero
+    var intrinsicSize: IntSize = IntSize.Zero
+    var rotation: Int = -1
+
+    init {
+        useCatalogGeometry(data)
     }
-    var rotation: Int = when (data) {
-        is MediaImage -> data.rotation
-        is MediaVideo -> data.rotation
-        else -> -1
+
+    private fun useCatalogGeometry(model: IData?) {
+        when (model) {
+            is MediaImage -> {
+                intrinsicSize = model.getRotatedSize()
+                rotation = model.rotation
+            }
+            is MediaVideo -> {
+                intrinsicSize = model.getRotatedSize()
+                rotation = model.rotation
+            }
+        }
     }
 
     fun isVideo(): Boolean {
@@ -84,8 +93,7 @@ data class PreviewItem(
     }
 
     suspend fun initAsync(m: MediaImage) {
-        rotation = m.rotation
-        intrinsicSize = m.getRotatedSize()
+        useCatalogGeometry(m)
         if (intrinsicSize == IntSize.Zero) {
             initImageAsync()
         }
@@ -112,8 +120,7 @@ data class PreviewItem(
     }
 
     suspend fun initAsync(m: MediaVideo) {
-        rotation = m.rotation
-        intrinsicSize = m.getRotatedSize()
+        useCatalogGeometry(m)
         if (intrinsicSize == IntSize.Zero) {
             resolveVideoIntrinsicSize()
         }
