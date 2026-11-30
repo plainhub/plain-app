@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Prepare a version on main, then build its GitHub draft without Play or R2.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+version=${1:?Usage: scripts/release-draft MAJOR.MINOR.PATCH}
+[[ $(git branch --show-current) == main && -z $(git status --porcelain) ]] || { echo 'Start on a clean main branch.' >&2; exit 1; }
+git pull --ff-only origin main
+python3 - "$version" <<'PY'
+from pathlib import Path
+import re, sys
+version = sys.argv[1]
+if not re.fullmatch(r'(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}', version):
+    sys.exit('Expected MAJOR.MINOR.PATCH')
+path = Path('app/build.gradle.kts')
+text = path.read_text()
+name, = re.findall(r'        versionName = "([\d.]+)"', text)
+code, = re.findall(r'        val vCode = (\d+)', text)
+if tuple(map(int, version.split('.'))) < tuple(map(int, name.split('.'))):
+    sys.exit('Release version must not decrease')
+if version != name:
+    text = text.replace(f'        versionName = "{name}"', f'        versionName = "{version}"')
+    path.write_text(text.replace(f'        val vCode = {code}\n', f'        val vCode = {int(code) + 3}\n'))
+PY
+if ! git diff --quiet -- app/build.gradle.kts; then
+    git commit -m "Prepare Android $version draft release" -- app/build.gradle.kts
+fi
+git push origin main
+gh workflow run release.yml --repo plainhub/plain-app --ref main -f draft_only=true
