@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.network
 
+import com.ismartcoding.plain.platform.permissions.isGranted
 import android.content.Context
 import android.net.wifi.WifiManager
 import com.ismartcoding.plain.appContext
@@ -13,6 +14,7 @@ internal actual fun setMdnsMulticastPermission(acquire: Boolean): Boolean = sync
         multicastPermission = null
         return@synchronized true
     }
+    if (localNetworkPermission()?.isGranted() == false) return@synchronized false
     if (multicastPermission?.isHeld == true) return@synchronized true
     val wifi = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
         ?: return@synchronized false

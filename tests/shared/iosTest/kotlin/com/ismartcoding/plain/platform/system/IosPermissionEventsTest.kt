@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.system
 
+import com.ismartcoding.plain.platform.permissions.isGranted
 import com.ismartcoding.plain.events.WindowFocusChangedEvent
 import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.lib.Channel
@@ -22,6 +23,26 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class IosPermissionEventsTest {
+    @Test
+    fun checking_local_network_permission_does_not_start_bonjour() {
+        val permission = com.ismartcoding.plain.platform.network.localNetworkPermission()
+        assertEquals(com.ismartcoding.plain.platform.permissions.Permission.ACCESS_LOCAL_NETWORK, permission)
+        val result = com.ismartcoding.plain.platform.network.bonjourPermission
+        val previous = result.value
+        try {
+            result.value = null
+            assertFalse(requireNotNull(permission).isGranted())
+            assertFalse(com.ismartcoding.plain.platform.network.localNetworkSettingsRequired())
+            result.value = false
+            assertFalse(permission.isGranted())
+            assertTrue(com.ismartcoding.plain.platform.network.localNetworkSettingsRequired())
+            result.value = true
+            assertTrue(permission.isGranted())
+        } finally {
+            result.value = previous
+        }
+    }
+
     @Test
     fun focus_events_during_permission_prompt_do_not_block_access_switches() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

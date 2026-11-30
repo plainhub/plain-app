@@ -8,3 +8,5 @@ actual fun localNetworkPermission(): Permission? =
     if (Build.VERSION.SDK_INT >= 37 && appContext.applicationInfo.targetSdkVersion >= 37) {
         Permission.ACCESS_LOCAL_NETWORK
     } else null
+
+internal actual fun localNetworkSettingsRequired(): Boolean = false

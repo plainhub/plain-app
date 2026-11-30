@@ -1,7 +1,7 @@
 package com.ismartcoding.plain.platform.permissions
 
+import com.ismartcoding.plain.platform.network.bonjourPermission
 import com.ismartcoding.plain.platform.system.IosPlatformRegistry
-
 import com.ismartcoding.plain.events.PermissionsResultEvent
 import com.ismartcoding.plain.lib.Channel
 import com.ismartcoding.plain.lib.logcat.LogCat
@@ -13,6 +13,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 actual fun Permission.isGranted(): Boolean = when (this) {
+    Permission.ACCESS_LOCAL_NETWORK -> bonjourPermission.value == true
     Permission.ADB -> false
     Permission.READ_MEDIA_IMAGES, Permission.READ_MEDIA_VIDEOS, Permission.READ_MEDIA_AUDIO,
     Permission.READ_CONTACTS, Permission.WRITE_CONTACTS,

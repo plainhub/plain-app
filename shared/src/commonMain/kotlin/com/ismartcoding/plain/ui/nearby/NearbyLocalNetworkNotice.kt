@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.nearby
 
+import com.ismartcoding.plain.platform.network.localNetworkSettingsRequired
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +25,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun NearbyLocalNetworkNotice(permission: Permission) {
-    var settingsRequired by remember(permission) { mutableStateOf(false) }
+    var settingsRequired by remember(permission) { mutableStateOf(localNetworkSettingsRequired()) }
     LaunchedEffect(permission) {
         Channel.sharedFlow.collect { event ->
             if (event is PermissionsResultEvent && event.map[permission.toSysPermission()] == false) {
@@ -35,7 +36,7 @@ internal fun NearbyLocalNetworkNotice(permission: Permission) {
     PAlert(
         description = stringResource(Res.string.nearby_lan_permission_hint),
         type = AlertType.WARNING,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
     ) {
         PAlertTextButton(
             text = stringResource(if (settingsRequired) Res.string.open_settings else Res.string.nearby_lan_allow),

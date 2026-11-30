@@ -191,12 +191,75 @@ final class NetworkInfoProvider: NSObject, IosNetworkInfoProvider {
 }
 
 final class PermissionChecker: NSObject, IosPermissionChecker {
+    private var localBrowser: NWBrowser?
+    private var localListener: NWListener?
+    private var localNetworkGranted: Bool?
     private let locationDelegate = LocationPermissionDelegate()
     private var cachedNotificationStatus: UNAuthorizationStatus = .notDetermined
 
     override init() {
         super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshLocalNetwork),
+            name: UIApplication.willEnterForegroundNotification, object: nil)
         refreshNotificationStatus()
+    }
+
+    @objc private func refreshLocalNetwork() {
+        if localBrowser != nil || localNetworkGranted != nil {
+            localBrowser?.cancel()
+            localListener?.cancel()
+            localBrowser = nil
+            browseLocalNetwork()
+        }
+    }
+
+    private func browseLocalNetwork() {
+        guard localBrowser == nil else { return }
+        let type = "_plainapp._tcp"
+        let name = UUID().uuidString
+        let browser = NWBrowser(for: .bonjour(type: type, domain: "local."), using: .tcp)
+        do {
+            let listener = try NWListener(using: .tcp)
+            listener.service = NWListener.Service(name: name, type: type)
+            listener.newConnectionHandler = { $0.cancel() }
+            localListener = listener
+            localBrowser = browser
+            browser.browseResultsChangedHandler = { [weak self] results, _ in
+                guard let self, self.localBrowser === browser else { return }
+                if results.contains(where: {
+                    if case .service(let instance, _, _, _) = $0.endpoint { return instance == name }
+                    return false
+                }) {
+                    self.reportLocalNetwork(true)
+                    self.localListener?.cancel()
+                    self.localListener = nil
+                }
+            }
+            browser.stateUpdateHandler = { [weak self] state in
+                guard let self, self.localBrowser === browser else { return }
+                switch state {
+                case .waiting(.dns(let code)), .failed(.dns(let code)):
+                    if code == kDNSServiceErr_PolicyDenied { self.reportLocalNetwork(false) }
+                default: break
+                }
+                if case .failed = state {
+                    listener.cancel()
+                    browser.cancel()
+                    self.localListener = nil
+                    self.localBrowser = nil
+                }
+            }
+            browser.start(queue: .main)
+            listener.start(queue: .main)
+        } catch {
+            NSLog("Bonjour permission check failed: %@", error.localizedDescription)
+        }
+    }
+
+    private func reportLocalNetwork(_ granted: Bool) {
+        guard localNetworkGranted != granted else { return }
+        localNetworkGranted = granted
+        IosPermissionCallback.shared.onPermissionResult(permissionName: "ACCESS_LOCAL_NETWORK", granted: granted)
     }
 
     func refreshNotificationStatus(completion: (() -> Void)? = nil) {
@@ -229,6 +292,8 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
     func requestPermission(permission: String) {
         DispatchQueue.main.async {
             switch permission {
+            case "ACCESS_LOCAL_NETWORK":
+                self.browseLocalNetwork()
             case "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEOS", "READ_MEDIA_AUDIO":
                 PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
                     let granted = status == .authorized || status == .limited

@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.system
 
+import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.events.RequestPermissionsEvent
 import com.ismartcoding.plain.events.PermissionsResultEvent
 import com.ismartcoding.plain.lib.Channel
@@ -23,6 +24,10 @@ object IosPermissionEvents {
             launch {
                 val permission = event.permissions.first()
                 LogCat.d("IosPermissionEvents: requesting ${permission.name}")
+                if (permission == Permission.ACCESS_LOCAL_NETWORK) {
+                    IosPlatformRegistry.requestPermission(permission.name)
+                    return@launch
+                }
                 Channel.sharedFlow
                     .onSubscription { IosPlatformRegistry.requestPermission(permission.name) }
                     .filterIsInstance<PermissionsResultEvent>()

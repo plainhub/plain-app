@@ -1,10 +1,18 @@
 package com.ismartcoding.plain.rust.host
 
+import com.ismartcoding.plain.platform.network.bonjourPermission
+import com.ismartcoding.plain.platform.permissions.Permission
+import com.ismartcoding.plain.platform.system.IosPlatformRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.JsonObject
 
 internal actual suspend fun executePlatformHostRequest(method: String, params: JsonObject, scope: CoroutineScope): HostResult =
     when (method) {
+        "bonjourAccess" -> {
+            val granted = bonjourPermission.value == true
+            if (!granted) IosPlatformRegistry.requestPermission(Permission.ACCESS_LOCAL_NETWORK.name)
+            hostResult(granted)
+        }
         "photoCatalogSnapshot" -> hostResult(com.ismartcoding.plain.platform.media.IosPhotoLibrary.mediaSnapshot())
         "photoCatalogVerify" -> {
             val request = com.ismartcoding.plain.lib.JsonHelper.jsonDecodeFromElement<com.ismartcoding.plain.platform.media.ImageCatalogRevisionRequest>(params)

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
@@ -19,6 +20,9 @@ import com.ismartcoding.plain.ui.platform.system.getIcon
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.local_chat
 import com.ismartcoding.plain.i18n.local_chat_desc
+import com.ismartcoding.plain.platform.network.localNetworkPermission
+import com.ismartcoding.plain.ui.nearby.NearbyLocalNetworkNotice
+import com.ismartcoding.plain.ui.permissions.rememberNetworkPermission
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.TopSpace
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -46,6 +50,8 @@ fun ChatListPage(
 ) {
     val local = com.ismartcoding.plain.ui.navigation.LocalContentSource.current is com.ismartcoding.plain.rust.graphql.ContentSource.Local
     val allPeers = peerVM.peerList.collectAsStateValue()
+    val lanPermission = remember { localNetworkPermission() }
+    val missingLanPermission = lanPermission?.takeIf { local && !rememberNetworkPermission(it).value }
     val latestChats by peerVM.latestChats.collectAsState()
     LaunchedEffect(peerVM, observeUpdates) { if (observeUpdates) peerVM.observe() }
     LaunchedEffect(channelVM) { channelVM.observe() }
@@ -73,6 +79,9 @@ fun ChatListPage(
         ) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item { TopSpace() }
+                if (missingLanPermission != null) {
+                    item { NearbyLocalNetworkNotice(missingLanPermission) }
+                }
                 item {
                     PeerListItem(
                         title = stringResource(Res.string.local_chat),
