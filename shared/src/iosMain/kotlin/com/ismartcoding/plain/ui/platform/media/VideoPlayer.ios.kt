@@ -44,11 +44,13 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSCoder
 import com.ismartcoding.plain.lib.coMain
+import com.ismartcoding.plain.lib.logcat.LogCat
+import com.ismartcoding.plain.platform.media.configureMediaPlaybackSession
 import com.ismartcoding.plain.platform.system.IosPlatformRegistry
 import platform.Foundation.NSURL
 import platform.UIKit.UIView
 
-private class AVPlayerVideoController : VideoPlayerController {
+internal class AVPlayerVideoController(private val claimAudioSession: Boolean) : VideoPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main)
     private var player by mutableStateOf<AVPlayer?>(null)
     private var firstFrameReported = false
@@ -130,7 +132,15 @@ private class AVPlayerVideoController : VideoPlayerController {
         eventListener = listener
     }
 
-    override fun requestAudioFocus() {}
+    override fun requestAudioFocus() {
+        if (claimAudioSession) {
+            try {
+                configureMediaPlaybackSession()
+            } catch (error: IllegalStateException) {
+                LogCat.e(error.message)
+            }
+        }
+    }
     override fun abandonAudioFocus() {}
 
     override val durationMs: Long
@@ -187,7 +197,7 @@ private class AVPlayerVideoController : VideoPlayerController {
 
 @Composable
 actual fun rememberVideoPlayerController(claimAudioSession: Boolean): VideoPlayerController {
-    return remember { AVPlayerVideoController() }
+    return remember(claimAudioSession) { AVPlayerVideoController(claimAudioSession) }
 }
 
 @Composable

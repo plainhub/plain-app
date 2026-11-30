@@ -5,6 +5,11 @@ package com.ismartcoding.plain.platform.media
 import com.ismartcoding.plain.models.AudioItem
 import com.ismartcoding.plain.rust.host.audio.AudioEngineHost
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +33,7 @@ import platform.AVFoundation.seekToTime
 import platform.AVFoundation.timeControlStatus
 import platform.CoreMedia.CMTimeMake
 import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSError
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 
@@ -152,7 +158,7 @@ private object AVPlayerAudioPlayer : AudioPlayer {
 
     private fun playInternal(audio: AudioItem, positionMs: Long, speed: Float, revision: Long) {
         try {
-            configureSession()
+            configureMediaPlaybackSession()
             playbackSpeed = speed
             val url = NSURL.fileURLWithPath(audio.path)
             val item = AVPlayerItem(uRL = url)
@@ -186,10 +192,6 @@ private object AVPlayerAudioPlayer : AudioPlayer {
         }
     }
 
-    private fun configureSession() {
-        check(AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)) { "Audio session configuration failed" }
-    }
-
     private fun observePlayback() {
         stopObservingPlayback()
         val source = player ?: return
@@ -214,5 +216,17 @@ private object AVPlayerAudioPlayer : AudioPlayer {
     private fun stopObservingPlayback() {
         playbackObserver?.let { (source, observer) -> source.removeTimeObserver(observer) }
         playbackObserver = null
+    }
+}
+
+internal fun configureMediaPlaybackSession() {
+    val session = AVAudioSession.sharedInstance()
+    if (session.category == AVAudioSessionCategoryPlayback) return
+    memScoped {
+        val error = alloc<ObjCObjectVar<NSError?>>()
+        error.value = null
+        check(session.setCategory(AVAudioSessionCategoryPlayback, error.ptr)) {
+            "Audio session configuration failed: ${error.value?.localizedDescription.orEmpty()}"
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.ismartcoding.plain.lib.coMain
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.toNSData
 import com.ismartcoding.plain.platform.notifications.sendLocalNotification
+import com.ismartcoding.plain.platform.media.configureMediaPlaybackSession
 import com.ismartcoding.plain.ui.pomodoro.pomodoroCompletionWav
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
@@ -17,7 +18,6 @@ import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioPlayerDelegateProtocol
 import platform.AVFAudio.AVAudioSession
-import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
 import platform.Foundation.NSError
 import platform.Foundation.NSURL
@@ -53,10 +53,8 @@ internal actual suspend fun playPomodoroSound(path: String?) {
             val nativeError = alloc<ObjCObjectVar<NSError?>>()
             nativeError.value = null
             val session = AVAudioSession.sharedInstance()
-            if (session.category != AVAudioSessionCategoryPlayback && session.category != AVAudioSessionCategoryPlayAndRecord) {
-                check(session.setCategory(AVAudioSessionCategoryPlayback, nativeError.ptr)) {
-                    "Pomodoro audio session: ${nativeError.value?.localizedDescription}"
-                }
+            if (session.category != AVAudioSessionCategoryPlayAndRecord) {
+                configureMediaPlaybackSession()
             }
             val player = if (path == null) {
                 AVAudioPlayer(data = pomodoroCompletionWav().toNSData(), error = nativeError.ptr)
