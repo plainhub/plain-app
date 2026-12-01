@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.models.AudioPlaylist
-import com.ismartcoding.plain.ui.audio.components.HomeSectionHeader
 import com.ismartcoding.plain.ui.audio.playlists.components.PlaylistTrackCover
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PFilterChip
@@ -94,7 +93,7 @@ internal fun LazyListScope.audioPlaylists(
                     PlaylistTrackCover(
                         candidatePaths = playlist.coverCandidatePaths,
                         gradientIndex = index + 2,
-                        modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.small),
+                        modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small),
                     )
                 },
             )
