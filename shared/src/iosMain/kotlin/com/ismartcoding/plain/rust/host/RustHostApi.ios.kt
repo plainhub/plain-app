@@ -16,8 +16,7 @@ internal actual suspend fun executePlatformHostRequest(method: String, params: J
         "photoCatalogSnapshot" -> hostResult(com.ismartcoding.plain.platform.media.IosPhotoLibrary.mediaSnapshot())
         "photoCatalogVerify" -> {
             val request = com.ismartcoding.plain.lib.JsonHelper.jsonDecodeFromElement<com.ismartcoding.plain.platform.media.ImageCatalogRevisionRequest>(params)
-            com.ismartcoding.plain.platform.media.IosPhotoLibrary.verifyMedia(request.revision)
-            hostResult(true)
+            hostResult(com.ismartcoding.plain.platform.media.IosPhotoLibrary.verifyMedia(request.revision))
         }
         "photoCatalogPage" -> {
             val request = com.ismartcoding.plain.lib.JsonHelper.jsonDecodeFromElement<PhotoCatalogPageRequest>(params)

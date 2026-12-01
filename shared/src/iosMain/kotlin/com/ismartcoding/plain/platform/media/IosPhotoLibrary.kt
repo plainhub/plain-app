@@ -69,18 +69,21 @@ internal object IosPhotoLibrary : ImageCatalog {
     }
     override fun verify(revision: String) {
         requirePermission()
-        verify(revision, true)
-    }
-    fun verifyMedia(revision: String) = verify(revision, false)
-    private fun verify(revision: String, imagesOnly: Boolean) {
         lock.lock()
         try {
-            check(revision == epoch.toString() && (if (imagesOnly) assets != null else mediaSnapshot?.revision == revision) &&
-                authorization == PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite)) {
-                "Photo catalog changed during indexing"
-            }
+            check(isSnapshotCurrent(revision, imagesOnly = true)) { "Photo catalog changed during indexing" }
         } finally { lock.unlock() }
     }
+    fun verifyMedia(revision: String): Boolean {
+        lock.lock()
+        try {
+            return isSnapshotCurrent(revision, imagesOnly = false)
+        } finally { lock.unlock() }
+    }
+    private fun isSnapshotCurrent(revision: String, imagesOnly: Boolean): Boolean =
+        revision == epoch.toString() &&
+            (if (imagesOnly) assets != null else mediaSnapshot?.revision == revision) &&
+            authorization == PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite)
     override fun page(revision: String, cursor: String, limit: Int): JsonElement {
         require(limit in 1..128)
         verify(revision)
@@ -99,9 +102,9 @@ internal object IosPhotoLibrary : ImageCatalog {
     }
     fun mediaPage(revision: String, offset: Int, limit: Int): JsonElement {
         require(limit in 1..128 && offset >= 0)
-        verifyMedia(revision)
         lock.lock()
         try {
+            if (!isSnapshotCurrent(revision, imagesOnly = false)) return JsonNull
             val fetched = checkNotNull(mediaSnapshot?.assets)
             require(offset <= fetched.count.toInt())
             return JsonHelper.jsonEncodeToElement((offset until minOf(offset + limit, fetched.count.toInt())).map { index ->
