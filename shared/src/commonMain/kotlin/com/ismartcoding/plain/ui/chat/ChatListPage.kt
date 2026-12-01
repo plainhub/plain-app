@@ -78,9 +78,10 @@ fun ChatListPage(
             refreshLayoutState = refreshState
         ) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                item { TopSpace() }
                 if (missingLanPermission != null) {
                     item { NearbyLocalNetworkNotice(missingLanPermission) }
+                } else {
+                    item { TopSpace() }
                 }
                 item {
                     PeerListItem(
