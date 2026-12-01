@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.layout.ContentScale
 import com.ismartcoding.plain.lib.extensions.formatBytes
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
-import com.ismartcoding.plain.lib.extensions.getMimeType
+import com.ismartcoding.plain.features.media.fileMimeType
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.archive_restore as ui_drawable_archive_restore
 import com.ismartcoding.plain.ui.resources.image as ui_drawable_image
@@ -73,7 +73,7 @@ internal fun ViewImageActionButtons(
                 PSheetHeaderThumb(model = m.path, fallbackIcon = UiRes.drawable.ui_drawable_image, contentScale = ContentScale.Crop)
             },
             title = m.title.ifEmpty { m.path.getFilenameFromPath() },
-            subtitle = m.path.getMimeType() + " · " + m.size.formatBytes(),
+            subtitle = m.fileMimeType() + " · " + m.size.formatBytes(),
         )
         PSheetPrimaryActionsRow {
             if (!imagesVM.showSearchBar.value) {

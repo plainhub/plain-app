@@ -34,6 +34,8 @@ suspend fun moveMedia(dataType: DataType, ids: Set<String>, destDir: String): Bo
 
 expect fun getMediaItemUriString(dataType: DataType, id: String, path: String): String
 
+internal expect suspend fun prepareFileForExternalUse(path: String): String
+
 /**
  * Returns the absolute path of the platform's public Downloads directory.
  * Empty string on unsupported platforms.

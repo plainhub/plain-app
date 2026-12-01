@@ -43,7 +43,7 @@ import com.ismartcoding.plain.ui.tags.TagsViewModel
 import androidx.compose.ui.layout.ContentScale
 import com.ismartcoding.plain.lib.extensions.formatBytes
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
-import com.ismartcoding.plain.lib.extensions.getMimeType
+import com.ismartcoding.plain.features.media.fileMimeType
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.archive_restore as ui_drawable_archive_restore
 import com.ismartcoding.plain.ui.resources.file_video as ui_drawable_file_video
@@ -75,7 +75,7 @@ internal fun VideoActionButtons(
                 )
             },
             title = m.title.ifEmpty { m.path.getFilenameFromPath() },
-            subtitle = m.path.getMimeType() + " · " + m.size.formatBytes(),
+            subtitle = m.fileMimeType() + " · " + m.size.formatBytes(),
         )
         PSheetPrimaryActionsRow {
             if (!videosVM.showSearchBar.value) {

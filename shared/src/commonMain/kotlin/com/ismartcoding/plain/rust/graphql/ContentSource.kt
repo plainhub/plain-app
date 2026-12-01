@@ -15,6 +15,7 @@ import com.ismartcoding.plain.models.ManagedDeviceInfo
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStoragePath
 import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
+import com.ismartcoding.plain.platform.media.prepareFileForExternalUse
 import com.ismartcoding.plain.platform.system.appDir
 
 sealed class ContentSource(val api: GraphqlClient) {
@@ -75,7 +76,7 @@ sealed class ContentSource(val api: GraphqlClient) {
     }
 
     suspend fun fileForOpen(path: String, name: String = path.substringAfterLast('/')): String = when (this) {
-        Local -> path
+        Local -> prepareFileForExternalUse(path)
         is Remote -> client.downloadFile(path, name)
     }
 

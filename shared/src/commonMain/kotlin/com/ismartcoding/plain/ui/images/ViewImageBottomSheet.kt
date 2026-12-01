@@ -20,7 +20,7 @@ import com.ismartcoding.plain.models.Tag
 import com.ismartcoding.plain.models.TagRelation
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.extensions.formatBytes
-import com.ismartcoding.plain.lib.extensions.getMimeType
+import com.ismartcoding.plain.features.media.fileMimeType
 import com.ismartcoding.plain.ui.platform.media.ImageMetaRows
 import com.ismartcoding.plain.platform.system.formatDateTime
 import com.ismartcoding.plain.ui.platform.media.formatImageMetaTexts
@@ -107,7 +107,7 @@ fun ViewImageBottomSheet(
                 VerticalSpace(dp = 16.dp)
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
                     PListItem(title = stringResource(Res.string.file_size), value = m.size.formatBytes())
-                    PListItem(title = stringResource(Res.string.type), value = m.path.getMimeType())
+                    PListItem(title = stringResource(Res.string.type), value = m.fileMimeType())
                     PListItem(title = stringResource(Res.string.dimensions), value = "${viewSize.width}\u00d7${viewSize.height}")
                     PListItem(title = stringResource(Res.string.created_at), value = m.createdAt.formatDateTime())
                     PListItem(title = stringResource(Res.string.updated_at), value = m.updatedAt.formatDateTime())

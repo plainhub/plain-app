@@ -11,6 +11,8 @@ import com.ismartcoding.plain.models.Image as MediaImage
 import androidx.compose.ui.unit.IntSize
 import com.ismartcoding.plain.features.chat.models.MessageFile
 import com.ismartcoding.plain.features.media.MediaType
+import com.ismartcoding.plain.features.media.fileMimeType
+import com.ismartcoding.plain.models.MediaItem
 import com.ismartcoding.plain.IData
 import com.ismartcoding.plain.lib.extensions.getMimeType
 import com.ismartcoding.plain.lib.extensions.isImageFast
@@ -77,8 +79,11 @@ data class PreviewItem(
     }
 
     fun getMimeType(): String {
-       return path.getMimeType().ifEmpty {
-            if (data is MessageFile) data.fileName.getMimeType() else ""
+        return when (val item = data) {
+            is MediaItem -> item.fileMimeType(path)
+            else -> path.getMimeType().ifEmpty {
+                if (item is MessageFile) item.fileName.getMimeType() else ""
+            }
         }
     }
 

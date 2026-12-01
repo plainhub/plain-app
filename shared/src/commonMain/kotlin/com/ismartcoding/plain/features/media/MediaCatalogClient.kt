@@ -10,6 +10,7 @@ import com.ismartcoding.plain.models.Audio
 import com.ismartcoding.plain.rust.graphql.escapeQueryValue
 import com.ismartcoding.plain.models.MediaBucket
 import com.ismartcoding.plain.platform.media.getMediaItemUriString
+import com.ismartcoding.plain.platform.media.prepareFileForExternalUse
 import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.rust.graphql.GraphqlClient
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
@@ -19,7 +20,9 @@ object MediaCatalogClient : MediaCatalogApi()
 
 open class MediaCatalogApi internal constructor(
     protected val api: GraphqlClient = GraphqlApi,
-    private val shareUri: suspend (DataType, String, String) -> String = { type, id, path -> getMediaItemUriString(type, id, path) },
+    private val shareUri: suspend (DataType, String, String) -> String = { type, id, path ->
+        prepareFileForExternalUse(getMediaItemUriString(type, id, path))
+    },
 ) {
     suspend fun rows(type: DataType, query: String, limit: Int, offset: Int, sortBy: MediaSortBy): List<IData> {
         when (type) {

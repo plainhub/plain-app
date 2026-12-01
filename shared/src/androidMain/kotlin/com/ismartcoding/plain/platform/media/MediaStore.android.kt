@@ -62,6 +62,8 @@ suspend fun deleteSmsRows(ids: List<String>): SmsDeletionReceipt = withIO {
     SmsDeletionReceipt(deleted, failed)
 }
 
+internal actual suspend fun prepareFileForExternalUse(path: String): String = path
+
 actual fun getMediaItemUriString(dataType: DataType, id: String, path: String): String = getSystemMediaItemUriString(dataType, id)
 
 internal fun getSystemMediaItemUriString(dataType: DataType, id: String): String = when (dataType) {

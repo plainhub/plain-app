@@ -4,6 +4,13 @@ package com.ismartcoding.plain.platform.media
 
 import com.ismartcoding.plain.platform.files.readResourceChunks
 import com.ismartcoding.plain.lib.toByteArray
+import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.platform.system.cacheDirPath
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSUUID
+import platform.posix.fopen
+import platform.posix.fclose
+import platform.posix.fflush
 import kotlinx.cinterop.CValue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -92,14 +99,38 @@ internal object IosPhotoResource {
             ?: error("Photo resource unavailable")
     }
 
-    suspend fun size(uri: String): Long = read(uri) {}
+    suspend fun size(uri: String): Long = read(resource(uri)) {}
 
-    suspend fun write(uri: String, file: CPointer<FILE>): Long = read(uri) { chunk ->
+    suspend fun write(uri: String, file: CPointer<FILE>): Long = write(resource(uri), file)
+
+    private suspend fun write(resource: PHAssetResource, file: CPointer<FILE>): Long = read(resource) { chunk ->
         check(fwrite(chunk.bytes, 1UL, chunk.length, file) == chunk.length) { "Unable to read photo resource" }
     }
 
-    private suspend fun read(uri: String, consume: (NSData) -> Unit): Long {
+    suspend fun stageForExternalUse(uri: String): String = withIO {
         val resource = resource(uri)
+        val name = resource.originalFilename
+        require(name.isNotEmpty() && name != "." && name != ".." && name.none { it == '/' || it == '\\' || it == '\u0000' }) {
+            "Invalid photo filename"
+        }
+        val directory = "${cacheDirPath()}/photo_exports/${NSUUID().UUIDString}"
+        val manager = NSFileManager.defaultManager
+        check(manager.createDirectoryAtPath(directory, true, null, null)) { "Unable to create photo export directory" }
+        val path = "$directory/$name"
+        try {
+            val file = checkNotNull(fopen(path, "wb")) { "Unable to create photo export" }
+            try {
+                check(write(resource, file) > 0L) { "Photo export is empty" }
+                check(fflush(file) == 0) { "Unable to complete photo export" }
+            } finally { fclose(file) }
+            path
+        } catch (error: Throwable) {
+            manager.removeItemAtPath(directory, null)
+            throw error
+        }
+    }
+
+    private suspend fun read(resource: PHAssetResource, consume: (NSData) -> Unit): Long {
         val manager = PHAssetResourceManager.defaultManager()
         val options = PHAssetResourceRequestOptions().apply { networkAccessAllowed = false }
         return readResourceChunks<NSData?>(
