@@ -12,9 +12,24 @@ import platform.posix.fopen
 import platform.posix.fclose
 import platform.posix.fflush
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.reinterpret
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.CoreFoundation.CFRelease
+import platform.CoreFoundation.CFRetain
 import platform.CoreGraphics.CGSize
+import platform.Foundation.CFBridgingRelease
+import platform.Foundation.CFBridgingRetain
+import platform.Foundation.NSMutableData
+import platform.ImageIO.CGImageDestinationAddImage
+import platform.ImageIO.CGImageDestinationCreateWithData
+import platform.ImageIO.CGImageDestinationFinalize
+import platform.ImageIO.IMAGEIO_PNG_FILTER_UP
+import platform.ImageIO.kCGImagePropertyPNGCompressionFilter
+import platform.ImageIO.kCGImagePropertyPNGDictionary
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageOrientation
+import platform.UniformTypeIdentifiers.UTTypePNG
 import platform.Foundation.NSError
 import platform.Foundation.NSNumber
 import platform.UIKit.UIImagePNGRepresentation
@@ -46,7 +61,7 @@ internal object IosPhotoResource {
             deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat
             resizeMode = PHImageRequestOptionsResizeModeExact
         }
-        return suspendCancellableCoroutine { continuation ->
+        val image = suspendCancellableCoroutine<UIImage?> { continuation ->
             val requestId = thumbnails.requestImageForAsset(
                 asset, targetSize, contentMode, requestOptions,
             ) resultHandler@{ image, info ->
@@ -58,10 +73,41 @@ internal object IosPhotoResource {
                 continuation.resumeWith(runCatching {
                     if (canceled) throw CancellationException("Photo thumbnail request canceled")
                     check(error == null) { "${error?.domain} (${error?.code}): ${error?.localizedDescription}" }
-                    image?.let { UIImagePNGRepresentation(it)?.toByteArray() }
+                    image
                 })
             }
             continuation.invokeOnCancellation { thumbnails.cancelImageRequest(requestId) }
+        }
+        return image?.let(::encodeThumbnail)
+    }
+
+    internal fun encodeThumbnail(image: UIImage): ByteArray? {
+        val bitmap = image.CGImage
+        if (bitmap == null || image.imageOrientation != UIImageOrientation.UIImageOrientationUp) {
+            return UIImagePNGRepresentation(image)?.toByteArray()
+        }
+
+        val output = NSMutableData()
+        val data = CFBridgingRetain(output)
+        val format = CFBridgingRetain(UTTypePNG.identifier)
+        val properties = CFBridgingRetain(mapOf(
+            CFBridgingRelease(CFRetain(kCGImagePropertyPNGDictionary)) to mapOf(
+                CFBridgingRelease(CFRetain(kCGImagePropertyPNGCompressionFilter)) to IMAGEIO_PNG_FILTER_UP.toLong(),
+            ),
+        ))
+        try {
+            val destination = CGImageDestinationCreateWithData(data?.reinterpret(), format?.reinterpret(), 1UL, null)
+                ?: return null
+            try {
+                CGImageDestinationAddImage(destination, bitmap, properties?.reinterpret())
+                return if (CGImageDestinationFinalize(destination)) output.toByteArray() else null
+            } finally {
+                CFRelease(destination)
+            }
+        } finally {
+            CFRelease(properties)
+            CFRelease(format)
+            CFRelease(data)
         }
     }
 
