@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -80,8 +79,8 @@ internal fun SearchResults(
     }
     val lastSection = visibleSections.lastOrNull()
 
-    val gridState = rememberLazyGridState()
-    LaunchedEffect(lastSection) {
+    val gridState = viewModel.gridState
+    LaunchedEffect(lastSection, gridState) {
         if (lastSection == null) return@LaunchedEffect
         snapshotFlow {
             val info = gridState.layoutInfo

@@ -3,6 +3,8 @@ package com.ismartcoding.plain.ui.search
 import com.ismartcoding.plain.models.AuthErrorCode
 
 import com.ismartcoding.plain.models.BusinessException
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -50,6 +52,9 @@ class GlobalSearchViewModel internal constructor(
         searchedQuery.value.isNotEmpty() && !searching.value && deviceErrors.value.isEmpty() &&
             domainStates.values.all { it.total.value == 0 && !it.hasErrors.value }
     }
+    internal var gridState by mutableStateOf(LazyGridState())
+        private set
+    private var lastAccessUpdate: SubscriptionUpdate.Data<Boolean>? = null
     private var revision = 0L
     private var searchJob: Job? = null
     private val refreshJobs = mutableMapOf<GlobalSearchDeviceState, Job>()
@@ -74,6 +79,12 @@ class GlobalSearchViewModel internal constructor(
         val checked = ids.intersect(all)
         if (checked.isEmpty() || checked == selectedSearchDevices.value) return
         selectedDeviceIds = checked.takeUnless { it == all }
+        if (queryText.value.isNotBlank()) search()
+    }
+
+    internal fun onAccessUpdated(update: SubscriptionUpdate.Data<Boolean>) {
+        if (lastAccessUpdate === update) return
+        lastAccessUpdate = update
         if (queryText.value.isNotBlank()) search()
     }
 
@@ -114,6 +125,7 @@ class GlobalSearchViewModel internal constructor(
         }
     }
     private fun resetResults() {
+        gridState = LazyGridState()
         revision++
         searchJob?.cancel()
         refreshJobs.values.forEach { it.cancel() }

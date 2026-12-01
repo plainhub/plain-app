@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.ui.search
 
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.merge
+import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
 import com.ismartcoding.plain.rust.graphql.changes
 import com.ismartcoding.plain.i18n.*
@@ -54,15 +56,14 @@ fun GlobalSearchPage(
     val localDeviceName = Prefs.deviceName.collectAsState().value.ifEmpty { getDeviceName() }
 
     LaunchedEffect(viewModel) {
-        viewModel.refreshHits()
         merge(
-            AppSubscriptions.contentChanged.changes(),
-            AppSubscriptions.messagesCreated.changes(),
-            AppSubscriptions.messagesUpdated.changes(),
-            AppSubscriptions.messagesDeleted.changes(),
-            AppSubscriptions.peersChanged.changes(),
-                AppSubscriptions.channelsChanged.changes(),
-        ).collect { viewModel.refreshHits(GlobalSearchDomain.CHAT) }
+            AppSubscriptions.contentChanged,
+            AppSubscriptions.messagesCreated,
+            AppSubscriptions.messagesUpdated,
+            AppSubscriptions.messagesDeleted,
+            AppSubscriptions.peersChanged,
+            AppSubscriptions.channelsChanged,
+        ).filterIsInstance<SubscriptionUpdate.Data<*>>().collect { viewModel.refreshHits(GlobalSearchDomain.CHAT) }
     }
 
     LaunchedEffect(viewModel, "search-devices") {
@@ -71,7 +72,8 @@ fun GlobalSearchPage(
     }
 
     LaunchedEffect(viewModel, "search-permissions") {
-        AppSubscriptions.accessUpdated.changes().collect { if (viewModel.queryText.value.isNotBlank()) viewModel.search() }
+        AppSubscriptions.accessUpdated.filterIsInstance<SubscriptionUpdate.Data<Boolean>>()
+            .collect(viewModel::onAccessUpdated)
     }
 
     LaunchedEffect(viewModel.queryText.value) {

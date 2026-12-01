@@ -76,16 +76,16 @@ object MainViewModel {
         Prefs.set(PrefKeys.SELECTED_DEVICE_ID, peerId)
     }
 
-    internal fun selectDevice(device: DeviceIdentity?) {
+    internal fun selectDevice(device: DeviceIdentity?, rootTab: Int = 1) {
         if (selectedDevice.value == device) return
         pendingSearchHit.value = null
-        currentRootTab.intValue = 1
+        currentRootTab.intValue = rootTab
         selectedDevice.value = device
     }
 
     internal fun openSearchHit(hit: GlobalSearchHit) {
         val client = (hit.device as? ContentSource.Remote)?.client
-        selectDevice(client?.let { DeviceIdentity(it.peerId, it.publicKey) })
+        selectDevice(client?.let { DeviceIdentity(it.peerId, it.publicKey) }, rootTab = currentRootTab.intValue)
         pendingSearchHit.value = hit
     }
 

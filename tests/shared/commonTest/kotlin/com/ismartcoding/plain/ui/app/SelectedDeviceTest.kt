@@ -64,12 +64,13 @@ class SelectedDeviceTest {
     }
 
     @Test
-    fun opening_a_native_result_leaves_the_remote_scope() {
+    fun opening_a_native_result_leaves_the_remote_scope_and_returns_to_search() {
         MainViewModel.selectDevice(DeviceIdentity("selected", "selected-key"))
+        MainViewModel.currentRootTab.intValue = 3
         val hit = GlobalSearchHit("local-note", "Local note", action = GlobalSearchAction.Navigate(Routing.NoteDetail("local-note")))
         MainViewModel.openSearchHit(hit)
         assertNull(MainViewModel.selectedDevice.value)
-        assertEquals(1, MainViewModel.currentRootTab.intValue)
+        assertEquals(3, MainViewModel.currentRootTab.intValue)
         assertEquals(hit, MainViewModel.pendingSearchHit.value)
     }
 

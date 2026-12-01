@@ -18,6 +18,7 @@ import com.ismartcoding.plain.rust.graphql.GraphqlHttpException
 import com.ismartcoding.plain.models.Peer
 import com.ismartcoding.plain.platform.system.DeviceType
 import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.rust.graphql.GraphqlOperation
 import com.ismartcoding.plain.rust.graphql.GraphqlResponse
 import com.ismartcoding.plain.rust.graphql.PeerHttpClient
@@ -89,6 +90,27 @@ class GlobalSearchDevicesTest {
         assertEquals(listOf(0, 20), first.pages().map { it.variables.getValue("offset").jsonPrimitive.int })
         assertEquals(listOf(0), second.pages().map { it.variables.getValue("offset").jsonPrimitive.int })
         state.hits.value.forEach { assertTrue(it.key.startsWith(it.device.key + ":")) }
+    }
+
+    @Test
+    fun replayed_access_event_preserves_pages_and_a_new_event_rechecks_permissions() = runTest {
+        val device = Device("notes", 25)
+        val source = device.source()
+        val vm = model { GlobalSearchDevices(listOf(source)) }
+        val event = SubscriptionUpdate.Data(true)
+        vm.onAccessUpdated(event)
+        advanceUntilIdle()
+        vm.loadMore(GlobalSearchDomain.NOTES)
+        advanceUntilIdle()
+        device.requests.clear()
+        vm.onAccessUpdated(event)
+        advanceUntilIdle()
+        assertTrue(device.requests.isEmpty())
+        assertEquals(25, vm.domainStates.getValue(GlobalSearchDomain.NOTES).loaded.value)
+        vm.onAccessUpdated(SubscriptionUpdate.Data(true))
+        advanceUntilIdle()
+        assertEquals(listOf(0), device.pages().map { it.variables.getValue("offset").jsonPrimitive.int })
+        assertEquals(20, vm.domainStates.getValue(GlobalSearchDomain.NOTES).loaded.value)
     }
 
     @Test

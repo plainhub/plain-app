@@ -1283,6 +1283,75 @@ class ManagedDeviceUiAcceptanceTest {
     }
 
     @Test
+    fun globalSearchRetainsPagedResultsAndScrollAfterDetailAndTabNavigation() = runBlocking {
+        val marker = "scroll-fixture-${UUID.randomUUID()}"
+        val ids = mutableListOf<String>()
+        try {
+            repeat(48) { index ->
+                ids += GraphqlApi.execute(Mutation.saveNote("", "$marker $index", "$marker body $index")).id
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var search: GlobalSearchViewModel
+                val searches = java.util.concurrent.atomic.AtomicInteger()
+                scenario.onActivity { activity ->
+                    search = GlobalSearchViewModel(readDevices = { _, _ ->
+                        searches.incrementAndGet()
+                        GlobalSearchDevices(listOf(ContentSource.Local))
+                    })
+                    activity.viewModelStore.put("globalSearchVM", search)
+                    search.domain.value = GlobalSearchDomain.NOTES
+                    search.queryText.value = marker
+                    search.submitted.value = true
+                    MainViewModel.currentRootTab.intValue = 3
+                }
+                scenario.recreate()
+                scenario.onActivity { search.search() }
+                awaitNode("first page of notes") { it.text?.startsWith("$marker ") == true && !it.isEditable }
+                scenario.onActivity { search.loadMore(GlobalSearchDomain.NOTES, 20) }
+                awaitValue("second page of notes") {
+                    search.domainStates[GlobalSearchDomain.NOTES]?.devices?.single()?.takeIf { it.loaded.intValue >= 40 }
+                }
+                val grid = awaitNode("results grid") { it.semantic.config.getOrNull(SemanticsActions.ScrollToIndex) != null }
+                scenario.onActivity { search.gridState.requestScrollToItem(25, 19) }
+                awaitValue("scrolled second page") {
+                    search.gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 25 && it.offset.y == -19 }
+                }
+                val row = awaitNode("note on second page") { it.text?.startsWith("$marker ") == true && it.boundsInWindow.top > grid.boundsInWindow.top + 16 && !it.isEditable }
+                val title = requireNotNull(row.text)
+                val top = row.boundsInWindow.top
+                val requests = searches.get()
+                fun checkReturn() {
+                    val restored = awaitNode("previously visible note") { it.text == title }
+                    assertEquals(top, restored.boundsInWindow.top, 0f)
+                    assertEquals(25, search.gridState.firstVisibleItemIndex)
+                    assertEquals(19, search.gridState.firstVisibleItemScrollOffset)
+                    assertEquals(requests, searches.get())
+                    assertTrue(search.domainStates.getValue(GlobalSearchDomain.NOTES).devices.single().loaded.intValue >= 40)
+                }
+                fun activate(node: UiNode) {
+                    val action = generateSequence(node) { it.parent }.first { it.isClickable }
+                    assertTrue(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                }
+                activate(row)
+                awaitNode("note editor") { it.isEditable && it.text?.contains("$marker body") == true }
+                activate(awaitNode("return from note") { it.contentDescription == text(Res.string.back) })
+                checkReturn()
+                fun tab(label: String, selected: Boolean) = awaitNode("$label tab") { node ->
+                    node.isCheckable && node.isChecked == selected && nodes(node).any {
+                        it.contentDescription == label || it.text == label
+                    }
+                }
+                activate(tab(text(Res.string.tools), false))
+                tab(text(Res.string.tools), true)
+                activate(tab(text(Res.string.search), false))
+                checkReturn()
+            }
+        } finally {
+            ids.forEach { GraphqlApi.execute(Mutation.deleteNotes("ids:=$it")) }
+        }
+    }
+
+    @Test
     fun globalSearchOpensNativeResultsAfterLeavingARemoteDeviceScope() = runBlocking {
         val marker = "search-navigation-${UUID.randomUUID()}"
         val note = GraphqlApi.execute(Mutation.saveNote("", marker, "$marker note body"))
