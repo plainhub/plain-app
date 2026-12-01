@@ -30,7 +30,6 @@ import com.ismartcoding.plain.preferences.*
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
 import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.PSheetActionRow
-import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.base.pullrefresh.RefreshContentState
 import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
 import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
@@ -200,11 +199,8 @@ fun AudioHomePage(
                         {
                             val artists = homeVM.artists.value
                             if (artists.isNotEmpty()) {
-                                Column {
-                                    HomeSectionHeader(stringResource(Res.string.artists)) { navController.navigate(Routing.Artists) }
-                                    ArtistsRow(artists.take(10)) { navController.navigate(Routing.ArtistDetail(it.name)) }
-                                    VerticalSpace(8.dp)
-                                }
+                                HomeSectionHeader(stringResource(Res.string.artists)) { navController.navigate(Routing.Artists) }
+                                ArtistsRow(artists.take(10)) { navController.navigate(Routing.ArtistDetail(it.name)) }
                             }
                         }
                     } else null,

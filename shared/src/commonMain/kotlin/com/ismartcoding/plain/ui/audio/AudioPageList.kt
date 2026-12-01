@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.ui.audio
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,7 +72,12 @@ internal fun ColumnScope.AudioPageList(
                     if (tabsHeader == null) {
                         item { TopSpace() }
                     } else {
-                        item(key = "artists") { artistsHeader?.invoke() }
+                        item(key = "artists") {
+                            Column {
+                                artistsHeader?.invoke()
+                                VerticalSpace(8.dp)
+                            }
+                        }
                         stickyHeader(key = "tabs") { tabsHeader() }
                     }
                     if (playlistRows != null) {
