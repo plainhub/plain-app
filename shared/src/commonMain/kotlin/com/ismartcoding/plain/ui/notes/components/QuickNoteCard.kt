@@ -1,11 +1,14 @@
 package com.ismartcoding.plain.ui.notes.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
@@ -22,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -113,18 +117,8 @@ fun QuickNoteCard(
         }
     }
 
-    val expandButton: @Composable () -> Unit = {
-        PIconButton(
-            icon = UiRes.drawable.ui_drawable_maximize_2,
-            iconSize = 20.dp,
-            contentDescription = stringResource(Res.string.edit),
-            click = {
-                dismissKeyboard()
-                if (canSave) saveAsync(onSaved = onOpenNote)
-                else onEmptyExpand()
-            },
-        )
-    }
+    val slide by animateFloatAsState(if (canSave) 1f else 0f, tween(180))
+    val actionWidth = 48.dp
 
     PCard(
         modifier = modifier.border(
@@ -132,14 +126,13 @@ fun QuickNoteCard(
             MaterialTheme.shapes.medium,
         ),
     ) {
-        Column(
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).animateContentSize(),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
+            Column(modifier = Modifier.animateContentSize(tween(180)), horizontalAlignment = Alignment.End) {
                 BasicTextField(
                     value = text,
                     onValueChange = { text = it },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(end = if (canSave) 0.dp else actionWidth)
                         .heightIn(min = 48.dp, max = 112.dp)
                         .onGloballyPositioned(onEditorPositioned)
                         .onFocusChanged {
@@ -165,11 +158,7 @@ fun QuickNoteCard(
                         }
                     },
                 )
-                if (!canSave) expandButton()
-            }
-            if (canSave) {
-                Row(modifier = Modifier.align(Alignment.End)) {
-                    expandButton()
+                if (canSave) {
                     PIconButton(
                         icon = UiRes.drawable.ui_drawable_check,
                         contentDescription = stringResource(Res.string.save),
@@ -192,6 +181,17 @@ fun QuickNoteCard(
                     )
                 }
             }
+            PIconButton(
+                icon = UiRes.drawable.ui_drawable_maximize_2,
+                modifier = Modifier.align(BiasAlignment(1f, slide)).offset(x = -actionWidth * slide),
+                iconSize = 20.dp,
+                contentDescription = stringResource(Res.string.edit),
+                click = {
+                    dismissKeyboard()
+                    if (canSave) saveAsync(onSaved = onOpenNote)
+                    else onEmptyExpand()
+                },
+            )
         }
     }
 }
