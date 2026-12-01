@@ -113,6 +113,19 @@ fun QuickNoteCard(
         }
     }
 
+    val expandButton: @Composable () -> Unit = {
+        PIconButton(
+            icon = UiRes.drawable.ui_drawable_maximize_2,
+            iconSize = 20.dp,
+            contentDescription = stringResource(Res.string.edit),
+            click = {
+                dismissKeyboard()
+                if (canSave) saveAsync(onSaved = onOpenNote)
+                else onEmptyExpand()
+            },
+        )
+    }
+
     PCard(
         modifier = modifier.border(
             BorderStroke(1.dp, if (isFocused) MaterialTheme.colorScheme.primary else Color.Transparent),
@@ -152,19 +165,11 @@ fun QuickNoteCard(
                         }
                     },
                 )
-                PIconButton(
-                    icon = UiRes.drawable.ui_drawable_maximize_2,
-                    iconSize = 20.dp,
-                    contentDescription = stringResource(Res.string.edit),
-                    click = {
-                        dismissKeyboard()
-                        if (canSave) saveAsync(onSaved = onOpenNote)
-                        else onEmptyExpand()
-                    },
-                )
+                if (!canSave) expandButton()
             }
             if (canSave) {
                 Row(modifier = Modifier.align(Alignment.End)) {
+                    expandButton()
                     PIconButton(
                         icon = UiRes.drawable.ui_drawable_check,
                         contentDescription = stringResource(Res.string.save),
