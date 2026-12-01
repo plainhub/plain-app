@@ -2,16 +2,15 @@ package com.ismartcoding.plain.ui.audio.playlists
 
 import com.ismartcoding.plain.features.audio.toPlaylistAudio
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,8 +38,7 @@ import com.ismartcoding.plain.ui.components.ListSearchBar
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.audio.PlaylistAddItemsViewModel
 import com.ismartcoding.plain.ui.state.enterSearchMode
-import com.ismartcoding.plain.ui.audio.components.PlaylistCoverArtwork
-import com.ismartcoding.plain.ui.audio.components.audioHomeGradientIndexOf
+import com.ismartcoding.plain.ui.audio.components.AudioCoverOrIcon
 import com.ismartcoding.plain.ui.theme.listItemSubtitle
 import com.ismartcoding.plain.ui.theme.listItemTitle
 import kotlinx.coroutines.launch
@@ -110,24 +108,21 @@ fun PlaylistAddItemsPage(
                 items(vm.items.value.size, key = { vm.items.value[it].path }) { index ->
                     val item = vm.items.value[index]
                     val isSelected = item.path in vm.selected.value
+                    val toggleSelection = {
+                        vm.selected.value =
+                            if (isSelected) vm.selected.value - item.path else vm.selected.value + item.path
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                vm.selected.value =
-                                    if (isSelected) vm.selected.value - item.path else vm.selected.value + item.path
-                            }
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(onClick = toggleSelection)
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PlaylistCoverArtwork(
-                            gradientIndex = audioHomeGradientIndexOf(item.path),
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                            iconSize = 20,
-                        )
+                        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            AudioCoverOrIcon(path = item.path, modifier = Modifier.fillMaxSize())
+                        }
                         Column(
                             modifier = Modifier
                                 .weight(1f)
@@ -149,10 +144,7 @@ fun PlaylistAddItemsPage(
                         CheckCircle(
                             selected = isSelected,
                             modifier = Modifier.padding(end = 8.dp),
-                            onClick = {
-                                vm.selected.value =
-                                    if (isSelected) vm.selected.value - item.path else vm.selected.value + item.path
-                            },
+                            onClick = toggleSelection,
                         )
                     }
                 }
@@ -163,7 +155,6 @@ fun PlaylistAddItemsPage(
                 enabled = changed,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 onClick = {
                     scope.launch {
