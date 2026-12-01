@@ -17,11 +17,12 @@ open class MediaApi internal constructor(protected val api: GraphqlClient = Grap
     suspend fun lyricsByPath(path: String): String =
         api.execute(Query.audioLyricsByPath(path)).orEmpty()
 
+    // PhotoKit rows supply their basic metadata; fileInfo requires a filesystem path.
     suspend fun videoInfo(path: String): VideoFileInfo? =
-        api.execute(Query.videoFileInfo(path))?.data
+        if (isPhotoCatalogPath(path)) null else api.execute(Query.videoFileInfo(path))?.data
 
     suspend fun imageInfo(path: String): ImageFileInfo? =
-        api.execute(Query.imageFileInfo(path))?.data
+        if (isPhotoCatalogPath(path)) null else api.execute(Query.imageFileInfo(path))?.data
 
     suspend fun durationMs(path: String): Long = readMediaDurationMs(path, api)
 }
