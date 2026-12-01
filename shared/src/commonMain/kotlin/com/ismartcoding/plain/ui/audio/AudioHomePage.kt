@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,22 +22,20 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.platform.system.AppFeatureType
-import com.ismartcoding.plain.features.audio.AudioQueueClient
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.platform.media.audioIsPlayingFlow
-import com.ismartcoding.plain.platform.media.audioJustPlayWithPermissionCheck
 import com.ismartcoding.plain.preferences.*
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
 import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.PSheetActionRow
-import com.ismartcoding.plain.ui.base.pullrefresh.PullToRefresh
 import com.ismartcoding.plain.ui.base.pullrefresh.RefreshContentState
 import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
 import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
 import com.ismartcoding.plain.ui.media.MediaTopBar
+import com.ismartcoding.plain.ui.audio.components.ArtistsRow
+import com.ismartcoding.plain.ui.audio.components.HomeSectionHeader
 import com.ismartcoding.plain.ui.audio.components.PlaylistNameDialog
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
@@ -51,17 +50,11 @@ import com.ismartcoding.plain.ui.casting.CastQueueFab
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.music as ui_drawable_music
-import com.ismartcoding.plain.ui.resources.plus as ui_drawable_plus
+import com.ismartcoding.plain.ui.resources.shuffle as ui_drawable_shuffle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Audio home: quick actions + artists / playlists / recent sections on top of
- * the shared media infrastructure ([MediaTopBar], drag select, cast). While
- * the top search bar is active or a sidebar folder/tag/trash filter is
- * selected it shows the same flat results list as [AudioAllPage].
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AudioHomePage(
@@ -78,11 +71,11 @@ fun AudioHomePage(
     val audioState = AudioPageState.create(audioVM, tagsVM, mediaFoldersVM)
     val scrollBehavior = audioState.scrollBehavior
     val dragSelectState = audioState.dragSelectState
-    val itemsState = audioState.itemsState
     val scrollState = audioState.scrollState
     val tagsState = audioState.tagsState
     val tagsMapState = audioState.tagsMapState
     val isAudioPlaying by audioIsPlayingFlow().collectAsState()
+    var tab by rememberSaveable { mutableStateOf(AudioHomeTab.ALL) }
     var showCreatePlaylist by remember { mutableStateOf(false) }
 
     // Floating player bar covers list content; measure it and pad the lists.
@@ -123,12 +116,14 @@ fun AudioHomePage(
     }
     CastDialog(castVM)
 
-    // A sidebar folder/tag/trash filter shows the flat filtered list (same as
-    // search mode / the all-items page) instead of the home sections, which
-    // are not filter-aware. Cast Mode needs that list, so the menu only shows
-    // while a filter is active.
-    val sidebarFilterActive =
-        audioVM.trash.value || audioVM.bucketId.value.isNotEmpty() || audioVM.tag.value != null
+    val sidebarFilterActive = audioVM.trash.value || audioVM.bucketId.value.isNotEmpty() || audioVM.tag.value != null
+    val showHome = !audioVM.showSearchBar.value && !sidebarFilterActive
+    val playlists = homeVM.playlists.value
+    val tracks = when {
+        !showHome || tab == AudioHomeTab.ALL -> audioState.itemsState
+        tab == AudioHomeTab.RECENT -> homeVM.recentItems
+        else -> emptyList()
+    }
 
     LaunchedEffect(homeVM, tagsVM, isActive, audioVM.hasPermission.value) {
         if (isActive && audioVM.hasPermission.value) homeVM.observe(tagsVM)
@@ -142,9 +137,9 @@ fun AudioHomePage(
         mediaFoldersVM = mediaFoldersVM,
         dragSelectState = dragSelectState,
         scrollBehavior = scrollBehavior,
-        showCastModeMenu = sidebarFilterActive,
+        showCastModeMenu = sidebarFilterActive || tab == AudioHomeTab.ALL,
         bucketsMap = audioState.bucketsMap,
-        itemsState = itemsState,
+        itemsState = tracks,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
         onSortSelected = { sortBy ->
             scope.launch(Dispatchers.Default) {
@@ -159,14 +154,18 @@ fun AudioHomePage(
             }
         },
         moreMenu = { dismiss ->
-            PSheetActionRow(UiRes.drawable.ui_drawable_plus, stringResource(Res.string.new_playlist)) {
+            PSheetActionRow(
+                UiRes.drawable.ui_drawable_shuffle,
+                stringResource(Res.string.shuffle_play),
+                enabled = audioVM.total.intValue > 0,
+            ) {
                 dismiss()
-                showCreatePlaylist = true
+                audioQueueVM.playQuery("trash:false", audioVM.sortBy.value, shuffle = true)
             }
         },
         bottomBar = {
             AnimatedBottomAction(visible = dragSelectState.showBottomActions()) {
-                AudioFilesSelectModeBottomActions(audioVM, audioQueueVM, tagsVM, tagsState, dragSelectState, itemsState)
+                AudioFilesSelectModeBottomActions(audioVM, audioQueueVM, tagsVM, tagsState, dragSelectState, tracks)
             }
         },
     ) { paddingValues ->
@@ -180,49 +179,59 @@ fun AudioHomePage(
                     NeedPermissionColumn(UiRes.drawable.ui_drawable_music, AppFeatureType.FILES.getPermission()!!, feature = com.ismartcoding.plain.features.web.AccessFeature.AUDIO); return@Column
                 }
 
-                if (audioVM.showSearchBar.value || sidebarFilterActive) {
-                    // Search and filtered views mirror the all-items page;
-                    // AudioPageList brings its own pull-to-refresh, so it sits
-                    // outside ours.
-                    AudioPageList(
-                        scrollBehavior, dragSelectState, itemsState, audioVM, audioQueueVM,
-                        tagsVM, castVM, audioTagsMap, isAudioPlaying, topRefreshLayoutState, paddingValues,
-                        extraBottomPadding = playerBarClearance,
-                    )
-                } else {
-                    PullToRefresh(refreshLayoutState = topRefreshLayoutState, userEnable = !dragSelectState.selectMode, modifier = Modifier.weight(1f)) {
-                        AudioHomeSections(
-                            homeVM = homeVM,
-                            audioVM = audioVM,
-                            audioQueueVM = audioQueueVM,
-                            tagsVM = tagsVM,
-                            castVM = castVM,
-                            audioTagsMap = audioTagsMap,
-                            isAudioPlaying = isAudioPlaying,
-                            scrollState = scrollState,
-                            dragSelectState = dragSelectState,
-                            playerBarClearance = playerBarClearance,
-                            paddingValues = paddingValues,
-                            onShuffleAll = {
-                                scope.launch {
-                                    coIO {
-                                        audioVM.source.queue.clearQueue()
-                                        audioVM.source.queue.add("trash:false")
-                                        val start = audioVM.source.queue.resolveNext(isNext = true, shuffle = true)
-                                        if (start != null) {
-                                            audioJustPlayWithPermissionCheck(start, audioVM.source)
-                                            audioQueueVM.onStarted(start)
-                                        }
-                                    }
+                AudioPageList(
+                    scrollBehavior = scrollBehavior,
+                    scrollState = scrollState,
+                    dragSelectState = dragSelectState,
+                    tracks = tracks,
+                    audioVM = audioVM,
+                    audioQueueVM = audioQueueVM,
+                    tagsVM = tagsVM,
+                    castVM = castVM,
+                    audioTagsMap = audioTagsMap,
+                    isAudioPlaying = isAudioPlaying,
+                    topRefreshLayoutState = topRefreshLayoutState,
+                    paddingValues = paddingValues,
+                    extraBottomPadding = playerBarClearance,
+                    paginate = !showHome || tab == AudioHomeTab.ALL,
+                    loading = if (showHome && tab == AudioHomeTab.RECENT) !homeVM.recentLoaded else audioVM.showLoading.value,
+                    artistsHeader = if (showHome) {
+                        {
+                            val artists = homeVM.artists.value
+                            if (artists.isNotEmpty()) {
+                                Column {
+                                    HomeSectionHeader(stringResource(Res.string.artists)) { navController.navigate(Routing.Artists) }
+                                    ArtistsRow(artists.take(10)) { navController.navigate(Routing.ArtistDetail(it.name)) }
                                 }
-                            },
-                            onViewAllItems = { navController.navigate(Routing.AudioAll) },
-                            onArtistsViewAll = { navController.navigate(Routing.Artists) },
-                            onArtistClick = { artist -> navController.navigate(Routing.ArtistDetail(artist.name)) },
-                            onPlaylistClick = { pl -> navController.navigate(Routing.PlaylistDetail(pl.id)) },
-                        )
-                    }
-                }
+                            }
+                        }
+                    } else null,
+                    tabsHeader = if (showHome) {
+                        {
+                            AudioHomeTabs(
+                                selected = tab,
+                                enabled = !dragSelectState.selectMode && !castVM.castMode.value,
+                                hasTracks = tracks.isNotEmpty(),
+                                onSelect = {
+                                    if (tab != it) {
+                                        tab = it
+                                        scope.launch { scrollState.scrollToItem(0) }
+                                    }
+                                },
+                                onAction = {
+                                    when (tab) {
+                                        AudioHomeTab.RECENT -> audioQueueVM.playSelection(tracks.map { it.id })
+                                        AudioHomeTab.ALL -> audioQueueVM.playQuery("trash:false", audioVM.sortBy.value)
+                                        AudioHomeTab.PLAYLISTS -> showCreatePlaylist = true
+                                    }
+                                },
+                            )
+                        }
+                    } else null,
+                    playlistRows = if (showHome && tab == AudioHomeTab.PLAYLISTS) {
+                        { audioPlaylists(playlists) { navController.navigate(Routing.PlaylistDetail(it.id)) } }
+                    } else null,
+                )
             }
             AudioPlayerBar(
                 audioQueueVM, castVM,

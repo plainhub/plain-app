@@ -47,10 +47,6 @@ internal fun NavGraphBuilder.addDeviceAudioRoutes(
         val currentEntry by navController.currentBackStackEntryAsState()
         AudioHomePage(navController, state.queue, state.library, state.tags, state.folders, state.cast, state.home, currentEntry == entry)
     }
-    contentDestination<Routing.AudioAll>(source) {
-        val state = audioNavigationState(navController.getBackStackEntry<Routing.Home>(), localQueue)
-        AudioAllPage(navController, state.queue, state.library, state.tags, state.folders, state.cast)
-    }
     contentDestination<Routing.Artists>(source) {
         val state = audioNavigationState(navController.getBackStackEntry<Routing.Home>(), localQueue)
         ArtistsPage(navController, state.library, state.home)

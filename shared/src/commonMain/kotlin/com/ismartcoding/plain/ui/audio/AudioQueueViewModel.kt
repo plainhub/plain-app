@@ -12,6 +12,7 @@ import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.features.audio.AudioCommands
 import com.ismartcoding.plain.features.audio.AudioQueueApi
 import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.rust.graphql.selectionQuery
 import com.ismartcoding.plain.platform.media.checkAudioPlaybackPermission
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.flow.Flow
@@ -117,10 +118,23 @@ class AudioQueueViewModel internal constructor(
         loadAsync()
     }
 
-    fun playQuery(query: String, sortBy: MediaSortBy, shuffle: Boolean = false) {
+    fun playQuery(query: String, sortBy: MediaSortBy, shuffle: Boolean = false) =
+        playFromQueue { queue.replace(query, sortBy, shuffle) }
+
+    internal fun playSelection(mediaIds: List<String>) {
+        if (mediaIds.isEmpty()) return
+        val query = selectionQuery(mediaIds)
+        playFromQueue {
+            queue.clearQueue()
+            queue.add(query)
+            queue.select(mediaIds.first(), enqueue = false)
+        }
+    }
+
+    private fun playFromQueue(prepare: suspend () -> AudioItem?) {
         checkPlaybackPermission {
             viewModelScope.launchSafe {
-                val start = withIO { queue.replace(query, sortBy, shuffle) }
+                val start = withIO { prepare() }
                 if (start != null) {
                     startPlayback(start)
                 }

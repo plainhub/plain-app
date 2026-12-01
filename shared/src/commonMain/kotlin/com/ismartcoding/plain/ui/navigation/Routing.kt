@@ -105,10 +105,6 @@ class Routing {
     @Serializable
     object Audio
 
-    /** Flat "all items" list, reached from the audio home page. */
-    @Serializable
-    object AudioAll
-
     @Serializable
     object Artists
 

@@ -52,6 +52,29 @@ class AudioQueuePlaybackTest {
         assertEquals("old", player.vm.selectedMediaId.value)
     }
 
+    @Test
+    fun play_recent_queues_the_visible_order_and_starts_the_first_track_after_permission() = withPlayer { player ->
+        player.vm.playSelection(listOf("new", "older"))
+        runCurrent()
+        assertEquals(listOf("permission"), player.calls)
+
+        player.onGranted!!.invoke()
+        player.refreshed.await()
+        runCurrent()
+
+        assertEquals(listOf("permission", "clear", "add", "select", "play", "refresh"), player.calls)
+        assertEquals("new", player.vm.selectedMediaId.value)
+    }
+
+    @Test
+    fun empty_recent_list_leaves_the_current_queue_alone() = withPlayer { player ->
+        player.vm.playSelection(emptyList())
+        runCurrent()
+
+        assertEquals(emptyList(), player.calls)
+        assertEquals("old", player.vm.selectedMediaId.value)
+    }
+
     private fun withPlayer(test: suspend TestScope.(Player) -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val player = Player()
@@ -69,14 +92,31 @@ class AudioQueuePlaybackTest {
         val refreshed = CompletableDeferred<Unit>()
         var onGranted: (() -> Unit)? = null
         private val queue = AudioQueueApi(GraphqlClient { request ->
-            if (request.query.contains("replaceAudioQueue")) {
-                calls.add("replace")
-                assertEquals("\"TITLE_DESC\"", request.variables.getValue("sortBy").toString())
-                GraphqlResponse(data = JsonHelper.jsonDecode("""{"replaceAudioQueue":{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}}"""))
-            } else {
-                calls.add("refresh")
-                refreshed.complete(Unit)
-                GraphqlResponse(data = JsonHelper.jsonDecode("""{"audioPlayback":{"mediaId":"new","path":"/new.mp3","mode":"REPEAT","isPlaying":true,"positionMs":0,"revision":2},"prefs":{},"count":1,"items":[{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}],"queuedIds":[{"mediaId":"new"}]}"""))
+            when {
+                request.query.contains("replaceAudioQueue") -> {
+                    calls.add("replace")
+                    assertEquals("\"TITLE_DESC\"", request.variables.getValue("sortBy").toString())
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"replaceAudioQueue":{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}}"""))
+                }
+                request.query.contains("clearAudioQueue") -> {
+                    calls.add("clear")
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"clearAudioQueue":true}"""))
+                }
+                request.query.contains("addAudioToQueue") -> {
+                    calls.add("add")
+                    assertEquals("\"ids:=new,older\"", request.variables.getValue("query").toString())
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"addAudioToQueue":true}"""))
+                }
+                request.query.contains("selectAudio") -> {
+                    calls.add("select")
+                    assertEquals("\"new\"", request.variables.getValue("mediaId").toString())
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"selectAudio":{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}}"""))
+                }
+                else -> {
+                    calls.add("refresh")
+                    refreshed.complete(Unit)
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"audioPlayback":{"mediaId":"new","path":"/new.mp3","mode":"REPEAT","isPlaying":true,"positionMs":0,"revision":2},"prefs":{},"count":1,"items":[{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}],"queuedIds":[{"mediaId":"new"}]}"""))
+                }
             }
         })
         val vm = AudioQueueViewModel(

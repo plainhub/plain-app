@@ -37,7 +37,8 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
 
     private var observation: Job? = null
     private val recent = mutableStateOf<List<Audio>?>(null)
-    val playlists = mutableStateOf<List<Pair<AudioPlaylist, Int>>>(emptyList())
+    val playlists = mutableStateOf<List<Pair<AudioPlaylist, Int>>?>(null)
+    val recentLoaded: Boolean get() = recent.value != null
     val recentItems: List<Audio> get() = recent.value.orEmpty()
     val artists = mutableStateOf<List<AudioArtist>>(emptyList())
 

@@ -1,96 +1,104 @@
 package com.ismartcoding.plain.ui.audio
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.ismartcoding.plain.models.AudioArtist
+import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.models.AudioPlaylist
-import com.ismartcoding.plain.models.Tag
-import com.ismartcoding.plain.i18n.Res
-import com.ismartcoding.plain.i18n.artists
-import com.ismartcoding.plain.i18n.playlists
-import com.ismartcoding.plain.i18n.recent
-import com.ismartcoding.plain.ui.base.VerticalSpace
-import com.ismartcoding.plain.ui.base.dragselect.DragSelectState
-import com.ismartcoding.plain.ui.casting.CastViewModel
-import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.audio.components.ArtistsRow
-import com.ismartcoding.plain.ui.audio.components.AudioListItem
-import com.ismartcoding.plain.ui.audio.components.HomeQuickActions
 import com.ismartcoding.plain.ui.audio.components.HomeSectionHeader
-import com.ismartcoding.plain.ui.audio.components.PlaylistsRow
+import com.ismartcoding.plain.ui.audio.playlists.components.PlaylistTrackCover
+import com.ismartcoding.plain.ui.base.NoDataColumn
+import com.ismartcoding.plain.ui.base.PFilterChip
+import com.ismartcoding.plain.ui.base.PListItem
+import com.ismartcoding.plain.ui.base.VerticalSpace
+import com.ismartcoding.plain.ui.components.PIconButton
+import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.play_arrow
+import com.ismartcoding.plain.ui.resources.plus
+import com.ismartcoding.plain.ui.theme.PlainTheme
+import com.ismartcoding.plain.ui.theme.backgroundNormal
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+internal enum class AudioHomeTab(val label: StringResource) {
+    RECENT(Res.string.recent),
+    ALL(Res.string.all),
+    PLAYLISTS(Res.string.playlists),
+}
+
 @Composable
-internal fun AudioHomeSections(
-    homeVM: AudioHomeViewModel,
-    audioVM: AudioViewModel,
-    audioQueueVM: AudioQueueViewModel,
-    tagsVM: TagsViewModel,
-    castVM: CastViewModel,
-    audioTagsMap: Map<String, List<Tag>>,
-    isAudioPlaying: Boolean,
-    scrollState: LazyListState,
-    dragSelectState: DragSelectState,
-    playerBarClearance: Dp,
-    paddingValues: PaddingValues,
-    onShuffleAll: () -> Unit,
-    onViewAllItems: () -> Unit,
-    onArtistsViewAll: () -> Unit,
-    onArtistClick: (AudioArtist) -> Unit,
+internal fun AudioHomeTabs(
+    selected: AudioHomeTab,
+    enabled: Boolean,
+    hasTracks: Boolean,
+    onSelect: (AudioHomeTab) -> Unit,
+    onAction: () -> Unit,
+) {
+    val isPlaylists = selected == AudioHomeTab.PLAYLISTS
+    Row(
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.backgroundNormal)
+            .padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AudioHomeTab.entries.forEach { tab ->
+                PFilterChip(
+                    selected = selected == tab,
+                    onClick = { onSelect(tab) },
+                    label = { Text(stringResource(tab.label)) },
+                    enabled = enabled,
+                )
+            }
+        }
+        PIconButton(
+            icon = if (isPlaylists) UiRes.drawable.plus else UiRes.drawable.play_arrow,
+            contentDescription = stringResource(if (isPlaylists) Res.string.new_playlist else Res.string.play_all),
+            enabled = enabled && (isPlaylists || hasTracks),
+            click = onAction,
+        )
+    }
+}
+
+internal fun LazyListScope.audioPlaylists(
+    playlists: List<Pair<AudioPlaylist, Int>>?,
     onPlaylistClick: (AudioPlaylist) -> Unit,
 ) {
-    val artists = homeVM.artists.value
-    val playlists = homeVM.playlists.value
-    val recent = homeVM.recentItems
-
-    LazyColumn(modifier = Modifier.fillMaxSize(), state = scrollState) {
-        item(key = "quick_actions") {
-            HomeQuickActions(onShuffleAll = onShuffleAll, onViewAllItems = onViewAllItems)
-        }
-        if (artists.isNotEmpty()) {
-            item(key = "artists_header") {
-                HomeSectionHeader(stringResource(Res.string.artists), onArtistsViewAll)
-            }
-            item(key = "artists") {
-                ArtistsRow(artists.take(10), onArtistClick)
-            }
-        }
-        if (playlists.isNotEmpty()) {
-            item(key = "playlists_header") {
-                HomeSectionHeader(stringResource(Res.string.playlists), null)
-            }
-            item(key = "playlists") {
-                PlaylistsRow(playlists, onPlaylistClick)
-            }
-        }
-        if (recent.isNotEmpty()) {
-            item(key = "recent_header") {
-                HomeSectionHeader(stringResource(Res.string.recent), null)
-            }
-        }
-        items(recent.size, key = { recent[it].id }) { index ->
-            val item = recent[index]
-            AudioListItem(
-                item = item,
-                audioVM = audioVM,
-                audioQueueVM = audioQueueVM,
-                tagsVM = tagsVM,
-                castVM = castVM,
-                tags = audioTagsMap[item.id] ?: emptyList(),
-                dragSelectState = dragSelectState,
-                isCurrentlyPlaying = isAudioPlaying && audioQueueVM.selectedMediaId.value == item.id,
-                isInQueue = audioQueueVM.isInQueue(item.id),
+    if (playlists.isNullOrEmpty()) {
+        item { NoDataColumn(loading = playlists == null, modifier = Modifier.fillParentMaxHeight(0.25f)) }
+    } else {
+        itemsIndexed(playlists, key = { _, (playlist, _) -> playlist.id }) { index, (playlist, count) ->
+            PListItem(
+                modifier = PlainTheme.getCardModifier().clickable { onPlaylistClick(playlist) },
+                title = playlist.name,
+                subtitle = pluralStringResource(Res.plurals.items, count, count),
+                start = {
+                    PlaylistTrackCover(
+                        candidatePaths = playlist.coverCandidatePaths,
+                        gradientIndex = index + 2,
+                        modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.small),
+                    )
+                },
             )
-            VerticalSpace(dp = 8.dp)
-        }
-        item(key = "bottom") {
-            VerticalSpace(dp = maxOf(playerBarClearance, 40.dp + paddingValues.calculateBottomPadding()))
+            VerticalSpace(8.dp)
         }
     }
 }
