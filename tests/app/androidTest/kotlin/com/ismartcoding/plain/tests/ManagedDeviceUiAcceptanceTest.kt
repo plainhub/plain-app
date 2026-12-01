@@ -1544,6 +1544,68 @@ class ManagedDeviceUiAcceptanceTest {
     }
 
     @Test
+    fun playlistPickerSearchKeepsTracksVisibleAndShowsKeyboardSubmittedResults() = runBlocking {
+        val now = kotlin.time.Instant.fromEpochMilliseconds(0)
+        val peer = Peer(
+            id = "playlist-search-fixture", name = "Fixture", ip = "device.test", port = 8443,
+            status = com.ismartcoding.plain.features.nearby.PeerStatus.PAIRED,
+            deviceType = com.ismartcoding.plain.platform.system.DeviceType.PHONE,
+            createdAt = now, updatedAt = now, publicKey = "fixture-key", token = "fixture-token",
+        )
+        val info = com.ismartcoding.plain.models.ManagedDeviceInfo(
+            peer.name, emptyList(), listOf(com.ismartcoding.plain.features.web.AccessFeature.AUDIO),
+            "/fixture", "/downloads", "fixture-resource", null,
+        )
+        fun track(id: String, title: String) =
+            """{"id":"$id","title":"$title","artist":"Fixture","path":"/music/$id.wav","durationMs":1234,"size":2000,"bucketId":"music","albumId":"album","albumFileId":"cover","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","isFavorite":false}"""
+        val client = PeerHttpClient(peer, peers = { listOf(peer) }, executeGraphql = { _, operation ->
+            val data = when {
+                "app {" in operation.query -> JsonHelper.jsonEncodeToElement(ManagedFixtureApp(info)).jsonObject
+                "audioPlaylistItems(" in operation.query -> JsonHelper.jsonDecode<JsonObject>("""{"audioPlaylistItems":[]}""")
+                "audios(" in operation.query -> {
+                    val match = track("needle", "Needle song")
+                    val rows = if ("Needle" in operation.variables.getValue("query").jsonPrimitive.content) match
+                    else track("other", "Other song") + "," + match
+                    JsonHelper.jsonDecode<JsonObject>("""{"audios":[$rows]}""")
+                }
+                else -> error("Unexpected playlist picker fixture operation")
+            }
+            GraphqlResponse(data)
+        })
+        val source = ContentSource.Remote(ManagedDeviceClient.load(peer, client))
+
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTheme(useDarkTheme = false) {
+                        com.ismartcoding.plain.ui.audio.playlists.PlaylistAddItemsPage(rememberNavController(), "playlist", source)
+                    }
+                }
+            }
+            awaitNode("initial playlist picker track") { it.text == "Other song" }
+            click(text(Res.string.search), "open playlist search")
+            val input = awaitNode("playlist search field") { it.isEditable }
+            assertTrue("Opening search must keep the songs visible", uiNodes().any { it.isVisible && it.text == "Other song" })
+            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Needle")
+            }))
+            val typed = awaitNode("typed playlist search field") { it.isEditable && it.text == "Needle" }
+            instrumentation.runOnMainSync {
+                val submit = typed.semantic.config.getOrNull(SemanticsActions.OnImeAction)?.action
+                assertNotNull("Search field must support keyboard submission", submit)
+                assertTrue(submit!!.invoke())
+            }
+            awaitValue("filtered playlist tracks visible") {
+                val titles = uiNodes().filter { it.isVisible }.map { it.text }
+                true.takeIf { "Needle song" in titles && "Other song" !in titles }
+            }
+            click(text(Res.string.back), "close playlist search")
+            awaitNode("unfiltered tracks restored") { it.text == "Other song" }
+            assertFalse("The search field must close", uiNodes().any { it.isVisible && it.isEditable })
+        }
+    }
+
+    @Test
     fun globalSearchRemoteAudioQueueIconsFollowInitialAndExternalTargetChanges() = runBlocking {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             awaitNode("main navigation") { it.contentDescription == text(Res.string.chat) }

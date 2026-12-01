@@ -27,7 +27,7 @@ import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.extensions.formatDurationMs
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.ui.base.PFilledButton
-import com.ismartcoding.plain.ui.components.PIconButton
+import com.ismartcoding.plain.ui.components.ActionButtonSearch
 import com.ismartcoding.plain.ui.base.PScaffold
 import com.ismartcoding.plain.ui.base.PTopAppBar
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -35,7 +35,9 @@ import com.ismartcoding.plain.ui.components.CheckCircle
 import com.ismartcoding.plain.ui.components.ListSearchBar
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.audio.PlaylistAddItemsViewModel
+import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.state.enterSearchMode
+import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.base.pullrefresh.LoadMoreRefreshContent
 import com.ismartcoding.plain.ui.audio.components.AudioCoverOrIcon
@@ -43,9 +45,6 @@ import com.ismartcoding.plain.ui.theme.listItemSubtitle
 import com.ismartcoding.plain.ui.theme.listItemTitle
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.search as ui_drawable_search
-import com.ismartcoding.plain.i18n.search
 
 /**
  * Multi-select library picker for a playlist. Tracks already in it start
@@ -72,25 +71,28 @@ fun PlaylistAddItemsPage(
     // Computed here (composable scope) so the toast plural resolves.
     val addedMsg = pluralStringResource(Res.plurals.added_n_items, toAdd.size, toAdd.size)
 
+    fun search() {
+        scope.launchSafe {
+            vm.searchAsync()
+            scrollState.scrollToItem(0)
+        }
+    }
+
+    PBackHandler(enabled = vm.showSearchBar.value) {
+        vm.exitSearchMode()
+        search()
+    }
+
     PScaffold(
         topBar = {
             if (vm.showSearchBar.value) {
-                ListSearchBar(viewModel = vm, onSearch = {
-                    scope.launchSafe {
-                        vm.searchAsync()
-                        scrollState.scrollToItem(0)
-                    }
-                })
+                ListSearchBar(viewModel = vm, onSearch = { search() }, inlineSearch = true)
             } else {
                 PTopAppBar(
                     title = stringResource(Res.string.add_items),
                     onNavigateBack = { navController.navigateUp() },
                     actions = {
-                        PIconButton(
-                            icon = UiRes.drawable.ui_drawable_search,
-                            contentDescription = stringResource(Res.string.search),
-                            click = { vm.enterSearchMode() },
-                        )
+                        ActionButtonSearch { vm.enterSearchMode() }
                     },
                 )
             }
