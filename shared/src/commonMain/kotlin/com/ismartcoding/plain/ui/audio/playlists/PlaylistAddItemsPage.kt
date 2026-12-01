@@ -101,12 +101,6 @@ fun PlaylistAddItemsPage(
                 .fillMaxSize()
                 .padding(paddingValues),
         ) {
-            Text(
-                text = pluralStringResource(Res.plurals.items, vm.items.value.size, vm.items.value.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-            )
             LazyColumn(modifier = Modifier.weight(1f), state = scrollState) {
                 items(vm.items.value.size, key = { vm.items.value[it].id }) { index ->
                     val item = vm.items.value[index]
