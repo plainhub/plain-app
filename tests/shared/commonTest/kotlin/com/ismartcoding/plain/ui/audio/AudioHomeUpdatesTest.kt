@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -27,7 +26,7 @@ class AudioHomeUpdatesTest {
     private fun audio(id: String, title: String = id) = """{"__typename":"Audio","id":"$id","title":"$title","artist":"Artist","path":"/music/$id.wav","durationMs":1234,"size":2000,"bucketId":"music","albumId":"album","albumFileId":"cover","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","isFavorite":false}"""
 
     @Test
-    fun recentOrderChangesOnlyOnPullToRefreshOrPageReentry() = runTest {
+    fun recordedPlaybackRefreshesAnEmptyRecentListAndReconnectRefreshesHistory() = runTest {
         val now = Instant.fromEpochMilliseconds(0)
         val peer = Peer(
             id = "fixture-peer", name = "Fixture", ip = "device.test", port = 8443,
@@ -53,21 +52,9 @@ class AudioHomeUpdatesTest {
                 "audioArtists {" in operation.query -> {
                     overviewReads++
                     val artists = """"audioArtists":[{"name":"$artist","itemCount":1,"playCount":0,"samplePath":"/audio/track.wav"}]"""
-                    val media = when {
-                        "mediaPlayHistory(" in operation.query -> {
-                            val items = history.joinToString(",") { """{"media":${audio(it)}}""" }
-                            ""","mediaPlayHistory":[$items]"""
-                        }
-                        "audios(" in operation.query -> {
-                            val selection = operation.variables.getValue("query").jsonPrimitive.content
-                            assertEquals("ids:=second,first", selection)
-                            val ids = selection.removePrefix("ids:=").split(',')
-                            assertEquals(ids.size, operation.variables.getValue("limit").jsonPrimitive.content.toInt())
-                            val items = catalog.filterKeys { it in ids }.entries.joinToString(",") { audio(it.key, it.value) }
-                            ""","audios":[$items]"""
-                        }
-                        else -> ""
-                    }
+                    check("mediaPlayHistory(" in operation.query)
+                    val items = history.joinToString(",") { """{"media":${audio(it, catalog.getValue(it))}}""" }
+                    val media = ""","mediaPlayHistory":[$items]"""
                     val hold = delayedOverview
                     delayedOverview = null
                     hold?.await()
@@ -106,7 +93,6 @@ class AudioHomeUpdatesTest {
         runCurrent()
         assertEquals(1, overviewReads)
         artist = "Updated artist"
-        history = listOf("first")
         peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode(
             """{"mediaUpdated":{"types":["AUDIO"]}}""",
         ))))
@@ -114,6 +100,11 @@ class AudioHomeUpdatesTest {
         assertEquals(2, overviewReads)
         assertEquals("Updated artist", viewModel.artists.value.single().name)
         assertEquals(emptyList(), viewModel.recentItems.map { it.id })
+
+        history = listOf("first")
+        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
+        runCurrent()
+        assertEquals(listOf("first"), viewModel.recentItems.map { it.id })
 
         history = listOf("second", "first")
         viewModel.refresh(tags)
@@ -123,15 +114,15 @@ class AudioHomeUpdatesTest {
         catalog["first"] = "Updated title"
         peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
         runCurrent()
-        assertEquals(listOf("second", "first"), viewModel.recentItems.map { it.id })
-        assertEquals(listOf("second", "Updated title"), viewModel.recentItems.map { it.title })
+        assertEquals(listOf("first", "second"), viewModel.recentItems.map { it.id })
+        assertEquals(listOf("Updated title", "second"), viewModel.recentItems.map { it.title })
 
         history = listOf("third", "first", "second")
         peerUpdates.emit(SubscriptionUpdate.Attached)
         runCurrent()
         assertEquals(3, playlistReads)
-        assertEquals(5, overviewReads)
-        assertEquals(listOf("second", "first"), viewModel.recentItems.map { it.id })
+        assertEquals(6, overviewReads)
+        assertEquals(listOf("third", "first", "second"), viewModel.recentItems.map { it.id })
 
         viewModel.refresh(tags)
         assertEquals(listOf("third", "first", "second"), viewModel.recentItems.map { it.id })
@@ -142,11 +133,11 @@ class AudioHomeUpdatesTest {
         artist = "Previous visit"
         val refreshing = backgroundScope.launch { viewModel.refresh(tags) }
         runCurrent()
-        assertEquals(7, overviewReads)
+        assertEquals(8, overviewReads)
         active.cancelAndJoin()
         peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
         runCurrent()
-        assertEquals(7, overviewReads)
+        assertEquals(8, overviewReads)
 
         history = listOf("first", "second", "third")
         artist = "Current visit"
@@ -156,7 +147,7 @@ class AudioHomeUpdatesTest {
         peerUpdates.emit(SubscriptionUpdate.Attached)
         runCurrent()
         assertEquals(6, playlistReads)
-        assertEquals(8, overviewReads)
+        assertEquals(9, overviewReads)
         assertEquals(listOf("first", "second", "third"), viewModel.recentItems.map { it.id })
         late.complete(Unit)
         refreshing.join()

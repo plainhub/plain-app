@@ -24,8 +24,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class AudioHomeViewModel internal constructor(val source: ContentSource = ContentSource.Local) : ViewModel() {
     companion object {
@@ -33,9 +36,9 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
         suspend fun refreshActive() { active?.let { (viewModel, tags) -> viewModel.refreshOverview(tags) } }
     }
 
-    private enum class RecentRefresh { KEEP_ORDER, INITIAL, RELOAD }
+    private class Observation(val job: Job, val refreshLock: Mutex = Mutex())
 
-    private var observation: Job? = null
+    private var observation: Observation? = null
     private val recent = mutableStateOf<List<Audio>?>(null)
     val playlists = mutableStateOf<List<Pair<AudioPlaylist, Int>>?>(null)
     val recentLoaded: Boolean get() = recent.value != null
@@ -53,31 +56,30 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
                     it is SubscriptionUpdate.Data && it.value.state != FileIndexScanState.RUNNING
                 },
             )
-            is ContentSource.Remote -> source.client.subscriptionUpdates(listOf(
-                GraphqlOperation("subscription { contentChanged }"),
-                GraphqlOperation("subscription { mediaUpdated { types } }"),
-            )).filter { update ->
-                if (update !is SubscriptionUpdate.Data) return@filter true
-                val data = checkNotNull(update.value.data)
-                "contentChanged" in data || data["mediaUpdated"]?.let {
-                    MediaDataType.AUDIO in JsonHelper.jsonDecodeFromElement<MediaChange>(it).types
-                } == true
-            }
+            is ContentSource.Remote -> merge(
+                source.client.subscriptionUpdates(listOf(
+                    GraphqlOperation("subscription { contentChanged }"),
+                    GraphqlOperation("subscription { mediaUpdated { types } }"),
+                )).filter { update ->
+                    if (update !is SubscriptionUpdate.Data) return@filter true
+                    val data = checkNotNull(update.value.data)
+                    "contentChanged" in data || data["mediaUpdated"]?.let {
+                        MediaDataType.AUDIO in JsonHelper.jsonDecodeFromElement<MediaChange>(it).types
+                    } == true
+                },
+                checkNotNull(source.audioPlayback).historyChanged.map { SubscriptionUpdate.Data(Unit) },
+            )
         }
-        val job = currentCoroutineContext().job
-        observation = job
+        val session = Observation(currentCoroutineContext().job)
+        observation = session
         recent.value = null
         if (source == ContentSource.Local) active = this to tagsVM
         try {
             updates.onEach { update ->
                 if (update is SubscriptionUpdate.Failed) throw update.error
                 try {
-                    if (update == SubscriptionUpdate.Attached) {
-                        loadPlaylists()
-                        refreshOverview(tagsVM, RecentRefresh.INITIAL)
-                    } else {
-                        refreshOverview(tagsVM)
-                    }
+                    if (update == SubscriptionUpdate.Attached) loadPlaylists()
+                    refreshOverview(tagsVM)
                 } catch (canceled: CancellationException) {
                     throw canceled
                 } catch (error: Exception) {
@@ -89,7 +91,7 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
             }.collect()
             awaitCancellation()
         } finally {
-            if (observation === job) {
+            if (observation === session) {
                 observation = null
                 recent.value = null
                 if (active?.first === this) active = null
@@ -98,34 +100,28 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
     }
 
     internal suspend fun loadPlaylists() {
-        val job = observation?.takeIf { it.isActive } ?: return
+        val session = observation ?: return
         val updated = source.playlists.playlists(includeCovers = true)
-        if (observation === job && job.isActive) playlists.value = updated
+        if (observation === session && session.job.isActive) playlists.value = updated
     }
 
     internal suspend fun refresh(tagsVM: TagsViewModel) {
-        val job = observation?.takeIf { it.isActive } ?: return
+        val session = observation ?: return
         loadPlaylists()
-        if (observation === job && job.isActive) refreshOverview(tagsVM, RecentRefresh.RELOAD)
+        if (observation === session) refreshOverview(tagsVM)
     }
 
-    private suspend fun refreshOverview(tagsVM: TagsViewModel, refresh: RecentRefresh = RecentRefresh.KEEP_ORDER) {
-        val job = observation?.takeIf { it.isActive } ?: return
-        val previous = recent.value
-        val reload = refresh == RecentRefresh.RELOAD || (refresh == RecentRefresh.INITIAL && previous == null)
-        val ids = if (reload) null else previous.orEmpty().map { it.id }
-        val overview = source.audioOverview.read(ids)
-        if (observation !== job || !job.isActive) return
-        artists.value = overview.artists
-        if (!reload && previous == null) return
-
-        val items = if (ids == null) overview.recentItems else {
-            val byId = overview.recentItems.associateBy { it.id }
-            ids.mapNotNull(byId::get)
-        }
-        tagsVM.refreshRelations(items.map { it.id }.toSet())
-        if (observation === job && job.isActive && (refresh == RecentRefresh.RELOAD || recent.value === previous)) {
-            recent.value = items
+    private suspend fun refreshOverview(tagsVM: TagsViewModel) {
+        val session = observation ?: return
+        session.refreshLock.withLock {
+            if (observation !== session || !session.job.isActive) return
+            val overview = source.audioOverview.read()
+            if (observation !== session || !session.job.isActive) return
+            tagsVM.refreshRelations(overview.recentItems.map { it.id }.toSet())
+            if (observation === session && session.job.isActive) {
+                artists.value = overview.artists
+                recent.value = overview.recentItems
+            }
         }
     }
 }

@@ -8,9 +8,14 @@ import com.ismartcoding.plain.models.PlaybackType
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.host.audio.AudioEngineHost
 import com.ismartcoding.plain.rust.host.audio.AudioHostReport
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class RemoteAudioPlayback(private val source: ContentSource.Remote) {
+    private val _historyChanged = MutableSharedFlow<Unit>()
+    internal val historyChanged = _historyChanged.asSharedFlow()
+
     private var selection: AudioPlayback? = null
     private var playGeneration = 0L
     private var track: AudioItem? = null
@@ -35,7 +40,10 @@ internal class RemoteAudioPlayback(private val source: ContentSource.Remote) {
         AudioCommands.bindRemoteOutput(source, item, resource)
         AudioEngineHost.renderRemote(item.copy(path = resource.url), generation, 0, speed) { report ->
             when (report) {
-                is AudioHostReport.Started -> item.mediaId?.let { source.history.recordPlay(it, PlaybackType.AUDIO, 0).join() }
+                is AudioHostReport.Started -> item.mediaId?.let {
+                    source.history.recordPlay(it, PlaybackType.AUDIO, 0).join()
+                    _historyChanged.emit(Unit)
+                }
                 is AudioHostReport.Progress -> item.mediaId?.let { source.history.saveProgress(it, PlaybackType.AUDIO, report.positionMs).join() }
                 is AudioHostReport.Completed -> AudioCommands.submitRemoteCompletion(source, item.path, generation)
             }
