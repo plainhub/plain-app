@@ -53,7 +53,12 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
             peer.ip,
             if (device?.remoteAccess == false) stringResource(Res.string.nearby_enable_remote_access) else null,
         ).filter { it.isNotEmpty() }.joinToString(" · "),
-        titleSuffix = if (selected) { { CurrentDeviceIcon() } } else null,
+        titleSuffix = if (selected || device != null) { {
+            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                if (selected) CurrentDeviceIcon()
+                if (device != null) DiscoveryIcons(device.discoveryMethods)
+            }
+        } } else null,
         start = { PeerIconWithStatus(peer.deviceType.getIcon(), peer.online) },
         action = {
             if (actions == PairedDeviceActions.CANCEL) {

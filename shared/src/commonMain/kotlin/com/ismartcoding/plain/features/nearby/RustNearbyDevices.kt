@@ -6,8 +6,9 @@ import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.ui.nearby.NearbyViewModel
 
 object RustNearbyDevices {
-    suspend fun observeDiscovery() {
+    suspend fun observeDiscovery(lanAllowed: Boolean) {
         discoverySession(
+            lanAllowed = lanAllowed,
             start = {
                 GraphqlApi.execute(Mutation.startDiscovery())
                 NearbyViewModel.isDiscovering.value = true

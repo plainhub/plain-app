@@ -91,7 +91,8 @@ fun NearbyPage(
     val bleAvailability by bleAvailabilityFlow.collectAsState()
     val lanPermission = remember { localNetworkPermission() }
     val lanGranted = lanPermission?.let { rememberNetworkPermission(it) }
-    val isSearching = isDiscovering || isBleScanning
+    val lanAllowed = lanGranted?.value != false
+    val isSearching = (lanAllowed && isDiscovering) || isBleScanning
     val peersMap by peerVM.peersMap.collectAsState()
     val peers = peersMap.values.filter { it.isPaired() }.sortedBy { it.name.toSortName() }
     val attempt = NearbyViewModel.nearbyAttempt
@@ -120,9 +121,8 @@ fun NearbyPage(
     }
     LaunchedEffect(peerVM) { peerVM.observe() }
 
-    LaunchedEffect(lanGranted?.value) {
-        if (lanGranted?.value == false) return@LaunchedEffect
-        try { RustNearbyDevices.observeDiscovery() }
+    LaunchedEffect(lanAllowed) {
+        try { RustNearbyDevices.observeDiscovery(lanAllowed) }
         catch (canceled: CancellationException) { throw canceled }
         catch (error: Exception) { LogCat.e("Nearby discovery failed", error) }
     }
@@ -178,7 +178,7 @@ fun NearbyPage(
                 }
                 VerticalSpace(8.dp)
             }
-            if (lanGranted?.value != false) nearbySearchingItem(isSearching)
+            if (isSearching) nearbySearchingItem()
             nearbyDeviceListItems(newDevices, activeDevice?.id) { device ->
                 if (device.remoteAccess == true) chooseMode = device
                 else NearbyViewModel.startPairing(device, PairingMode.CHAT)
@@ -278,14 +278,14 @@ internal fun LazyListScope.nearbyDeviceListItems(
     }
 }
 
-internal fun LazyListScope.nearbySearchingItem(isLoading: Boolean) {
+private fun LazyListScope.nearbySearchingItem() {
     item {
         Box(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isLoading) CircularProgressIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary

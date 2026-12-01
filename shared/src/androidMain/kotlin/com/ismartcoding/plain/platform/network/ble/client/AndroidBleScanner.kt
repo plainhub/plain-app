@@ -33,20 +33,8 @@ object AndroidBleScanner : BleScanner {
     // not safe here.
     private val allDevices = CopyOnWriteArrayList<AndroidBleGattClient>()
 
-    // Scan lifecycle state, guarded by the scanner monitor (@Synchronized
-    // methods). The lock serializes the scan flow's setup/teardown against
-    // pauseScan/resumeScan calls coming from GATT users on other coroutines,
-    // so a resume can never restart the radio after the flow has closed
-    // (and vice versa).
-    private var scanCallback: ScanCallback? = null
-    private var scanFilter: List<ScanFilter>? = null
-    private var scanSettings: ScanSettings? = null
-    private var scanFlowActive = false
+    private val scans = mutableMapOf<ScanCallback, ScanFilter>()
     private var pauseCount = 0
-
-    @Volatile
-    var isScanning = false
-        private set
 
     fun getBluetoothAdapter(): BluetoothAdapter {
         val manager = appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
@@ -81,16 +69,7 @@ object AndroidBleScanner : BleScanner {
 
     @SuppressLint("MissingPermission")
     override fun scan(clientId: String?): Flow<BleGattClient> {
-        return callbackFlow<ScanResult> {
-            LogCat.d("Scan bluetooth devices for $clientId")
-            beginScan(clientId) { result ->
-                trySend(result)
-            }
-
-            awaitClose {
-                endScan()
-            }
-        }.mapNotNull { result ->
+        return androidScanResults(start = { beginScan(clientId, it) }, stop = ::endScan).mapNotNull { result ->
             val uuids = result.scanRecord?.serviceUuids.orEmpty().map { it.toString() }
             val id = RustBleAdvertisement.decode(uuids) ?: return@mapNotNull null
             currentCoroutineContext().ensureActive()
@@ -100,59 +79,48 @@ object AndroidBleScanner : BleScanner {
 
     @SuppressLint("MissingPermission")
     @Synchronized
-    private fun beginScan(clientId: String?, onResult: (ScanResult) -> Unit) {
-        scanCallback = object : ScanCallback() {
-            override fun onScanResult(callbackType: Int, result: ScanResult) {
-                onResult(result)
-            }
-        }
+    private fun beginScan(clientId: String?, callback: ScanCallback) {
         val filter = ScanFilter.Builder()
         if (clientId == null) {
             filter.setServiceUuid(ParcelUuid.fromString(BleUuids.DISCOVERY_UUID), ParcelUuid.fromString(BleUuids.DISCOVERY_UUID_MASK))
         } else {
             filter.setServiceUuid(ParcelUuid.fromString(clientId))
         }
-        scanFilter = listOf(filter.build())
-        scanSettings = ScanSettings.Builder().build()
-        scanFlowActive = true
-        pauseCount = 0
-        startRadio()
+        val service = filter.build()
+        if (pauseCount == 0) startRadio(callback, service)
+        scans[callback] = service
     }
 
+    @SuppressLint("MissingPermission")
     @Synchronized
-    private fun endScan() {
-        scanFlowActive = false
-        stopRadio()
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun startRadio() {
-        val callback = scanCallback ?: return
-        val filters = scanFilter ?: return
-        getBluetoothAdapter().bluetoothLeScanner?.startScan(filters, scanSettings, callback)
-        isScanning = true
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun stopRadio() {
-        if (isScanning) {
-            getBluetoothAdapter().bluetoothLeScanner?.stopScan(scanCallback)
-            isScanning = false
+    private fun endScan(callback: ScanCallback) {
+        if (scans.remove(callback) != null && pauseCount == 0) {
+            getBluetoothAdapter().bluetoothLeScanner?.stopScan(callback)
         }
     }
 
+    @SuppressLint("MissingPermission")
+    private fun startRadio(callback: ScanCallback, filter: ScanFilter) {
+        val scanner = getBluetoothAdapter().bluetoothLeScanner
+        if (scanner == null) {
+            callback.onScanFailed(ScanCallback.SCAN_FAILED_INTERNAL_ERROR)
+            return
+        }
+        scanner.startScan(listOf(filter), ScanSettings.Builder().build(), callback)
+    }
+
+    @SuppressLint("MissingPermission")
     @Synchronized
     override fun pauseScan() {
         if (pauseCount++ == 0) {
-            stopRadio()
+            val scanner = getBluetoothAdapter().bluetoothLeScanner
+            scans.keys.forEach { scanner?.stopScan(it) }
         }
     }
 
     @Synchronized
     override fun resumeScan() {
-        if (pauseCount > 0 && --pauseCount == 0 && scanFlowActive) {
-            startRadio()
-        }
+        if (pauseCount > 0 && --pauseCount == 0) scans.forEach { (callback, filter) -> startRadio(callback, filter) }
     }
 
     @Synchronized
@@ -198,3 +166,18 @@ object AndroidBleScanner : BleScanner {
         }
     }
 }
+
+internal fun androidScanResults(start: (ScanCallback) -> Unit, stop: (ScanCallback) -> Unit): Flow<ScanResult> =
+    callbackFlow {
+        val callback = object : ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                trySend(result)
+            }
+
+            override fun onScanFailed(errorCode: Int) {
+                close(IllegalStateException("Bluetooth LE scan failed (Android error $errorCode)"))
+            }
+        }
+        start(callback)
+        awaitClose { stop(callback) }
+    }

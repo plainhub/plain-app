@@ -25,6 +25,20 @@ class DiscoverySessionTest {
         assertEquals(listOf("stop"), calls)
     }
 
+    @Test fun ble_results_are_polled_without_lan_permission() = runTest {
+        var reads = 0
+        val commands = mutableListOf<String>()
+        val job = launch {
+            discoverySession({ commands.add("start") }, { commands.add("stop") }, { reads++; false }, lanAllowed = false)
+        }
+        runCurrent()
+        advanceTimeBy(2000)
+        runCurrent()
+        job.cancelAndJoin()
+        assertEquals(2, reads)
+        assertEquals(emptyList(), commands)
+    }
+
     @Test fun a_stopped_scan_restarts_on_the_next_poll() = runTest {
         var scanning = false
         val calls = mutableListOf<String>()

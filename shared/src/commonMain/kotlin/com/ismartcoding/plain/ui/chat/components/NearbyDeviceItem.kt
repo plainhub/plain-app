@@ -1,5 +1,17 @@
 package com.ismartcoding.plain.ui.chat.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.features.nearby.DiscoveryMethod
+import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.bluetooth as bluetoothIcon
+import com.ismartcoding.plain.ui.resources.wifi as wifiIcon
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +37,12 @@ fun NearbyDeviceItem(item: NearbyDevice, enabled: Boolean, onPair: () -> Unit) {
     val isUnpairing = NearbyViewModel.itemStatus[item.id] == NearbyItemStatus.UNPAIRING
     PListItem(
         modifier = PlainTheme.getCardModifier().testTag("nearby-device:${item.id}"),
-        title = { Text(item.name) },
+        title = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(item.name, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                DiscoveryIcons(item.discoveryMethods)
+            }
+        },
         subtitle = if (item.bestIp.isNotEmpty()) ({ Text(item.bestIp) }) else null,
         description = if (pairing?.step == PairingStep.FAILED) ({
             Text(
@@ -47,4 +64,16 @@ fun NearbyDeviceItem(item: NearbyDevice, enabled: Boolean, onPair: () -> Unit) {
             )
         },
     )
+}
+
+@Composable
+internal fun DiscoveryIcons(methods: List<DiscoveryMethod>) {
+    if (DiscoveryMethod.BLE in methods) {
+        Icon(painterResource(UiRes.drawable.bluetoothIcon), stringResource(Res.string.bluetooth),
+            Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (DiscoveryMethod.LAN in methods) {
+        Icon(painterResource(UiRes.drawable.wifiIcon), "Wi-Fi",
+            Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

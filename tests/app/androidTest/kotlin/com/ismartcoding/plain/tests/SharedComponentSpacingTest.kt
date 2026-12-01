@@ -87,6 +87,8 @@ import com.ismartcoding.plain.i18n.nearby_switch_device
 import com.ismartcoding.plain.i18n.offline
 import com.ismartcoding.plain.i18n.event_reason_remote_access_disabled
 import com.ismartcoding.plain.i18n.nearby_enable_remote_access
+import com.ismartcoding.plain.features.nearby.DiscoveryMethod
+import com.ismartcoding.plain.i18n.bluetooth
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.i18n.Res
@@ -229,6 +231,26 @@ class SharedComponentSpacingTest {
                 for (device in listOf(first, second)) {
                     NearbyViewModel.pairingViews.remove(device.id)
                     NearbyViewModel.itemStatus.remove(device.id)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun nearbyDeviceShowsItsReportedDiscoveryMethods() {
+        val device = NearbyDevice("discovery", "Test phone", "", port = 0, remoteAccess = false,
+            deviceType = DeviceType.PHONE, version = "", platform = "", lastSeen = Instant.fromEpochMilliseconds(0),
+            status = PeerStatus.PAIRED)
+        val methods = mutableStateOf(listOf(DiscoveryMethod.LAN))
+        val bluetooth = LocaleHelper.getString(Res.string.bluetooth)
+        render({ NearbyDeviceItem(device.copy(discoveryMethods = methods.value), enabled = true) {} }) {
+            for (reported in listOf(listOf(DiscoveryMethod.LAN), listOf(DiscoveryMethod.BLE),
+                listOf(DiscoveryMethod.LAN, DiscoveryMethod.BLE), emptyList())) {
+                instrumentation.runOnMainSync { methods.value = reported }
+                await {
+                    val labels = nodes().flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+                    ("Wi-Fi" in labels) == (DiscoveryMethod.LAN in reported) &&
+                        (bluetooth in labels) == (DiscoveryMethod.BLE in reported)
                 }
             }
         }
