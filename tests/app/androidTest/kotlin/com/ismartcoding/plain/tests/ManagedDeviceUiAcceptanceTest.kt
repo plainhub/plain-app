@@ -578,6 +578,11 @@ class ManagedDeviceUiAcceptanceTest {
                     operation.query.contains("prefs(keys:") -> JsonHelper.jsonEncode(com.ismartcoding.plain.rust.graphql.GraphqlResponse(
                         data = JsonHelper.jsonEncodeToElement(ManagedFixturePrefs(mapOf("app_home_features" to readFeatures()))).jsonObject,
                     ))
+                    operation.query.contains("createNote(") -> {
+                        val content = operation.variables.getValue("input").jsonObject.getValue("content").jsonPrimitive.content
+                        val note = com.ismartcoding.plain.models.Note(id = "fixture-note", content = content)
+                        JsonHelper.jsonEncode(mapOf("data" to mapOf("createNote" to JsonHelper.jsonEncodeToElement(note))))
+                    }
                     operation.query.contains("setKeyValue(") -> """{"data":{"setKeyValue":true}}"""
                     operation.query.contains("share(") -> """{"data":{"share":{"id":"share-ui-fixture","name":"Target fixture share","password":"","readOnly":true,"expiresAt":null,"data":[{"virtualPath":"/root","realPath":"/target-share-root/existing.txt","isDir":false}],"url":"https://device.test:8443/s/share-ui-fixture#fixture-share-token"}}}"""
                     operation.query.contains("sendShare(") -> """{"data":{"sendShare":[]}}"""
@@ -915,6 +920,44 @@ class ManagedDeviceUiAcceptanceTest {
             assertTrue(synchronized(requests) { requests.none { "setPref(" in it.query } })
             assertEquals(localBefore, GraphqlApi.execute(Query.keyValue("quick_note_draft", "")))
             captureNavigation("selected-tools")
+        }
+    }
+
+    @Test
+    fun quickNoteSavesALineBreakWithoutOtherText() = runBlocking<Unit> {
+        val requests = java.util.Collections.synchronizedList(mutableListOf<com.ismartcoding.plain.rust.graphql.GraphqlOperation>())
+        val source = shareFixtureSource(requests)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTheme(useDarkTheme = false) {
+                        CompositionLocalProvider(LocalContentSource provides source) {
+                            com.ismartcoding.plain.ui.notes.components.QuickNoteCard(
+                                onOpenNote = {}, onEmptyExpand = {}, onEditorFocused = {}, onEditorPositioned = {},
+                            )
+                        }
+                    }
+                }
+            }
+            fun enter(value: String) {
+                val field = awaitNode("quick note input") { it.isEditable }
+                assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+                }))
+                awaitNode("updated draft") { it.isEditable && it.text == value }
+            }
+            val save = text(Res.string.save)
+            enter("\n")
+            awaitNode("save a line break") { it.contentDescription == save }
+            enter(" ")
+            assertFalse(uiNodes().any { it.isVisible && it.contentDescription == save })
+            enter("\n")
+            click(save, "save a line break")
+            val operation = awaitValue("create note") {
+                synchronized(requests) { requests.singleOrNull { "createNote(" in it.query } }
+            }
+            assertEquals("\n", operation.variables.getValue("input").jsonObject.getValue("content").jsonPrimitive.content)
+            awaitNode("cleared draft") { it.isEditable && it.text.isNullOrEmpty() }
         }
     }
 

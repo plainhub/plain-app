@@ -103,7 +103,7 @@ fun QuickNoteCard(
 
     val savedText = stringResource(Res.string.note_saved)
     val undoText = stringResource(Res.string.undo)
-    val canSave = text.isNotBlank()
+    val canSave = text.any { !it.isWhitespace() || it == '\n' || it == '\r' }
 
     fun saveAsync(onSaved: (String) -> Unit) {
         scope.launch {
