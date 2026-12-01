@@ -53,7 +53,7 @@ internal fun AudioHomeTabs(
     val isPlaylists = selected == AudioHomeTab.PLAYLISTS
     Row(
         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.backgroundNormal)
-            .padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
+            .padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
