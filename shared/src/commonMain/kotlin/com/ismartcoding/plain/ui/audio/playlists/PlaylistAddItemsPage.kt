@@ -1,6 +1,5 @@
 package com.ismartcoding.plain.ui.audio.playlists
 
-import com.ismartcoding.plain.features.audio.toPlaylistAudio
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.extensions.formatDurationMs
-import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.components.PIconButton
@@ -38,10 +36,11 @@ import com.ismartcoding.plain.ui.components.ListSearchBar
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.audio.PlaylistAddItemsViewModel
 import com.ismartcoding.plain.ui.state.enterSearchMode
+import com.ismartcoding.plain.ui.state.launchSafe
+import com.ismartcoding.plain.ui.base.pullrefresh.LoadMoreRefreshContent
 import com.ismartcoding.plain.ui.audio.components.AudioCoverOrIcon
 import com.ismartcoding.plain.ui.theme.listItemSubtitle
 import com.ismartcoding.plain.ui.theme.listItemTitle
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
@@ -69,7 +68,6 @@ fun PlaylistAddItemsPage(
     }
 
     val toAdd = vm.selected.value - vm.existing.value
-    val toRemove = vm.existing.value - vm.selected.value
     val changed = vm.selected.value != vm.existing.value
     // Computed here (composable scope) so the toast plural resolves.
     val addedMsg = pluralStringResource(Res.plurals.added_n_items, toAdd.size, toAdd.size)
@@ -77,7 +75,12 @@ fun PlaylistAddItemsPage(
     PScaffold(
         topBar = {
             if (vm.showSearchBar.value) {
-                ListSearchBar(viewModel = vm, onSearch = { scope.launch { vm.searchAsync() } })
+                ListSearchBar(viewModel = vm, onSearch = {
+                    scope.launchSafe {
+                        vm.searchAsync()
+                        scrollState.scrollToItem(0)
+                    }
+                })
             } else {
                 PTopAppBar(
                     title = stringResource(Res.string.add_items),
@@ -105,13 +108,10 @@ fun PlaylistAddItemsPage(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
             LazyColumn(modifier = Modifier.weight(1f), state = scrollState) {
-                items(vm.items.value.size, key = { vm.items.value[it].path }) { index ->
+                items(vm.items.value.size, key = { vm.items.value[it].id }) { index ->
                     val item = vm.items.value[index]
-                    val isSelected = item.path in vm.selected.value
-                    val toggleSelection = {
-                        vm.selected.value =
-                            if (isSelected) vm.selected.value - item.path else vm.selected.value + item.path
-                    }
+                    val isSelected = item.id in vm.selected.value
+                    val toggleSelection = { vm.toggle(item.id) }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -148,7 +148,17 @@ fun PlaylistAddItemsPage(
                         )
                     }
                 }
-                item { VerticalSpace(24.dp) }
+                val nextPage = vm.nextPage.value
+                if (nextPage != null) {
+                    item(key = "loadMore") {
+                        LaunchedEffect(nextPage) {
+                            scope.launchSafe { vm.moreAsync(nextPage) }
+                        }
+                        LoadMoreRefreshContent()
+                    }
+                } else {
+                    item { VerticalSpace(24.dp) }
+                }
             }
             PFilledButton(
                 text = LocaleHelper.getStringF(Res.string.add_n_items, vm.selected.value.size),
@@ -157,13 +167,8 @@ fun PlaylistAddItemsPage(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 onClick = {
-                    scope.launch {
-                        withIO {
-                            val audioByPath = vm.items.value.associateBy { it.path }
-                            val items = toAdd.mapNotNull { path -> audioByPath[path]?.toPlaylistAudio() }
-                            source.playlists.addPlaylistItems(playlistId, items)
-                            source.playlists.removePlaylistItems(playlistId, toRemove.mapNotNull { audioByPath[it]?.id })
-                        }
+                    scope.launchSafe {
+                        vm.save(playlistId)
                         DialogHelper.showMessage(addedMsg)
                         navController.popBackStack()
                     }

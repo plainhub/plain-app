@@ -29,10 +29,13 @@ open class AudioPlaylistsApi internal constructor(protected val api: GraphqlClie
         api.execute(Mutation.deleteAudioPlaylist(id))
     }
 
-    suspend fun addPlaylistItems(playlistId: String, items: List<AudioItem>) {
-        val ids = items.mapNotNull { it.mediaId }
-        if (ids.isEmpty()) return
-        api.execute(Mutation.addAudioPlaylistItems(playlistId, selectionQuery(ids)))
+    suspend fun addPlaylistItems(playlistId: String, items: List<AudioItem>) =
+        addPlaylistMediaIds(playlistId, items.mapNotNull { it.mediaId })
+
+    internal suspend fun addPlaylistMediaIds(playlistId: String, mediaIds: Collection<String>) {
+        if (mediaIds.isNotEmpty()) {
+            api.execute(Mutation.addAudioPlaylistItems(playlistId, selectionQuery(mediaIds)))
+        }
     }
 
     suspend fun removePlaylistItem(playlistId: String, mediaId: String) =
