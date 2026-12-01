@@ -89,6 +89,7 @@ internal fun LazyListScope.audioPlaylists(
                 modifier = PlainTheme.getCardModifier().clickable { onPlaylistClick(playlist) },
                 title = playlist.name,
                 subtitle = pluralStringResource(Res.plurals.items, count, count),
+                verticalPadding = 12.dp,
                 start = {
                     PlaylistTrackCover(
                         candidatePaths = playlist.coverCandidatePaths,
