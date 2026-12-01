@@ -204,3 +204,6 @@ internal actual suspend fun readPickedFileBytes(uri: String): ByteArray = withIO
     appContext.contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() }
         ?: error("Failed to read the selected file")
 }
+
+internal actual suspend fun readPhotoResourceSize(path: String): Long? =
+    error("PhotoKit resources are not available on Android")

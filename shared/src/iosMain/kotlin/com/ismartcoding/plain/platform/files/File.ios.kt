@@ -184,6 +184,13 @@ actual suspend fun decodeThumbnailBytes(
     fileName: String,
 ): ByteArray? = withIO {
     try {
+        if (path.startsWith("ph://")) {
+            return@withIO IosPhotoResource.thumbnail(
+                IosPhotoResource.asset(path),
+                CGSizeMake(width.toDouble(), height.toDouble()),
+                if (centerCrop) platform.Photos.PHImageContentModeAspectFill else platform.Photos.PHImageContentModeAspectFit,
+            )
+        }
         val mgr = NSFileManager.defaultManager
         if (!mgr.fileExistsAtPath(path)) return@withIO null
         val data = mgr.contentsAtPath(path) ?: return@withIO null
@@ -212,6 +219,8 @@ actual suspend fun decodeThumbnailBytes(
         } finally {
             UIGraphicsEndImageContext()
         }
+    } catch (canceled: CancellationException) {
+        throw canceled
     } catch (e: Exception) {
         LogCat.e("getThumbnailBytes: ${e.message}")
         null
@@ -293,4 +302,11 @@ internal actual suspend fun readPickedFileBytes(uri: String): ByteArray = withIO
     val path = NSURL.URLWithString(uri)?.path ?: error("Failed to read the selected file")
     NSFileManager.defaultManager.contentsAtPath(path)?.toByteArray()
         ?: error("Failed to read the selected file")
+}
+
+internal actual suspend fun readPhotoResourceSize(path: String): Long? {
+    require(path.startsWith("ph://")) { "Photo resource URI required" }
+    return kotlinx.coroutines.withTimeoutOrNull(10_000) {
+        withIO { IosPhotoResource.size(path) }
+    }
 }

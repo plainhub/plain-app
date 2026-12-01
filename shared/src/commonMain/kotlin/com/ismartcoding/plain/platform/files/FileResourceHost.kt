@@ -13,6 +13,7 @@ internal object FileResourceHost {
         val operation = request.operation
         return when (operation) {
             "write" -> JsonPrimitive(writeResourceFile(extra.source, path))
+            "size" -> readPhotoResourceSize(path)?.let(::JsonPrimitive) ?: JsonNull
             "mime" -> JsonHelper.jsonEncodeToElement(getContentTypeForPath(path))
             "packageIcon", "decodePng" -> {
                 val bytes = when (operation) {
@@ -31,3 +32,5 @@ internal object FileResourceHost {
     }
 
 }
+
+internal expect suspend fun readPhotoResourceSize(path: String): Long?

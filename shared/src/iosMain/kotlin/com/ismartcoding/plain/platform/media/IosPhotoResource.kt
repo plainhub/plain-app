@@ -3,6 +3,14 @@
 package com.ismartcoding.plain.platform.media
 
 import com.ismartcoding.plain.platform.files.readResourceChunks
+import com.ismartcoding.plain.lib.toByteArray
+import kotlinx.cinterop.CValue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.CoreGraphics.CGSize
+import platform.Foundation.NSError
+import platform.Foundation.NSNumber
+import platform.UIKit.UIImagePNGRepresentation
 import kotlinx.cinterop.CPointer
 import platform.Photos.*
 import platform.posix.FILE
@@ -11,11 +19,43 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSData
 
 internal object IosPhotoResource {
-    private fun asset(uri: String): PHAsset {
+    fun asset(uri: String): PHAsset {
         require(uri.startsWith("ph://") && uri.length > 5) { "Photo resource URI required" }
         val fetched = PHAsset.fetchAssetsWithLocalIdentifiers(listOf(uri.removePrefix("ph://")), null)
         check(fetched.count == 1UL) { "Photo resource unavailable" }
         return fetched.objectAtIndex(0UL) as PHAsset
+    }
+
+    private val thumbnails = PHCachingImageManager()
+
+    suspend fun thumbnail(
+        asset: PHAsset,
+        targetSize: CValue<CGSize>,
+        contentMode: PHImageContentMode,
+    ): ByteArray? {
+        val requestOptions = PHImageRequestOptions().apply {
+            networkAccessAllowed = false
+            synchronous = false
+            deliveryMode = PHImageRequestOptionsDeliveryModeHighQualityFormat
+            resizeMode = PHImageRequestOptionsResizeModeExact
+        }
+        return suspendCancellableCoroutine { continuation ->
+            val requestId = thumbnails.requestImageForAsset(
+                asset, targetSize, contentMode, requestOptions,
+            ) resultHandler@{ image, info ->
+                if (!continuation.isActive) return@resultHandler
+                val error = info?.get(PHImageErrorKey) as? NSError
+                val canceled = (info?.get(PHImageCancelledKey) as? NSNumber)?.boolValue == true
+                val degraded = (info?.get(PHImageResultIsDegradedKey) as? NSNumber)?.boolValue == true
+                if (error == null && !canceled && degraded) return@resultHandler
+                continuation.resumeWith(runCatching {
+                    if (canceled) throw CancellationException("Photo thumbnail request canceled")
+                    check(error == null) { "${error?.domain} (${error?.code}): ${error?.localizedDescription}" }
+                    image?.let { UIImagePNGRepresentation(it)?.toByteArray() }
+                })
+            }
+            continuation.invokeOnCancellation { thumbnails.cancelImageRequest(requestId) }
+        }
     }
 
     fun resource(uri: String): PHAssetResource = resource(asset(uri))
@@ -52,7 +92,13 @@ internal object IosPhotoResource {
             ?: error("Photo resource unavailable")
     }
 
-    suspend fun write(uri: String, file: CPointer<FILE>): Long {
+    suspend fun size(uri: String): Long = read(uri) {}
+
+    suspend fun write(uri: String, file: CPointer<FILE>): Long = read(uri) { chunk ->
+        check(fwrite(chunk.bytes, 1UL, chunk.length, file) == chunk.length) { "Unable to read photo resource" }
+    }
+
+    private suspend fun read(uri: String, consume: (NSData) -> Unit): Long {
         val resource = resource(uri)
         val manager = PHAssetResourceManager.defaultManager()
         val options = PHAssetResourceRequestOptions().apply { networkAccessAllowed = false }
@@ -68,10 +114,7 @@ internal object IosPhotoResource {
                 check(chunk.length <= Long.MAX_VALUE.toULong()) { "Photo resource length overflow" }
                 chunk.length.toLong()
             },
-            write = { data ->
-                val chunk = checkNotNull(data) { "Photo resource data unavailable" }
-                check(fwrite(chunk.bytes, 1UL, chunk.length, file) == chunk.length) { "Unable to read photo resource" }
-            },
+            write = { consume(checkNotNull(it) { "Photo resource data unavailable" }) },
         )
     }
 }
