@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.audio.components
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.system.has
 
@@ -74,7 +75,7 @@ fun AudioListItem(
         color = Color.Unspecified,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 8.dp, 8.dp),
+            modifier = Modifier.fillMaxWidth().listItemPadding(12.dp, 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AudioListItemLeadingIcon(

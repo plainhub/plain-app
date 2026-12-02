@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.files.stored.components
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import com.ismartcoding.plain.features.media.MediaClient
 
 import androidx.compose.foundation.combinedClickable
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +106,7 @@ fun AppFileListItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(12.dp),
+                .listItemPadding(12.dp, 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val isImage = fileName.isImageFast() || file.appFile.mimeType.startsWith("image/")

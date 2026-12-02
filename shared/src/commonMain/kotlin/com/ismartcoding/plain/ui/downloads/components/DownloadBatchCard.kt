@@ -2,6 +2,7 @@
 
 package com.ismartcoding.plain.ui.downloads.components
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +68,7 @@ fun DownloadBatchCard(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.cardBackgroundNormal,
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.listItemPadding(12.dp, 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painterResource(batchIcon(task)),
@@ -267,7 +268,7 @@ private fun FailureSummary(
                     // 3 failures still composes at most its expanded rows.
                     failures.forEach { failure ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.fillMaxWidth().listItemPadding(10.dp, 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {

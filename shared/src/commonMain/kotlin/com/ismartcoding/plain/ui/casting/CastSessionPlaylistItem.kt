@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.ui.casting
 
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import com.ismartcoding.plain.models.DlnaCastType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +77,7 @@ fun CastSessionPlaylistItem(
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.cardBackgroundNormal)
             .clickable { onClick() }
-            .padding(12.dp),
+            .listItemPadding(12.dp, 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

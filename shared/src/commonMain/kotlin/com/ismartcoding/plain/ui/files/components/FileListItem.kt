@@ -3,6 +3,7 @@ package com.ismartcoding.plain.ui.files.components
 
 
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import com.ismartcoding.plain.models.File as FileEntry
 
 import com.ismartcoding.plain.i18n.*
@@ -157,7 +158,7 @@ private fun FileListRow(
     Row(
         modifier = Modifier.fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(12.dp),
+            .listItemPadding(12.dp, 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isSelectMode) {

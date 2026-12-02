@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.audio.player
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -44,7 +45,7 @@ fun ReorderableCollectionItemScope.AudioQueueItemRow(
             .clickable { audioJustPlayWithPermissionCheck(audio, audioQueueVM.source) },
         colors = CardDefaults.cardColors(containerColor = if (isPlaying) MaterialTheme.colorScheme.cardBackgroundActive else MaterialTheme.colorScheme.cardBackgroundNormal),
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth().listItemPadding(12.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier.size(36.dp).clip(CircleShape)
                     .background(if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.circleBackground)

@@ -92,6 +92,7 @@ import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.more
+import com.ismartcoding.plain.i18n.download
 import com.ismartcoding.plain.i18n.cancel
 import com.ismartcoding.plain.i18n.dark_theme
 import com.ismartcoding.plain.i18n.dlna_receiver
@@ -289,6 +290,23 @@ class SharedComponentSpacingTest {
                 NearbyViewModel.itemStatus.remove(device.id)
             }
         }
+    }
+
+    @Test
+    fun sharedFolderEntryDownloadUsesTheListItemEndInset() = render({
+        val file = com.ismartcoding.plain.models.File(name = "Fixture", path = "/fixture", isDir = true,
+            createdAt = null, updatedAt = Instant.fromEpochMilliseconds(0), size = 0, childCount = 0)
+        com.ismartcoding.plain.ui.shares.browser.EntryRow(file, null,
+            androidx.compose.runtime.remember { AudioQueueViewModel() }, selectMode = false, selected = false,
+            busy = false, previewLoading = false, onClick = {}, onLongClick = {}, onDownload = {})
+    }) {
+        val download = LocaleHelper.getString(Res.string.download)
+        await { nodes().any { download in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() } }
+        val icon = nodes().single { download in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+        val ancestors = generateSequence(icon) { it.parent }
+        val button = ancestors.first { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+        val row = ancestors.first { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnLongClick) }
+        assertEquals("Shared folder row to download button", 8f, row.boundsInRoot.right - button.touchBoundsInRoot.right, 0.5f)
     }
 
     @Test

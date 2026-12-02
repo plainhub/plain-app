@@ -1,10 +1,10 @@
 package com.ismartcoding.plain.ui.base
 
+import com.ismartcoding.plain.ui.theme.listItemPadding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -105,7 +105,7 @@ private fun PListItemRow(
             .then(status)
             .semantics(mergeDescendants = true) {}
             .heightIn(min = minHeight)
-            .padding(start = 16.dp, end = 8.dp, top = verticalPadding, bottom = verticalPadding),
+            .listItemPadding(16.dp, verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {
