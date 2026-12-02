@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.features.downloads.DownloadStatus
 import com.ismartcoding.plain.models.File as ShareFile
+import com.ismartcoding.plain.platform.system.formatDateTime
 import com.ismartcoding.plain.models.Download
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
@@ -52,6 +53,16 @@ internal fun SharedFolderContent(
             .fillMaxSize()
             .padding(contentPadding),
     ) {
+        state.shareMsg?.let { share ->
+            val expiry = share.expiresAt?.let { stringResource(Res.string.share_expires_on, it.formatDateTime()) }
+                ?: stringResource(Res.string.share_expiry_never)
+            Text(
+                text = stringResource(Res.string.share_read_only) + " · " + expiry,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (state.pathError) {
             ErrorBanner(onRetry = { state.retry() })
         }

@@ -1,5 +1,9 @@
 package com.ismartcoding.plain.tests
 
+import com.ismartcoding.plain.i18n.share_read_only
+import com.ismartcoding.plain.i18n.share_expiry_never
+import com.ismartcoding.plain.i18n.share_expires_on
+import com.ismartcoding.plain.platform.system.formatDateTime
 import com.ismartcoding.plain.ui.resources.smartphone
 import com.ismartcoding.plain.ui.resources.srl_header_finish
 import com.ismartcoding.plain.ui.resources.srl_header_failed
@@ -403,6 +407,37 @@ class ManagedDeviceUiAcceptanceTest {
     }
 
     @Test
+    fun sharedBrowserShowsAccessAndExpiryAboveBreadcrumbs() = runBlocking {
+        for (expiry in listOf(kotlin.time.Instant.parse("2030-04-07T09:15:00Z"), null)) {
+            val source = shareFixtureSource(java.util.Collections.synchronizedList(mutableListOf()), expiry = expiry)
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.setContent {
+                        com.ismartcoding.plain.ui.theme.AppTheme(useDarkTheme = false) {
+                            androidx.compose.runtime.CompositionLocalProvider(com.ismartcoding.plain.ui.navigation.LocalContentSource provides source) {
+                                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                                com.ismartcoding.plain.ui.shares.browser.SharedFolderPage(
+                                    androidx.navigation.compose.rememberNavController(), "share-card-ui-fixture",
+                                    audioQueueVM = androidx.lifecycle.viewmodel.compose.viewModel { AudioQueueViewModel() },
+                                    downloads = androidx.compose.runtime.remember { com.ismartcoding.plain.features.downloads.DownloadsClient(source.api, scope) },
+                                )
+                            }
+                        }
+                    }
+                }
+                awaitNode("shared entry") { it.text == "target-card-file.txt" }
+                val expiryText = expiry?.let { org.jetbrains.compose.resources.getString(Res.string.share_expires_on, it.formatDateTime()) }
+                    ?: text(Res.string.share_expiry_never)
+                val expected = text(Res.string.share_read_only) + " · " + expiryText
+                val metadata = uiNodes().singleOrNull { it.text == expected }
+                assertNotNull("The shared folder must show read-only mode and its expiry", metadata)
+                val crumb = uiNodes().filter { it.text == "Target folder" }.maxBy { it.boundsInWindow.top }
+                assertTrue("Share details must appear above the breadcrumb", metadata!!.boundsInWindow.bottom <= crumb.boundsInWindow.top)
+            }
+        }
+    }
+
+    @Test
     fun targetConversationShareCardLoadsFromTheOwningDevice() = runBlocking {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val id = "share-card-ui-fixture"
@@ -564,6 +599,7 @@ class ManagedDeviceUiAcceptanceTest {
         failRead: (com.ismartcoding.plain.rust.graphql.GraphqlOperation) -> Boolean = { false },
         capabilities: List<com.ismartcoding.plain.platform.system.Capability> = emptyList(),
         readFeatures: () -> String = { "NOTES|FILES" },
+        expiry: kotlin.time.Instant? = null,
     ): com.ismartcoding.plain.rust.graphql.ContentSource.Remote {
         val peer = com.ismartcoding.plain.models.Peer(
             id = "share-ui-fixture-peer", name = "Target fixture", ip = "device.test", port = 8443,
@@ -574,7 +610,7 @@ class ManagedDeviceUiAcceptanceTest {
 
         )
         val card = com.ismartcoding.plain.features.chat.models.MessageShare(
-            "fixture-shared-link", "fixture-link-key", com.ismartcoding.plain.features.chat.models.SharePeerInfo("link-peer", "device.test", 8443), "Target folder",
+            "fixture-shared-link", "fixture-link-key", com.ismartcoding.plain.features.chat.models.SharePeerInfo("link-peer", "device.test", 8443), "Target folder", expiresAt = expiry,
         )
         val chat = com.ismartcoding.plain.models.ChatItem(
             id = "share-card-ui-fixture", content = com.ismartcoding.plain.models.ChatContent.Share(card.shareId, card.urlToken, card.peerInfo, card.name, card.itemCount, card.totalSize, card.expiresAt),
