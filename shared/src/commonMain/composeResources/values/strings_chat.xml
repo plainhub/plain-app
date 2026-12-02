@@ -220,4 +220,9 @@
     <string name="pairing_rejected">Pairing request rejected.</string>
     <string name="pairing_too_many_attempts">Too many pairing attempts. Try again in 1 minute.</string>
     <string name="pairing_waiting_for_confirmation">Allow this request in PlainApp on the other device.</string>
+    <string name="choose_storage_location">Choose storage location</string>
+    <string name="folder_picker_root">Root folder</string>
+    <string name="folder_picker_no_subfolders_selectable">No subfolders. You can still choose this folder.</string>
+    <string name="folder_picker_no_subfolders">No subfolders</string>
+    <string name="folder_picker_title">Choose folder</string>
 </resources>

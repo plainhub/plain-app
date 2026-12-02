@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.ui.resources.chevron_right
 import com.ismartcoding.plain.ui.resources.file_text as ui_drawable_file_text
 import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import org.jetbrains.compose.resources.painterResource
@@ -36,6 +37,7 @@ fun DirBrowserRow(
     isDir: Boolean = true,
     selected: Boolean = false,
     showCheckbox: Boolean = false,
+    showMore: Boolean = false,
     onClick: () -> Unit,
     onCheckedChange: ((Boolean) -> Unit)? = null,
 ) {
@@ -75,6 +77,13 @@ fun DirBrowserRow(
         }
         if (showCheckbox) {
             CheckCircle(selected = selected, onClick = onCheckedChange?.let { onChecked -> { onChecked(!selected) } })
+        } else if (showMore) {
+            Icon(
+                painter = painterResource(UiRes.drawable.chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }

@@ -219,4 +219,9 @@
     <string name="pairing_rejected">配对请求被拒绝。</string>
     <string name="pairing_too_many_attempts">配对尝试次数过多，请在 1 分钟后重试。</string>
     <string name="pairing_waiting_for_confirmation">请在另一台设备的 PlainApp 中允许此请求。</string>
+    <string name="choose_storage_location">选择存储位置</string>
+    <string name="folder_picker_root">根目录</string>
+    <string name="folder_picker_no_subfolders_selectable">没有子文件夹，仍可选择当前文件夹。</string>
+    <string name="folder_picker_no_subfolders">没有子文件夹</string>
+    <string name="folder_picker_title">选择文件夹</string>
 </resources>

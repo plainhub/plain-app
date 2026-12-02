@@ -75,7 +75,7 @@ fun ShareItemsPickerSheet(
         }) {
             val path = currentPath
             if (path == null && source is ContentSource.Remote) {
-                roots = withIO { source.client.roots() }
+                roots = withIO { source.files.roots() }
             } else if (path != null) {
                 entries = withIO { source.files.list(path, showHidden = false, sortBy = FileSortBy.NAME_ASC) }
             }

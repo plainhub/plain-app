@@ -25,7 +25,7 @@ suspend fun buildFolderOptions(
 ): List<FolderOption> = withIO {
     val source = filesVM.source
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
-        val roots = source.client.roots()
+        val roots = source.files.roots()
         val favorites = source.favorites.refresh()
         val paths = roots.map { it.path } + source.appPath + favorites.map { it.fullPath }
         val selected = paths.filter { filesVM.selectedPath.startsWith(it) }.maxByOrNull { it.length }

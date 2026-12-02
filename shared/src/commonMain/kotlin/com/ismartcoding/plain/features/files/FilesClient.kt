@@ -5,7 +5,9 @@ import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.graphql.Query
 import com.ismartcoding.plain.models.File as FileEntry
 import com.ismartcoding.plain.rust.graphql.GraphqlClient
+import com.ismartcoding.plain.models.ManagedStorageRoot
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
+import com.ismartcoding.plain.rust.graphql.GraphqlRequest
 import com.ismartcoding.plain.platform.files.fileUriPath
 import kotlinx.coroutines.CancellationException
 
@@ -16,6 +18,10 @@ open class FilesApi internal constructor(
     private val upload: suspend (String, Iterator<ByteArray>) -> Boolean,
     private val resourceUrl: suspend (String) -> String = { it },
 ) {
+    suspend fun roots(): List<ManagedStorageRoot> = api.execute(
+        GraphqlRequest("query { mounts { name path } }", field = "mounts"),
+    )
+
     suspend fun size(path: String): Long =
         requireNotNull(api.execute(Query.fileInfo(path))) { "File not found" }.size
 

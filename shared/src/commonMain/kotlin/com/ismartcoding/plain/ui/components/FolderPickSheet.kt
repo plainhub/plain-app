@@ -2,16 +2,18 @@
 
 package com.ismartcoding.plain.ui.components
 
-import com.ismartcoding.plain.ui.state.launchSafe
-
-import com.ismartcoding.plain.models.File as FileEntry
-
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,103 +22,267 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.features.files.BreadcrumbItem
 import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.withIO
-import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.models.ManagedStorageRoot
+import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.ui.base.AlertType
 import com.ismartcoding.plain.ui.base.BottomActionButtons
+import com.ismartcoding.plain.ui.base.PAlert
 import com.ismartcoding.plain.ui.base.PBottomSheetTopAppBar
 import com.ismartcoding.plain.ui.base.PFilledButton
+import com.ismartcoding.plain.ui.base.PFilterChip
+import com.ismartcoding.plain.ui.base.PListItem
 import com.ismartcoding.plain.ui.base.PModalBottomSheet
-import com.ismartcoding.plain.ui.components.DirBrowserRow
+import com.ismartcoding.plain.ui.files.components.BreadcrumbView
+import com.ismartcoding.plain.ui.navigation.LocalContentSource
+import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.arrow_left
+import com.ismartcoding.plain.ui.resources.chevron_down
+import com.ismartcoding.plain.ui.resources.hard_drive
+import com.ismartcoding.plain.ui.resources.smartphone
+import com.ismartcoding.plain.ui.resources.x
+import kotlinx.coroutines.CancellationException
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.ExperimentalMaterial3Api
 
-/**
- * Bottom sheet to pick a destination folder on the device filesystem.
- * Confirms the folder currently being viewed.
- */
 @Composable
 fun FolderPickSheet(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    source: com.ismartcoding.plain.rust.graphql.ContentSource = com.ismartcoding.plain.ui.navigation.LocalContentSource.current,
-) {
-    var rootPath by remember(source) { mutableStateOf(source.rootPath) }
-    var currentPath by remember(source) { mutableStateOf<String?>(rootPath) }
-    var roots by remember(source) { mutableStateOf<List<ManagedStorageRoot>>(emptyList()) }
-    val appDataTitle = stringResource(Res.string.app_data)
-    var dirs by remember(source) { mutableStateOf<List<FileEntry>>(emptyList()) }
+    source: ContentSource = LocalContentSource.current,
+) = FolderPickSheet(onDismiss, source, onConfirm, shareConfirmation = null)
 
-    LaunchedEffect(currentPath, source) {
-        launchSafe {
-            val path = currentPath
-            if (path == null && source is ContentSource.Remote) {
-                roots = withIO { source.client.roots() }
-            } else if (path != null) {
-                dirs = withIO { source.files.list(path, showHidden = false, sortBy = FileSortBy.NAME_ASC).filter { it.isDir } }
+internal data class FolderPickerLocation(
+    val root: ManagedStorageRoot,
+    val folders: List<ManagedStorageRoot> = emptyList(),
+) {
+    val current: ManagedStorageRoot get() = folders.lastOrNull() ?: root
+
+    fun open(entry: ManagedStorageRoot) = copy(folders = folders + entry)
+
+    fun ancestor(depth: Int) = copy(folders = folders.take(depth))
+
+    fun selection(loaded: Boolean, allowRoot: Boolean): ManagedStorageRoot? =
+        current.takeIf { loaded && (allowRoot || folders.isNotEmpty()) }
+}
+
+internal fun defaultFolderPickerRoot(
+    roots: List<ManagedStorageRoot>,
+    preferredPath: String?,
+    appPath: String,
+): ManagedStorageRoot? = roots.firstOrNull { it.path == preferredPath }
+    ?: roots.firstOrNull { it.path != appPath }
+    ?: roots.firstOrNull()
+
+@Composable
+internal fun FolderPickSheet(
+    onDismiss: () -> Unit,
+    source: ContentSource,
+    onConfirm: ((String) -> Unit)? = null,
+    shareConfirmation: (@Composable ColumnScope.(FolderPickerLocation) -> Unit)?,
+) {
+    val isShare = shareConfirmation != null
+    val appDataTitle = stringResource(Res.string.app_data)
+    val internalTitle = stringResource(Res.string.internal_storage)
+    val localRoot = ManagedStorageRoot(
+        if (source is ContentSource.Remote) appDataTitle else internalTitle,
+        source.rootPath,
+    )
+    var location by remember(source) { mutableStateOf(if (isShare) null else FolderPickerLocation(localRoot)) }
+    var choosingStorage by remember(source) { mutableStateOf(false) }
+    var confirming by remember(source) { mutableStateOf(false) }
+    var roots by remember(source) { mutableStateOf<Result<List<ManagedStorageRoot>>?>(null) }
+    val needsRoots = isShare || (choosingStorage && source is ContentSource.Remote)
+    LaunchedEffect(source, needsRoots) {
+        if (needsRoots && roots == null) {
+            val result = loadFolderPickerEntries {
+                withIO { source.files.roots() }
+                    .filter { it.path.isNotBlank() }
+                    .distinctBy { it.path }
             }
-        }.join()
+            roots = result
+            if (isShare && location == null) {
+                val preferred = localRoot.path.takeIf { source === ContentSource.Local }
+                location = defaultFolderPickerRoot(result.getOrNull().orEmpty(), preferred, source.appPath)?.let {
+                    FolderPickerLocation(it)
+                }
+            }
+        }
+    }
+    val visible = location.takeUnless { choosingStorage }
+    val path = visible?.current?.path
+    var directories by remember(source, path) { mutableStateOf<Result<List<ManagedStorageRoot>>?>(null) }
+    LaunchedEffect(source, path) {
+        if (path != null) {
+            directories = loadFolderPickerEntries {
+                withIO {
+                    source.files.list(path, showHidden = false, sortBy = FileSortBy.NAME_ASC)
+                        .filter { it.isDir }
+                        .map { ManagedStorageRoot(it.name, it.path) }
+                }
+            }
+        }
+    }
+
+    fun back() {
+        when {
+            confirming -> confirming = false
+            choosingStorage && isShare -> choosingStorage = false
+            visible != null && visible.folders.isNotEmpty() -> location = visible.ancestor(visible.folders.lastIndex)
+            visible != null -> choosingStorage = true
+            else -> onDismiss()
+        }
     }
 
     PModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.fillMaxWidth()) {
         PBottomSheetTopAppBar(
-            title = stringResource(Res.string.pick_directory),
+            title = stringResource(
+                when {
+                    confirming -> Res.string.share_folder
+                    !isShare -> Res.string.pick_directory
+                    visible == null -> Res.string.choose_storage_location
+                    else -> Res.string.folder_picker_title
+                },
+            ),
+            navigationIcon = if (isShare && location != null) ({
+                PIconButton(UiRes.drawable.arrow_left, contentDescription = stringResource(Res.string.back), click = ::back)
+            }) else null,
+            actions = {
+                if (isShare) PIconButton(UiRes.drawable.x, contentDescription = stringResource(Res.string.close), click = onDismiss)
+            },
         )
-        Text(
-            text = currentPath ?: stringResource(Res.string.folders),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        if (confirming && visible != null && shareConfirmation != null) {
+            shareConfirmation(visible)
+            return@PModalBottomSheet
+        }
+
+        if (isShare && visible != null) {
+            FolderPickerPath(visible, localRoot.path, onChangeStorage = { choosingStorage = true }) {
+                location = visible.ancestor(it)
+            }
+        } else if (!isShare) {
+            Text(
+                text = path ?: stringResource(Res.string.folders),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
         LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            contentPadding = if (isShare && visible != null) PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp)
+            else PaddingValues(0.dp),
         ) {
-            val path = currentPath
-            if (path != null && (path != rootPath || source is ContentSource.Remote)) {
-                item {
-                    DirBrowserRow(
-                        name = "..",
-                        subtitle = stringResource(Res.string.back),
-                        onClick = {
-                            currentPath = if (path == rootPath) null else path.substringBeforeLast('/', missingDelimiterValue = rootPath).ifEmpty { rootPath }
+            if (visible == null) {
+                val available = roots?.getOrNull().orEmpty()
+                val rows = if (isShare) available else (available + ManagedStorageRoot(appDataTitle, source.appPath)).distinctBy { it.path }
+                when {
+                    roots?.isFailure == true -> item { FolderPickerStatus(Res.string.load_failed, error = true) }
+                    isShare && roots == null -> item { FolderPickerStatus(Res.string.loading) }
+                    rows.isEmpty() -> item { FolderPickerStatus(Res.string.no_data) }
+                }
+                items(rows, key = { it.path }) { root ->
+                    PListItem(
+                        title = root.name.ifBlank { root.path },
+                        icon = if (source === ContentSource.Local && root.path == localRoot.path) UiRes.drawable.smartphone else UiRes.drawable.hard_drive,
+                        showMore = true,
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            location = FolderPickerLocation(root)
+                            choosingStorage = false
                         },
                     )
                 }
-            }
-            if (path == null) {
-                items((roots + ManagedStorageRoot(appDataTitle, source.appPath)).distinctBy { it.path }, key = { it.path }) { root ->
-                    DirBrowserRow(
-                        name = root.name.ifEmpty { root.path },
-                        subtitle = root.path,
-                        onClick = { rootPath = root.path; currentPath = root.path },
-                    )
+            } else {
+                if (!isShare && (visible.folders.isNotEmpty() || source is ContentSource.Remote)) {
+                    item { DirBrowserRow(name = "..", subtitle = stringResource(Res.string.back), onClick = ::back) }
+                }
+                when {
+                    directories == null && isShare -> item { FolderPickerStatus(Res.string.loading) }
+                    directories?.isFailure == true -> item { FolderPickerStatus(Res.string.load_failed, error = true) }
+                    isShare && directories?.getOrNull()?.isEmpty() == true -> item {
+                        FolderPickerStatus(
+                            if (visible.folders.isNotEmpty()) Res.string.folder_picker_no_subfolders_selectable
+                            else Res.string.folder_picker_no_subfolders,
+                        )
+                    }
+                }
+                items(directories?.getOrNull().orEmpty(), key = { it.path }) { entry ->
+                    DirBrowserRow(name = entry.name, showMore = isShare, onClick = { location = visible.open(entry) })
                 }
             }
-            items(if (path == null) emptyList() else dirs, key = { it.path }) { dir ->
-                DirBrowserRow(
-                    name = dir.name,
-                    onClick = { currentPath = dir.path },
+        }
+        if (visible != null || !isShare) {
+            val selected = visible?.selection(loaded = directories?.isSuccess == true, allowRoot = !isShare)
+            BottomActionButtons {
+                PFilledButton(
+                    text = stringResource(Res.string.choose_this_folder),
+                    onClick = {
+                        selected?.let { if (isShare) confirming = true else onConfirm?.invoke(it.path) }
+                    },
+                    enabled = selected != null,
+                    modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                 )
             }
         }
-        BottomActionButtons {
-            PFilledButton(
-                text = stringResource(Res.string.choose_this_folder),
-                onClick = { currentPath?.let(onConfirm) },
-                enabled = currentPath != null,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 8.dp),
-            )
-        }
     }
 }
+
+@Composable
+private fun FolderPickerPath(
+    location: FolderPickerLocation,
+    internalPath: String,
+    onChangeStorage: () -> Unit,
+    onAncestor: (Int) -> Unit,
+) {
+    PFilterChip(
+        selected = false,
+        onClick = onChangeStorage,
+        modifier = Modifier.padding(horizontal = 16.dp),
+        label = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(if (location.root.path == internalPath) UiRes.drawable.smartphone else UiRes.drawable.hard_drive),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(location.root.name.ifBlank { location.root.path }, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Icon(painterResource(UiRes.drawable.chevron_down), contentDescription = null, modifier = Modifier.size(16.dp))
+            }
+        },
+    )
+    val breadcrumbs = listOf(BreadcrumbItem(stringResource(Res.string.folder_picker_root), location.root.path)) +
+        location.folders.map { BreadcrumbItem(it.name, it.path) }
+    BreadcrumbView(breadcrumbs, selectedIndex = breadcrumbs.lastIndex) { item ->
+        val index = breadcrumbs.indexOf(item)
+        if (index != breadcrumbs.lastIndex) onAncestor(index)
+    }
+}
+
+@Composable
+private fun FolderPickerStatus(message: org.jetbrains.compose.resources.StringResource, error: Boolean = false) {
+    if (error) PAlert(stringResource(message), AlertType.ERROR, Modifier.padding(horizontal = 16.dp))
+    else Text(
+        stringResource(message),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(16.dp),
+    )
+}
+
+internal suspend fun <T> loadFolderPickerEntries(load: suspend () -> T): Result<T> =
+    try {
+        Result.success(load())
+    } catch (canceled: CancellationException) {
+        throw canceled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }

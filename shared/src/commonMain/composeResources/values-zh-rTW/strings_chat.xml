@@ -216,4 +216,9 @@
     <string name="pair_chat_description">交換訊息和檔案</string>
     <string name="pair_control_description">管理此裝置並交換訊息和檔案</string>
     <string name="pair_continue">繼續</string>
+    <string name="choose_storage_location">選擇儲存位置</string>
+    <string name="folder_picker_root">根目錄</string>
+    <string name="folder_picker_no_subfolders_selectable">沒有子資料夾，仍可選擇目前的資料夾。</string>
+    <string name="folder_picker_no_subfolders">沒有子資料夾</string>
+    <string name="folder_picker_title">選擇資料夾</string>
 </resources>

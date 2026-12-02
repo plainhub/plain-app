@@ -87,10 +87,6 @@ internal class ManagedDeviceClient private constructor(
 
     suspend fun info(): ManagedDeviceInfo = api.execute(infoRequest()).also { _info.value = it }
 
-    suspend fun roots(): List<com.ismartcoding.plain.models.ManagedStorageRoot> = api.execute(GraphqlRequest(
-        "query { mounts { name path } }", field = "mounts",
-    ))
-
     suspend fun importAttachment(uri: String, fileName: String, mimeType: String): com.ismartcoding.plain.models.AppFile =
         uploads.attachment(fileName, mimeType) { sink ->
             checkNotNull(com.ismartcoding.plain.platform.files.streamContentUri(uri, sink)) { "Unable to read selected file" }
