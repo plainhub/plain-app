@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,7 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
         modifier = PlainTheme.getCardModifier().testTag("nearby-device:${peer.id}"),
         title = peer.name,
         subtitle = peer.ip,
+        endPadding = if (actions == PairedDeviceActions.CANCEL || isUnpairing) 16.dp else 0.dp,
         titleSuffix = if (selected || device != null) { {
             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                 if (selected) CurrentDeviceIcon()
@@ -92,6 +94,7 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
                     var showMenu by remember(peer.id) { mutableStateOf(false) }
                     PIconButton(
                         UiRes.drawable.ui_drawable_more_horiz,
+                        iconModifier = Modifier.offset(x = 8.dp),
                         contentDescription = stringResource(Res.string.more),
                         click = { showMenu = true },
                     )

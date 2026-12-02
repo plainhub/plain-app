@@ -33,6 +33,7 @@ fun PIconButton(
     contentDescription: String? = null,
     showBadge: Boolean = false,
     enabled: Boolean = true,
+    iconModifier: Modifier = Modifier,
     click: () -> Unit = {},
 ) {
     IconButton(
@@ -63,14 +64,14 @@ fun PIconButton(
                 }
             ) {
                 PIcon(
-                    modifier = Modifier.size(iconSize),
+                    modifier = iconModifier.size(iconSize),
                     icon = painterResource(icon),
                     contentDescription = contentDescription,
                 )
             }
         } else {
             PIcon(
-                modifier = Modifier.size(iconSize),
+                modifier = iconModifier.size(iconSize),
                 icon = painterResource(icon),
                 contentDescription = contentDescription,
             )

@@ -39,12 +39,13 @@ fun PListItem(
     separatedActions: Boolean = false,
     showMore: Boolean = false,
     verticalPadding: Dp = Spacing.sm,
+    endPadding: Dp = 16.dp,
     action: (@Composable () -> Unit)? = null,
 ) {
     val hasValue = !value.isNullOrEmpty()
     PListItemRow(
         modifier, dimmed, if (subtitle.isNotEmpty()) 72.dp else 56.dp, icon, start, contentColor,
-        verticalPadding = verticalPadding,
+        verticalPadding = verticalPadding, endPadding = endPadding,
     ) {
         if (hasValue) {
             PListKeyValueContent(title, value.orEmpty(), subtitle, showMore, contentColor)
@@ -89,6 +90,7 @@ private fun PListItemRow(
     contentColor: Color?,
     statusColor: Color? = null,
     verticalPadding: Dp = Spacing.sm,
+    endPadding: Dp = 16.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val status = if (statusColor == null) Modifier else Modifier.drawBehind {
@@ -105,7 +107,7 @@ private fun PListItemRow(
             .then(status)
             .semantics(mergeDescendants = true) {}
             .heightIn(min = minHeight)
-            .padding(horizontal = 16.dp, vertical = verticalPadding),
+            .padding(start = 16.dp, end = endPadding, top = verticalPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {

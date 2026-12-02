@@ -91,6 +91,7 @@ import com.ismartcoding.plain.i18n.bluetooth
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.more
 import com.ismartcoding.plain.i18n.cancel
 import com.ismartcoding.plain.i18n.dark_theme
 import com.ismartcoding.plain.i18n.dlna_receiver
@@ -287,6 +288,24 @@ class SharedComponentSpacingTest {
                 NearbyViewModel.pairingViews.remove(device.id)
                 NearbyViewModel.itemStatus.remove(device.id)
             }
+        }
+    }
+
+    @Test
+    fun pairedDeviceMoreIconHasEightDpEndInset() {
+        val time = Instant.fromEpochMilliseconds(0)
+        val peer = com.ismartcoding.plain.models.Peer("fixture", "Fixture", "", publicKey = "key", token = "paired",
+            status = com.ismartcoding.plain.features.nearby.PeerStatus.PAIRED, port = null,
+            deviceType = com.ismartcoding.plain.platform.system.DeviceType.PHONE, createdAt = time, updatedAt = time)
+        render({ com.ismartcoding.plain.ui.chat.components.NearbyPairedDeviceItem(peer, null) {} }) {
+            val more = LocaleHelper.getString(Res.string.more)
+            await { nodes().any { more in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() } }
+            val icon = nodes().single { more in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+            val card = tagged("nearby-device:${peer.id}").boundsInRoot
+            val glyphRight = icon.boundsInRoot.left + icon.boundsInRoot.width * (800f / 960f)
+            assertEquals("Visible dots to card edge", 8f, card.right - glyphRight, 0.5f)
+            val button = generateSequence(icon) { it.parent }.first { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+            assertTrue("Menu touch target", button.touchBoundsInRoot.width >= 48f && button.touchBoundsInRoot.height >= 48f)
         }
     }
 
