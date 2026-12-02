@@ -2,14 +2,9 @@
 
 package com.ismartcoding.plain.ui.shares.browser
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -19,23 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.ui.components.ButtonType
 import com.ismartcoding.plain.models.File as ShareFile
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.lib.TimeHelper
-import com.ismartcoding.plain.lib.extensions.formatBytes
-import com.ismartcoding.plain.lib.extensions.getFilenameExtension
-import com.ismartcoding.plain.platform.system.formatDateTime
 import com.ismartcoding.plain.ui.components.PIconButton
+import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
+import com.ismartcoding.plain.ui.files.components.FileListItem
 import com.ismartcoding.plain.ui.base.POutlinedButton
-import com.ismartcoding.plain.ui.components.CheckCircle
 import com.ismartcoding.plain.ui.media.FileEntryThumb
-import com.ismartcoding.plain.ui.theme.cardBackgroundNormal
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.download as ui_drawable_download
@@ -77,6 +65,8 @@ internal fun ErrorBanner(onRetry: () -> Unit) {
 @Composable
 internal fun EntryRow(
     entry: ShareFile,
+    playbackPath: String?,
+    audioQueueVM: AudioQueueViewModel,
     selectMode: Boolean,
     selected: Boolean,
     busy: Boolean,
@@ -85,33 +75,17 @@ internal fun EntryRow(
     onLongClick: () -> Unit,
     onDownload: () -> Unit,
 ) {
-    val thumbnail: suspend () -> Any? = remember(entry) {
-        { SharedThumbCache.thumbModel(entry) }
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .background(
-                if (selectMode && selected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.cardBackgroundNormal
-                },
-            ),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (selectMode) {
-                CheckCircle(selected = selected)
-                Box(modifier = Modifier.size(8.dp))
-            }
+    val thumbnail: suspend () -> Any? = remember(entry) { { SharedThumbCache.thumbModel(entry) } }
+    FileListItem(
+        file = entry,
+        isSelected = selected,
+        isSelectMode = selectMode,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        audioQueueVM = audioQueueVM,
+        playbackPath = playbackPath,
+        showDate = false,
+        thumbnail = {
             FileEntryThumb(
                 name = entry.name,
                 path = "",
@@ -119,39 +93,19 @@ internal fun EntryRow(
                 isMedia = SharedThumbCache.isThumbable(entry),
                 remoteThumb = thumbnail,
             )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp),
-            ) {
-                Text(
-                    text = entry.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (!entry.isDir && entry.size > 0) {
-                    Text(
-                        text = entry.size.formatBytes(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            if (!selectMode && !busy && !previewLoading) {
-                PIconButton(
-                    icon = UiRes.drawable.ui_drawable_download,
-                    contentDescription = stringResource(Res.string.download),
-                    tint = MaterialTheme.colorScheme.primary,
-                ) { onDownload() }
-            }
-        }
-        if (previewLoading) {
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+        },
+        trailing = if (!selectMode && !busy && !previewLoading) ({
+            PIconButton(
+                icon = UiRes.drawable.ui_drawable_download,
+                contentDescription = stringResource(Res.string.download),
+                tint = MaterialTheme.colorScheme.primary,
+                click = onDownload,
             )
-        }
-    }
+        }) else null,
+        status = if (previewLoading) ({
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+        }) else null,
+    )
 }

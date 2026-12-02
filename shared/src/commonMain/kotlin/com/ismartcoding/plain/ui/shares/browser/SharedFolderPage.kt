@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.i18n.*
+import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.ui.base.BottomActionButtons
 import com.ismartcoding.plain.ui.base.PBottomAppBar
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.filterNotNull
 fun SharedFolderPage(
     navController: NavHostController,
     messageId: String,
+    audioQueueVM: AudioQueueViewModel,
     downloads: com.ismartcoding.plain.features.downloads.DownloadsClient = com.ismartcoding.plain.features.downloads.DownloadCenter,
 ) {
     val source = LocalContentSource.current
@@ -95,6 +97,7 @@ fun SharedFolderPage(
     ) { paddingValues ->
         SharedFolderContent(
             state = state,
+            audioQueueVM = audioQueueVM,
             contentPadding = paddingValues,
             tasks = shareTasks,
             onOpenDownloads = { showDownloads = true },

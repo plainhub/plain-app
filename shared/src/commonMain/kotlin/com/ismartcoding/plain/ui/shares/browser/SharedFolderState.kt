@@ -56,6 +56,7 @@ internal class SharedFolderState(
     private val dirCache = mutableStateMapOf<String, List<ShareFile>>()
 
     private val previewHandles = mutableListOf<String>()
+    private val audioPreviewPaths = mutableStateMapOf<String, String>()
 
     val currentPath: String get() = crumbs.lastOrNull()?.path ?: ""
     val currentInfo: List<ShareFile>? get() = dirCache[currentPath]
@@ -143,6 +144,8 @@ internal class SharedFolderState(
         selected = if (selected.containsAll(entries)) emptySet() else entries.toSet()
     }
 
+    fun audioPreviewPath(entry: ShareFile): String? = audioPreviewPaths[entry.path]
+
     fun isPreviewLoading(entry: ShareFile): Boolean = previewLoading.contains(entry.path)
 
     /** True while a batch covering [entry] is queued or downloading. */
@@ -174,6 +177,7 @@ internal class SharedFolderState(
             } finally {
                 previewLoading = previewLoading - entry.path
             }
+            if (entry.name.isAudioFast()) audioPreviewPaths[entry.path] = path
             val inPagePreview = !(path.isAudioFast() || path.isTextFile() || path.isPdfFile())
             if (inPagePreview) previewHandles.add(path)
             openFileByType(

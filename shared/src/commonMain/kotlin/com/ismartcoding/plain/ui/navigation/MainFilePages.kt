@@ -99,7 +99,7 @@ internal fun NavGraphBuilder.addMainFilePages(
     }
     contentDestination<Routing.SharedFolder>(source = source) { backStackEntry ->
         val r = backStackEntry.toRoute<Routing.SharedFolder>()
-        SharedFolderPage(navController, r.messageId)
+        SharedFolderPage(navController, r.messageId, audioQueueVM)
     }
     contentDestination<Routing.PlayMedia>(source = source) { backStackEntry ->
         val r = backStackEntry.toRoute<Routing.PlayMedia>()

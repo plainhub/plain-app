@@ -26,7 +26,7 @@ import com.ismartcoding.plain.features.downloads.DownloadStatus
 import com.ismartcoding.plain.models.File as ShareFile
 import com.ismartcoding.plain.models.Download
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.ui.base.BottomActionButtons
+import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.downloads.components.DownloadMiniBar
 import com.ismartcoding.plain.features.files.BreadcrumbItem
@@ -41,6 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SharedFolderContent(
     state: SharedFolderState,
+    audioQueueVM: AudioQueueViewModel,
     contentPadding: PaddingValues,
     tasks: List<Download>,
     onOpenDownloads: () -> Unit,
@@ -93,6 +94,7 @@ internal fun SharedFolderContent(
                 state.entries.isEmpty() && state.currentInfo != null -> CenteredHint(stringResource(Res.string.shared_folder_empty))
                 state.entries.isNotEmpty() -> EntryList(
                     state = state,
+                    audioQueueVM = audioQueueVM,
                     bottomPadding = if (showMini) miniClearance + 16 else 0,
                 )
             }
@@ -113,6 +115,7 @@ internal fun SharedFolderContent(
 @Composable
 private fun EntryList(
     state: SharedFolderState,
+    audioQueueVM: AudioQueueViewModel,
     bottomPadding: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -123,6 +126,8 @@ private fun EntryList(
         items(state.entries, key = { it.path }) { entry ->
             EntryRow(
                 entry = entry,
+                playbackPath = state.audioPreviewPath(entry),
+                audioQueueVM = audioQueueVM,
                 selectMode = state.selectMode,
                 selected = state.selected.contains(entry),
                 busy = state.isEntryBusy(entry),
