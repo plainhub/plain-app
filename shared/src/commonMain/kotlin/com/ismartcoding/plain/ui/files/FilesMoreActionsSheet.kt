@@ -44,7 +44,7 @@ import com.ismartcoding.plain.i18n.sort
 @Composable
 fun FilesMoreActionsSheet(
     filesVM: FilesViewModel,
-    showingStorageLocations: Boolean,
+    needsFolderSelection: Boolean,
     onDismiss: () -> Unit,
     onAddFolder: () -> Unit,
 ) {
@@ -55,7 +55,7 @@ fun FilesMoreActionsSheet(
     PModalBottomSheet(onDismissRequest = onDismiss) {
         Column {
             VerticalSpace(16.dp)
-            if (!showingStorageLocations) {
+            if (!needsFolderSelection) {
                 PSheetActionCard {
                     if (!isZip) {
                         PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
@@ -89,8 +89,8 @@ fun FilesMoreActionsSheet(
                     )
                 }
             }
-            if (showingStorageLocations || !isZip) {
-                if (!showingStorageLocations) VerticalSpace(16.dp)
+            if (needsFolderSelection || !isZip) {
+                if (!needsFolderSelection) VerticalSpace(16.dp)
                 PSheetActionCard {
                     if (filesVM.source == ContentSource.Local && supportsDirectorySelection) {
                         PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.add_folder)) {
@@ -98,7 +98,7 @@ fun FilesMoreActionsSheet(
                             onAddFolder()
                         }
                     }
-                    if (!showingStorageLocations) {
+                    if (!needsFolderSelection) {
                         PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {
                             onDismiss()
                             filesVM.showCreateFolderDialog.value = true

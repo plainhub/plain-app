@@ -28,7 +28,6 @@ import com.ismartcoding.plain.ui.resources.trash_2
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.models.Share
-import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
@@ -48,6 +47,7 @@ import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.history as ui_drawable_history
 import com.ismartcoding.plain.ui.resources.link as ui_drawable_link
 import com.ismartcoding.plain.ui.resources.pen as ui_drawable_pen
+import com.ismartcoding.plain.ui.resources.plus as ui_drawable_plus
 import com.ismartcoding.plain.ui.resources.square_pen as ui_drawable_square_pen
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -68,7 +68,7 @@ fun FilesDrawerContent(
     drawerState: DrawerState,
     navController: NavHostController,
     showingTrash: Boolean,
-    showingInternalStorageLocations: Boolean,
+    onAddFolder: (() -> Unit)?,
     onTrash: () -> Unit,
     onSelect: (FolderOption) -> Unit,
 ) {
@@ -77,6 +77,7 @@ fun FilesDrawerContent(
     val sdcardText = stringResource(Res.string.sdcard)
     val usbStorageText = stringResource(Res.string.usb_storage)
     val fileTransferAssistantText = stringResource(Res.string.app_data)
+    val localStorageText = stringResource(Res.string.files_local_storage)
     val scope = rememberCoroutineScope()
     val favoriteFolders by filesVM.source.favorites.items.collectAsState()
     val options = remember { mutableStateListOf<FolderOption>() }
@@ -95,10 +96,10 @@ fun FilesDrawerContent(
         }
     }
 
-    val directoryGrantsRefresh = supportsDirectorySelection && drawerState.isOpen
+    val directoryGrantsRefresh = filesVM.source.usesSystemDirectoryPicker && drawerState.isOpen
     LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue, directoryGrantsRefresh) {
         try {
-            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText)
+            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText, localStorageText)
             options.clear()
             options.addAll(items)
         } catch (canceled: CancellationException) { throw canceled }
@@ -125,12 +126,19 @@ fun FilesDrawerContent(
             SidebarItem(
                 label = item.title,
                 icon = if (item.type == FilesType.RECENTS) UiRes.drawable.ui_drawable_history else UiRes.drawable.ui_drawable_folder,
-                isSelected = !showingTrash && if (showingInternalStorageLocations) item.type == FilesType.INTERNAL_STORAGE else item.isChecked,
+                isSelected = !showingTrash && item.isChecked,
                 onClick = { onSelect(item) }
             )
             if (item.type == FilesType.RECENTS) {
                 SidebarItem(label = stringResource(Res.string.trash), icon = UiRes.drawable.trash_2, isSelected = showingTrash, onClick = onTrash)
             }
+        }
+        onAddFolder?.let {
+            SidebarItem(
+                label = stringResource(Res.string.add_folder),
+                icon = UiRes.drawable.ui_drawable_plus,
+                onClick = it,
+            )
         }
 
         if (favorites.isNotEmpty()) {
@@ -146,7 +154,7 @@ fun FilesDrawerContent(
                         SidebarItem(
                             label = item.title,
                             icon = UiRes.drawable.ui_drawable_folder,
-                            isSelected = !showingTrash && !showingInternalStorageLocations && item.isChecked,
+                            isSelected = !showingTrash && item.isChecked,
                             onLongClick = { contextMenuPath = item.fullPath },
                             onClick = { onSelect(item) }
                         )

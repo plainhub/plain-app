@@ -6,10 +6,13 @@ import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
+import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
 import com.ismartcoding.plain.platform.files.grantedStorageDirectories
+import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.StorageRoot
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.platform.files.storageRoots
+import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.ui.files.FilesViewModel
 import com.ismartcoding.plain.features.files.FolderOption
 import com.ismartcoding.plain.lib.withIO
@@ -22,6 +25,7 @@ suspend fun buildFolderOptions(
     sdcardText: String,
     usbStorageText: String,
     fileTransferAssistantText: String,
+    localStorageText: String,
 ): List<FolderOption> = withIO {
     val source = filesVM.source
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
@@ -47,11 +51,13 @@ suspend fun buildFolderOptions(
         favoriteFolders = FavoriteFoldersClient.refresh().filter { fileExists(it.fullPath) },
         selectedPath = filesVM.selectedPath,
         filesType = filesVM.type,
+        usesSystemDirectoryPicker = source.usesSystemDirectoryPicker,
         recentsText = recentsText,
         internalStorageText = internalStorageText,
         sdcardText = sdcardText,
         usbStorageText = usbStorageText,
         appDataText = fileTransferAssistantText,
+        localStorageText = localStorageText,
     )
 }
 
@@ -62,30 +68,43 @@ internal fun localFolderOptions(
     favoriteFolders: List<FavoriteFolder>,
     selectedPath: String,
     filesType: FilesType,
+    usesSystemDirectoryPicker: Boolean,
     recentsText: String,
     internalStorageText: String,
     sdcardText: String,
     usbStorageText: String,
     appDataText: String,
+    localStorageText: String,
 ): List<FolderOption> {
     val internalStoragePath = roots.firstOrNull { it.type == DriveType.INTERNAL_STORAGE }?.path
     val sdPaths = roots.filter { it.type == DriveType.SDCARD }.map { it.path }
     val usbPaths = roots.filter { it.type == DriveType.USB_STORAGE }.map { it.path }
 
-    val builtInPaths = roots.map { it.path } + appPath
-    val grantedPaths = grants.filterKeys { it !in builtInPaths }
-    val allPaths = builtInPaths + grantedPaths.keys + favoriteFolders.map { it.fullPath }
-    val longestMatchPath = allPaths.filter { selectedPath.startsWith(it) }.maxByOrNull { it.length } ?: ""
+    val grantedFolders = if (usesSystemDirectoryPicker) {
+        systemStorageDirectories(grants, internalStoragePath.orEmpty(), appPath)
+    } else {
+        emptyMap()
+    }
+    val allPaths = roots.map { it.path } + appPath + grantedFolders.keys + favoriteFolders.map { it.fullPath }
+    val longestMatchPath = allPaths.filter { selectedPath.isInStorageDirectory(it) }.maxByOrNull { it.length }
 
     val menuItems = mutableListOf(
         FolderOption(rootPath = "", fullPath = "", type = FilesType.RECENTS, isChecked = filesType == FilesType.RECENTS, title = recentsText),
     )
-    if (internalStoragePath != null) menuItems.add(
+    if (!usesSystemDirectoryPicker && internalStoragePath != null) menuItems.add(
         FolderOption(
             rootPath = internalStoragePath, fullPath = internalStoragePath, type = FilesType.INTERNAL_STORAGE,
-            isChecked = longestMatchPath == internalStoragePath || longestMatchPath in grantedPaths, title = internalStorageText,
+            isChecked = longestMatchPath == internalStoragePath, title = internalStorageText,
         ),
     )
+    grantedFolders.forEach { (path, name) ->
+        menuItems.add(
+            FolderOption(
+                rootPath = path, fullPath = path, type = FilesType.INTERNAL_STORAGE,
+                isChecked = longestMatchPath == path, title = grantedDirectoryTitle(name) { localStorageText },
+            ),
+        )
+    }
 
     for (sdCardPath in sdPaths) {
         menuItems.add(FolderOption(rootPath = sdCardPath, fullPath = sdCardPath, type = FilesType.SDCARD, isChecked = longestMatchPath == sdCardPath, title = sdcardText))
