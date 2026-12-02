@@ -15,6 +15,7 @@ import platform.CoreBluetooth.CBCharacteristic
 import platform.CoreBluetooth.CBPeripheral
 import platform.CoreBluetooth.CBPeripheralDelegateProtocol
 import platform.CoreBluetooth.CBPeripheralStateConnected
+import platform.CoreBluetooth.CBPeripheralStateDisconnected
 import platform.CoreBluetooth.CBService
 import platform.CoreBluetooth.CBUUID
 import platform.Foundation.NSError
@@ -41,6 +42,7 @@ class IosBleGattClient(
     private var readDeferred: CompletableDeferred<ByteArray?>? = null
     private var notifyStateDeferred: CompletableDeferred<Boolean>? = null
     private val notificationLock = PlatformLock()
+    private var disconnecting: CompletableDeferred<Unit>? = null
     private val notifications = mutableMapOf<String, Channel<ByteArray>>()
     override val maximumWriteValueLength: Int get() = minOf(512, peripheral.maximumWriteValueLengthForType(0L).toInt())
 
@@ -53,6 +55,10 @@ class IosBleGattClient(
     override fun isConnected(): Boolean = peripheral.state == CBPeripheralStateConnected
 
     override suspend fun ensureConnected(retries: Int): Boolean {
+        val pendingDisconnect = notificationLock.withLock { disconnecting }
+        if (pendingDisconnect != null &&
+            withTimeoutOrNull(5_000L.milliseconds) { pendingDisconnect.await() } == null
+        ) return false
         if (isConnected() && servicesDiscovered) return true
         for (attempt in 0..retries) {
             LogCat.d("ensureConnected: attempt $attempt for $id")
@@ -145,11 +151,26 @@ class IosBleGattClient(
     }
 
     override fun disconnect() {
-        onDisconnected()
-        IosBleScanner.teardownConnection(this)
+        val disconnect = notificationLock.withLock {
+            if (peripheral.state == CBPeripheralStateDisconnected || disconnecting != null) return@withLock false
+            disconnecting = CompletableDeferred()
+            true
+        }
+        clearConnectionState()
+        if (disconnect) IosBleScanner.teardownConnection(this)
     }
 
     internal fun onDisconnected() {
+        clearConnectionState()
+        notificationLock.withLock {
+            disconnecting?.complete(Unit)
+            disconnecting = null
+        }
+    }
+
+    private fun clearConnectionState() {
+        servicesDiscovered = false
+        characteristics.clear()
         notificationLock.withLock { notifications.values.forEach { it.close() }; notifications.clear() }
         writeDeferred?.complete(false)
         readDeferred?.complete(null)

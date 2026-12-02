@@ -48,7 +48,8 @@ class AndroidBleGattServer : BleGattServer {
     private var advertiser: BluetoothLeAdvertiser? = null
     private var gattServer: BluetoothGattServer? = null
     private var serviceUuid: String? = null
-    private val connectedDevices = ConcurrentHashMap<String, BluetoothDevice>()
+    private class Connection(val device: BluetoothDevice)
+    private val connectedDevices = ConcurrentHashMap<String, Connection>()
 
     /**
      * Per-MAC deferred for `onNotificationSent` flow control. Only one
@@ -96,7 +97,7 @@ class AndroidBleGattServer : BleGattServer {
         val requestId = protocol.nearbyRequestId(mac) ?: return false
         val device = connectedDevices[mac] ?: return false
         scope.launch {
-            try { sendChunkedResponse(device, UUID.fromString(charUuid), BleMessage(requestId, RustBleWire.nearby(value)), ::sendNotificationBlocking) }
+            try { sendChunkedResponse(device, UUID.fromString(charUuid), BleMessage(requestId, RustBleWire.nearby(value))) }
             catch (canceled: CancellationException) { throw canceled }
             catch (error: Exception) { LogCat.e("GATT notification error: ${error.message}") }
         }
@@ -175,7 +176,7 @@ class AndroidBleGattServer : BleGattServer {
             LogCat.d("[GATT] onConnectionStateChange mac=${device.address} status=$status newState=$newState")
             when (newState) {
                 BluetoothProfile.STATE_CONNECTED -> {
-                    connectedDevices[device.address] = device
+                    connectedDevices[device.address] = Connection(device)
                 }
                 BluetoothProfile.STATE_DISCONNECTED -> {
                     mtus.remove(device.address)
@@ -262,37 +263,46 @@ class AndroidBleGattServer : BleGattServer {
         device: BluetoothDevice,
         charUuid: UUID,
         value: ByteArray,
-        notify: suspend (String, String, ByteArray) -> Boolean = ::sendNotificationBlocking,
+        notify: (suspend (String, String, ByteArray) -> Boolean)? = null,
     ) {
         val connection = connectedDevices[device.address] ?: return
-        val response = protocol.handleWrite(connection.address, charUuid.toString(), value) ?: return
+        val response = protocol.handleWrite(connection.device.address, charUuid.toString(), value) ?: return
         sendChunkedResponse(connection, charUuid, response, notify)
     }
 
     private suspend fun sendChunkedResponse(
-        device: BluetoothDevice,
+        connection: Connection,
         charUuid: UUID,
         response: BleMessage,
-        notify: suspend (String, String, ByteArray) -> Boolean,
+        notify: (suspend (String, String, ByteArray) -> Boolean)? = null,
     ) {
-        val mac = device.address
+        val mac = connection.device.address
         sending.getOrPut(mac) { Mutex() }.withLock {
             val limit = minOf((mtus[mac] ?: 23) - 3, 512)
-            val encoder = RustBleWire.encoder(response.bytes, response.requestId, true, limit)
+            val encoder = RustBleWire.encoder(response.bytes, response.requestId, limit)
             try {
-                while (connectedDevices[mac] === device) {
+                while (connectedDevices[mac] === connection) {
                     val frame = encoder.next() ?: break
-                    check(notify(mac, charUuid.toString(), frame)) { "BLE response notification failed" }
+                    val sent = notify?.invoke(mac, charUuid.toString(), frame)
+                        ?: notifyConnection(connection, charUuid.toString(), frame)
+                    if (connectedDevices[mac] !== connection) break
+                    check(sent) { "BLE response notification failed" }
                 }
             } finally { encoder.close() }
         }
     }
 
-    @Suppress("DEPRECATION")
     override suspend fun sendNotificationBlocking(mac: String, charUuid: String, value: ByteArray): Boolean {
-        if (closed) return false
+        val connection = connectedDevices[mac] ?: return false
+        return notifyConnection(connection, charUuid, value)
+    }
+
+    @Suppress("DEPRECATION")
+    private suspend fun notifyConnection(connection: Connection, charUuid: String, value: ByteArray): Boolean {
+        val device = connection.device
+        val mac = device.address
+        if (closed || connectedDevices[mac] !== connection) return false
         val server = gattServer ?: return false
-        val device = connectedDevices[mac] ?: return false
         val char = server.getService(UUID.fromString(serviceUuid))
             ?.getCharacteristic(UUID.fromString(charUuid)) ?: return false
 

@@ -57,7 +57,8 @@ class IosBleGattServer : BleGattServer {
     private val desired = MutableStateFlow(Advertising())
 
     private val centralLock = PlatformLock()
-    private val centrals = mutableMapOf<String, CBCentral>()
+    private class Connection(val central: CBCentral)
+    private val centrals = mutableMapOf<String, Connection>()
     private val sending = Mutex()
 
     private val notifyAckTimeoutMs = 10_000L
@@ -111,27 +112,33 @@ class IosBleGattServer : BleGattServer {
     override fun sendNotification(mac: String, charUuid: String, value: ByteArray): Boolean {
         if (desired.value.closed) return false
         val requestId = protocol.nearbyRequestId(mac) ?: return false
-        if (centralLock.withLock { centrals[mac] } == null) return false
-        scope.launch(Dispatchers.Main.immediate) { sendChunkedResponse(mac, charUuid, BleMessage(requestId, RustBleWire.nearby(value))) }
+        val connection = centralLock.withLock { centrals[mac] } ?: return false
+        scope.launch(Dispatchers.Main.immediate) {
+            sendChunkedResponse(mac, connection, charUuid, BleMessage(requestId, RustBleWire.nearby(value)))
+        }
         return true
     }
 
     override suspend fun sendNotificationBlocking(mac: String, charUuid: String, value: ByteArray): Boolean {
+        val connection = centralLock.withLock { centrals[mac] } ?: return false
+        return notifyConnection(mac, connection, charUuid, value)
+    }
+
+    private suspend fun notifyConnection(mac: String, connection: Connection, charUuid: String, value: ByteArray): Boolean {
         if (desired.value.closed) return false
         val manager = peripheralManager ?: return false
         val char = characteristics[charUuid] ?: return false
-        val central = centralLock.withLock { centrals[mac] } ?: return false
         val data = value.toNSData()
 
         // iOS `updateValue` returns false when the internal queue is full.
         // Wait for `peripheralManagerIsReadyToUpdateSubscribers` and retry.
         var attempts = 0
         while (attempts < 10) {
-            if (desired.value.closed || peripheralManager !== manager) return false
+            if (desired.value.closed || peripheralManager !== manager || centralLock.withLock { centrals[mac] } !== connection) return false
             val deferred = CompletableDeferred<Unit>()
             // Stash the deferred so the delegate can complete it.
             pendingReadyDeferred.value = deferred
-            val sent = manager.updateValue(data, forCharacteristic = char, onSubscribedCentrals = listOf(central))
+            val sent = manager.updateValue(data, forCharacteristic = char, onSubscribedCentrals = listOf(connection.central))
             if (sent) {
                 pendingReadyDeferred.value = null
                 return true
@@ -241,25 +248,34 @@ class IosBleGattServer : BleGattServer {
             manager.respondToRequest(request, CBATTErrorSuccess)
             val charUuid = request.characteristic.UUID.UUIDString
             val centralId = request.central.identifier.UUIDString
-            centralLock.withLock { centrals[centralId] = request.central }
+            val connection = centralLock.withLock { centrals.getOrPut(centralId) { Connection(request.central) } }
             val value = request.value?.toByteArray() ?: continue
             scope.launch(Dispatchers.Main.immediate) {
                 try {
+                    if (centralLock.withLock { centrals[centralId] } !== connection) return@launch
                     val response = protocol.handleWrite(centralId, charUuid, value)
-                    if (response != null) sendChunkedResponse(centralId, charUuid, response)
+                    if (response != null) sendChunkedResponse(centralId, connection, charUuid, response)
                 } catch (canceled: CancellationException) { throw canceled }
-                catch (error: Exception) { protocol.clearClient(centralId); LogCat.e("BLE exchange failed: ${error.message}") }
+                catch (error: Exception) {
+                    if (centralLock.withLock { centrals[centralId] } === connection) protocol.clearClient(centralId)
+                    LogCat.e("BLE exchange failed: ${error.message}")
+                }
             }
         }
     }
-    private suspend fun sendChunkedResponse(centralId: String, charUuid: String, response: BleMessage) = sending.withLock {
-        val central = centralLock.withLock { centrals[centralId] } ?: return@withLock
-        val limit = minOf(512, central.maximumUpdateValueLength.toInt())
-        val encoder = RustBleWire.encoder(response.bytes, response.requestId, true, limit)
+    private suspend fun sendChunkedResponse(
+        centralId: String,
+        connection: Connection,
+        charUuid: String,
+        response: BleMessage,
+    ) = sending.withLock {
+        if (centralLock.withLock { centrals[centralId] } !== connection) return@withLock
+        val limit = minOf(512, connection.central.maximumUpdateValueLength.toInt())
+        val encoder = RustBleWire.encoder(response.bytes, response.requestId, limit)
         try {
-            while (centralLock.withLock { centrals[centralId] } === central) {
+            while (centralLock.withLock { centrals[centralId] } === connection) {
                 val frame = encoder.next() ?: break
-                check(sendNotificationBlocking(centralId, charUuid, frame)) { "BLE response notification failed" }
+                check(notifyConnection(centralId, connection, charUuid, frame)) { "BLE response notification failed" }
             }
         } finally { encoder.close() }
     }

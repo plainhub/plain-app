@@ -36,7 +36,7 @@ class BleGattResponseTest {
         val characteristic = UUID.fromString(BleUuids.HTTP_CHAR_UUID)
         val requestId = 123
         val request = BleBinaryFixture.peer("fixture-peer", byteArrayOf(1))
-        val frame = checkNotNull(RustBleWire.frame(request, requestId, false, 0, 512))
+        val frame = checkNotNull(RustBleWire.frame(request, requestId, 0, 512))
         val assembly = RustBleWire.assembler()
         try {
             callback.onConnectionStateChange(connected, GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
@@ -50,7 +50,6 @@ class BleGattResponseTest {
             }
             assertNotNull("A completed GATT write must send a response", response)
             assertEquals(requestId, assembly.requestId)
-            assertTrue(assembly.response)
             assertTrue(BleBinaryFixture.response(checkNotNull(response)).first in 400..499)
         } finally {
             assembly.close()
@@ -62,12 +61,11 @@ class BleGattResponseTest {
     fun reconnectDoesNotReceiveTheRestOfTheOldResponse() = runBlocking {
         val address = "02:00:00:00:00:02"
         val connected = adapter.getRemoteDevice(address)
-        val replacement = adapter.getRemoteDevice(address)
         val server = AndroidBleGattServer()
         val callback = server.gattCallback
         val characteristic = UUID.fromString(BleUuids.NEARBY_CHAR_UUID)
         val request = RustBleWire.nearby("DISCOVER:".encodeToByteArray())
-        val frame = checkNotNull(RustBleWire.frame(request, 124, false, 0, 512))
+        val frame = checkNotNull(RustBleWire.frame(request, 124, 0, 512))
         val assembly = RustBleWire.assembler()
         try {
             callback.onConnectionStateChange(connected, GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
@@ -76,7 +74,7 @@ class BleGattResponseTest {
                 notifications++
                 assertNull("The response needs another notification", assembly.push(bytes))
                 callback.onConnectionStateChange(connected, GATT_SUCCESS, BluetoothProfile.STATE_DISCONNECTED)
-                callback.onConnectionStateChange(replacement, GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
+                callback.onConnectionStateChange(connected, GATT_SUCCESS, BluetoothProfile.STATE_CONNECTED)
                 true
             }
             assertEquals(1, notifications)

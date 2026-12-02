@@ -23,7 +23,6 @@ class BleServerProtocol {
             }
             try {
                 val bytes = assembler.push(value)
-                check(!assembler.response) { "Unexpected BLE request direction" }
                 expiry.remove(key)?.cancel()
                 if (bytes == null) {
                     expiry[key] = scope.launch {

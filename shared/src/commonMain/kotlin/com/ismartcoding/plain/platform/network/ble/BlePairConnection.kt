@@ -51,7 +51,7 @@ internal class BlePairConnection(private val device: BleGattClient) {
             while (body == null) {
                 val frame = device.waitForNotification(BleServices.nearby, timeoutMs) ?: break
                 val message = assembly.push(frame)
-                check(assembly.response && assembly.requestId == requestId) { "Unexpected Nearby response" }
+                check(assembly.requestId == requestId) { "Unexpected Nearby response" }
                 if (message != null) body = RustBleWire.nearbyBody(message).decodeToString(throwOnInvalidSequence = true)
             }
             body
