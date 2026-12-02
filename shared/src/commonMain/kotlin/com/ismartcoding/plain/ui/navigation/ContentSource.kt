@@ -6,17 +6,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.AnimatedContentScope
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import com.ismartcoding.plain.rust.graphql.ContentSource
+import kotlin.reflect.KType
 import kotlin.time.Instant
 
 internal val LocalContentSource = staticCompositionLocalOf<ContentSource> { ContentSource.Local }
 
 internal inline fun <reified T : Any> NavGraphBuilder.contentDestination(
     noinline source: @Composable () -> ContentSource?,
+    typeMap: Map<KType, NavType<*>> = emptyMap(),
     noinline content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
 ) {
-    composable<T> { entry ->
+    composable<T>(typeMap = typeMap) { entry ->
         source()?.let { value ->
             CompositionLocalProvider(LocalContentSource provides value) { content(entry) }
         }
