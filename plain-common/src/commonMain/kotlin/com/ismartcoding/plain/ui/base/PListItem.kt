@@ -39,13 +39,12 @@ fun PListItem(
     separatedActions: Boolean = false,
     showMore: Boolean = false,
     verticalPadding: Dp = Spacing.sm,
-    moreMenu: ListItemMenu? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     val hasValue = !value.isNullOrEmpty()
     PListItemRow(
         modifier, dimmed, if (subtitle.isNotEmpty()) 72.dp else 56.dp, icon, start, contentColor,
-        verticalPadding = verticalPadding, moreMenu = moreMenu,
+        verticalPadding = verticalPadding,
     ) {
         if (hasValue) {
             PListKeyValueContent(title, value.orEmpty(), subtitle, showMore, contentColor)
@@ -90,7 +89,6 @@ private fun PListItemRow(
     contentColor: Color?,
     statusColor: Color? = null,
     verticalPadding: Dp = Spacing.sm,
-    moreMenu: ListItemMenu? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val status = if (statusColor == null) Modifier else Modifier.drawBehind {
@@ -107,7 +105,7 @@ private fun PListItemRow(
             .then(status)
             .semantics(mergeDescendants = true) {}
             .heightIn(min = minHeight)
-            .padding(start = 16.dp, end = if (moreMenu == null) 16.dp else 8.dp, top = verticalPadding, bottom = verticalPadding),
+            .padding(start = 16.dp, end = 8.dp, top = verticalPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {
@@ -123,6 +121,5 @@ private fun PListItemRow(
             HorizontalSpace(16.dp)
         }
         content()
-        if (moreMenu != null) ListItemMenuButton(moreMenu)
     }
 }

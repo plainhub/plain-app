@@ -292,6 +292,30 @@ class SharedComponentSpacingTest {
     }
 
     @Test
+    fun downloadButtonUsesTheListItemEndInset() = render({
+        for (direction in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                val button: @Composable () -> Unit = {
+                    com.ismartcoding.plain.ui.base.POutlinedButton("Download", {}, Modifier.testTag("download-$direction"))
+                }
+                if (direction == LayoutDirection.Ltr) {
+                    PListItem(modifier = Modifier.testTag("file-$direction"), title = "Example file", action = button)
+                } else {
+                    PListItem(modifier = Modifier.testTag("file-$direction"), title = { Text("Example file") }, action = button)
+                }
+            }
+        }
+    }) {
+        for (direction in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
+            await { nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "download-$direction" } }
+            val row = tagged("file-$direction").boundsInRoot
+            val target = tagged("download-$direction").touchBoundsInRoot
+            val gap = if (direction == LayoutDirection.Ltr) row.right - target.right else target.left - row.left
+            assertEquals("Download button end inset in $direction", 8f, gap, 0.5f)
+        }
+    }
+
+    @Test
     fun pairedDeviceMoreButtonHasEightDpEndInset() {
         val time = Instant.fromEpochMilliseconds(0)
         val peer = com.ismartcoding.plain.models.Peer("fixture", "Fixture", "", publicKey = "key", token = "paired",
