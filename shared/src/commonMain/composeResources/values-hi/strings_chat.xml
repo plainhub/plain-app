@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">रिमोट एक्सेस की जाँच नहीं हो सकी। दूसरे डिवाइस पर PlainApp खुला रखें और फिर से कोशिश करें।</string>
     <string name="pairing_identity_changed">डिवाइस की सार्वजनिक कुंजी बदल गई है। ऐप फिर से इंस्टॉल किया गया हो सकता है। भरोसा करने से पहले पूरे फ़िंगरप्रिंट का मिलान करें।</string>
     <string name="pairing_trust">भरोसा करें</string>
-    <string name="nearby_bluetooth_tip">ब्लूटूथ से आस-पास के और PlainApp डिवाइस खोजें।</string>
+    <string name="nearby_bluetooth_unavailable">ब्लूटूथ डिवाइस नहीं खोजे जा सकते</string>
+    <string name="nearby_bluetooth_tip">ब्लूटूथ से अन्य PlainApp डिवाइस खोजने के लिए आस-पास के डिवाइस का ऐक्सेस दें।</string>
+    <string name="nearby_bluetooth_allow">ऐक्सेस दें</string>
     <string name="nearby_bluetooth_enable">ब्लूटूथ चालू करें</string>
     <string name="unpair_device_hint">चैट इतिहास बना रहेगा। इस डिवाइस का उपयोग करने के लिए फिर से पेयर करें।</string>
 </resources>

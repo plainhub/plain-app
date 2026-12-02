@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">Не удалось проверить удалённый доступ. Оставьте PlainApp открытым на другом устройстве и повторите попытку.</string>
     <string name="pairing_identity_changed">Открытый ключ устройства изменился, возможно после переустановки. Сравните полный отпечаток, прежде чем доверять устройству.</string>
     <string name="pairing_trust">Доверять</string>
-    <string name="nearby_bluetooth_tip">Находите больше устройств с PlainApp поблизости через Bluetooth.</string>
+    <string name="nearby_bluetooth_unavailable">Не удаётся обнаружить устройства Bluetooth</string>
+    <string name="nearby_bluetooth_tip">Разрешите доступ к устройствам поблизости, чтобы находить другие устройства PlainApp по Bluetooth.</string>
+    <string name="nearby_bluetooth_allow">Разрешить доступ</string>
     <string name="nearby_bluetooth_enable">Включить Bluetooth</string>
     <string name="unpair_device_hint">История чата сохранится. Чтобы снова использовать это устройство, выполните сопряжение ещё раз.</string>
 </resources>

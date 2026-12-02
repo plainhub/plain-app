@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">Uzaktan erişim kontrol edilemedi. Diğer cihazda PlainApp’i açık tutup tekrar deneyin.</string>
     <string name="pairing_identity_changed">Cihazın açık anahtarı değişti. Uygulama yeniden yüklenmiş olabilir. Güvenmeden önce parmak izinin tamamını karşılaştırın.</string>
     <string name="pairing_trust">Güven</string>
-    <string name="nearby_bluetooth_tip">Bluetooth ile yakındaki daha fazla PlainApp cihazını bulun.</string>
+    <string name="nearby_bluetooth_unavailable">Bluetooth cihazları bulunamıyor</string>
+    <string name="nearby_bluetooth_tip">Diğer PlainApp cihazlarını Bluetooth ile bulmak için yakındaki cihazlara erişime izin verin.</string>
+    <string name="nearby_bluetooth_allow">Erişime izin ver</string>
     <string name="nearby_bluetooth_enable">Bluetooth’u etkinleştir</string>
     <string name="unpair_device_hint">Sohbet geçmişiniz saklanır. Bu cihazı kullanmak için yeniden eşleştirin.</string>
 </resources>

@@ -26,12 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.i18n.*
@@ -41,6 +36,9 @@ import com.ismartcoding.plain.platform.network.bleAvailabilityFlow
 import com.ismartcoding.plain.platform.network.localNetworkPermission
 import com.ismartcoding.plain.ui.permissions.rememberNetworkPermission
 import com.ismartcoding.plain.platform.system.openAppSettings
+import com.ismartcoding.plain.ui.base.AlertType
+import com.ismartcoding.plain.ui.base.PAlert
+import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.HorizontalSpace
 import com.ismartcoding.plain.ui.components.NavigationBackIcon
@@ -162,6 +160,11 @@ fun NearbyPage(
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
+            if (Capability.BLE in getDeviceCapabilities() &&
+                bleAvailability != BleAvailability.READY && bleAvailability != BleAvailability.UNSUPPORTED
+            ) {
+                item { NearbyBluetoothTip(bleAvailability) }
+            }
             if (lanGranted?.value == false) {
                 item { NearbyLocalNetworkNotice(lanPermission) }
             }
@@ -201,11 +204,6 @@ fun NearbyPage(
                     }
                 }
             }
-            if (Capability.BLE in getDeviceCapabilities() &&
-                bleAvailability != BleAvailability.READY && bleAvailability != BleAvailability.UNSUPPORTED
-            ) {
-                item { NearbyBluetoothTip(bleAvailability) }
-            }
             item {
                 BottomSpace(paddingValues)
             }
@@ -244,21 +242,25 @@ private fun NearbyBluetoothTip(availability: BleAvailability) {
             else -> Res.string.nearby_bluetooth_tip
         }
     )
-    val action = stringResource(if (openSettings) Res.string.open_settings else Res.string.nearby_bluetooth_enable)
-    val linkStyle = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary))
-    Text(
-        text = buildAnnotatedString {
-            append(description)
+    PAlert(
+        description = stringResource(Res.string.nearby_bluetooth_unavailable),
+        type = AlertType.WARNING,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        content = {
+            Text(description, style = MaterialTheme.typography.bodyMedium)
             if (canRequest || openSettings) {
-                append(" ")
-                withLink(LinkAnnotation.Clickable("bluetooth", linkStyle) {
-                    if (openSettings) openAppSettings() else NearbyViewModel.requestBlePermission()
-                }) { append(action) }
+                VerticalSpace(8.dp)
+                PFilledButton(
+                    text = stringResource(when {
+                        openSettings -> Res.string.open_settings
+                        availability == BleAvailability.BLUETOOTH_OFF -> Res.string.nearby_bluetooth_enable
+                        else -> Res.string.nearby_bluetooth_allow
+                    }),
+                    onClick = { if (openSettings) openAppSettings() else NearbyViewModel.requestBlePermission() },
+                    modifier = Modifier.align(Alignment.End),
+                )
             }
         },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

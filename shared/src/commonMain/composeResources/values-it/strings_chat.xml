@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">Impossibile verificare l’accesso remoto. Lascia PlainApp aperta sull’altro dispositivo e riprova.</string>
     <string name="pairing_identity_changed">La chiave pubblica del dispositivo è cambiata, forse dopo una reinstallazione. Confronta tutta la sua impronta prima di considerarlo attendibile.</string>
     <string name="pairing_trust">Considera attendibile</string>
-    <string name="nearby_bluetooth_tip">Trova più dispositivi PlainApp nelle vicinanze tramite Bluetooth.</string>
+    <string name="nearby_bluetooth_unavailable">Impossibile rilevare dispositivi Bluetooth</string>
+    <string name="nearby_bluetooth_tip">Consenti l’accesso ai dispositivi nelle vicinanze per trovare altri dispositivi PlainApp tramite Bluetooth.</string>
+    <string name="nearby_bluetooth_allow">Consenti accesso</string>
     <string name="nearby_bluetooth_enable">Attiva il Bluetooth</string>
     <string name="unpair_device_hint">La cronologia delle chat viene conservata. Associa di nuovo il dispositivo per usarlo.</string>
 </resources>

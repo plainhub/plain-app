@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">リモートアクセスの状態を確認できませんでした。相手の端末で PlainApp を開いたまま、もう一度お試しください。</string>
     <string name="pairing_identity_changed">相手の公開鍵が変わりました。アプリを再インストールした可能性があります。完全なフィンガープリントを照合してから信頼してください。</string>
     <string name="pairing_trust">信頼する</string>
-    <string name="nearby_bluetooth_tip">Bluetooth で近くの PlainApp デバイスをさらに見つけられます。</string>
+    <string name="nearby_bluetooth_unavailable">Bluetooth デバイスを検出できません</string>
+    <string name="nearby_bluetooth_tip">付近のデバイスへのアクセスを許可すると、Bluetooth で他の PlainApp デバイスを検索できます。</string>
+    <string name="nearby_bluetooth_allow">付近のデバイスを許可</string>
     <string name="nearby_bluetooth_enable">Bluetooth を有効にする</string>
     <string name="unpair_device_hint">チャット履歴は保持されます。このデバイスを使うには、もう一度ペアリングしてください。</string>
 </resources>

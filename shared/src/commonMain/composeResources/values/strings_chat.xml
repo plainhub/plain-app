@@ -41,7 +41,9 @@
     <string name="try_again">Try again</string>
     <string name="added_at">Added at</string>
     <string name="location_permission_should_be_enabled">Location permission should be enabled for bluetooth to use</string>
-    <string name="nearby_bluetooth_tip">Find more nearby PlainApp devices with Bluetooth.</string>
+    <string name="nearby_bluetooth_unavailable">Cannot discover Bluetooth devices</string>
+    <string name="nearby_bluetooth_tip">Allow access to nearby devices to find other PlainApp devices over Bluetooth.</string>
+    <string name="nearby_bluetooth_allow">Allow nearby devices</string>
     <string name="nearby_bluetooth_enable">Enable Bluetooth</string>
     <string name="me">Me</string>
     <string name="copy_text">Copy text</string>

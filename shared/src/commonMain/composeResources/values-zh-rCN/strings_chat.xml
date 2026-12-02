@@ -50,7 +50,9 @@
     <string name="try_again">重试</string>
     <string name="added_at">添加时间</string>
     <string name="location_permission_should_be_enabled">蓝牙功能需要启用位置权限</string>
-    <string name="nearby_bluetooth_tip">通过蓝牙发现更多附近的 PlainApp 设备。</string>
+    <string name="nearby_bluetooth_unavailable">无法发现蓝牙设备</string>
+    <string name="nearby_bluetooth_tip">允许访问附近设备，即可通过蓝牙找到其他 PlainApp 设备。</string>
+    <string name="nearby_bluetooth_allow">允许访问附近设备</string>
     <string name="nearby_bluetooth_enable">启用蓝牙</string>
     <string name="me">我</string>
     <string name="copy_text">复制文本</string>

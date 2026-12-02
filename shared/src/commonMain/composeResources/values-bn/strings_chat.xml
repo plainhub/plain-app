@@ -190,7 +190,9 @@
     <string name="nearby_remote_access_unknown">রিমোট অ্যাক্সেস চালু আছে কি না যাচাই করা যায়নি। অন্য ডিভাইসে PlainApp খোলা রেখে আবার চেষ্টা করুন।</string>
     <string name="pairing_identity_changed">ডিভাইসের পাবলিক কী বদলেছে। অ্যাপটি আবার ইনস্টল করা হয়ে থাকতে পারে। বিশ্বাস করার আগে সম্পূর্ণ ফিঙ্গারপ্রিন্ট মিলিয়ে নিন।</string>
     <string name="pairing_trust">বিশ্বাস করুন</string>
-    <string name="nearby_bluetooth_tip">ব্লুটুথ দিয়ে কাছাকাছি আরও PlainApp ডিভাইস খুঁজুন।</string>
+    <string name="nearby_bluetooth_unavailable">ব্লুটুথ ডিভাইস খুঁজে পাওয়া যাচ্ছে না</string>
+    <string name="nearby_bluetooth_tip">ব্লুটুথ দিয়ে অন্য PlainApp ডিভাইস খুঁজতে কাছাকাছি ডিভাইস অ্যাক্সেস করার অনুমতি দিন।</string>
+    <string name="nearby_bluetooth_allow">অনুমতি দিন</string>
     <string name="nearby_bluetooth_enable">ব্লুটুথ চালু করুন</string>
     <string name="unpair_device_hint">চ্যাটের ইতিহাস সংরক্ষিত থাকবে। ডিভাইসটি ব্যবহার করতে আবার জোড়া লাগান।</string>
 </resources>
