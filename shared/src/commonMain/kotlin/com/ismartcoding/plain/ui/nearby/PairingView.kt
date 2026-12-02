@@ -7,12 +7,13 @@ import org.jetbrains.compose.resources.StringResource
 
 enum class PairingStep { PAIRING, PASSWORD_REQUIRED, TRUST_REQUIRED, WAITING_FOR_PEER, SUCCEEDED, FAILED, CANCELED }
 
-data class PairingView(
+internal data class PairingView(
     val peerId: String,
     val step: PairingStep,
     val error: PairingErrorCode? = null,
     val verificationCode: String? = null,
     val identityChanged: Boolean = false,
+    val attempt: NearbyPairingAttempt? = null,
 ) {
     val active: Boolean
         get() = when (step) {

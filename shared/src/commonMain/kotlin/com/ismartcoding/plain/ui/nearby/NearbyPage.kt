@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -93,10 +94,9 @@ fun NearbyPage(
     val isSearching = (lanAllowed && isDiscovering) || isBleScanning
     val peersMap by peerVM.peersMap.collectAsState()
     val peers = peersMap.values.filter { it.isPaired() }.sortedBy { it.name.toSortName() }
-    val attempt = NearbyViewModel.nearbyAttempt
-    val attemptView = attempt?.first?.id?.let { NearbyViewModel.pairingViews[it] }
-    val activeDevice = attempt?.first?.takeIf { attemptView?.active == true }
-    val visibleDevices = if (activeDevice != null && nearbyDevices.none { it.id == activeDevice.id }) nearbyDevices + activeDevice else nearbyDevices
+    val pairingViews = NearbyViewModel.pairingViews.values
+    val pendingDevices = pairingViews.mapNotNull { it.attempt?.device }
+    val visibleDevices = (nearbyDevices + pendingDevices).distinctBy { it.id }
     val newDevices = visibleDevices.filter { device -> peers.none { it.id == device.id } }
     val scope = rememberCoroutineScope()
     var chooseMode by remember { mutableStateOf<NearbyDevice?>(null) }
@@ -106,8 +106,9 @@ fun NearbyPage(
             NearbyViewModel.startPairing(device, mode)
         }
     }
-    if (attempt != null && attemptView != null) {
-        NearbyPairChallenge(attempt.first, attempt.second, attemptView)
+    for (view in pairingViews) {
+        val attempt = view.attempt ?: continue
+        key(attempt) { NearbyPairChallenge(attempt, view) }
     }
     var upgradePeer by remember { mutableStateOf<NearbyDevice?>(null) }
     upgradePeer?.let { device ->
@@ -184,7 +185,7 @@ fun NearbyPage(
             if (isSearching && !bluetoothUnavailable) {
                 item { NearbySearchStatus(null, lanAllowed) }
             }
-            nearbyDeviceListItems(newDevices, activeDevice?.id) { device ->
+            nearbyDeviceListItems(newDevices) { device ->
                 if (device.remoteAccess == true) chooseMode = device
                 else NearbyViewModel.startPairing(device, PairingMode.CHAT)
             }
@@ -262,14 +263,12 @@ private fun NearbySearchStatus(unavailable: BleAvailability?, lanAllowed: Boolea
 
 internal fun LazyListScope.nearbyDeviceListItems(
     nearbyDevices: List<NearbyDevice>,
-    activePeerId: String?,
     onPair: (NearbyDevice) -> Unit,
 ) {
     val sortedDevices = nearbyDevices.sortedBy { it.name.toSortName() }
     items(sortedDevices, key = { it.id }) { item ->
         NearbyDeviceItem(
             item = item,
-            enabled = activePeerId == null || activePeerId == item.id,
             onPair = { onPair(item) },
         )
         VerticalSpace(8.dp)

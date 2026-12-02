@@ -52,13 +52,15 @@ internal fun NearbyPairModeDialog(name: String, onDismiss: () -> Unit, onMode: (
 }
 
 @Composable
-internal fun NearbyPairChallenge(device: NearbyDevice, mode: PairingMode, state: PairingView) {
+internal fun NearbyPairChallenge(attempt: NearbyPairingAttempt, state: PairingView) {
+    val device = attempt.device
+    val mode = attempt.mode
     val cancel = { NearbyViewModel.cancelPairing(device.id) }
     when (state.step) {
         PairingStep.PASSWORD_REQUIRED -> PairingPasswordPrompt(
             state,
             onDismiss = cancel,
-            onConfirm = { NearbyViewModel.retryPairing(device, mode, it) },
+            onConfirm = { NearbyViewModel.retryPairing(attempt, it) },
         )
         PairingStep.TRUST_REQUIRED -> AlertDialog(
             onDismissRequest = cancel,
@@ -76,7 +78,7 @@ internal fun NearbyPairChallenge(device: NearbyDevice, mode: PairingMode, state:
                     }
                 }
             },
-            confirmButton = { PairingTrustButton(state, mode) { NearbyViewModel.confirmPairing(device) } },
+            confirmButton = { PairingTrustButton(state, mode) { NearbyViewModel.confirmPairing(attempt) } },
             dismissButton = { PTextButton(text = stringResource(Res.string.cancel), onClick = cancel) },
         )
         else -> Unit

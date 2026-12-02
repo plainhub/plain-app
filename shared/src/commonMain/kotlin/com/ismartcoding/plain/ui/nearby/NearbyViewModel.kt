@@ -1,7 +1,5 @@
 package com.ismartcoding.plain.ui.nearby
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.chat.peer.PeerManager
@@ -25,13 +23,9 @@ object NearbyViewModel {
 
     val nearbyDevices = MutableStateFlow<List<NearbyDevice>>(emptyList())
     var isDiscovering = mutableStateOf(false)
-    val pairingViews = mutableStateMapOf<String, PairingView>()
+    internal val pairingViews = mutableStateMapOf<String, PairingView>()
     val itemStatus = mutableStateMapOf<String, NearbyItemStatus>()
-    internal var nearbyAttempt by mutableStateOf<Pair<NearbyDevice, PairingMode>?>(null)
-        private set
 
-
-    private var pairingCommand: Job? = null
     private var blePermissionJob: Job? = null
 
     fun requestBlePermission() {
@@ -46,31 +40,39 @@ object NearbyViewModel {
         )
     }
 
-    internal fun startPairing(device: NearbyDevice, mode: PairingMode) {
-        if (nearbyAttempt?.first?.id?.let { pairingViews[it]?.active } == true || pairingViews[device.id]?.active == true) return
-        nearbyAttempt = device to mode
-        PairingProjection.starting(device.id)
-        submitPairing(device) { RustPairingRuntime.start(device, mode) }
+    internal fun startPairing(
+        device: NearbyDevice,
+        mode: PairingMode,
+        start: suspend (NearbyDevice, PairingMode) -> Boolean = RustPairingRuntime::start,
+    ) {
+        if (pairingViews[device.id]?.active == true) return
+        val attempt = NearbyPairingAttempt(device, mode)
+        PairingProjection.starting(device.id, attempt)
+        submitPairing(attempt) { start(device, mode) }
     }
 
-    internal fun confirmPairing(device: NearbyDevice) {
-        if (pairingViews[device.id]?.step != PairingStep.TRUST_REQUIRED) return
-        PairingProjection.trustAccepted(device.id)
-        submitPairing(device) { RustPairingRuntime.respond(device.id, true) }
+    internal fun confirmPairing(attempt: NearbyPairingAttempt) {
+        val peerId = attempt.device.id
+        val view = pairingViews[peerId] ?: return
+        if (view.attempt !== attempt || view.step != PairingStep.TRUST_REQUIRED) return
+        PairingProjection.trustAccepted(peerId)
+        submitPairing(attempt) { RustPairingRuntime.respond(peerId, true) }
     }
 
-    internal fun retryPairing(device: NearbyDevice, mode: PairingMode, password: String) {
-        if (pairingViews[device.id]?.step != PairingStep.PASSWORD_REQUIRED) return
-        PairingProjection.starting(device.id)
-        submitPairing(device) { RustPairingRuntime.submit(device.id, mode, password) }
+    internal fun retryPairing(attempt: NearbyPairingAttempt, password: String) {
+        val peerId = attempt.device.id
+        val view = pairingViews[peerId] ?: return
+        if (view.attempt !== attempt || view.step != PairingStep.PASSWORD_REQUIRED) return
+        PairingProjection.starting(peerId, attempt)
+        submitPairing(attempt) { RustPairingRuntime.submit(peerId, attempt.mode, password) }
     }
 
-    private fun submitPairing(device: NearbyDevice, send: suspend () -> Boolean) {
+    private fun submitPairing(attempt: NearbyPairingAttempt, send: suspend () -> Boolean) {
+        val device = attempt.device
         val notice = PairingProgressNotice(device.id, device.name)
-        val attempt = nearbyAttempt
-        val previous = pairingCommand
-        fun stillPending() = nearbyAttempt === attempt && pairingViews[device.id]?.active == true
-        pairingCommand = scope.launchSafe(onError = { if (stillPending()) PairingProjection.failed(notice, it) }) {
+        val previous = attempt.command
+        fun stillPending() = pairingViews[device.id]?.attempt === attempt
+        attempt.command = scope.launchSafe(onError = { if (stillPending()) PairingProjection.failed(notice, it) }) {
             previous?.join()
             if (!stillPending()) return@launchSafe
             val started = send()
@@ -92,18 +94,18 @@ object NearbyViewModel {
         }
     }
 
-    fun cancelPairing(deviceId: String) {
-        val attempt = nearbyAttempt
-        if (attempt?.first?.id != deviceId) {
+    internal fun cancelPairing(deviceId: String, cancel: suspend (String) -> Boolean = RustPairingRuntime::cancel) {
+        val attempt = pairingViews[deviceId]?.attempt
+        if (attempt == null) {
             itemStatus.remove(deviceId)
-            scope.launchSafe { RustPairingRuntime.cancel(deviceId) }
+            scope.launchSafe { cancel(deviceId) }
             return
         }
-        val previous = pairingCommand
-        pairingCommand = scope.launchSafe {
+        val previous = attempt.command
+        attempt.command = scope.launchSafe {
             previous?.join()
-            if (nearbyAttempt !== attempt || pairingViews[deviceId]?.active != true) return@launchSafe
-            if (RustPairingRuntime.cancel(deviceId) && nearbyAttempt === attempt && pairingViews[deviceId]?.active == true) {
+            if (pairingViews[deviceId]?.attempt !== attempt) return@launchSafe
+            if (cancel(deviceId) && pairingViews[deviceId]?.attempt === attempt) {
                 pairingViews.remove(deviceId)
                 itemStatus.remove(deviceId)
             }
@@ -113,4 +115,8 @@ object NearbyViewModel {
     fun handlePairingSuccess(deviceId: String) {
         itemStatus[deviceId] = NearbyItemStatus.PAIRED
     }
+}
+
+internal class NearbyPairingAttempt(val device: NearbyDevice, val mode: PairingMode) {
+    var command: Job? = null
 }

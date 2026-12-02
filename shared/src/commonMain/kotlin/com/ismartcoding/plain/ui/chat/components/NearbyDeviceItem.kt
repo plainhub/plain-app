@@ -31,7 +31,7 @@ import com.ismartcoding.plain.ui.theme.PlainTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun NearbyDeviceItem(item: NearbyDevice, enabled: Boolean, onPair: () -> Unit) {
+fun NearbyDeviceItem(item: NearbyDevice, onPair: () -> Unit) {
     val pairing = NearbyViewModel.pairingViews[item.id]
     val pending = pairing?.active == true
     val isUnpairing = NearbyViewModel.itemStatus[item.id] == NearbyItemStatus.UNPAIRING
@@ -59,7 +59,7 @@ fun NearbyDeviceItem(item: NearbyDevice, enabled: Boolean, onPair: () -> Unit) {
                     else -> Res.string.pair_chat_only
                 }),
                 buttonSize = ButtonSize.SMALL,
-                enabled = enabled && !isUnpairing,
+                enabled = !isUnpairing,
                 onClick = { if (pending) NearbyViewModel.cancelPairing(item.id) else onPair() },
             )
         },

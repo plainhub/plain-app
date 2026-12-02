@@ -10,20 +10,21 @@ import com.ismartcoding.plain.models.PairingProgressNotice
 import com.ismartcoding.plain.ui.app.MainViewModel
 
 object PairingProjection {
-    fun starting(peerId: String) {
-        NearbyViewModel.pairingViews[peerId] = PairingView(peerId, PairingStep.PAIRING)
+    internal fun starting(peerId: String, attempt: NearbyPairingAttempt? = null) {
+        NearbyViewModel.pairingViews[peerId] = PairingView(peerId, PairingStep.PAIRING, attempt = attempt)
         NearbyViewModel.itemStatus[peerId] = NearbyItemStatus.STARTING
     }
     fun started(notice: PairingProgressNotice) {
         val current = NearbyViewModel.pairingViews[notice.deviceId] ?: return
         if (current.step != PairingStep.PAIRING && current.step != PairingStep.WAITING_FOR_PEER) return
         NearbyViewModel.pairingViews[notice.deviceId] =
-            PairingView(notice.deviceId, PairingStep.WAITING_FOR_PEER, verificationCode = notice.verificationCode)
+            PairingView(notice.deviceId, PairingStep.WAITING_FOR_PEER, verificationCode = notice.verificationCode, attempt = current.attempt)
         NearbyViewModel.itemStatus[notice.deviceId] = NearbyItemStatus.PAIRING
     }
     fun trustAccepted(peerId: String) {
-        if (NearbyViewModel.pairingViews[peerId]?.step != PairingStep.TRUST_REQUIRED) return
-        NearbyViewModel.pairingViews[peerId] = PairingView(peerId, PairingStep.WAITING_FOR_PEER)
+        val current = NearbyViewModel.pairingViews[peerId] ?: return
+        if (current.step != PairingStep.TRUST_REQUIRED) return
+        NearbyViewModel.pairingViews[peerId] = PairingView(peerId, PairingStep.WAITING_FOR_PEER, attempt = current.attempt)
     }
     fun failed(notice: PairingProgressNotice, cause: Throwable? = null) {
         val error = notice.error ?: PairingErrorCode.fromWire((cause as? BusinessException)?.code)
@@ -31,7 +32,8 @@ object PairingProjection {
             PairingErrorCode.PASSWORD_REQUIRED, PairingErrorCode.INVALID_PASSWORD -> PairingStep.PASSWORD_REQUIRED
             else -> PairingStep.FAILED
         }
-        NearbyViewModel.pairingViews[notice.deviceId] = PairingView(notice.deviceId, step, error)
+        val attempt = if (step == PairingStep.PASSWORD_REQUIRED) NearbyViewModel.pairingViews[notice.deviceId]?.attempt else null
+        NearbyViewModel.pairingViews[notice.deviceId] = PairingView(notice.deviceId, step, error, attempt = attempt)
         NearbyViewModel.itemStatus.remove(notice.deviceId)
     }
     fun canceled(notice: PairingProgressNotice) {

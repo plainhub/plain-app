@@ -101,9 +101,11 @@ import com.ismartcoding.plain.i18n.donation_title
 import com.ismartcoding.plain.i18n.images
 import com.ismartcoding.plain.i18n.pair
 import com.ismartcoding.plain.i18n.pair_another_device
+import com.ismartcoding.plain.i18n.pair_chat_only
 import com.ismartcoding.plain.i18n.pairing_expired
 import com.ismartcoding.plain.i18n.pairing_failed
 import com.ismartcoding.plain.i18n.pairing_rejected
+import com.ismartcoding.plain.i18n.pending
 import com.ismartcoding.plain.i18n.stay_online_foreground_desc
 import com.ismartcoding.plain.models.NearbyDevice
 import com.ismartcoding.plain.models.PairingErrorCode
@@ -118,6 +120,7 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.ui.nearby.NearbyViewModel
 import com.ismartcoding.plain.ui.nearby.PairPeerDialog
 import com.ismartcoding.plain.ui.nearby.PairingProjection
+import com.ismartcoding.plain.ui.nearby.nearbyDeviceListItems
 import com.ismartcoding.plain.ui.resources.image
 import com.ismartcoding.plain.ui.resources.timer
 import com.ismartcoding.plain.ui.settings.SettingsPage
@@ -212,7 +215,7 @@ class SharedComponentSpacingTest {
                         PairingProjection.started(PairingProgressNotice(target.id, target.name, verificationCode = code))
                         true
                     }, cancel = { canceled.add(it) }, onDismiss = { selected.value = null })
-                } ?: NearbyDeviceItem(first, enabled = true) {}
+                } ?: NearbyDeviceItem(first) {}
             }) {
                 await { nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "nearby-pair-code" } }
                 text(code)
@@ -238,13 +241,59 @@ class SharedComponentSpacingTest {
     }
 
     @Test
+    fun chatOnlyPendingKeepsTheOtherPairButtonEnabled() {
+        val chat = NearbyDevice("nearby-chat", "Chat phone", "", port = 0, remoteAccess = false,
+            deviceType = DeviceType.PHONE, version = "", platform = "", lastSeen = Instant.fromEpochMilliseconds(0),
+            status = PeerStatus.UNPAIRED)
+        val manage = chat.copy(id = "nearby-manage", name = "Manage phone", remoteAccess = true)
+        val chatOnly = LocaleHelper.getString(Res.string.pair_chat_only)
+        val pair = LocaleHelper.getString(Res.string.pair)
+        val pending = LocaleHelper.getString(Res.string.pending)
+        fun countLabels(label: String) = nodes().count {
+            it.config.getOrNull(SemanticsProperties.Text)?.any { value -> value.text == label } == true
+        }
+        fun clickButton(label: String) {
+            val button = generateSequence(text(label)) { it.parent }.first { it.config.contains(SemanticsActions.OnClick) }
+            assertTrue("$label must be enabled", !button.config.contains(SemanticsProperties.Disabled))
+            instrumentation.runOnMainSync { button.config[SemanticsActions.OnClick].action!!.invoke() }
+        }
+
+        try {
+            render({
+                LazyColumn {
+                    nearbyDeviceListItems(listOf(chat, manage)) { device ->
+                        val mode = if (device.remoteAccess) PairingMode.MANAGE else PairingMode.CHAT
+                        NearbyViewModel.startPairing(device, mode) { target, _ ->
+                            PairingProjection.started(PairingProgressNotice(target.id, target.name))
+                            true
+                        }
+                    }
+                }
+            }) {
+                await { countLabels(chatOnly) == 1 && countLabels(pair) == 1 }
+                clickButton(chatOnly)
+                await { countLabels(pending) == 1 }
+                clickButton(pair)
+                await { countLabels(pending) == 2 }
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                for (device in listOf(chat, manage)) {
+                    PairingProjection.canceled(PairingProgressNotice(device.id, device.name))
+                    NearbyViewModel.pairingViews.remove(device.id)
+                }
+            }
+        }
+    }
+
+    @Test
     fun nearbyDeviceShowsItsReportedDiscoveryMethods() {
         val device = NearbyDevice("discovery", "Test phone", "", port = 0, remoteAccess = false,
             deviceType = DeviceType.PHONE, version = "", platform = "", lastSeen = Instant.fromEpochMilliseconds(0),
             status = PeerStatus.PAIRED)
         val methods = mutableStateOf(listOf(DiscoveryMethod.LAN))
         val bluetooth = LocaleHelper.getString(Res.string.bluetooth)
-        render({ NearbyDeviceItem(device.copy(discoveryMethods = methods.value), enabled = true) {} }) {
+        render({ NearbyDeviceItem(device.copy(discoveryMethods = methods.value)) {} }) {
             for (reported in listOf(listOf(DiscoveryMethod.LAN), listOf(DiscoveryMethod.BLE),
                 listOf(DiscoveryMethod.LAN, DiscoveryMethod.BLE), emptyList())) {
                 instrumentation.runOnMainSync { methods.value = reported }
@@ -264,7 +313,7 @@ class SharedComponentSpacingTest {
             bestIp = "192.0.2.42", status = PeerStatus.PAIRED)
         val pairLabel = LocaleHelper.getString(Res.string.pair)
         try {
-            render({ NearbyDeviceItem(device, enabled = true) {} }) {
+            render({ NearbyDeviceItem(device) {} }) {
                 for ((code, resource) in listOf(
                     PairingErrorCode.INTERNAL_ERROR to Res.string.pairing_failed,
                     PairingErrorCode.REJECTED to Res.string.pairing_rejected,
