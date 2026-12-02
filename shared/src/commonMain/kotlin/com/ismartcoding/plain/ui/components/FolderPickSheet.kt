@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,8 @@ import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.models.ManagedStorageRoot
+import com.ismartcoding.plain.platform.files.systemStorageDirectories
+import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.base.AlertType
 import com.ismartcoding.plain.ui.base.BottomActionButtons
@@ -49,6 +52,7 @@ import com.ismartcoding.plain.ui.resources.hard_drive
 import com.ismartcoding.plain.ui.resources.smartphone
 import com.ismartcoding.plain.ui.resources.x
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,34 +92,36 @@ internal fun FolderPickSheet(
     onConfirm: ((String) -> Unit)? = null,
     shareConfirmation: (@Composable ColumnScope.(FolderPickerLocation) -> Unit)?,
 ) {
-    val isShare = shareConfirmation != null
-    val appDataTitle = stringResource(Res.string.app_data)
-    val internalTitle = stringResource(Res.string.internal_storage)
-    val localRoot = ManagedStorageRoot(
-        if (source is ContentSource.Remote) appDataTitle else internalTitle,
-        source.rootPath,
-    )
-    var location by remember(source) { mutableStateOf(if (isShare) null else FolderPickerLocation(localRoot)) }
+    val allowRoot = shareConfirmation == null
+    val internalPath = source.rootPath.takeIf { source === ContentSource.Local }
+    val scope = rememberCoroutineScope()
+    var location by remember(source) { mutableStateOf<FolderPickerLocation?>(null) }
     var choosingStorage by remember(source) { mutableStateOf(false) }
     var confirming by remember(source) { mutableStateOf(false) }
+    var pickingSystemFolder by remember(source) { mutableStateOf(false) }
     var roots by remember(source) { mutableStateOf<Result<List<ManagedStorageRoot>>?>(null) }
-    val needsRoots = isShare || (choosingStorage && source is ContentSource.Remote)
-    LaunchedEffect(source, needsRoots) {
-        if (needsRoots && roots == null) {
-            val result = loadFolderPickerEntries {
-                withIO { source.files.roots() }
-                    .filter { it.path.isNotBlank() }
+
+    suspend fun loadRoots(grantedPath: String? = null) {
+        val result = loadFolderPickerEntries {
+            withIO {
+                val grantedRoots = if (source.usesSystemDirectoryPicker) systemStorageDirectories().keys else null
+                source.files.roots()
+                    .filter { it.path.isNotBlank() && (grantedRoots == null || it.path in grantedRoots) }
                     .distinctBy { it.path }
             }
-            roots = result
-            if (isShare && location == null) {
-                val preferred = localRoot.path.takeIf { source === ContentSource.Local }
-                location = defaultFolderPickerRoot(result.getOrNull().orEmpty(), preferred, source.appPath)?.let {
-                    FolderPickerLocation(it)
-                }
-            }
+        }
+        roots = result
+        val available = result.getOrNull().orEmpty()
+        val preferred = if (grantedPath == null) defaultFolderPickerRoot(available, internalPath, source.appPath)
+        else available.firstOrNull { it.path == grantedPath }
+        preferred?.let {
+            location = FolderPickerLocation(it)
+            choosingStorage = false
         }
     }
+
+    LaunchedEffect(source) { loadRoots() }
+
     val visible = location.takeUnless { choosingStorage }
     val path = visible?.current?.path
     var directories by remember(source, path) { mutableStateOf<Result<List<ManagedStorageRoot>>?>(null) }
@@ -134,7 +140,7 @@ internal fun FolderPickSheet(
     fun back() {
         when {
             confirming -> confirming = false
-            choosingStorage && isShare -> choosingStorage = false
+            choosingStorage -> choosingStorage = false
             visible != null && visible.folders.isNotEmpty() -> location = visible.ancestor(visible.folders.lastIndex)
             visible != null -> choosingStorage = true
             else -> onDismiss()
@@ -146,16 +152,15 @@ internal fun FolderPickSheet(
             title = stringResource(
                 when {
                     confirming -> Res.string.share_folder
-                    !isShare -> Res.string.pick_directory
                     visible == null -> Res.string.choose_storage_location
                     else -> Res.string.folder_picker_title
                 },
             ),
-            navigationIcon = if (isShare && location != null) ({
+            navigationIcon = if (location != null) ({
                 PIconButton(UiRes.drawable.arrow_left, contentDescription = stringResource(Res.string.back), click = ::back)
             }) else null,
             actions = {
-                if (isShare) PIconButton(UiRes.drawable.x, contentDescription = stringResource(Res.string.close), click = onDismiss)
+                PIconButton(UiRes.drawable.x, contentDescription = stringResource(Res.string.close), click = onDismiss)
             },
         )
         if (confirming && visible != null && shareConfirmation != null) {
@@ -163,37 +168,26 @@ internal fun FolderPickSheet(
             return@PModalBottomSheet
         }
 
-        if (isShare && visible != null) {
-            FolderPickerPath(visible, localRoot.path, onChangeStorage = { choosingStorage = true }) {
+        if (visible != null) {
+            FolderPickerPath(visible, internalPath, onChangeStorage = { choosingStorage = true }) {
                 location = visible.ancestor(it)
             }
-        } else if (!isShare) {
-            Text(
-                text = path ?: stringResource(Res.string.folders),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
         }
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-            contentPadding = if (isShare && visible != null) PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp)
-            else PaddingValues(0.dp),
+            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
         ) {
             if (visible == null) {
-                val available = roots?.getOrNull().orEmpty()
-                val rows = if (isShare) available else (available + ManagedStorageRoot(appDataTitle, source.appPath)).distinctBy { it.path }
+                val rows = roots?.getOrNull().orEmpty()
                 when {
                     roots?.isFailure == true -> item { FolderPickerStatus(Res.string.load_failed, error = true) }
-                    isShare && roots == null -> item { FolderPickerStatus(Res.string.loading) }
-                    rows.isEmpty() -> item { FolderPickerStatus(Res.string.no_data) }
+                    roots == null -> item { FolderPickerStatus(Res.string.loading) }
+                    rows.isEmpty() && !source.usesSystemDirectoryPicker -> item { FolderPickerStatus(Res.string.no_data) }
                 }
                 items(rows, key = { it.path }) { root ->
                     PListItem(
                         title = root.name.ifBlank { root.path },
-                        icon = if (source === ContentSource.Local && root.path == localRoot.path) UiRes.drawable.smartphone else UiRes.drawable.hard_drive,
+                        icon = if (root.path == internalPath) UiRes.drawable.smartphone else UiRes.drawable.hard_drive,
                         showMore = true,
                         modifier = Modifier.fillMaxWidth().clickable {
                             location = FolderPickerLocation(root)
@@ -201,32 +195,48 @@ internal fun FolderPickSheet(
                         },
                     )
                 }
-            } else {
-                if (!isShare && (visible.folders.isNotEmpty() || source is ContentSource.Remote)) {
-                    item { DirBrowserRow(name = "..", subtitle = stringResource(Res.string.back), onClick = ::back) }
+                if (source.usesSystemDirectoryPicker && roots != null) {
+                    item {
+                        PListItem(
+                            title = stringResource(Res.string.add_folder),
+                            icon = UiRes.drawable.hard_drive,
+                            showMore = true,
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = !pickingSystemFolder) {
+                                pickingSystemFolder = true
+                                scope.launch {
+                                    try {
+                                        pickStorageDirectory()?.let { loadRoots(it) }
+                                    } finally {
+                                        pickingSystemFolder = false
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
+            } else {
                 when {
-                    directories == null && isShare -> item { FolderPickerStatus(Res.string.loading) }
+                    directories == null -> item { FolderPickerStatus(Res.string.loading) }
                     directories?.isFailure == true -> item { FolderPickerStatus(Res.string.load_failed, error = true) }
-                    isShare && directories?.getOrNull()?.isEmpty() == true -> item {
+                    directories?.getOrNull()?.isEmpty() == true -> item {
                         FolderPickerStatus(
-                            if (visible.folders.isNotEmpty()) Res.string.folder_picker_no_subfolders_selectable
+                            if (allowRoot || visible.folders.isNotEmpty()) Res.string.folder_picker_no_subfolders_selectable
                             else Res.string.folder_picker_no_subfolders,
                         )
                     }
                 }
                 items(directories?.getOrNull().orEmpty(), key = { it.path }) { entry ->
-                    DirBrowserRow(name = entry.name, showMore = isShare, onClick = { location = visible.open(entry) })
+                    DirBrowserRow(name = entry.name, showMore = true, onClick = { location = visible.open(entry) })
                 }
             }
         }
-        if (visible != null || !isShare) {
-            val selected = visible?.selection(loaded = directories?.isSuccess == true, allowRoot = !isShare)
+        if (visible != null) {
+            val selected = visible.selection(loaded = directories?.isSuccess == true, allowRoot = allowRoot)
             BottomActionButtons {
                 PFilledButton(
                     text = stringResource(Res.string.choose_this_folder),
                     onClick = {
-                        selected?.let { if (isShare) confirming = true else onConfirm?.invoke(it.path) }
+                        selected?.let { if (allowRoot) onConfirm?.invoke(it.path) else confirming = true }
                     },
                     enabled = selected != null,
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
@@ -239,7 +249,7 @@ internal fun FolderPickSheet(
 @Composable
 private fun FolderPickerPath(
     location: FolderPickerLocation,
-    internalPath: String,
+    internalPath: String?,
     onChangeStorage: () -> Unit,
     onAncestor: (Int) -> Unit,
 ) {

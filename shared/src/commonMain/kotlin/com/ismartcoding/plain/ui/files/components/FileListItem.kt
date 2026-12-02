@@ -7,6 +7,9 @@ import com.ismartcoding.plain.models.File as FileEntry
 
 import com.ismartcoding.plain.i18n.*
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -130,7 +133,8 @@ internal fun FileListItemCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(MaterialTheme.shapes.extraSmall)
-            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.cardBackgroundNormal),
+            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.cardBackgroundNormal)
+            .animateContentSize(animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)),
         content = content,
     )
 }

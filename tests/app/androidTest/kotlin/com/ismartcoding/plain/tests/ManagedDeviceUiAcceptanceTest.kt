@@ -208,16 +208,23 @@ class ManagedDeviceUiAcceptanceTest {
             scenario.onActivity { activity ->
                 activity.setContent {
                     com.ismartcoding.plain.ui.theme.AppTheme(useDarkTheme = false) {
-                        com.ismartcoding.plain.ui.components.FolderPickSheet({}, { destination.set(it) }, source)
+                        com.ismartcoding.plain.ui.components.SaveToSheet(
+                            title = "Save destination fixture",
+                            source = source,
+                            onDismiss = {},
+                            onDownloads = { error("Expected a chosen folder") },
+                            onDirectory = { destination.set(it) },
+                        )
                     }
                 }
             }
-            awaitNode("destination target app directory") { it.text == "/target-share-root" }
-            click("..", "destination target roots")
-            click("Target storage", "destination target storage")
-            click("target-folder", "destination target folder")
-            click(text(Res.string.choose_this_folder), "confirm target directory")
-            awaitValue("target directory destination") { destination.get()?.takeIf { it == "/target-public/target-folder" } }
+            click(text(Res.string.pick_directory), "open save directory picker")
+            awaitNode("default target volume folder") { it.text == "target-folder" }
+            click("Target storage", "open destination volume selector")
+            click("Target secondary", "switch destination to the second volume")
+            awaitNode("second target volume selected") { it.text == "Target secondary" }
+            click(text(Res.string.choose_this_folder), "confirm the second volume root")
+            awaitValue("target volume root destination") { destination.get()?.takeIf { it == "/target-secondary" } }
             assertTrue(synchronized(requests) { requests.any { it.query.contains("mounts {") } })
             assertTrue(synchronized(requests) { requests.filter { it.query.contains("files(") }.all { it.variables["root"].toString().contains("/target-") } })
         }
@@ -355,7 +362,10 @@ class ManagedDeviceUiAcceptanceTest {
                         com.ismartcoding.plain.ui.theme.AppTheme(useDarkTheme = false) {
                             val navigation = androidx.navigation.compose.rememberNavController()
                             androidx.compose.runtime.CompositionLocalProvider(com.ismartcoding.plain.ui.navigation.LocalContentSource provides source) {
-                                com.ismartcoding.plain.ui.shares.browser.SharedFolderPage(navigation, message.id)
+                                com.ismartcoding.plain.ui.shares.browser.SharedFolderPage(
+                                    navigation, message.id,
+                                    audioQueueVM = androidx.lifecycle.viewmodel.compose.viewModel { AudioQueueViewModel() },
+                                )
                             }
                         }
                     }
@@ -406,12 +416,19 @@ class ManagedDeviceUiAcceptanceTest {
                         val navigation = androidx.navigation.compose.rememberNavController()
                         val downloadsScope = androidx.compose.runtime.rememberCoroutineScope()
                         androidx.compose.runtime.CompositionLocalProvider(com.ismartcoding.plain.ui.navigation.LocalContentSource provides source) {
-                            com.ismartcoding.plain.ui.shares.browser.SharedFolderPage(navigation, id, androidx.compose.runtime.remember { com.ismartcoding.plain.features.downloads.DownloadsClient(source.api, downloadsScope) })
+                            com.ismartcoding.plain.ui.shares.browser.SharedFolderPage(
+                                navigation, id,
+                                audioQueueVM = androidx.lifecycle.viewmodel.compose.viewModel { AudioQueueViewModel() },
+                                downloads = androidx.compose.runtime.remember { com.ismartcoding.plain.features.downloads.DownloadsClient(source.api, downloadsScope) },
+                            )
                         }
                     }
                 }
             }
             awaitNode("target conversation shared entry") { it.text == "target-card-file.txt" }
+            assertTrue(allText().contains("Target folder"))
+            val fileCount = org.jetbrains.compose.resources.getPluralString(Res.plurals.x_files, 1, 1)
+            assertFalse("The file count must not appear as a toolbar subtitle", allText().contains(fileCount))
             assertTrue(synchronized(requests) { requests.any { it.query.contains("chatItem(") && it.variables["id"] == kotlinx.serialization.json.JsonPrimitive(id) } })
             assertTrue(synchronized(requests) { requests.any { it.query.contains("files(") && it.variables["root"] == kotlinx.serialization.json.JsonPrimitive("https://device.test:8443/s/fixture-shared-link#fixture-link-key") } })
             click(text(Res.string.download), "save shared target entry")

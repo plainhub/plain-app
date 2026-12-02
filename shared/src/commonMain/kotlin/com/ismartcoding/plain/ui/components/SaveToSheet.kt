@@ -2,14 +2,11 @@
 
 package com.ismartcoding.plain.ui.components
 
-import com.ismartcoding.plain.features.files.FileLocationClient
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,14 +22,12 @@ import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.ui.resources.download as ui_drawable_download
 import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.folders as ui_drawable_folders
-import org.jetbrains.compose.resources.DrawableResource
 import com.ismartcoding.plain.i18n.download_to_downloads
 import com.ismartcoding.plain.i18n.download_zip
 import com.ismartcoding.plain.i18n.pick_directory
 import com.ismartcoding.plain.platform.media.getDownloadsDirPath
 import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.platform.files.systemStorageRoot
-import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.PBottomSheetTopAppBar
 import com.ismartcoding.plain.ui.base.PListItem
@@ -43,9 +38,6 @@ import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.state.launchSafe
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.i18n.download
-import com.ismartcoding.plain.i18n.folders
-import com.ismartcoding.plain.i18n.folder
 
 /**
  * Reusable "save to this device" bottom sheet for any feature that writes
@@ -80,28 +72,15 @@ fun SaveToSheet(
             } else dirs
         }.join()
     }
-    var showFolderPick by remember { mutableStateOf(false) }
-    var choosingFolder by remember(source) { mutableStateOf(false) }
+    var directoryAction by remember(source) { mutableStateOf<((String) -> Unit)?>(null) }
 
-    fun useDirectory(dir: String, save: (String) -> Unit = onDirectory) {
+    fun useDirectory(dir: String, save: (String) -> Unit) {
         scope.launchSafe {
             source.locations.recordSaveDir(dir)
             save(dir)
             onDismiss()
         }
     }
-    fun chooseSystemDirectory(save: (String) -> Unit) {
-        if (choosingFolder) return
-        choosingFolder = true
-        scope.launchSafe {
-            try {
-                pickStorageDirectory()?.let { useDirectory(it, save) }
-            } finally {
-                choosingFolder = false
-            }
-        }
-    }
-
     PModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.fillMaxWidth()) {
         Column {
             PBottomSheetTopAppBar(
@@ -117,7 +96,7 @@ fun SaveToSheet(
                     }
                     recentDirs.forEach { dir ->
                         PListItem(
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { useDirectory(dir) },
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { useDirectory(dir, onDirectory) },
                             title = dir.substringAfterLast('/'),
                             subtitle = dir,
                             icon = UiRes.drawable.ui_drawable_folder,
@@ -128,11 +107,11 @@ fun SaveToSheet(
             }
             PSheetActionCard {
                 PSheetActionRow(UiRes.drawable.ui_drawable_folders, stringResource(Res.string.pick_directory)) {
-                    if (source.usesSystemDirectoryPicker) chooseSystemDirectory(onDirectory) else showFolderPick = true
+                    directoryAction = onDirectory
                 }
                 if (onZip != null) {
                     PSheetActionRow(UiRes.drawable.ui_drawable_download, stringResource(Res.string.download_zip)) {
-                        if (source.usesSystemDirectoryPicker) chooseSystemDirectory(onZip)
+                        if (source.usesSystemDirectoryPicker) directoryAction = onZip
                         else {
                             onDismiss()
                             onZip("")
@@ -144,13 +123,13 @@ fun SaveToSheet(
         }
     }
 
-    if (showFolderPick) {
+    directoryAction?.let { save ->
         FolderPickSheet(
             source = source,
-            onDismiss = { showFolderPick = false },
+            onDismiss = { directoryAction = null },
             onConfirm = { dir ->
-                showFolderPick = false
-                useDirectory(dir)
+                directoryAction = null
+                useDirectory(dir, save)
             },
         )
     }
