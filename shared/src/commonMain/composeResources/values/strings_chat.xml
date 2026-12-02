@@ -192,6 +192,7 @@
     <string name="remote_permission_required">This device has not granted access. Request permission to continue.</string>
     <string name="pairing_failed">Pairing failed</string>
     <string name="pairing_expired">Expired</string>
+    <string name="pairing_qr_expired">This pairing QR code has expired. Reopen the QR code on the other device and scan again.</string>
     <string name="confirm_unpair_device">Unpair %1$s?</string>
     <string name="delete_chat_history">Delete chat history</string>
     <string name="nearby_my_devices">My devices</string>

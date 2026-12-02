@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.models.NearbyDevice
+import com.ismartcoding.plain.models.PairingErrorCode
+import com.ismartcoding.plain.rust.graphql.GraphqlException
 import com.ismartcoding.plain.ui.nearby.PairPeerDialog
 import com.ismartcoding.plain.features.nearby.RustPairingCode
 import com.ismartcoding.plain.features.files.PickFileTag
@@ -144,7 +146,12 @@ fun ScanPage(navController: NavHostController) {
                 val payload = try { RustPairingCode.parse(text) }
                 catch (canceled: CancellationException) { throw canceled }
                 catch (error: Exception) {
-                    DialogHelper.showErrorDialog(error.message ?: LocaleHelper.getStringAsync(Res.string.error), onFinished)
+                    val message = if (error is GraphqlException && PairingErrorCode.fromWire(error.code) == PairingErrorCode.TIMEOUT) {
+                        LocaleHelper.getStringAsync(Res.string.pairing_qr_expired)
+                    } else {
+                        error.message ?: LocaleHelper.getStringAsync(Res.string.error)
+                    }
+                    DialogHelper.showErrorDialog(message, onFinished)
                     return@specialCode true
                 }
                 if (payload == null) {

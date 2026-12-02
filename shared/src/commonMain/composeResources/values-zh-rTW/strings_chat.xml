@@ -191,6 +191,7 @@
     <string name="remote_permission_required">此裝置尚未授予存取權限，請請求權限後繼續。</string>
     <string name="pairing_failed">配對失敗</string>
     <string name="pairing_expired">已過期</string>
+    <string name="pairing_qr_expired">配對 QR 碼已過期。請在對方裝置上重新開啟 QR 碼，再掃描一次。</string>
     <string name="confirm_unpair_device">解除與%1$s的配對？</string>
     <string name="delete_chat_history">刪除聊天記錄</string>
     <string name="nearby_my_devices">我的裝置</string>
