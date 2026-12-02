@@ -51,8 +51,6 @@ import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 import com.ismartcoding.plain.ui.navigation.NavLoadGate
-import com.ismartcoding.plain.ui.navigation.Routing
-import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.state.launchSafe
@@ -153,16 +151,6 @@ fun ImagesPage(
                 imagesVM.sortBy.value = sortBy
                 imagesVM.loadAsync(tagsVM)
             }
-        },
-        onSearchClick = {
-            navController.navigate(
-                Routing.Search(
-                    GlobalSearchDomain.IMAGES,
-                    bucketId = imagesVM.bucketId.value,
-                    tagId = imagesVM.tag.value?.id,
-                    trash = imagesVM.trash.value,
-                ),
-            )
         },
         bottomBar = {
             AnimatedBottomAction(visible = dragSelectState.showBottomActions()) {

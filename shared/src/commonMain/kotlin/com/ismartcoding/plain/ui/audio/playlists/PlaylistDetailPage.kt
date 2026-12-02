@@ -202,7 +202,6 @@ fun PlaylistDetailPage(
                 audioVM.sortBy.value = sortBy
             }
         },
-        onSearchAction = { },
         navigationIcon = {
             NavigationBackIcon { navController.navigateUp() }
         },

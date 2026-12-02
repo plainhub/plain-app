@@ -106,6 +106,8 @@ class Routing {
         val bucketId: String = "",
         val tagId: String? = null,
         val trash: Boolean = false,
+        val fileExtension: String = "",
+        val sortBy: String? = null,
     )
 
     @Serializable

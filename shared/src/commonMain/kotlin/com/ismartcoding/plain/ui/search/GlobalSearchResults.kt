@@ -59,6 +59,7 @@ internal fun SearchResults(
 ) {
     val query = viewModel.queryText.value.trim()
     val domainScope = viewModel.domain.value
+    val showSectionHeadings = viewModel.searchScope == null
     val sectionDomains = domainScope?.let { listOf(it) } ?: domains
     val anyLoading = sectionDomains.any { viewModel.domainStates[it]?.loading?.value == true }
     val totalAll = sectionDomains.sumOf { viewModel.domainStates[it]?.total?.value ?: 0 }
@@ -68,7 +69,7 @@ internal fun SearchResults(
         return
     }
     if (!viewModel.searching.value && viewModel.empty.value) {
-        EmptyResults(query, canSwitchDomain = domainScope != null && viewModel.searchScope == null)
+        EmptyResults(query, canSwitchDomain = domainScope != null && showSectionHeadings)
         return
     }
 
@@ -116,13 +117,15 @@ internal fun SearchResults(
             if (total == 0 && !state.loading.value && !state.hasErrors.value) return@forEach
 
             val isLast = d == lastSection
-            fullRow("header_${d.name}") {
-                SectionHeader(d, total, state.loading.value)
+            if (showSectionHeadings) {
+                fullRow("header_${d.name}") {
+                    SectionHeader(d, total, state.loading.value)
+                }
             }
             state.devices.forEach { device ->
                 val error = device.error.value ?: if (d == GlobalSearchDomain.AUDIO) audioErrors[device.device] else null
                 if (device.hits.value.isNotEmpty() || error != null) {
-                    if (state.devices.size > 1 || device.device is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
+                    if (showSectionHeadings && (state.devices.size > 1 || device.device is com.ismartcoding.plain.rust.graphql.ContentSource.Remote)) {
                         fullRow("device_${d.name}_${device.device.key}") {
                             Text(
                                 text = if (device.device is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) device.device.info.deviceName else localDeviceName,

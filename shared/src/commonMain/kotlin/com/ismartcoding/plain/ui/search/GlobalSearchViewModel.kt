@@ -201,7 +201,13 @@ class GlobalSearchViewModel internal constructor(
 
     private suspend fun mediaQuery(query: String, device: ContentSource): String =
         searchScope?.route?.let { route ->
-            mediaSearchQuery(query, route.trash, route.bucketId, route.tagId?.let { device.tags.keys(it) })
+            mediaSearchQuery(
+                keyword = query,
+                trash = route.trash,
+                bucketId = route.bucketId,
+                ids = route.tagId?.let { device.tags.keys(it) },
+                fileExtension = route.fileExtension,
+            )
         } ?: mediaSearchQuery(query)
 
     fun refreshHits(onlyDomain: GlobalSearchDomain? = null) {

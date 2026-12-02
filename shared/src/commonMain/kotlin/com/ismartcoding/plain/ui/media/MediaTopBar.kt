@@ -12,7 +12,6 @@ import com.ismartcoding.plain.ui.components.LocalDrawerState
 import com.ismartcoding.plain.ui.components.NavigationCloseIcon
 import com.ismartcoding.plain.ui.components.PCapsuleMoreClose
 import com.ismartcoding.plain.ui.components.PIconButton
-import com.ismartcoding.plain.ui.components.SearchableTopBar
 import com.ismartcoding.plain.ui.components.SortAndBrowseDialog
 
 import com.ismartcoding.plain.models.MediaBucket
@@ -45,8 +44,9 @@ import com.ismartcoding.plain.models.mediaSortEntries
 import com.ismartcoding.plain.ui.base.dragselect.DragSelectState
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
+import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.enterSearchMode
 import kotlinx.coroutines.launch
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.cast as ui_drawable_cast
@@ -75,8 +75,6 @@ fun <T : IData> MediaTopBar(
     itemsState: List<T>,
     scrollToTop: () -> Unit,
     onSortSelected: (sortBy: MediaSortBy) -> Unit = {},
-    onSearchAction: ((tagsViewModel: TagsViewModel) -> Unit)? = null,
-    onSearchClick: (() -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     /** Replaces the default leading icon (folder drawer) — e.g. a back arrow on sub-pages. */
     navigationIcon: (@Composable () -> Unit)? = null,
@@ -112,7 +110,6 @@ fun <T : IData> MediaTopBar(
         tagName = mediaVM.tag.value?.name,
     )
     val containerColor = if (castVM.castMode.value) MaterialTheme.colorScheme.secondaryContainer else null
-    val openSearch = onSearchClick ?: onSearchAction?.let { { mediaVM.enterSearchMode() } }
 
     val defaultCapsule: @Composable () -> Unit = {
         PCapsuleMoreClose(
@@ -146,13 +143,11 @@ fun <T : IData> MediaTopBar(
                         PTopAppBar(onNavigateBack = { navController.navigateUp() }, title = title)
                         return@toolbar
                     }
-                    SearchableTopBar(
-                        navController = navController,
-                        viewModel = mediaVM,
+                    PTopAppBar(
                         scrollBehavior = scrollBehavior,
                         title = title,
                         containerColor = containerColor,
-                        scrollToTop = scrollToTop,
+                        onDoubleClick = scrollToTop,
                         navigationIcon = navigationIcon ?: @Composable {
                             if (dragSelectState.selectMode) {
                                 NavigationCloseIcon {
@@ -174,15 +169,9 @@ fun <T : IData> MediaTopBar(
                                 )
                             }
                         },
-                        actions = {
-                            if (!mediaVM.hasPermission.value) {
-                                // Data-dependent actions are useless while gated,
-                                // but keep the capsule available for closing the page.
-                                defaultCapsule()
-                                return@SearchableTopBar
-                            }
+                        actions = actions@ {
                             if (castVM.castMode.value) {
-                                return@SearchableTopBar
+                                return@actions
                             }
                             if (dragSelectState.selectMode) {
                                 PTopRightButton(
@@ -195,16 +184,29 @@ fun <T : IData> MediaTopBar(
                             } else topBarActions?.let {
                                 it()
                             } ?: run {
-                                openSearch?.let { ActionButtonSearch(it) }
+                                ActionButtonSearch {
+                                    val domain = when (mediaVM.dataType) {
+                                        DataType.IMAGE -> GlobalSearchDomain.IMAGES
+                                        DataType.VIDEO -> GlobalSearchDomain.VIDEOS
+                                        DataType.AUDIO -> GlobalSearchDomain.AUDIO
+                                        DataType.DOC -> GlobalSearchDomain.DOCS
+                                        else -> error("Unsupported media type: ${mediaVM.dataType}")
+                                    }
+                                    navController.navigate(
+                                        Routing.Search(
+                                            domain = domain,
+                                            bucketId = mediaVM.bucketId.value,
+                                            tagId = mediaVM.tag.value?.id,
+                                            trash = mediaVM.trash.value,
+                                            fileExtension = mediaVM.fileExtension,
+                                            // Image search already uses the default search order.
+                                            sortBy = mediaVM.sortBy.value.name.takeUnless { domain == GlobalSearchDomain.IMAGES },
+                                        ),
+                                    )
+                                }
                                 defaultCapsule()
                             }
                         },
-                        onSearchAction = onSearchAction?.let { submit ->
-                            {
-                                mediaVM.showLoading.value = true
-                                submit(tagsVM)
-                            }
-                        }
                     )
                 },
                 bottomBar = { if (canBrowse) bottomBar?.invoke() },

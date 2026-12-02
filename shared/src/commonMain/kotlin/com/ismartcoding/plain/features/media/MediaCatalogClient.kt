@@ -84,10 +84,11 @@ internal suspend fun readSelectedMediaPaths(
 internal fun artistQuery(artist: String): String = "artist:=${escapeQueryValue(artist)}"
 
 internal fun mediaSearchQuery(
-    keyword: String,
+    keyword: String = "",
     trash: Boolean = false,
     bucketId: String = "",
     ids: Collection<String>? = null,
+    fileExtension: String = "",
 ): String = buildString {
     append(SearchHelper.buildTextFilter(keyword))
     append(" trash:")
@@ -99,5 +100,9 @@ internal fun mediaSearchQuery(
     if (bucketId.isNotEmpty()) {
         append(" bucket_id:")
         append(bucketId)
+    }
+    if (fileExtension.isNotEmpty()) {
+        append(" ext:")
+        append(escapeQueryValue(fileExtension))
     }
 }

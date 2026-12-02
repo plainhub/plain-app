@@ -40,7 +40,6 @@ import com.ismartcoding.plain.ui.audio.components.PlaylistNameDialog
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.navigation.Routing
 import com.ismartcoding.plain.ui.audio.components.AudioFilesSelectModeBottomActions
 import com.ismartcoding.plain.ui.audio.components.ViewAudioBottomSheet
@@ -92,15 +91,10 @@ fun AudioHomePage(
         }
     }
 
-    PBackHandler(enabled = dragSelectState.selectMode || castVM.castMode.value || audioVM.showSearchBar.value) {
+    PBackHandler(enabled = dragSelectState.selectMode || castVM.castMode.value) {
         when {
             dragSelectState.selectMode -> dragSelectState.exitSelectMode()
             castVM.castMode.value -> castVM.exitCastMode()
-            audioVM.showSearchBar.value && (!audioVM.searchActive.value || audioVM.queryText.value.isEmpty()) -> {
-                audioVM.exitSearchMode()
-                audioVM.showLoading.value = true
-                scope.launch(Dispatchers.Default) { audioVM.loadAsync(tagsVM) }
-            }
         }
     }
 
@@ -117,7 +111,7 @@ fun AudioHomePage(
     CastDialog(castVM)
 
     val sidebarFilterActive = audioVM.trash.value || audioVM.bucketId.value.isNotEmpty() || audioVM.tag.value != null
-    val showHome = !audioVM.showSearchBar.value && !sidebarFilterActive
+    val showHome = !sidebarFilterActive
     val playlists = homeVM.playlists.value
     val tracks = when {
         !showHome || tab == AudioHomeTab.ALL -> audioState.itemsState
@@ -146,11 +140,6 @@ fun AudioHomePage(
                 Prefs.set(PrefKeys.AUDIO_SORT_BY, sortBy.name)
                 audioVM.sortBy.value = sortBy
                 audioVM.loadAsync(tagsVM)
-            }
-        },
-        onSearchAction = { tv ->
-            scope.launch(Dispatchers.Default) {
-                audioVM.loadAsync(tv)
             }
         },
         moreMenu = { dismiss ->

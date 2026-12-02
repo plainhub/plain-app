@@ -29,7 +29,7 @@ class VideosViewModel internal constructor(
 
     internal suspend fun showCachedGrid() {
         if (source !is ContentSource.Remote || !hasPermission.value || itemsFlow.value.isNotEmpty() ||
-            queryText.value.isNotBlank() || trash.value || tag.value != null || bucketId.value.isNotEmpty()) return
+            trash.value || tag.value != null || bucketId.value.isNotEmpty()) return
         val sort = sortBy.value
         val cached = withIO { gridCache?.read(source.client.videoCatalogCacheScope(), sort) } ?: return
         if (cached.isEmpty() || itemsFlow.value.isNotEmpty() || sortBy.value != sort || !hasPermission.value) return
