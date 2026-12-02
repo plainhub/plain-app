@@ -2,6 +2,7 @@ package com.ismartcoding.plain.ui.chat.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +60,7 @@ fun ChatShareItem(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.cardBackgroundNormal)
             .combinedClickable(
                 onClick = {
@@ -82,16 +83,15 @@ fun ChatShareItem(
                 .then(if (isExpired) Modifier.alpha(0.62f) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
+            Box(
                 modifier = Modifier.size(44.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(UiRes.drawable.ui_drawable_folders),
                     contentDescription = share.name,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(10.dp),
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Column(
@@ -108,7 +108,7 @@ fun ChatShareItem(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = shareSubtitle(share, isExpired),
+                        text = shareSubtitle(share),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -119,20 +119,22 @@ fun ChatShareItem(
                         ExpiredBadge()
                     }
                 }
+                if (expiresAt != null && !isExpired) {
+                    Text(
+                        text = stringResource(Res.string.share_expires_on, expiresAt.formatDateTime()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun shareSubtitle(share: MessageShare, isExpired: Boolean): String {
-    val parts = mutableListOf(stringResource(Res.string.folder_card_items, share.itemCount))
-    if (share.totalSize > 0) parts.add(share.totalSize.formatBytes())
-    val expiry = share.expiresAt?.let {
-        if (isExpired) null else stringResource(Res.string.share_expires_on, it.formatDateTime())
-    }
-    if (expiry != null) parts.add(expiry)
-    return parts.joinToString(" · ")
+private fun shareSubtitle(share: MessageShare): String {
+    val items = stringResource(Res.string.folder_card_items, share.itemCount)
+    return if (share.totalSize > 0) "$items · ${share.totalSize.formatBytes()}" else items
 }
 
 @Composable
