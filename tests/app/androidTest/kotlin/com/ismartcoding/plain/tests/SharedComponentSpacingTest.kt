@@ -86,7 +86,6 @@ import com.ismartcoding.plain.i18n.nearby_current_device
 import com.ismartcoding.plain.i18n.nearby_switch_device
 import com.ismartcoding.plain.i18n.offline
 import com.ismartcoding.plain.i18n.event_reason_remote_access_disabled
-import com.ismartcoding.plain.i18n.nearby_enable_remote_access
 import com.ismartcoding.plain.features.nearby.DiscoveryMethod
 import com.ismartcoding.plain.i18n.bluetooth
 import com.ismartcoding.plain.features.nearby.PairingMode
@@ -296,11 +295,11 @@ class SharedComponentSpacingTest {
         val main = com.ismartcoding.plain.ui.app.MainViewModel
         val toast = com.ismartcoding.plain.ui.components.ToastManager
         val instant = Instant.parse("2026-01-01T10:00:00Z")
-        val peer = com.ismartcoding.plain.models.Peer("fixture", "Fixture", "", publicKey = "key", token = "paired",
+        val peer = com.ismartcoding.plain.models.Peer("fixture", "Fixture", "192.0.2.1", publicKey = "key", token = "paired",
             status = com.ismartcoding.plain.features.nearby.PeerStatus.PAIRED, port = null,
             deviceType = com.ismartcoding.plain.platform.system.DeviceType.PHONE, createdAt = instant, updatedAt = instant)
         val discovered = com.ismartcoding.plain.models.NearbyDevice(peer.id, peer.name, peer.publicKey, port = 0,
-            remoteAccess = false, deviceType = peer.deviceType, version = "", platform = "", lastSeen = instant, status = peer.status)
+            discoveryMethods = listOf(DiscoveryMethod.LAN), remoteAccess = false, deviceType = peer.deviceType, version = "", platform = "", lastSeen = instant, status = peer.status)
         val access = mutableStateOf<com.ismartcoding.plain.models.NearbyDevice?>(null)
         val online = mutableStateOf(false)
         val switch = com.ismartcoding.plain.ui.i18n.LocaleHelper.getString(com.ismartcoding.plain.i18n.Res.string.nearby_switch_device)
@@ -308,10 +307,7 @@ class SharedComponentSpacingTest {
             render({
                 com.ismartcoding.plain.ui.chat.components.NearbyPairedDeviceItem(peer.copy(online = online.value), access.value) {}
             }) {
-                val hint = com.ismartcoding.plain.ui.i18n.LocaleHelper.getString(com.ismartcoding.plain.i18n.Res.string.nearby_enable_remote_access)
-                fun accessOffHintVisible() = nodes().any { node ->
-                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == hint } == true
-                }
+                fun wifiVisible() = nodes().any { "Wi-Fi" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
                 fun clickSwitch() {
                     await { nodes().any { switch in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() } }
                     instrumentation.waitForIdleSync()
@@ -322,15 +318,20 @@ class SharedComponentSpacingTest {
                 }
                 for ((device, reason) in listOf(null to com.ismartcoding.plain.i18n.Res.string.offline, discovered to com.ismartcoding.plain.i18n.Res.string.event_reason_remote_access_disabled)) {
                     instrumentation.runOnMainSync { access.value = device }
-                    await { accessOffHintVisible() == (device != null) }
+                    await { wifiVisible() == (device != null) }
                     clickSwitch()
                     assertEquals(peer.name + ": " + com.ismartcoding.plain.ui.i18n.LocaleHelper.getString(reason), toast.current.value?.message)
+                    assertTrue("The subtitle must contain only the address", nodes().any { node ->
+                        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == peer.ip } == true
+                    })
                     assertEquals(null, main.selectedDevice.value)
                 }
                 instrumentation.runOnMainSync { online.value = true; access.value = null }
-                await { !accessOffHintVisible() }
+                await { !wifiVisible() }
                 clickSwitch()
-                assertEquals(peer.id, main.selectedDevice.value?.peerId)
+                await { main.selectedDevice.value?.peerId == peer.id }
+                instrumentation.runOnMainSync { main.requestDeviceSwitch(null) }
+                await { main.selectedDevice.value == null }
             }
         } finally {
             instrumentation.runOnMainSync { main.selectDevice(null); toast.current.value = null }

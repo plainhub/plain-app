@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,9 +36,9 @@ import com.ismartcoding.plain.platform.network.bleAvailabilityFlow
 import com.ismartcoding.plain.platform.network.localNetworkPermission
 import com.ismartcoding.plain.ui.permissions.rememberNetworkPermission
 import com.ismartcoding.plain.platform.system.openAppSettings
-import com.ismartcoding.plain.ui.base.AlertType
-import com.ismartcoding.plain.ui.base.PAlert
-import com.ismartcoding.plain.ui.base.PFilledButton
+import com.ismartcoding.plain.ui.base.PTextButton
+import com.ismartcoding.plain.ui.components.ButtonSize
+import org.jetbrains.compose.resources.painterResource
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.HorizontalSpace
 import com.ismartcoding.plain.ui.components.NavigationBackIcon
@@ -160,10 +160,10 @@ fun NearbyPage(
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-            if (Capability.BLE in getDeviceCapabilities() &&
+            val bluetoothUnavailable = Capability.BLE in getDeviceCapabilities() &&
                 bleAvailability != BleAvailability.READY && bleAvailability != BleAvailability.UNSUPPORTED
-            ) {
-                item { NearbyBluetoothTip(bleAvailability) }
+            if (bluetoothUnavailable) {
+                item { NearbySearchStatus(bleAvailability, lanAllowed) }
             }
             if (lanGranted?.value == false) {
                 item { NearbyLocalNetworkNotice(lanPermission) }
@@ -181,7 +181,9 @@ fun NearbyPage(
                 }
                 VerticalSpace(8.dp)
             }
-            if (isSearching) nearbySearchingItem()
+            if (isSearching && !bluetoothUnavailable) {
+                item { NearbySearchStatus(null, lanAllowed) }
+            }
             nearbyDeviceListItems(newDevices, activeDevice?.id) { device ->
                 if (device.remoteAccess == true) chooseMode = device
                 else NearbyViewModel.startPairing(device, PairingMode.CHAT)
@@ -232,36 +234,30 @@ private fun LocalDeviceItem() {
 }
 
 @Composable
-private fun NearbyBluetoothTip(availability: BleAvailability) {
-    val canRequest = canRequestBluetoothAccess()
-    val openSettings = availability == BleAvailability.PERMISSION_DENIED && !canRequest
-    val description = stringResource(
-        when {
-            availability == BleAvailability.BLUETOOTH_OFF -> Res.string.bluetooth_off
-            openSettings -> Res.string.bluetooth_permission_denied
-            else -> Res.string.nearby_bluetooth_tip
+private fun NearbySearchStatus(unavailable: BleAvailability?, lanAllowed: Boolean) {
+    val openSettings = unavailable == BleAvailability.PERMISSION_DENIED && !canRequestBluetoothAccess()
+    val label = when {
+        unavailable == null -> Res.string.searching_nearby_devices
+        lanAllowed -> Res.string.nearby_search_lan_only
+        unavailable == BleAvailability.BLUETOOTH_OFF -> Res.string.bluetooth_off
+        else -> Res.string.nearby_bluetooth_unavailable
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(painterResource(Res.drawable.radar), contentDescription = null, modifier = Modifier.size(16.dp), tint = color)
+        HorizontalSpace(8.dp)
+        Text(stringResource(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = color)
+        if (unavailable != null && (canRequestBluetoothAccess() || openSettings)) {
+            PTextButton(
+                text = stringResource(if (openSettings) Res.string.open_settings else Res.string.nearby_bluetooth_enable),
+                buttonSize = ButtonSize.SMALL,
+                onClick = { if (openSettings) openAppSettings() else NearbyViewModel.requestBlePermission() },
+            )
         }
-    )
-    PAlert(
-        description = stringResource(Res.string.nearby_bluetooth_unavailable),
-        type = AlertType.WARNING,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        content = {
-            Text(description, style = MaterialTheme.typography.bodyMedium)
-            if (canRequest || openSettings) {
-                VerticalSpace(8.dp)
-                PFilledButton(
-                    text = stringResource(when {
-                        openSettings -> Res.string.open_settings
-                        availability == BleAvailability.BLUETOOTH_OFF -> Res.string.nearby_bluetooth_enable
-                        else -> Res.string.nearby_bluetooth_allow
-                    }),
-                    onClick = { if (openSettings) openAppSettings() else NearbyViewModel.requestBlePermission() },
-                    modifier = Modifier.align(Alignment.End),
-                )
-            }
-        },
-    )
+    }
 }
 
 internal fun LazyListScope.nearbyDeviceListItems(
@@ -277,28 +273,5 @@ internal fun LazyListScope.nearbyDeviceListItems(
             onPair = { onPair(item) },
         )
         VerticalSpace(8.dp)
-    }
-}
-
-private fun LazyListScope.nearbySearchingItem() {
-    item {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                HorizontalSpace(8.dp)
-                Text(
-                    text = stringResource(Res.string.searching_nearby_devices),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
     }
 }

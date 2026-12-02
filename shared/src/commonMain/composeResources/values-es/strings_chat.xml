@@ -183,7 +183,6 @@
     <string name="nearby_current_device">Dispositivo actual</string>
     <string name="nearby_switch_device">Cambiar</string>
     <string name="pair_full_control">Control total</string>
-    <string name="nearby_enable_remote_access">Activa el acceso remoto en el otro dispositivo</string>
     <string name="nearby_full_control_unavailable">Control total no disponible</string>
     <string name="nearby_full_control_offline">El otro dispositivo está desconectado. Comprueba que esté conectado a la red, abre PlainApp en ese dispositivo y vuelve a intentarlo.</string>
     <string name="nearby_full_control_remote_access_disabled">El acceso remoto está desactivado en el otro dispositivo. Actívalo en PlainApp en ese dispositivo y vuelve a intentarlo.</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">La clave pública del dispositivo ha cambiado. Puede haberse reinstalado. Compara la huella completa antes de confiar.</string>
     <string name="pairing_trust">Confiar</string>
     <string name="nearby_bluetooth_unavailable">No se pueden detectar dispositivos Bluetooth</string>
-    <string name="nearby_bluetooth_tip">Permite el acceso a dispositivos cercanos para encontrar otros dispositivos con PlainApp por Bluetooth.</string>
-    <string name="nearby_bluetooth_allow">Permitir acceso</string>
+    <string name="nearby_search_lan_only">Buscando solo en la red local</string>
     <string name="nearby_bluetooth_enable">Activar Bluetooth</string>
     <string name="unpair_device_hint">Se conserva el historial de chat. Vuelve a emparejar este dispositivo para usarlo.</string>
 </resources>

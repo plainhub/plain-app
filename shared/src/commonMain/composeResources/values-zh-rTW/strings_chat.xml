@@ -51,8 +51,7 @@
     <string name="added_at">添加時間</string>
     <string name="location_permission_should_be_enabled">藍牙功能需要啟用位置權限</string>
     <string name="nearby_bluetooth_unavailable">無法探索藍牙裝置</string>
-    <string name="nearby_bluetooth_tip">允許存取附近裝置，即可透過藍牙找到其他 PlainApp 裝置。</string>
-    <string name="nearby_bluetooth_allow">允許存取附近裝置</string>
+    <string name="nearby_search_lan_only">僅透過區域網路搜尋</string>
     <string name="nearby_bluetooth_enable">啟用藍牙</string>
     <string name="me">我</string>
     <string name="copy_text">複製文本</string>
@@ -200,7 +199,6 @@
     <string name="nearby_current_device">目前裝置</string>
     <string name="nearby_switch_device">切換</string>
     <string name="pair_full_control">完全控制</string>
-    <string name="nearby_enable_remote_access">請在對方裝置開啟遠端存取</string>
     <string name="nearby_full_control_unavailable">無法使用完整控制</string>
     <string name="nearby_full_control_offline">對方裝置目前離線。請確認它已連上網路，並在對方裝置上開啟 PlainApp，再試一次。</string>
     <string name="nearby_full_control_remote_access_disabled">對方裝置未開啟遠端存取。請在對方裝置的 PlainApp 中開啟後再試。</string>

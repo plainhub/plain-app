@@ -49,10 +49,7 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
     PListItem(
         modifier = PlainTheme.getCardModifier().testTag("nearby-device:${peer.id}"),
         title = peer.name,
-        subtitle = listOfNotNull(
-            peer.ip,
-            if (device?.remoteAccess == false) stringResource(Res.string.nearby_enable_remote_access) else null,
-        ).filter { it.isNotEmpty() }.joinToString(" · "),
+        subtitle = peer.ip,
         titleSuffix = if (selected || device != null) { {
             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                 if (selected) CurrentDeviceIcon()

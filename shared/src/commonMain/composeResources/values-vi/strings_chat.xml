@@ -183,7 +183,6 @@
     <string name="nearby_current_device">Thiết bị hiện tại</string>
     <string name="nearby_switch_device">Chuyển đổi</string>
     <string name="pair_full_control">Toàn quyền điều khiển</string>
-    <string name="nearby_enable_remote_access">Bật truy cập từ xa trên thiết bị kia</string>
     <string name="nearby_full_control_unavailable">Không thể dùng toàn quyền điều khiển</string>
     <string name="nearby_full_control_offline">Thiết bị kia đang ngoại tuyến. Hãy kiểm tra kết nối mạng, mở PlainApp trên thiết bị đó rồi thử lại.</string>
     <string name="nearby_full_control_remote_access_disabled">Tính năng truy cập từ xa đang tắt trên thiết bị kia. Hãy bật tính năng này trong PlainApp trên thiết bị đó rồi thử lại.</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">Khóa công khai của thiết bị đã thay đổi, có thể do cài đặt lại ứng dụng. Hãy đối chiếu toàn bộ dấu vân tay trước khi tin cậy.</string>
     <string name="pairing_trust">Tin cậy</string>
     <string name="nearby_bluetooth_unavailable">Không thể tìm thiết bị Bluetooth</string>
-    <string name="nearby_bluetooth_tip">Cho phép truy cập thiết bị ở gần để tìm các thiết bị PlainApp khác qua Bluetooth.</string>
-    <string name="nearby_bluetooth_allow">Cho phép truy cập</string>
+    <string name="nearby_search_lan_only">Chỉ tìm trong mạng cục bộ</string>
     <string name="nearby_bluetooth_enable">Bật Bluetooth</string>
     <string name="unpair_device_hint">Lịch sử trò chuyện được giữ lại. Hãy ghép nối lại để sử dụng thiết bị này.</string>
 </resources>

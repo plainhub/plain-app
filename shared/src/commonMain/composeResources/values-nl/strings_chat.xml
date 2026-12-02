@@ -183,7 +183,6 @@
     <string name="nearby_current_device">Huidig apparaat</string>
     <string name="nearby_switch_device">Wisselen</string>
     <string name="pair_full_control">Volledige controle</string>
-    <string name="nearby_enable_remote_access">Schakel externe toegang in op het andere apparaat</string>
     <string name="nearby_full_control_unavailable">Volledige controle niet beschikbaar</string>
     <string name="nearby_full_control_offline">Het andere apparaat is offline. Controleer of het met het netwerk is verbonden, open PlainApp op dat apparaat en probeer het opnieuw.</string>
     <string name="nearby_full_control_remote_access_disabled">Externe toegang is uitgeschakeld op het andere apparaat. Schakel die daar in PlainApp in en probeer het opnieuw.</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">De openbare apparaatsleutel is gewijzigd, mogelijk door een herinstallatie. Vergelijk de volledige vingerafdruk voordat je het apparaat vertrouwt.</string>
     <string name="pairing_trust">Vertrouwen</string>
     <string name="nearby_bluetooth_unavailable">Geen Bluetooth-apparaten vindbaar</string>
-    <string name="nearby_bluetooth_tip">Geef toegang tot apparaten in de buurt om andere PlainApp-apparaten via Bluetooth te vinden.</string>
-    <string name="nearby_bluetooth_allow">Toegang toestaan</string>
+    <string name="nearby_search_lan_only">Alleen zoeken op het lokale netwerk</string>
     <string name="nearby_bluetooth_enable">Bluetooth inschakelen</string>
     <string name="unpair_device_hint">Je chatgeschiedenis blijft bewaard. Koppel dit apparaat opnieuw om het te gebruiken.</string>
 </resources>

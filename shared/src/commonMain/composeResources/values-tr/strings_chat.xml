@@ -183,7 +183,6 @@
     <string name="nearby_current_device">Geçerli cihaz</string>
     <string name="nearby_switch_device">Değiştir</string>
     <string name="pair_full_control">Tam kontrol</string>
-    <string name="nearby_enable_remote_access">Diğer cihazda uzaktan erişimi etkinleştirin</string>
     <string name="nearby_full_control_unavailable">Tam kontrol kullanılamıyor</string>
     <string name="nearby_full_control_offline">Diğer cihaz çevrimdışı. Ağa bağlı olduğundan emin olun, ardından o cihazda PlainApp’i açıp tekrar deneyin.</string>
     <string name="nearby_full_control_remote_access_disabled">Diğer cihazda uzaktan erişim kapalı. O cihazda PlainApp üzerinden uzaktan erişimi açıp tekrar deneyin.</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">Cihazın açık anahtarı değişti. Uygulama yeniden yüklenmiş olabilir. Güvenmeden önce parmak izinin tamamını karşılaştırın.</string>
     <string name="pairing_trust">Güven</string>
     <string name="nearby_bluetooth_unavailable">Bluetooth cihazları bulunamıyor</string>
-    <string name="nearby_bluetooth_tip">Diğer PlainApp cihazlarını Bluetooth ile bulmak için yakındaki cihazlara erişime izin verin.</string>
-    <string name="nearby_bluetooth_allow">Erişime izin ver</string>
+    <string name="nearby_search_lan_only">Yalnızca yerel ağda aranıyor</string>
     <string name="nearby_bluetooth_enable">Bluetooth’u etkinleştir</string>
     <string name="unpair_device_hint">Sohbet geçmişiniz saklanır. Bu cihazı kullanmak için yeniden eşleştirin.</string>
 </resources>

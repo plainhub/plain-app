@@ -183,7 +183,6 @@
     <string name="nearby_current_device">現在のデバイス</string>
     <string name="nearby_switch_device">切り替え</string>
     <string name="pair_full_control">完全なコントロール</string>
-    <string name="nearby_enable_remote_access">相手のデバイスでリモートアクセスを有効にしてください</string>
     <string name="nearby_full_control_unavailable">完全なコントロールを利用できません</string>
     <string name="nearby_full_control_offline">相手の端末はオフラインです。ネットワークに接続されていることを確認し、その端末で PlainApp を開いてから、もう一度お試しください。</string>
     <string name="nearby_full_control_remote_access_disabled">相手の端末でリモートアクセスがオフになっています。その端末の PlainApp でオンにしてから、もう一度お試しください。</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">相手の公開鍵が変わりました。アプリを再インストールした可能性があります。完全なフィンガープリントを照合してから信頼してください。</string>
     <string name="pairing_trust">信頼する</string>
     <string name="nearby_bluetooth_unavailable">Bluetooth デバイスを検出できません</string>
-    <string name="nearby_bluetooth_tip">付近のデバイスへのアクセスを許可すると、Bluetooth で他の PlainApp デバイスを検索できます。</string>
-    <string name="nearby_bluetooth_allow">付近のデバイスを許可</string>
+    <string name="nearby_search_lan_only">ローカルネットワークのみ検索中</string>
     <string name="nearby_bluetooth_enable">Bluetooth を有効にする</string>
     <string name="unpair_device_hint">チャット履歴は保持されます。このデバイスを使うには、もう一度ペアリングしてください。</string>
 </resources>

@@ -42,8 +42,7 @@
     <string name="added_at">Added at</string>
     <string name="location_permission_should_be_enabled">Location permission should be enabled for bluetooth to use</string>
     <string name="nearby_bluetooth_unavailable">Cannot discover Bluetooth devices</string>
-    <string name="nearby_bluetooth_tip">Allow access to nearby devices to find other PlainApp devices over Bluetooth.</string>
-    <string name="nearby_bluetooth_allow">Allow nearby devices</string>
+    <string name="nearby_search_lan_only">Local network search only</string>
     <string name="nearby_bluetooth_enable">Enable Bluetooth</string>
     <string name="me">Me</string>
     <string name="copy_text">Copy text</string>
@@ -201,7 +200,6 @@
     <string name="nearby_current_device">Current device</string>
     <string name="nearby_switch_device">Switch</string>
     <string name="pair_full_control">Full control</string>
-    <string name="nearby_enable_remote_access">Enable remote access on the other device</string>
     <string name="nearby_full_control_unavailable">Full control unavailable</string>
     <string name="nearby_full_control_offline">The other device is offline. Make sure it’s connected, then open PlainApp on it and try again.</string>
     <string name="nearby_full_control_remote_access_disabled">Remote access is turned off on the other device. Turn it on in PlainApp on that device, then try again.</string>

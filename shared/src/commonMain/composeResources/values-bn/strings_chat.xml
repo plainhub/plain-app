@@ -183,7 +183,6 @@
     <string name="nearby_current_device">বর্তমান ডিভাইস</string>
     <string name="nearby_switch_device">পরিবর্তন</string>
     <string name="pair_full_control">সম্পূর্ণ নিয়ন্ত্রণ</string>
-    <string name="nearby_enable_remote_access">অন্য ডিভাইসে রিমোট অ্যাক্সেস চালু করুন</string>
     <string name="nearby_full_control_unavailable">সম্পূর্ণ নিয়ন্ত্রণ ব্যবহার করা যাচ্ছে না</string>
     <string name="nearby_full_control_offline">অন্য ডিভাইসটি অফলাইনে আছে। সেটি নেটওয়ার্কে সংযুক্ত আছে কি না দেখুন, তারপর সেখানে PlainApp খুলে আবার চেষ্টা করুন।</string>
     <string name="nearby_full_control_remote_access_disabled">অন্য ডিভাইসে রিমোট অ্যাক্সেস বন্ধ আছে। সেই ডিভাইসে PlainApp থেকে এটি চালু করে আবার চেষ্টা করুন।</string>
@@ -191,8 +190,7 @@
     <string name="pairing_identity_changed">ডিভাইসের পাবলিক কী বদলেছে। অ্যাপটি আবার ইনস্টল করা হয়ে থাকতে পারে। বিশ্বাস করার আগে সম্পূর্ণ ফিঙ্গারপ্রিন্ট মিলিয়ে নিন।</string>
     <string name="pairing_trust">বিশ্বাস করুন</string>
     <string name="nearby_bluetooth_unavailable">ব্লুটুথ ডিভাইস খুঁজে পাওয়া যাচ্ছে না</string>
-    <string name="nearby_bluetooth_tip">ব্লুটুথ দিয়ে অন্য PlainApp ডিভাইস খুঁজতে কাছাকাছি ডিভাইস অ্যাক্সেস করার অনুমতি দিন।</string>
-    <string name="nearby_bluetooth_allow">অনুমতি দিন</string>
+    <string name="nearby_search_lan_only">শুধু স্থানীয় নেটওয়ার্কে খোঁজা হচ্ছে</string>
     <string name="nearby_bluetooth_enable">ব্লুটুথ চালু করুন</string>
     <string name="unpair_device_hint">চ্যাটের ইতিহাস সংরক্ষিত থাকবে। ডিভাইসটি ব্যবহার করতে আবার জোড়া লাগান।</string>
 </resources>
