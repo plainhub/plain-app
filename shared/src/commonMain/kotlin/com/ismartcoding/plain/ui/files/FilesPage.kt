@@ -135,12 +135,10 @@ fun FilesPage(
     if (canBrowse && !showTrash) FilesPageDialogs(filesVM, scope)
     if (canListFiles) FileInfoBottomSheet(filesVM, showingTrash = showTrash)
 
-    if (canBrowse && !showTrash && showMoreSheet) {
+    if (canBrowse && !showTrash && !needsFolderSelection && showMoreSheet) {
         FilesMoreActionsSheet(
             filesVM = filesVM,
-            needsFolderSelection = needsFolderSelection,
             onDismiss = { showMoreSheet = false },
-            onChooseFolder = chooseFolder,
         )
     }
 
@@ -215,11 +213,15 @@ fun FilesPage(
             navigationIcon = { if (filesVM.selectMode.value) NavigationCloseIcon { filesVM.exitSelectMode() } else PIconButton(icon = UiRes.drawable.ui_drawable_left_panel_open, contentDescription = stringResource(Res.string.folders), click = { scope.launch { if (drawerState.isOpen) drawerState.close() else drawerState.open() } }) },
             actions = {
                 if (!showTrash && !filesVM.selectMode.value) {
-                    if (!needsFolderSelection) ActionButtonSearch { filesVM.enterSearchMode() }
-                    PCapsuleMoreClose(
-                        onClose = { navController.navigateUp() },
-                        onMore = { showMoreSheet = true },
-                    )
+                    if (needsFolderSelection) {
+                        NavigationCloseIcon { navController.navigateUp() }
+                    } else {
+                        ActionButtonSearch { filesVM.enterSearchMode() }
+                        PCapsuleMoreClose(
+                            onClose = { navController.navigateUp() },
+                            onMore = { showMoreSheet = true },
+                        )
+                    }
                 } else if (filesVM.selectMode.value) {
                     PTopRightButton(
                         label = stringResource(if (visibleFiles.all { it.id in filesVM.selectedIds }) Res.string.unselect_all else Res.string.select_all),

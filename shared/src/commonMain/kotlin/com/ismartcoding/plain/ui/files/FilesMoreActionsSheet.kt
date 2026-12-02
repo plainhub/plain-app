@@ -1,8 +1,6 @@
 package com.ismartcoding.plain.ui.files
 
 import com.ismartcoding.plain.ui.components.PSwitch
-import com.ismartcoding.plain.rust.graphql.ContentSource
-import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 
 import com.ismartcoding.plain.preferences.*
 
@@ -35,7 +33,6 @@ import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.eye as ui_drawable_eye
 import com.ismartcoding.plain.ui.resources.eye_off as ui_drawable_eye_off
 import com.ismartcoding.plain.ui.resources.file_plus as ui_drawable_file_plus
-import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.folder_plus as ui_drawable_folder_plus
 import com.ismartcoding.plain.ui.resources.list_checks as ui_drawable_list_checks
 import com.ismartcoding.plain.ui.resources.sort as ui_drawable_sort
@@ -45,9 +42,7 @@ import com.ismartcoding.plain.i18n.sort
 @Composable
 fun FilesMoreActionsSheet(
     filesVM: FilesViewModel,
-    needsFolderSelection: Boolean,
     onDismiss: () -> Unit,
-    onChooseFolder: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val showHiddenFiles by Prefs.showHiddenFiles.collectAsState()
@@ -56,58 +51,48 @@ fun FilesMoreActionsSheet(
     PModalBottomSheet(onDismissRequest = onDismiss) {
         Column {
             VerticalSpace(16.dp)
-            if (!needsFolderSelection) {
-                PSheetActionCard {
-                    if (!isZip) {
-                        PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                            onDismiss()
-                            filesVM.enterSelectMode()
-                        }
-                    }
-                    PSheetActionRow(UiRes.drawable.ui_drawable_sort, stringResource(Res.string.sort)) {
+            PSheetActionCard {
+                if (!isZip) {
+                    PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
                         onDismiss()
-                        filesVM.showSortDialog.value = true
+                        filesVM.enterSelectMode()
                     }
-                    PListItem(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                onDismiss()
-                                scope.launch(Dispatchers.Default) {
-                                    Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, !showHiddenFiles)
-                                }
-                            },
-                        icon = if (showHiddenFiles) UiRes.drawable.ui_drawable_eye else UiRes.drawable.ui_drawable_eye_off,
-                        title = stringResource(Res.string.show_hidden_files),
-                        action = {
-                            PSwitch(checked = showHiddenFiles, onCheckedChange = { enabled ->
-                                onDismiss()
-                                scope.launch(Dispatchers.Default) {
-                                    Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, enabled)
-                                }
-                            })
-                        },
-                    )
                 }
+                PSheetActionRow(UiRes.drawable.ui_drawable_sort, stringResource(Res.string.sort)) {
+                    onDismiss()
+                    filesVM.showSortDialog.value = true
+                }
+                PListItem(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            onDismiss()
+                            scope.launch(Dispatchers.Default) {
+                                Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, !showHiddenFiles)
+                            }
+                        },
+                    icon = if (showHiddenFiles) UiRes.drawable.ui_drawable_eye else UiRes.drawable.ui_drawable_eye_off,
+                    title = stringResource(Res.string.show_hidden_files),
+                    action = {
+                        PSwitch(checked = showHiddenFiles, onCheckedChange = { enabled ->
+                            onDismiss()
+                            scope.launch(Dispatchers.Default) {
+                                Prefs.set(PrefKeys.SHOW_HIDDEN_FILES, enabled)
+                            }
+                        })
+                    },
+                )
             }
-            if (needsFolderSelection || !isZip) {
-                if (!needsFolderSelection) VerticalSpace(16.dp)
+            if (!isZip) {
+                VerticalSpace(16.dp)
                 PSheetActionCard {
-                    if (filesVM.source == ContentSource.Local && supportsDirectorySelection) {
-                        PSheetActionRow(UiRes.drawable.ui_drawable_folder, stringResource(Res.string.files_choose_folder)) {
-                            onDismiss()
-                            onChooseFolder()
-                        }
+                    PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {
+                        onDismiss()
+                        filesVM.showCreateFolderDialog.value = true
                     }
-                    if (!needsFolderSelection) {
-                        PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {
-                            onDismiss()
-                            filesVM.showCreateFolderDialog.value = true
-                        }
-                        PSheetActionRow(UiRes.drawable.ui_drawable_file_plus, stringResource(Res.string.create_file)) {
-                            onDismiss()
-                            filesVM.showCreateFileDialog.value = true
-                        }
+                    PSheetActionRow(UiRes.drawable.ui_drawable_file_plus, stringResource(Res.string.create_file)) {
+                        onDismiss()
+                        filesVM.showCreateFileDialog.value = true
                     }
                 }
             }

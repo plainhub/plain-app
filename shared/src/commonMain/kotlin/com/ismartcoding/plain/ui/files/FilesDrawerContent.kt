@@ -48,6 +48,7 @@ import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.navigation.Routing
 import com.ismartcoding.plain.ui.shares.expiryLabel
 import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.bookmark as ui_drawable_bookmark
 import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.history as ui_drawable_history
 import com.ismartcoding.plain.ui.resources.link as ui_drawable_link
@@ -187,7 +188,7 @@ fun FilesDrawerContent(
         onChooseFolder?.let {
             SidebarItem(
                 label = stringResource(Res.string.files_choose_folder),
-                icon = UiRes.drawable.ui_drawable_folder,
+                icon = UiRes.drawable.ui_drawable_bookmark,
                 onClick = it,
             )
         }
