@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -169,10 +170,7 @@ class MediaGridPlaceholderTest {
         val previewColor = Color.rgb(23, 118, 86)
         val thumbHash = "2BoDBwAAAAAAAAAAAAAAAAAAAAAAAAAA"
         val updatedAt = Instant.fromEpochMilliseconds(0)
-        val image = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
-        image.eraseColor(previewColor)
-        validImage.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        image.recycle()
+        writePreview(validImage, previewColor)
         val dark = mutableStateOf(false)
         val amoled = mutableStateOf(false)
         val sample = AtomicReference<Rect>()
@@ -188,13 +186,7 @@ class MediaGridPlaceholderTest {
                                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                                 horizontalArrangement = Arrangement.Center,
                             ) {
-                                Row(Modifier.onGloballyPositioned { coordinates ->
-                                    val start = coordinates.positionInWindow()
-                                    val side = coordinates.size.width / 4
-                                    val left = start.x.roundToInt()
-                                    val top = start.y.roundToInt()
-                                    sample.set(Rect(left, top + side / 4, left + side * 4, top + side * 3 / 4))
-                                }) {
+                                Row(Modifier.captureBounds(sample)) {
                                     for (file in listOf(missingImage, missingVideo, validImage)) {
                                         androidx.compose.foundation.layout.Box(Modifier.width(72.dp)) {
                                             MediaGridThumbnail(
@@ -208,11 +200,6 @@ class MediaGridPlaceholderTest {
                                             )
                                         }
                                     }
-                                    MediaThumbnailGrid(
-                                        items = listOf(MediaBucketCover(missingVideo.path, updatedAt, thumbHash)),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(72.dp),
-                                    )
                                 }
                             }
                         }
@@ -229,16 +216,131 @@ class MediaGridPlaceholderTest {
         }
     }
 
+    @Test
+    fun folderPreviewFillsTheSameCircleForAnyNumberOfCovers() {
+        val folder = createTempDirectory(instrumentation.targetContext.cacheDir.toPath(), "folder-preview-").toFile()
+        val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)
+        val previewSize = 40.dp
+        val sample = AtomicReference<Rect>()
+
+        try {
+            val updatedAt = Instant.fromEpochMilliseconds(0)
+            val covers = colors.mapIndexed { index, color ->
+                val file = File(folder, "preview-$index.png")
+                writePreview(file, color)
+                MediaBucketCover(file.path, updatedAt, null)
+            }
+            val missing = MediaBucketCover(File(folder, "missing.png").path, updatedAt, null)
+            val previews = listOf(
+                listOf(missing),
+                listOf(covers[0], missing),
+                listOf(covers[0], missing, covers[1]),
+                listOf(covers[0], missing, covers[1], covers[2]),
+                covers,
+            )
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var activity: MainActivity
+                scenario.onActivity {
+                    activity = it
+                    it.setContent {
+                        AppTheme(useDarkTheme = false) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                Row(Modifier.background(androidx.compose.ui.graphics.Color.White).captureBounds(sample)) {
+                                    for (items in previews) {
+                                        MediaThumbnailGrid(
+                                            items = items,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(previewSize),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val expected = List(4) { Color.rgb(227, 225, 241) } +
+                    List(3) { Color.BLACK } + List(4) { Color.RED } +
+                    listOf(Color.RED, Color.GREEN, Color.RED, Color.GREEN) +
+                    listOf(Color.RED, Color.RED, Color.GREEN, Color.BLUE) +
+                    colors + List(previews.size) { Color.WHITE }
+                assertScreenshot(activity, sample, expected) { bitmap ->
+                    val side = bitmap.width / previews.size
+                    val midHeight = bitmap.height / 2
+                    buildList {
+                        add(bitmap.getPixel(side / 2, 1))
+                        add(bitmap.getPixel(1, midHeight))
+                        add(bitmap.getPixel(side - 2, midHeight))
+                        add(bitmap.getPixel(side / 2, bitmap.height - 2))
+                        add(bitmap.getPixel(side / 4, midHeight))
+                        add(bitmap.getPixel(side * 3 / 4, midHeight))
+                        add(bitmap.getPixel(side / 2, bitmap.height * 7 / 10))
+                        for (tile in 1 until previews.size) {
+                            val left = tile * side
+                            for (y in listOf(bitmap.height / 8, bitmap.height * 7 / 8)) {
+                                add(bitmap.getPixel(left + side / 4, y))
+                                add(bitmap.getPixel(left + side * 3 / 4, y))
+                            }
+                        }
+                        for (tile in previews.indices) {
+                            add(bitmap.getPixel(tile * side + side / 8, bitmap.height / 8))
+                        }
+                    }
+                }
+            }
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    private fun writePreview(file: File, color: Int) {
+        val image = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        try {
+            image.eraseColor(color)
+            file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            image.recycle()
+        }
+    }
+
+    private fun Modifier.captureBounds(sample: AtomicReference<Rect>) = onGloballyPositioned { coordinates ->
+        val start = coordinates.positionInWindow()
+        val left = start.x.roundToInt()
+        val top = start.y.roundToInt()
+        sample.set(Rect(left, top, left + coordinates.size.width, top + coordinates.size.height))
+    }
+
     private fun assertGrid(
         activity: MainActivity,
         sample: AtomicReference<Rect>,
         placeholder: Int,
         previewColor: Int,
     ) {
+        val wanted = listOf(placeholder, Color.rgb(199, 57, 35), previewColor)
+        assertScreenshot(activity, sample, wanted) { bitmap ->
+            val side = bitmap.width / wanted.size
+            List(wanted.size) { tile ->
+                val x = tile * side + side / 4
+                val y = bitmap.height / 2
+                val pixel = bitmap.getPixel(x, y)
+                val uniform = (x until x + side / 2).all { col ->
+                    (y - bitmap.height / 4 until y + bitmap.height / 4).all { row ->
+                        bitmap.getPixel(col, row) == pixel
+                    }
+                }
+                if (uniform) pixel else Color.TRANSPARENT
+            }
+        }
+    }
+
+    private fun assertScreenshot(
+        activity: MainActivity,
+        sample: AtomicReference<Rect>,
+        expected: List<Int>,
+        read: (Bitmap) -> List<Int>,
+    ) {
         val deadline = SystemClock.elapsedRealtime() + 5_000
         var observed: List<Int>? = null
-        val hashColor = Color.rgb(199, 57, 35)
-        val wanted = listOf(placeholder, hashColor, previewColor, hashColor)
         while (SystemClock.elapsedRealtime() < deadline) {
             instrumentation.waitForIdleSync()
             val bounds = sample.get()
@@ -250,25 +352,14 @@ class MediaGridPlaceholderTest {
                         PixelCopy.request(activity.window, bounds, bitmap, { result.complete(it) }, Handler(Looper.getMainLooper()))
                     }
                     assertEquals(PixelCopy.SUCCESS, result.get(3, TimeUnit.SECONDS).toInt())
-                    val side = bitmap.width / 4
-                    observed = List(4) { tile ->
-                        val x = tile * side + side / 4
-                        val y = bitmap.height / 2
-                        val pixel = bitmap.getPixel(x, y)
-                        if ((x until x + side / 2).all { col ->
-                                (y - bitmap.height / 4 until y + bitmap.height / 4).all { row ->
-                                    bitmap.getPixel(col, row) == pixel
-                                }
-                            }
-                        ) pixel else null
-                    }.map { it ?: Color.TRANSPARENT }
-                    if (observed == wanted) return
+                    observed = read(bitmap)
+                    if (observed == expected) return
                 } finally {
                     bitmap.recycle()
                 }
             }
             SystemClock.sleep(50)
         }
-        assertEquals(wanted, observed)
+        assertEquals(expected, observed)
     }
 }

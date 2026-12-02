@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -50,18 +49,11 @@ fun MediaFolderGridItem(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(MaterialTheme.shapes.medium)
-            ) {
-                MediaThumbnailGrid(
-                    items = m.coverItems,
-                    contentDescription = m.name,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            MediaThumbnailGrid(
+                items = m.coverItems,
+                contentDescription = m.name,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            )
 
             VerticalSpace(16.dp)
 
