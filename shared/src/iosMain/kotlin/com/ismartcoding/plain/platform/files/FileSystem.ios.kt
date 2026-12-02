@@ -2,7 +2,11 @@
 
 package com.ismartcoding.plain.platform.files
 
+import com.ismartcoding.plain.events.PermissionsResultEvent
 import com.ismartcoding.plain.features.files.DriveType
+import com.ismartcoding.plain.lib.sendEvent
+import com.ismartcoding.plain.platform.permissions.Permission
+import com.ismartcoding.plain.platform.system.IosPlatformRegistry
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSFileSystemSize
@@ -33,5 +37,17 @@ internal actual fun storageStats(path: String): StorageStats? {
     }
 }
 
-internal actual fun grantedStorageDirectories(): Map<String, String> =
-    checkNotNull(com.ismartcoding.plain.platform.system.IosPlatformRegistry.filePicker()).grantedDirectories()
+internal actual fun grantedStorageDirectories(): List<GrantedDirectory> =
+    checkNotNull(IosPlatformRegistry.filePicker()).grantedDirectories()
+
+internal actual fun renameGrantedDirectory(path: String, alias: String) {
+    val error = checkNotNull(IosPlatformRegistry.filePicker()).renameGrantedDirectory(path, alias)
+    check(error == null) { error.orEmpty() }
+}
+
+internal actual fun removeGrantedDirectory(path: String) {
+    val picker = checkNotNull(IosPlatformRegistry.filePicker())
+    val error = picker.removeGrantedDirectory(path)
+    check(error == null) { error.orEmpty() }
+    sendEvent(PermissionsResultEvent(mapOf(Permission.WRITE_EXTERNAL_STORAGE.toSysPermission() to picker.grantedDirectories().isNotEmpty())))
+}

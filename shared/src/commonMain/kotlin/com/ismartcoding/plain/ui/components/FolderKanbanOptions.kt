@@ -6,7 +6,8 @@ import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
-import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
+import com.ismartcoding.plain.platform.files.GrantedDirectory
+import com.ismartcoding.plain.platform.files.displayTitle
 import com.ismartcoding.plain.platform.files.grantedStorageDirectories
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.StorageRoot
@@ -63,7 +64,7 @@ suspend fun buildFolderOptions(
 
 internal fun localFolderOptions(
     roots: List<StorageRoot>,
-    grants: Map<String, String>,
+    grants: List<GrantedDirectory>,
     appPath: String,
     favoriteFolders: List<FavoriteFolder>,
     selectedPath: String,
@@ -83,9 +84,9 @@ internal fun localFolderOptions(
     val grantedFolders = if (usesSystemDirectoryPicker) {
         systemStorageDirectories(grants, internalStoragePath.orEmpty(), appPath)
     } else {
-        emptyMap()
+        emptyList()
     }
-    val allPaths = roots.map { it.path } + appPath + grantedFolders.keys + favoriteFolders.map { it.fullPath }
+    val allPaths = roots.map { it.path } + appPath + grantedFolders.map { it.path } + favoriteFolders.map { it.fullPath }
     val longestMatchPath = allPaths.filter { selectedPath.isInStorageDirectory(it) }.maxByOrNull { it.length }
 
     val menuItems = mutableListOf(
@@ -97,11 +98,15 @@ internal fun localFolderOptions(
             isChecked = longestMatchPath == internalStoragePath, title = internalStorageText,
         ),
     )
-    grantedFolders.forEach { (path, name) ->
+    grantedFolders.forEach { folder ->
         menuItems.add(
             FolderOption(
-                rootPath = path, fullPath = path, type = FilesType.INTERNAL_STORAGE,
-                isChecked = longestMatchPath == path, title = grantedDirectoryTitle(name) { localStorageText },
+                rootPath = folder.path,
+                fullPath = folder.path,
+                type = FilesType.INTERNAL_STORAGE,
+                isChecked = longestMatchPath == folder.path,
+                title = folder.displayTitle { localStorageText },
+                isGrantedDirectory = true,
             ),
         )
     }

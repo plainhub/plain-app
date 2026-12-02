@@ -67,7 +67,7 @@ fun SaveToSheet(
         launchSafe {
             val dirs = source.locations.recentSaveDirs()
             recentDirs = if (source.usesSystemDirectoryPicker) {
-                val roots = systemStorageDirectories().keys
+                val roots = systemStorageDirectories().map { it.path }
                 dirs.filter { systemStorageRoot(it, roots) != null }
             } else dirs
         }.join()

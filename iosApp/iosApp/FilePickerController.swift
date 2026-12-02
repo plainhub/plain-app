@@ -24,7 +24,27 @@ final class FilePickerController: NSObject, IosFilePicker {
     private var documentDelegate: DocumentPickerDelegate?
     private let directoryAccess = DirectoryAccess()
 
-    func grantedDirectories() -> [String: String] { directoryAccess.directories() }
+    func grantedDirectories() -> [GrantedDirectory] {
+        directoryAccess.directories().map { GrantedDirectory(path: $0.path, name: $0.name, alias: $0.alias) }
+    }
+
+    func renameGrantedDirectory(path: String, alias: String) -> String? {
+        directoryMutationError { try directoryAccess.rename(path: path, alias: alias) }
+    }
+
+    func removeGrantedDirectory(path: String) -> String? {
+        directoryMutationError { try directoryAccess.remove(path: path) }
+    }
+
+    private func directoryMutationError(_ mutation: () throws -> Void) -> String? {
+        do {
+            try mutation()
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     func hasUnavailableDirectories() -> Bool { directoryAccess.hasUnavailableDirectories() }
 
     func pickFile(tag: String, type: String, multiple: Bool) {

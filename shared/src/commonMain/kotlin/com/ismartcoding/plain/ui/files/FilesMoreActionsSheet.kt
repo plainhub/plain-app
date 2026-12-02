@@ -35,6 +35,7 @@ import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.eye as ui_drawable_eye
 import com.ismartcoding.plain.ui.resources.eye_off as ui_drawable_eye_off
 import com.ismartcoding.plain.ui.resources.file_plus as ui_drawable_file_plus
+import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.folder_plus as ui_drawable_folder_plus
 import com.ismartcoding.plain.ui.resources.list_checks as ui_drawable_list_checks
 import com.ismartcoding.plain.ui.resources.sort as ui_drawable_sort
@@ -46,7 +47,7 @@ fun FilesMoreActionsSheet(
     filesVM: FilesViewModel,
     needsFolderSelection: Boolean,
     onDismiss: () -> Unit,
-    onAddFolder: () -> Unit,
+    onChooseFolder: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val showHiddenFiles by Prefs.showHiddenFiles.collectAsState()
@@ -93,9 +94,9 @@ fun FilesMoreActionsSheet(
                 if (!needsFolderSelection) VerticalSpace(16.dp)
                 PSheetActionCard {
                     if (filesVM.source == ContentSource.Local && supportsDirectorySelection) {
-                        PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.add_folder)) {
+                        PSheetActionRow(UiRes.drawable.ui_drawable_folder, stringResource(Res.string.files_choose_folder)) {
                             onDismiss()
-                            onAddFolder()
+                            onChooseFolder()
                         }
                     }
                     if (!needsFolderSelection) {

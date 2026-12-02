@@ -104,7 +104,7 @@ internal fun FolderPickSheet(
     suspend fun loadRoots(grantedPath: String? = null) {
         val result = loadFolderPickerEntries {
             withIO {
-                val grantedRoots = if (source.usesSystemDirectoryPicker) systemStorageDirectories().keys else null
+                val grantedRoots = if (source.usesSystemDirectoryPicker) systemStorageDirectories().mapTo(mutableSetOf()) { it.path } else null
                 source.files.roots()
                     .filter { it.path.isNotBlank() && (grantedRoots == null || it.path in grantedRoots) }
                     .distinctBy { it.path }

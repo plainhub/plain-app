@@ -31,7 +31,7 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.platform.system.appDir
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
-import com.ismartcoding.plain.platform.files.grantedDirectoryTitle
+import com.ismartcoding.plain.platform.files.displayTitle
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.platform.files.systemStorageRoot
@@ -225,7 +225,8 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
 
     fun getRootDisplayName(): String = when (type) {
         FilesType.INTERNAL_STORAGE -> if (source.usesSystemDirectoryPicker) {
-            systemStorageDirectories()[rootPath]?.let { grantedDirectoryTitle(it) { LocaleHelper.getString(Res.string.files_local_storage) } }
+            systemStorageDirectories().firstOrNull { it.path == rootPath }
+                ?.displayTitle { LocaleHelper.getString(Res.string.files_local_storage) }
                 ?: LocaleHelper.getString(Res.string.internal_storage)
         } else getInternalStorageName()
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)

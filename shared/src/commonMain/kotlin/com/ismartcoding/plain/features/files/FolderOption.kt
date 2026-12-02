@@ -8,5 +8,6 @@ class FolderOption(
     val type: FilesType,
     var title: String,
     var isChecked: Boolean = false,
-    var isFavoriteFolder: Boolean = false
+    var isFavoriteFolder: Boolean = false,
+    val isGrantedDirectory: Boolean = false,
 )

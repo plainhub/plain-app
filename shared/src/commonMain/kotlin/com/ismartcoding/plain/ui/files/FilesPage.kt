@@ -140,7 +140,7 @@ fun FilesPage(
             filesVM = filesVM,
             needsFolderSelection = needsFolderSelection,
             onDismiss = { showMoreSheet = false },
-            onAddFolder = chooseFolder,
+            onChooseFolder = chooseFolder,
         )
     }
 
@@ -181,7 +181,13 @@ fun FilesPage(
                     drawerState = drawerState,
                     navController = navController,
                     showingTrash = showTrash,
-                    onAddFolder = chooseFolder.takeIf { canChooseFolder },
+                    onChooseFolder = chooseFolder.takeIf { canChooseFolder },
+                    onDirectoryRemoved = { path ->
+                        if (filesVM.rootPath == path) {
+                            filesVM.exitSearchMode()
+                            openFolder("", "", FilesType.RECENTS)
+                        }
+                    },
                     onTrash = {
                         filesVM.exitSelectMode()
                         filesVM.exitSearchMode()

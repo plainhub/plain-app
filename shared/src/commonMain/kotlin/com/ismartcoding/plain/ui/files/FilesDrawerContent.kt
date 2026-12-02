@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.ui.resources.trash_2
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.files.FilesType
+import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.models.Share
+import com.ismartcoding.plain.platform.files.removeGrantedDirectory
+import com.ismartcoding.plain.platform.files.renameGrantedDirectory
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
@@ -47,20 +52,14 @@ import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
 import com.ismartcoding.plain.ui.resources.history as ui_drawable_history
 import com.ismartcoding.plain.ui.resources.link as ui_drawable_link
 import com.ismartcoding.plain.ui.resources.pen as ui_drawable_pen
-import com.ismartcoding.plain.ui.resources.plus as ui_drawable_plus
 import com.ismartcoding.plain.ui.resources.square_pen as ui_drawable_square_pen
+import com.ismartcoding.plain.ui.resources.x as ui_drawable_x
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.components.DialogHelper
 import kotlinx.coroutines.CancellationException
 
-/**
- * Drawer content for the Files page: storage locations as SidebarItems, a
- * collapsible Favorites section (long-press to rename / remove), and a
- * collapsible Shared links section listing each share with its expiry
- * (tap or long-press edit / delete).
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilesDrawerContent(
@@ -68,7 +67,8 @@ fun FilesDrawerContent(
     drawerState: DrawerState,
     navController: NavHostController,
     showingTrash: Boolean,
-    onAddFolder: (() -> Unit)?,
+    onChooseFolder: (() -> Unit)?,
+    onDirectoryRemoved: (String) -> Unit,
     onTrash: () -> Unit,
     onSelect: (FolderOption) -> Unit,
 ) {
@@ -82,10 +82,10 @@ fun FilesDrawerContent(
     val favoriteFolders by filesVM.source.favorites.items.collectAsState()
     val options = remember { mutableStateListOf<FolderOption>() }
     var shares by remember { mutableStateOf<List<Share>>(emptyList()) }
-    var contextMenuPath by remember { mutableStateOf<String?>(null) }
+    var contextMenuFolder by remember { mutableStateOf<FolderOption?>(null) }
     var contextMenuShareId by remember { mutableStateOf<String?>(null) }
-    var renameFavorite by remember { mutableStateOf<FolderOption?>(null) }
-    var renameValue by remember { mutableStateOf("") }
+    var renameFolder by remember { mutableStateOf<FolderOption?>(null) }
+    var grantedDirectoriesVersion by remember { mutableIntStateOf(0) }
     var favoritesExpanded by remember { mutableStateOf(true) }
     var sharesExpanded by remember { mutableStateOf(true) }
 
@@ -97,7 +97,13 @@ fun FilesDrawerContent(
     }
 
     val directoryGrantsRefresh = filesVM.source.usesSystemDirectoryPicker && drawerState.isOpen
-    LaunchedEffect(favoriteFolders, filesVM.favoriteFoldersVersion.intValue, filesVM.selectedPathVersion.intValue, directoryGrantsRefresh) {
+    LaunchedEffect(
+        favoriteFolders,
+        filesVM.favoriteFoldersVersion.intValue,
+        filesVM.selectedPathVersion.intValue,
+        directoryGrantsRefresh,
+        grantedDirectoriesVersion,
+    ) {
         try {
             val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText, localStorageText)
             options.clear()
@@ -116,6 +122,56 @@ fun FilesDrawerContent(
 
     val favorites = options.filter { it.isFavoriteFolder }
 
+    @Composable
+    fun FolderRow(item: FolderOption) {
+        val manageable = item.isFavoriteFolder || item.isGrantedDirectory
+        Box {
+            SidebarItem(
+                label = item.title,
+                icon = if (item.type == FilesType.RECENTS) UiRes.drawable.ui_drawable_history else UiRes.drawable.ui_drawable_folder,
+                isSelected = !showingTrash && item.isChecked,
+                onLongClick = if (manageable) ({ contextMenuFolder = item }) else null,
+                onClick = { onSelect(item) },
+            )
+            if (manageable) {
+                PDropdownMenu(
+                    expanded = contextMenuFolder?.let {
+                        it.fullPath == item.fullPath && it.isFavoriteFolder == item.isFavoriteFolder
+                    } == true,
+                    onDismissRequest = { contextMenuFolder = null },
+                ) {
+                    PDropdownMenuItem(
+                        text = { Text(stringResource(Res.string.rename)) },
+                        leadingIcon = { Icon(painterResource(UiRes.drawable.ui_drawable_pen), null, modifier = Modifier.size(20.dp)) },
+                        onClick = {
+                            contextMenuFolder = null
+                            renameFolder = item
+                        },
+                    )
+                    if (item.isGrantedDirectory) {
+                        PDropdownMenuItem(
+                            text = { Text(stringResource(Res.string.remove)) },
+                            leadingIcon = { Icon(painterResource(UiRes.drawable.ui_drawable_x), null, modifier = Modifier.size(20.dp)) },
+                            onClick = {
+                                contextMenuFolder = null
+                                scope.launchSafe {
+                                    withIO { removeGrantedDirectory(item.fullPath) }
+                                    grantedDirectoriesVersion++
+                                    onDirectoryRemoved(item.fullPath)
+                                }
+                            },
+                        )
+                    } else {
+                        PDropdownMenuItemDelete {
+                            contextMenuFolder = null
+                            removeFavorite(item.fullPath)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -123,20 +179,15 @@ fun FilesDrawerContent(
     ) {
         VerticalSpace(dp = 16.dp)
         options.filterNot { it.isFavoriteFolder }.forEach { item ->
-            SidebarItem(
-                label = item.title,
-                icon = if (item.type == FilesType.RECENTS) UiRes.drawable.ui_drawable_history else UiRes.drawable.ui_drawable_folder,
-                isSelected = !showingTrash && item.isChecked,
-                onClick = { onSelect(item) }
-            )
+            key(item.fullPath) { FolderRow(item) }
             if (item.type == FilesType.RECENTS) {
                 SidebarItem(label = stringResource(Res.string.trash), icon = UiRes.drawable.trash_2, isSelected = showingTrash, onClick = onTrash)
             }
         }
-        onAddFolder?.let {
+        onChooseFolder?.let {
             SidebarItem(
-                label = stringResource(Res.string.add_folder),
-                icon = UiRes.drawable.ui_drawable_plus,
+                label = stringResource(Res.string.files_choose_folder),
+                icon = UiRes.drawable.ui_drawable_folder,
                 onClick = it,
             )
         }
@@ -150,33 +201,7 @@ fun FilesDrawerContent(
             )
             if (favoritesExpanded) {
                 favorites.forEach { item ->
-                    Box {
-                        SidebarItem(
-                            label = item.title,
-                            icon = UiRes.drawable.ui_drawable_folder,
-                            isSelected = !showingTrash && item.isChecked,
-                            onLongClick = { contextMenuPath = item.fullPath },
-                            onClick = { onSelect(item) }
-                        )
-                        PDropdownMenu(
-                            expanded = contextMenuPath == item.fullPath,
-                            onDismissRequest = { contextMenuPath = null },
-                        ) {
-                            PDropdownMenuItem(
-                                text = { Text(stringResource(Res.string.rename)) },
-                                leadingIcon = { Icon(painterResource(UiRes.drawable.ui_drawable_pen), null, modifier = Modifier.size(20.dp)) },
-                                onClick = {
-                                    contextMenuPath = null
-                                    renameValue = item.title
-                                    renameFavorite = item
-                                },
-                            )
-                            PDropdownMenuItemDelete {
-                                contextMenuPath = null
-                                removeFavorite(item.fullPath)
-                            }
-                        }
-                    }
+                    key(item.fullPath) { FolderRow(item) }
                 }
             }
         }
@@ -232,19 +257,24 @@ fun FilesDrawerContent(
         VerticalSpace(dp = 16.dp)
     }
 
-    renameFavorite?.let { favorite ->
+    renameFolder?.let { folder ->
         TextFieldDialog(
             title = stringResource(Res.string.rename),
-            value = renameValue,
+            value = folder.title,
             placeholder = stringResource(Res.string.name),
-            onValueChange = { renameValue = it },
-            onDismissRequest = { renameFavorite = null },
+            onDismissRequest = { renameFolder = null },
             onConfirm = { name ->
                 scope.launchSafe {
-                    filesVM.source.favorites.rename(favorite.fullPath, name)
-                    filesVM.favoriteFoldersVersion.value++
+                    if (folder.isGrantedDirectory) {
+                        withIO { renameGrantedDirectory(folder.fullPath, name) }
+                        grantedDirectoriesVersion++
+                        if (filesVM.rootPath == folder.fullPath) filesVM.updateRootBreadcrumb()
+                    } else {
+                        filesVM.source.favorites.rename(folder.fullPath, name)
+                        filesVM.favoriteFoldersVersion.value++
+                    }
                 }
-                renameFavorite = null
+                renameFolder = null
             },
         )
     }

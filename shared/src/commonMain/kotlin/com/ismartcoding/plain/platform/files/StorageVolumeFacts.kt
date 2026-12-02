@@ -14,7 +14,7 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 internal fun storageVolumeFacts(
     roots: () -> List<StorageRoot> = { if (supportsDirectorySelection) emptyList() else storageRoots() },
     statsForPath: (String) -> StorageStats? = ::storageStats,
-    grants: Map<String, String> = if (supportsDirectorySelection) systemStorageDirectories() else grantedStorageDirectories(),
+    grants: List<GrantedDirectory> = if (supportsDirectorySelection) systemStorageDirectories() else grantedStorageDirectories(),
     appPath: String = appDir(),
     name: (DriveType) -> String = { type ->
         when (type) {

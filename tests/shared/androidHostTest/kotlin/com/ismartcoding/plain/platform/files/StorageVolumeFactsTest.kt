@@ -34,7 +34,7 @@ class StorageVolumeFactsTest {
                     else -> error(path)
                 }
             },
-            grants = mapOf("/shared/bookmarks" to "bookmarks"),
+            grants = listOf(GrantedDirectory("/shared/bookmarks", "bookmarks", alias = "Sidebar label")),
             appPath = "/app",
             name = { it.name },
         )

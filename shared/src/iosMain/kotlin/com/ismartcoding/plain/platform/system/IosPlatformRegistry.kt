@@ -2,6 +2,7 @@ package com.ismartcoding.plain.platform.system
 
 
 
+import com.ismartcoding.plain.platform.files.GrantedDirectory
 import com.ismartcoding.plain.ui.platform.media.IosVideoFrameObserver
 import com.ismartcoding.plain.ui.platform.media.IosVideoFrameObservation
 import platform.AVFoundation.AVPlayerLayer
@@ -20,7 +21,9 @@ interface IosPermissionChecker {
 }
 
 interface IosFilePicker {
-    fun grantedDirectories(): Map<String, String>
+    fun grantedDirectories(): List<GrantedDirectory>
+    fun renameGrantedDirectory(path: String, alias: String): String?
+    fun removeGrantedDirectory(path: String): String?
     fun hasUnavailableDirectories(): Boolean
     fun pickFile(tag: String, type: String, multiple: Boolean)
 }
