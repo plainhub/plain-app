@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.features.audio.AudioCommands
 import com.ismartcoding.plain.features.audio.AudioQueueApi
+import com.ismartcoding.plain.features.audio.MediaPlayMode
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.graphql.selectionQuery
 import com.ismartcoding.plain.platform.media.checkAudioPlaybackPermission
@@ -40,7 +41,7 @@ class AudioQueueViewModel internal constructor(
     }
 
     val audioPlayerVisible = playerVisible
-    val playMode = mutableStateOf(com.ismartcoding.plain.features.audio.MediaPlayMode.REPEAT)
+    val playMode = mutableStateOf(MediaPlayMode.REPEAT)
     val playbackSpeed = androidx.compose.runtime.mutableFloatStateOf(1f)
     val queueItems = mutableStateOf<List<AudioItem>>(listOf())
     val queueCount = mutableStateOf(0)
@@ -118,8 +119,13 @@ class AudioQueueViewModel internal constructor(
         loadAsync()
     }
 
-    fun playQuery(query: String, sortBy: MediaSortBy, shuffle: Boolean = false) =
-        playFromQueue { queue.replace(query, sortBy, shuffle) }
+    fun playQuery(query: String, sortBy: MediaSortBy, shuffle: Boolean = false) = playFromQueue {
+        val start = queue.replace(query, sortBy, shuffle)
+        if (shuffle && start != null) {
+            queue.setPlayMode(MediaPlayMode.SHUFFLE)
+        }
+        start
+    }
 
     internal fun playSelection(mediaIds: List<String>) {
         if (mediaIds.isEmpty()) return

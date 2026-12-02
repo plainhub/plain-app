@@ -29,6 +29,9 @@ open class AudioQueueApi internal constructor(private val api: GraphqlClient = G
     internal suspend fun playMode(): MediaPlayMode =
         com.ismartcoding.plain.models.audioPlayMode(api.execute(Query.prefs(listOf("audio_play_mode"))))
 
+    internal suspend fun setPlayMode(mode: MediaPlayMode) =
+        api.execute(Mutation.updateAudioPlayMode(mode))
+
     suspend fun playback(): AudioPlayback =
         api.execute(Query.audioPlayback())
 

@@ -145,6 +145,7 @@ fun AudioArtistPage(
         mediaFoldersVM = mediaFoldersVM,
         dragSelectState = dragSelectState,
         scrollBehavior = scrollBehavior,
+        showMediaTitle = false,
         // Sub-page with its own focused list: no folder/tag sidebar.
         showSidebar = false,
         bucketsMap = emptyMap(),

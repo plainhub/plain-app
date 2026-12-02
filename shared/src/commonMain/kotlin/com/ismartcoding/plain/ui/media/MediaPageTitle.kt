@@ -15,6 +15,7 @@ internal fun getMediaPageTitle(
     castDeviceName: String?,
     bucket: MediaBucket?,
     dragSelectState: DragSelectState,
+    showMediaTitle: Boolean,
     tagName: String? = null,
 ): String {
     val resourceId = when (mediaType) {
@@ -25,12 +26,10 @@ internal fun getMediaPageTitle(
         else -> Res.string.files
     }
 
-    val mediaName = tagName ?: bucket?.name ?: stringResource(resourceId)
-    return if (isCastMode) {
-        stringResource(Res.string.cast_mode) + " - " + castDeviceName
-    } else if (dragSelectState.selectMode) {
-        LocaleHelper.getStringF(Res.string.x_selected, dragSelectState.selectedIds.size)
-    } else {
-        mediaName
+    return when {
+        isCastMode -> stringResource(Res.string.cast_mode) + " - " + castDeviceName
+        dragSelectState.selectMode -> LocaleHelper.getStringF(Res.string.x_selected, dragSelectState.selectedIds.size)
+        showMediaTitle -> tagName ?: bucket?.name ?: stringResource(resourceId)
+        else -> ""
     }
 }

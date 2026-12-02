@@ -150,7 +150,7 @@ object AudioCommands {
             val source = _output.value.source
             val modes = MediaPlayMode.entries
             val current = source.queue.playMode()
-            source.api.execute(Mutation.updateAudioPlayMode(modes[(modes.indexOf(current) + 1) % modes.size]))
+            source.queue.setPlayMode(modes[(modes.indexOf(current) + 1) % modes.size])
             changed.tryEmit(Unit)
         }
     }

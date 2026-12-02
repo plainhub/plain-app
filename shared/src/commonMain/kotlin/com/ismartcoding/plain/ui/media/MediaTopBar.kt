@@ -85,6 +85,7 @@ fun <T : IData> MediaTopBar(
     showCastModeMenu: Boolean = true,
     /** Folder/tag sidebar only makes sense on unfiltered library pages; sub-pages (artist, playlist) pass false. */
     showSidebar: Boolean = true,
+    showMediaTitle: Boolean = true,
     /** Extra items appended to the default more-sheet, below sort/cast. */
     moreMenu: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -106,6 +107,7 @@ fun <T : IData> MediaTopBar(
         castDeviceName = castVM.currentDeviceName,
         bucket = bucketsMap[mediaVM.bucketId.value],
         dragSelectState = dragSelectState,
+        showMediaTitle = showMediaTitle,
         tagName = mediaVM.tag.value?.name,
     )
     val containerColor = if (castVM.castMode.value) MaterialTheme.colorScheme.secondaryContainer else null

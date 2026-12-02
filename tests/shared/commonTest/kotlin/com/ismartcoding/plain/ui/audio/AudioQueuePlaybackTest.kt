@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.*
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -20,7 +21,7 @@ import kotlin.test.assertNotNull
 class AudioQueuePlaybackTest {
     @Test
     fun dismissing_or_denying_permission_keeps_the_current_queue_and_track() = withPlayer { player ->
-        player.vm.playQuery("artist:Artist", AudioSortBy.TITLE_DESC)
+        player.vm.playQuery("artist:Artist", AudioSortBy.TITLE_DESC, shuffle = true)
         runCurrent()
         assertNotNull(player.onGranted)
         assertEquals(listOf("permission"), player.calls)
@@ -37,9 +38,23 @@ class AudioQueuePlaybackTest {
         player.onGranted!!.invoke()
         player.refreshed.await()
         runCurrent()
-        assertEquals(listOf("permission", "replace", "play", "refresh"), player.calls)
+        assertEquals(listOf("permission", "replace:false", "play", "refresh"), player.calls)
         assertEquals("new", player.vm.selectedMediaId.value)
         assertEquals("/new.mp3", player.vm.selectedPath.value)
+    }
+
+    @Test
+    fun shuffle_sets_the_playback_mode_before_starting_the_queue() = withPlayer { player ->
+        player.vm.playQuery("artist:Artist", AudioSortBy.TITLE_DESC, shuffle = true)
+        runCurrent()
+        assertEquals(listOf("permission"), player.calls)
+
+        player.onGranted!!.invoke()
+        player.refreshed.await()
+        runCurrent()
+
+        assertEquals(listOf("permission", "replace:true", "mode:SHUFFLE", "play", "refresh"), player.calls)
+        assertEquals("new", player.vm.selectedMediaId.value)
     }
 
     @Test
@@ -94,9 +109,13 @@ class AudioQueuePlaybackTest {
         private val queue = AudioQueueApi(GraphqlClient { request ->
             when {
                 request.query.contains("replaceAudioQueue") -> {
-                    calls.add("replace")
+                    calls.add("replace:${request.variables.getValue("shuffle")}")
                     assertEquals("\"TITLE_DESC\"", request.variables.getValue("sortBy").toString())
                     GraphqlResponse(data = JsonHelper.jsonDecode("""{"replaceAudioQueue":{"mediaId":"new","title":"New","artist":"Artist","path":"/new.mp3","durationMs":1000}}"""))
+                }
+                request.query.contains("updateAudioPlayMode") -> {
+                    calls.add("mode:${request.variables.getValue("mode").jsonPrimitive.content}")
+                    GraphqlResponse(data = JsonHelper.jsonDecode("""{"updateAudioPlayMode":true}"""))
                 }
                 request.query.contains("clearAudioQueue") -> {
                     calls.add("clear")
