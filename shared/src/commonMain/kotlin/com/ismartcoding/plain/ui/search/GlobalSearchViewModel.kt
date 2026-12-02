@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ismartcoding.plain.features.chat.peer.ManagedDeviceClient
+import com.ismartcoding.plain.features.media.mediaSearchQuery
 import com.ismartcoding.plain.i18n.devices
 import com.ismartcoding.plain.graphql.Query
 import com.ismartcoding.plain.models.Peer
@@ -20,6 +21,7 @@ import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.rust.graphql.GraphqlHttpException
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
+import com.ismartcoding.plain.ui.navigation.Routing
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -27,22 +29,28 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
+internal data class SearchScope(val route: Routing.Search, val device: ContentSource)
+
 class GlobalSearchViewModel internal constructor(
     private val readDevices: suspend (List<Peer>, Set<String>?) -> GlobalSearchDevices = { peers, selected ->
         searchDevices(readPeers = { peers }, selectedIds = selected)
     },
     initialDomains: List<GlobalSearchDomain> = globalSearchDomains(),
     private val readPeers: suspend () -> List<Peer> = { GraphqlApi.execute(Query.peers()) },
+    internal val searchScope: SearchScope? = null,
 ) : ViewModel() {
     val queryText = mutableStateOf("")
-    val domain = mutableStateOf<GlobalSearchDomain?>(null)
+    val domain = mutableStateOf(searchScope?.route?.domain)
     val submitted = mutableStateOf(false)
     val searching = mutableStateOf(false)
     val searchedQuery = mutableStateOf("")
     val domainStates = mutableStateMapOf<GlobalSearchDomain, GlobalSearchDomainState>()
-    val domains = mutableStateOf(initialDomains)
+    val domains = mutableStateOf(searchScope?.route?.domain?.let { listOf(it) } ?: initialDomains)
     internal val deviceErrors = mutableStateOf<List<GlobalSearchDeviceError>>(emptyList())
     internal val searchPeers = mutableStateOf<List<GlobalSearchPeer>>(emptyList())
+    private val recentDomain = searchScope?.route?.domain
+    internal val recentKeywords: List<String>
+        get() = recentDomain?.let { recentKeywordsByDomain[it] }.orEmpty()
     private var selectedDeviceIds by mutableStateOf<Set<String>?>(null)
     internal val selectedSearchDevices = derivedStateOf {
         val all = searchDeviceIds(searchPeers.value)
@@ -99,11 +107,20 @@ class GlobalSearchViewModel internal constructor(
         domain.value = value
         if (queryText.value.isNotBlank()) search()
     }
-    fun submit() {
-        val query = queryText.value.trim()
-        if (query.isEmpty()) return
+    fun submit(text: String = queryText.value) {
+        val keyword = text.trim()
+        if (keyword.isEmpty()) return
+        recentDomain?.let { domain ->
+            val previous = recentKeywords.filterNot { it.equals(keyword, ignoreCase = true) }
+            recentKeywordsByDomain[domain] = (listOf(keyword) + previous).take(RECENT_KEYWORD_LIMIT)
+        }
+        queryText.value = text
         submitted.value = true
         search()
+    }
+
+    internal fun clearRecentKeywords() {
+        recentDomain?.let { recentKeywordsByDomain.remove(it) }
     }
 
     fun loadMore(value: GlobalSearchDomain, pageSize: Int = PAGE_SIZE) {
@@ -113,7 +130,7 @@ class GlobalSearchViewModel internal constructor(
             state.loading.value = true
             viewModelScope.launchSafe {
                 try {
-                    val hits = queryDomain(value, query, pageSize, state.loaded.intValue, state.device)
+                    val hits = queryDomain(value, query, pageSize, state.loaded.intValue, state.device, mediaQuery(query, state.device))
                     if (domainStates[value]?.devices?.contains(state) == true) {
                         state.hits.value += hits
                         state.loaded.intValue += hits.size
@@ -144,11 +161,16 @@ class GlobalSearchViewModel internal constructor(
         searching.value = true
         searchJob = viewModelScope.launchSafe {
             try {
-                val peers = discoverSearchPeers()
-                val selected = selectedDeviceIds?.let { selectedSearchDevices.value }
-                val available = readDevices(peers, selected)
+                val available = if (searchScope == null) {
+                    val peers = discoverSearchPeers()
+                    val selected = selectedDeviceIds?.let { selectedSearchDevices.value }
+                    readDevices(peers, selected)
+                } else {
+                    GlobalSearchDevices(listOf(searchScope.device))
+                }
                 deviceErrors.value = available.errors
-                domains.value = GlobalSearchDomain.entries.filter { entry -> available.devices.any { entry.supportedBy(it) } }
+                val candidates = searchScope?.route?.domain?.let { listOf(it) } ?: GlobalSearchDomain.entries
+                domains.value = candidates.filter { entry -> available.devices.any { entry.supportedBy(it) } }
                 val selectedDomains = domain.value?.let { listOf(it) } ?: domains.value
                 val size = if (domain.value == null) PAGE_SIZE else SCROLL_PAGE_SIZE
                 selectedDomains.forEach { entry ->
@@ -158,9 +180,10 @@ class GlobalSearchViewModel internal constructor(
                     domainStates.toMap().forEach { (entry, state) -> state.devices.forEach { device ->
                         async {
                             try {
-                                device.total.intValue = countDomain(entry, query, device.device)
+                                val filter = mediaQuery(query, device.device)
+                                device.total.intValue = countDomain(entry, query, device.device, filter)
                                 if (device.total.intValue > 0) {
-                                    device.hits.value = queryDomain(entry, query, size, 0, device.device)
+                                    device.hits.value = queryDomain(entry, query, size, 0, device.device, filter)
                                     device.loaded.intValue = device.hits.value.size
                                 }
                             } catch (canceled: CancellationException) { throw canceled }
@@ -175,6 +198,12 @@ class GlobalSearchViewModel internal constructor(
             } finally { if (revision == request) searching.value = false }
         }
     }
+
+    private suspend fun mediaQuery(query: String, device: ContentSource): String =
+        searchScope?.route?.let { route ->
+            mediaSearchQuery(query, route.trash, route.bucketId, route.tagId?.let { device.tags.keys(it) })
+        } ?: mediaSearchQuery(query)
+
     fun refreshHits(onlyDomain: GlobalSearchDomain? = null) {
         val query = searchedQuery.value
         if (query.isEmpty() || query != queryText.value.trim()) return
@@ -213,6 +242,8 @@ class GlobalSearchViewModel internal constructor(
     companion object {
         const val PAGE_SIZE = 8
         const val SCROLL_PAGE_SIZE = 20
+        private const val RECENT_KEYWORD_LIMIT = 5
+        private val recentKeywordsByDomain = mutableStateMapOf<GlobalSearchDomain, List<String>>()
     }
 }
 

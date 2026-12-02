@@ -93,7 +93,7 @@ import com.ismartcoding.plain.ui.navigation.LocalContentSource
 import com.ismartcoding.plain.ui.navigation.MainDialogs
 import com.ismartcoding.plain.ui.search.GlobalSearchDevices
 import com.ismartcoding.plain.ui.search.GlobalSearchDomain
-import com.ismartcoding.plain.ui.search.GlobalSearchPage
+import com.ismartcoding.plain.ui.search.SearchPage
 import com.ismartcoding.plain.ui.search.GlobalSearchViewModel
 import com.ismartcoding.plain.ui.theme.AppTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -1257,6 +1257,50 @@ class ManagedDeviceUiAcceptanceTest {
     }
 
     @Test
+    fun imageSearchReusesSubmittedKeywordsAfterReopeningThePage() = runBlocking {
+        val keyword = "picture-${UUID.randomUUID().toString().take(8)}"
+        val draft = "draft-${UUID.randomUUID().toString().take(8)}"
+        fun typeKeyword(value: String): UiNode {
+            val input = awaitNode("image search input") { it.isEditable }
+            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+            }))
+            return awaitNode("typed image keyword") { it.isEditable && it.text == value }
+        }
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            click(text(Res.string.tools), "open tools")
+            click(text(Res.string.images), "open images")
+            click(text(Res.string.search), "open image search")
+
+            typeKeyword(draft)
+            click(text(Res.string.clear_search_term), "clear unsubmitted draft")
+            val typed = typeKeyword(keyword)
+            instrumentation.runOnMainSync {
+                val submit = typed.semantic.config.getOrNull(SemanticsActions.OnImeAction)?.action
+                assertNotNull("Image search must support keyboard submission", submit)
+                assertTrue(submit!!.invoke())
+            }
+
+            click(text(Res.string.clear_search_term), "clear submitted search input")
+            awaitNode("empty image search input") { it.isEditable && it.text.isNullOrEmpty() }
+            assertTrue("The submitted keyword should appear in recent image searches", uiNodes().any {
+                it.isVisible && !it.isEditable && it.text == keyword
+            })
+            assertFalse(allText().contains(draft))
+
+            click(text(Res.string.back), "close image search")
+            awaitNode("images toolbar") { it.contentDescription == text(Res.string.folders) }
+            click(text(Res.string.search), "reopen image search")
+            click(keyword, "rerun recent image search")
+            awaitNode("keyword from recent searches") { it.isEditable && it.text == keyword }
+            click(text(Res.string.clear_search_term), "show recent image keywords")
+            click(text(Res.string.clear), "clear recent image keywords")
+            assertFalse(allText().contains(keyword))
+        }
+    }
+
+    @Test
     fun globalSearchKeepsItsDevicePickerAndTabsWithoutResultActions() = runBlocking {
         fun clickable(node: UiNode): UiNode = generateSequence(node) { it.parent }.first { it.isClickable }
         val now = kotlin.time.Instant.fromEpochMilliseconds(0)
@@ -1285,7 +1329,7 @@ class ManagedDeviceUiAcceptanceTest {
                 model.searchedQuery.value = "journey"
                 activity.setContent {
                     AppTheme(useDarkTheme = false) {
-                        GlobalSearchPage(rememberNavController(), audio, model, onTabSelected = {})
+                        SearchPage(rememberNavController(), audio, model, onTabSelected = {})
                     }
                 }
             }

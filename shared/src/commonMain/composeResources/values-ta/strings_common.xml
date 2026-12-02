@@ -186,5 +186,6 @@
     <string name="no_results_for">"%1$s"-க்கு முடிவுகள் இல்லை</string>
     <string name="no_results_hint">சிறிய முக்கிய வார்த்தையை முயற்சிக்கவும் அல்லது வகை வடிகட்டியைத் தேர்வு செய்யவும்.</string>
     <string name="no_results_hint_scope">சிறிய முக்கிய வார்த்தையை முயற்சிக்கவும் அல்லது "அனைத்து"க்கு திரும்பவும்.</string>
+    <string name="recent_searches">சமீபத்திய தேடல்கள்</string>
     <string name="clear_search_term">தேடல் வார்த்தையை அழிக்கவும்</string>
 </resources>

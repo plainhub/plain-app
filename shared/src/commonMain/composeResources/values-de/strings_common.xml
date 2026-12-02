@@ -186,5 +186,6 @@
     <string name="no_results_for">Keine Ergebnisse für "%1$s" gefunden</string>
     <string name="no_results_hint">Versuche ein kürzeres Stichwort oder wähle einen Typ-Filter.</string>
     <string name="no_results_hint_scope">Versuche ein kürzeres Stichwort oder wechsle zurück zu "Alle".</string>
+    <string name="recent_searches">Letzte Suchanfragen</string>
     <string name="clear_search_term">Suchbegriff löschen</string>
 </resources>

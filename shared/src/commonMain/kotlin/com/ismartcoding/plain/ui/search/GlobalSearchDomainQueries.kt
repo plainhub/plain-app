@@ -52,13 +52,18 @@ import org.jetbrains.compose.resources.DrawableResource
  * `Meeting`, which the notes and media query layers refuse by name.
  */
 
-internal suspend fun GlobalSearchViewModel.countDomain(d: GlobalSearchDomain, q: String, device: ContentSource = ContentSource.Local): Int =
+internal suspend fun GlobalSearchViewModel.countDomain(
+    d: GlobalSearchDomain,
+    q: String,
+    device: ContentSource,
+    mediaQuery: String,
+): Int =
     when (d) {
         GlobalSearchDomain.NOTES -> device.notes.count("${SearchHelper.buildTextFilter(q)} trash:false")
-        GlobalSearchDomain.AUDIO -> device.catalog.count(DataType.AUDIO, "${SearchHelper.buildTextFilter(q)} trash:false")
-        GlobalSearchDomain.IMAGES -> device.catalog.count(DataType.IMAGE, "${SearchHelper.buildTextFilter(q)} trash:false")
-        GlobalSearchDomain.VIDEOS -> device.catalog.count(DataType.VIDEO, "${SearchHelper.buildTextFilter(q)} trash:false")
-        GlobalSearchDomain.DOCS -> device.catalog.count(DataType.DOC, "${SearchHelper.buildTextFilter(q)} trash:false")
+        GlobalSearchDomain.AUDIO -> device.catalog.count(DataType.AUDIO, mediaQuery)
+        GlobalSearchDomain.IMAGES -> device.catalog.count(DataType.IMAGE, mediaQuery)
+        GlobalSearchDomain.VIDEOS -> device.catalog.count(DataType.VIDEO, mediaQuery)
+        GlobalSearchDomain.DOCS -> device.catalog.count(DataType.DOC, mediaQuery)
         GlobalSearchDomain.FILES -> device.files.indexedCount(SearchHelper.buildTextFilter(q))
         GlobalSearchDomain.FEEDS -> device.feedEntries.count(SearchHelper.buildTextFilter(q))
         GlobalSearchDomain.CHAT -> device.chats.records.count(q)
@@ -71,21 +76,22 @@ internal suspend fun GlobalSearchViewModel.queryDomain(
     limit: Int,
     offset: Int,
     device: ContentSource = ContentSource.Local,
+    mediaQuery: String = com.ismartcoding.plain.features.media.mediaSearchQuery(q),
 ): List<GlobalSearchHit> =
     (when (d) {
         GlobalSearchDomain.NOTES ->
             device.notes.search("${SearchHelper.buildTextFilter(q)} trash:false", limit, offset).map { it.toHit(q) }
         GlobalSearchDomain.AUDIO ->
-            device.catalog.rows(DataType.AUDIO, "${SearchHelper.buildTextFilter(q)} trash:false", limit, offset, mediaSortBy(DataType.AUDIO, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.AUDIO, mediaQuery, limit, offset, mediaSortBy(DataType.AUDIO, "UPDATED_AT_DESC"))
                 .filterIsInstance<AudioTrack>().map { it.toHit() }
         GlobalSearchDomain.IMAGES ->
-            device.catalog.rows(DataType.IMAGE, "${SearchHelper.buildTextFilter(q)} trash:false", limit, offset, mediaSortBy(DataType.IMAGE, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.IMAGE, mediaQuery, limit, offset, mediaSortBy(DataType.IMAGE, "UPDATED_AT_DESC"))
                 .filterIsInstance<MediaImage>().map { it.toHit() }
         GlobalSearchDomain.VIDEOS ->
-            device.catalog.rows(DataType.VIDEO, "${SearchHelper.buildTextFilter(q)} trash:false", limit, offset, mediaSortBy(DataType.VIDEO, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.VIDEO, mediaQuery, limit, offset, mediaSortBy(DataType.VIDEO, "UPDATED_AT_DESC"))
                 .filterIsInstance<MediaVideo>().map { it.toHit() }
         GlobalSearchDomain.DOCS ->
-            device.catalog.rows(DataType.DOC, "${SearchHelper.buildTextFilter(q)} trash:false", limit, offset, mediaSortBy(DataType.DOC, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.DOC, mediaQuery, limit, offset, mediaSortBy(DataType.DOC, "UPDATED_AT_DESC"))
                 .filterIsInstance<Document>().map { it.toHit() }
         GlobalSearchDomain.FILES ->
             device.files.indexed(SearchHelper.buildTextFilter(q), limit, offset, FileSortBy.UPDATED_AT_DESC).map { it.toHit() }

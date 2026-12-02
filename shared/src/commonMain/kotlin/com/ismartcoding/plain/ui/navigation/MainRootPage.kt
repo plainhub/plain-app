@@ -12,7 +12,7 @@ import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.chat.ChatListPageRoute
 import com.ismartcoding.plain.ui.chat.PeerViewModel
 import com.ismartcoding.plain.ui.home.HomePage
-import com.ismartcoding.plain.ui.search.GlobalSearchPage
+import com.ismartcoding.plain.ui.search.SearchPage
 import com.ismartcoding.plain.ui.search.GlobalSearchViewModel
 import com.ismartcoding.plain.ui.tools.ManagedDeviceStatus
 import com.ismartcoding.plain.ui.tools.ToolsPage
@@ -38,7 +38,7 @@ internal fun MainRootPage(
         CompositionLocalProvider(LocalContentSource provides ContentSource.Local) {
             when (selectedTab) {
                 0 -> HomePage(navController, updateVM, onTabSelected)
-                3 -> GlobalSearchPage(navController, audioQueueVM, globalSearchVM, onTabSelected = onTabSelected)
+                3 -> SearchPage(navController, audioQueueVM, globalSearchVM, onTabSelected = onTabSelected)
             }
         }
     } else if (loading || error != null || source == null) {

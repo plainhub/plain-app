@@ -31,11 +31,11 @@ fun <T : IData> SearchableTopBar(
     scrollToTop: (() -> Unit)? = null,
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit)? = null,
-    onSearchAction: (String) -> Unit
+    onSearchAction: ((String) -> Unit)?
 ) {
     val scope = rememberCoroutineScope()
 
-    if (viewModel.showSearchBar.value) {
+    if (viewModel.showSearchBar.value && onSearchAction != null) {
         ListSearchBar(
             viewModel = viewModel,
             onSearch = {

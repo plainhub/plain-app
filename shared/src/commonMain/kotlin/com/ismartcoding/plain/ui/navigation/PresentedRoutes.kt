@@ -12,6 +12,7 @@ internal val PRESENTED_ROUTES: Set<KClass<out Any>> = setOf(
     Routing.Files::class,
     Routing.ChatText::class,
     Routing.Images::class,
+    Routing.Search::class,
     Routing.Audio::class,
     Routing.Videos::class,
     Routing.Docs::class,

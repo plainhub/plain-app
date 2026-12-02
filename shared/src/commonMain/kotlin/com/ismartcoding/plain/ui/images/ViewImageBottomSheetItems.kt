@@ -76,12 +76,10 @@ internal fun ViewImageActionButtons(
             subtitle = m.fileMimeType() + " · " + m.size.formatBytes(),
         )
         PSheetPrimaryActionsRow {
-            if (!imagesVM.showSearchBar.value) {
-                PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                    dragSelectState.enterSelectMode()
-                    dragSelectState.select(m.id)
-                    onDismiss()
-                }
+            PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
+                dragSelectState.enterSelectMode()
+                dragSelectState.select(m.id)
+                onDismiss()
             }
             PSheetPrimaryAction(UiRes.drawable.ui_drawable_share_2, stringResource(Res.string.share)) {
                 imagesVM.share(listOf(m.id))

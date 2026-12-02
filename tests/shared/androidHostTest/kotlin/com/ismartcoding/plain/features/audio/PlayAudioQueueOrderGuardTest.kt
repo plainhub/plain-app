@@ -25,7 +25,7 @@ class PlayAudioQueueOrderGuardTest {
     private val vmPath =
         "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/audio/AudioQueueViewModel.kt"
     private val searchPath =
-        "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/search/GlobalSearchPage.kt"
+        "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/search/SearchPage.kt"
 
     private fun source(relPath: String): String {
         var dir = File(System.getProperty("user.dir")!!).absoluteFile

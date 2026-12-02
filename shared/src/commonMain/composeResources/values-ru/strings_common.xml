@@ -186,5 +186,6 @@
     <string name="no_results_for">Ничего не найдено по запросу «%1$s»</string>
     <string name="no_results_hint">Попробуйте более короткий запрос или выберите фильтр типа.</string>
     <string name="no_results_hint_scope">Попробуйте более короткий запрос или вернитесь к «Все».</string>
+    <string name="recent_searches">Недавние запросы</string>
     <string name="clear_search_term">Очистить запрос</string>
 </resources>

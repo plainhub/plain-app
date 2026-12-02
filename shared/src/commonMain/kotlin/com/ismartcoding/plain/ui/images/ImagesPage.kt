@@ -50,8 +50,9 @@ import com.ismartcoding.plain.ui.media.groupMediaByDate
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.navigation.NavLoadGate
+import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.state.launchSafe
@@ -99,18 +100,11 @@ fun ImagesPage(
         }
     }
 
-    PBackHandler(enabled = previewerState.visible || dragSelectState.selectMode || castVM.castMode.value || imagesVM.showSearchBar.value) {
+    PBackHandler(enabled = previewerState.visible || dragSelectState.selectMode || castVM.castMode.value) {
         when {
             previewerState.visible -> scope.launch { previewerState.closeTransform() }
             dragSelectState.selectMode -> dragSelectState.exitSelectMode()
             castVM.castMode.value -> castVM.exitCastMode()
-            imagesVM.showSearchBar.value && (!imagesVM.searchActive.value || imagesVM.queryText.value.isEmpty()) -> {
-                imagesVM.exitSearchMode()
-                imagesVM.showLoading.value = true
-                scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
-                    imagesVM.loadAsync(tagsVM)
-                }
-            }
         }
     }
 
@@ -138,7 +132,6 @@ fun ImagesPage(
     CastDialog(castVM)
 
     val isGroupMode = imagesVM.sortBy.value == ImageSortBy.TAKEN_AT_DESC
-            && imagesVM.queryText.value.isEmpty()
     val groupedItems = remember(itemsState, isGroupMode) {
         if (isGroupMode) groupMediaByDate(itemsState, { it.takenAt ?: it.createdAt }) else null
     }
@@ -150,26 +143,27 @@ fun ImagesPage(
         castVM = castVM,
         mediaFoldersVM = mediaFoldersVM,
         dragSelectState = dragSelectState,
-                scrollBehavior = scrollBehavior,
-                bucketsMap = bucketsMap,
-                itemsState = itemsState,
-                scrollToTop = {
-                    scope.launch {
-                        scrollState.scrollToItem(0)
-                    }
-                },
-                onSortSelected = { sortBy ->
-                    scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
-                        Prefs.set(PrefKeys.IMAGE_SORT_BY, sortBy.name)
-                        imagesVM.sortBy.value = sortBy
-                        imagesVM.loadAsync(tagsVM)
-                    }
-                },
-                onSearchAction = { tv ->
-                    scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
-                        imagesVM.loadAsync(tv)
-                    }
-                },
+        scrollBehavior = scrollBehavior,
+        bucketsMap = bucketsMap,
+        itemsState = itemsState,
+        scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
+        onSortSelected = { sortBy ->
+            scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
+                Prefs.set(PrefKeys.IMAGE_SORT_BY, sortBy.name)
+                imagesVM.sortBy.value = sortBy
+                imagesVM.loadAsync(tagsVM)
+            }
+        },
+        onSearchClick = {
+            navController.navigate(
+                Routing.Search(
+                    GlobalSearchDomain.IMAGES,
+                    bucketId = imagesVM.bucketId.value,
+                    tagId = imagesVM.tag.value?.id,
+                    trash = imagesVM.trash.value,
+                ),
+            )
+        },
         bottomBar = {
             AnimatedBottomAction(visible = dragSelectState.showBottomActions()) {
                 MediaFilesSelectModeBottomActions(
@@ -194,7 +188,7 @@ fun ImagesPage(
 
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    NoDataColumn(loading = imagesVM.showLoading.value, search = imagesVM.showSearchBar.value)
+                    NoDataColumn(loading = imagesVM.showLoading.value)
                     return@PullToRefresh
                 }
 

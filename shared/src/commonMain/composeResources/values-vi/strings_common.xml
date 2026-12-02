@@ -186,5 +186,6 @@
     <string name="no_results_for">Không tìm thấy kết quả cho "%1$s"</string>
     <string name="no_results_hint">Thử từ khóa ngắn hơn hoặc chọn bộ lọc loại.</string>
     <string name="no_results_hint_scope">Thử từ khóa ngắn hơn hoặc quay lại "Tất cả".</string>
+    <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="clear_search_term">Xóa từ khóa tìm kiếm</string>
 </resources>

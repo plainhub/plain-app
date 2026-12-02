@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.PIcon
 import com.ismartcoding.plain.ui.components.PIconButton
+import com.ismartcoding.plain.ui.components.NavigationBackIcon
 import com.ismartcoding.plain.ui.theme.cardBackgroundNormal
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -35,6 +36,7 @@ import com.ismartcoding.plain.ui.resources.search as ui_drawable_search
 internal fun GlobalSearchTopBar(
     viewModel: GlobalSearchViewModel,
     domainScope: GlobalSearchDomain?,
+    onBack: (() -> Unit)? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     // Auto-focus once per session when entering empty; returning from a
@@ -66,12 +68,16 @@ internal fun GlobalSearchTopBar(
                 onExpandedChange = {},
                 placeholder = { Text(hint) },
                 leadingIcon = {
-                    PIcon(
-                        modifier = Modifier.size(24.dp),
-                        icon = painterResource(UiRes.drawable.ui_drawable_search),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (onBack != null) {
+                        NavigationBackIcon(onBack)
+                    } else {
+                        PIcon(
+                            modifier = Modifier.size(24.dp),
+                            icon = painterResource(UiRes.drawable.ui_drawable_search),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 },
                 trailingIcon = if (viewModel.queryText.value.isEmpty()) null else {
                     {

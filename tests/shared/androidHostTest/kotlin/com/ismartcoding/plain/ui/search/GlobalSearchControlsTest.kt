@@ -45,7 +45,7 @@ class GlobalSearchControlsTest {
 
     @Test
     fun searchShowsTheLocalDeviceNameInsteadOfThisDevice() {
-        val page = searchSource("GlobalSearchPage")
+        val page = searchSource("SearchPage")
         val picker = searchSource("GlobalSearchDeviceFilter")
         val results = searchSource("GlobalSearchResults")
         assertFalse("Res.string.this_device" in picker)
@@ -73,7 +73,7 @@ class GlobalSearchControlsTest {
         assertFalse("Res.string.search_in_all_types" in results)
         assertFalse("Res.string.clear_search_term" in results)
         assertFalse("GlobalSearchRecentSection(" in results)
-        val page = searchSource("GlobalSearchPage")
+        val page = searchSource("SearchPage")
         assertFalse("GlobalSearchRecentSection(" in page)
         assertTrue("GlobalSearchTabs(" in page)
         assertTrue("Res.string.clear_search_term" in searchSource("GlobalSearchTopBar"))

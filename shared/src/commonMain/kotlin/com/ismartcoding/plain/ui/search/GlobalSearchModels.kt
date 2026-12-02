@@ -34,9 +34,11 @@ import com.ismartcoding.plain.ui.resources.rss as ui_drawable_rss
 import com.ismartcoding.plain.ui.resources.video as ui_drawable_video
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import kotlinx.serialization.Serializable
 import com.ismartcoding.plain.models.Note as ModelNote
 
 /** Content domains of the global search, in the fixed section order of the results page. */
+@Serializable
 enum class GlobalSearchDomain(
     val labelRes: StringResource,
     val iconRes: DrawableResource,

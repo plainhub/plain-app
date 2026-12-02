@@ -6,17 +6,25 @@ import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
 import com.ismartcoding.plain.rust.graphql.changes
 import com.ismartcoding.plain.i18n.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
@@ -25,6 +33,9 @@ import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.platform.media.checkAudioPlaybackPermission
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.PAlert
+import com.ismartcoding.plain.ui.base.PFilterChip
+import com.ismartcoding.plain.ui.base.PTextButton
+import com.ismartcoding.plain.ui.components.ButtonSize
 import com.ismartcoding.plain.ui.components.dismissKeyboardOnRelease
 import com.ismartcoding.plain.ui.components.rememberDismissKeyboard
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
@@ -41,34 +52,37 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun GlobalSearchPage(
+fun SearchPage(
     navController: NavHostController,
     audioQueueVM: AudioQueueViewModel,
     viewModel: GlobalSearchViewModel,
-    onTabSelected: (Int) -> Unit,
+    onTabSelected: ((Int) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val dismissKeyboard = rememberDismissKeyboard()
     val domains = viewModel.domains.value
     val query = viewModel.queryText.value
     val domainScope = viewModel.domain.value
+    val showDomainTabs = viewModel.searchScope == null
     val searchPeers = viewModel.searchPeers.value
     val localDeviceName = Prefs.deviceName.collectAsState().value.ifEmpty { getDeviceName() }
 
-    LaunchedEffect(viewModel) {
-        merge(
-            AppSubscriptions.contentChanged,
-            AppSubscriptions.messagesCreated,
-            AppSubscriptions.messagesUpdated,
-            AppSubscriptions.messagesDeleted,
-            AppSubscriptions.peersChanged,
-            AppSubscriptions.channelsChanged,
-        ).filterIsInstance<SubscriptionUpdate.Data<*>>().collect { viewModel.refreshHits(GlobalSearchDomain.CHAT) }
-    }
+    if (showDomainTabs) {
+        LaunchedEffect(viewModel) {
+            merge(
+                AppSubscriptions.contentChanged,
+                AppSubscriptions.messagesCreated,
+                AppSubscriptions.messagesUpdated,
+                AppSubscriptions.messagesDeleted,
+                AppSubscriptions.peersChanged,
+                AppSubscriptions.channelsChanged,
+            ).filterIsInstance<SubscriptionUpdate.Data<*>>().collect { viewModel.refreshHits(GlobalSearchDomain.CHAT) }
+        }
 
-    LaunchedEffect(viewModel, "search-devices") {
-        viewModel.refreshSearchDevices()
-        AppSubscriptions.peersChanged.changes().collect { viewModel.refreshSearchDevices() }
+        LaunchedEffect(viewModel, "search-devices") {
+            viewModel.refreshSearchDevices()
+            AppSubscriptions.peersChanged.changes().collect { viewModel.refreshSearchDevices() }
+        }
     }
 
     LaunchedEffect(viewModel, "search-permissions") {
@@ -114,7 +128,13 @@ fun GlobalSearchPage(
     MainNavScaffold(
         selectedIndex = 3,
         onTabSelected = onTabSelected,
-        topBar = { GlobalSearchTopBar(viewModel, domainScope) },
+        topBar = {
+            GlobalSearchTopBar(
+                viewModel,
+                domainScope,
+                onBack = if (showDomainTabs) null else { { navController.navigateUp() } },
+            )
+        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -122,21 +142,23 @@ fun GlobalSearchPage(
                 .padding(top = paddingValues.calculateTopPadding())
                 .dismissKeyboardOnRelease(dismissKeyboard),
         ) {
-            GlobalSearchTabs(
-                selected = domainScope,
-                domains = domains,
-                onSelect = viewModel::setDomain,
-                deviceFilter = if (searchPeers.isEmpty()) null else {
-                    {
-                        GlobalSearchDeviceFilter(
-                            peers = searchPeers,
-                            localDeviceName = localDeviceName,
-                            selected = viewModel.selectedSearchDevices.value,
-                            onConfirm = viewModel::setSearchDevices,
-                        )
-                    }
-                },
-            )
+            if (showDomainTabs) {
+                GlobalSearchTabs(
+                    selected = domainScope,
+                    domains = domains,
+                    onSelect = viewModel::setDomain,
+                    deviceFilter = if (searchPeers.isEmpty()) null else {
+                        {
+                            GlobalSearchDeviceFilter(
+                                peers = searchPeers,
+                                localDeviceName = localDeviceName,
+                                selected = viewModel.selectedSearchDevices.value,
+                                onConfirm = viewModel::setSearchDevices,
+                            )
+                        }
+                    },
+                )
+            }
 
             if (query.isBlank()) {
                 Column(
@@ -144,7 +166,14 @@ fun GlobalSearchPage(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState()),
                 ) {
-                    if (domainScope != null) {
+                    val recentKeywords = viewModel.recentKeywords
+                    if (recentKeywords.isNotEmpty()) {
+                        RecentSearchKeywords(recentKeywords, viewModel::clearRecentKeywords) { keyword ->
+                            dismissKeyboard()
+                            viewModel.submit(keyword)
+                        }
+                    }
+                    if (showDomainTabs && domainScope != null) {
                         Box(Modifier.padding(16.dp)) {
                             PAlert(
                                 description = stringResource(Res.string.search_scope_hint, stringResource(domainScope.labelRes)),
@@ -169,4 +198,39 @@ fun GlobalSearchPage(
     }
 
     MediaPreviewer(state = rowContext.previewerState)
+}
+
+@Composable
+private fun RecentSearchKeywords(
+    keywords: List<String>,
+    onClear: () -> Unit,
+    onSearch: (String) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.recent_searches),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            PTextButton(
+                text = stringResource(Res.string.clear),
+                onClick = onClear,
+                buttonSize = ButtonSize.SMALL,
+            )
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            keywords.forEach { keyword ->
+                PFilterChip(
+                    selected = false,
+                    onClick = { onSearch(keyword) },
+                    label = { Text(keyword, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
+            }
+        }
+    }
 }

@@ -6,6 +6,7 @@ import com.ismartcoding.plain.models.MediaSortBy
 import com.ismartcoding.plain.features.telephony.CallsClient
 import com.ismartcoding.plain.features.telephony.sms.RustSmsQuery
 import com.ismartcoding.plain.graphql.Query
+import com.ismartcoding.plain.helpers.SearchHelper
 import com.ismartcoding.plain.models.Audio
 import com.ismartcoding.plain.rust.graphql.escapeQueryValue
 import com.ismartcoding.plain.models.MediaBucket
@@ -81,3 +82,22 @@ internal suspend fun readSelectedMediaPaths(
 }
 
 internal fun artistQuery(artist: String): String = "artist:=${escapeQueryValue(artist)}"
+
+internal fun mediaSearchQuery(
+    keyword: String,
+    trash: Boolean = false,
+    bucketId: String = "",
+    ids: Collection<String>? = null,
+): String = buildString {
+    append(SearchHelper.buildTextFilter(keyword))
+    append(" trash:")
+    append(trash)
+    if (ids != null) {
+        append(" ids:")
+        append(ids.joinToString(","))
+    }
+    if (bucketId.isNotEmpty()) {
+        append(" bucket_id:")
+        append(bucketId)
+    }
+}

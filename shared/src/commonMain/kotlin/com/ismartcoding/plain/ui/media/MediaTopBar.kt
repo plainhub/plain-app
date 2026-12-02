@@ -75,7 +75,8 @@ fun <T : IData> MediaTopBar(
     itemsState: List<T>,
     scrollToTop: () -> Unit,
     onSortSelected: (sortBy: MediaSortBy) -> Unit = {},
-    onSearchAction: (tagsViewModel: TagsViewModel) -> Unit,
+    onSearchAction: ((tagsViewModel: TagsViewModel) -> Unit)? = null,
+    onSearchClick: (() -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     /** Replaces the default leading icon (folder drawer) — e.g. a back arrow on sub-pages. */
     navigationIcon: (@Composable () -> Unit)? = null,
@@ -111,6 +112,7 @@ fun <T : IData> MediaTopBar(
         tagName = mediaVM.tag.value?.name,
     )
     val containerColor = if (castVM.castMode.value) MaterialTheme.colorScheme.secondaryContainer else null
+    val openSearch = onSearchClick ?: onSearchAction?.let { { mediaVM.enterSearchMode() } }
 
     val defaultCapsule: @Composable () -> Unit = {
         PCapsuleMoreClose(
@@ -193,15 +195,15 @@ fun <T : IData> MediaTopBar(
                             } else topBarActions?.let {
                                 it()
                             } ?: run {
-                                ActionButtonSearch {
-                                    mediaVM.enterSearchMode()
-                                }
+                                openSearch?.let { ActionButtonSearch(it) }
                                 defaultCapsule()
                             }
                         },
-                        onSearchAction = {
-                            mediaVM.showLoading.value = true
-                            onSearchAction(tagsVM)
+                        onSearchAction = onSearchAction?.let { submit ->
+                            {
+                                mediaVM.showLoading.value = true
+                                submit(tagsVM)
+                            }
                         }
                     )
                 },

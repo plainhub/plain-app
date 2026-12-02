@@ -11,6 +11,9 @@ import com.ismartcoding.plain.features.tags.TagsApi
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.notes.NotesViewModel
+import com.ismartcoding.plain.ui.search.GlobalSearchViewModel
+import com.ismartcoding.plain.ui.search.SearchPage
+import com.ismartcoding.plain.ui.search.SearchScope
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 
 internal fun NavGraphBuilder.addDeviceContentRoutes(
@@ -48,6 +51,12 @@ internal fun NavGraphBuilder.addDeviceContentRoutes(
     }
     contentDestination<Routing.CastSession>(source) { com.ismartcoding.plain.ui.casting.CastSessionPage(navController) }
     contentDestination<Routing.Images>(source) { com.ismartcoding.plain.ui.images.ImagesPage(navController) }
+    contentDestination<Routing.Search>(source) { entry ->
+        val route = entry.toRoute<Routing.Search>()
+        val device = LocalContentSource.current
+        val search = viewModel(viewModelStoreOwner = entry) { GlobalSearchViewModel(searchScope = SearchScope(route, device)) }
+        SearchPage(navController, audioQueueVM, search)
+    }
     contentDestination<Routing.Videos>(source) { com.ismartcoding.plain.ui.videos.VideosPage(navController) }
     addAppsPages(navController, source)
     contentDestination<Routing.FeedEntries>(source) { entry ->

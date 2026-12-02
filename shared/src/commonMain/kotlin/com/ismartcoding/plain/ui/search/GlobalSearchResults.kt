@@ -68,7 +68,7 @@ internal fun SearchResults(
         return
     }
     if (!viewModel.searching.value && viewModel.empty.value) {
-        EmptyResults(query, domainScope)
+        EmptyResults(query, canSwitchDomain = domainScope != null && viewModel.searchScope == null)
         return
     }
 
@@ -259,7 +259,7 @@ private fun SectionFooterButton(text: String, onClick: () -> Unit) {
 @Composable
 private fun EmptyResults(
     query: String,
-    domainScope: GlobalSearchDomain?,
+    canSwitchDomain: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -288,7 +288,7 @@ private fun EmptyResults(
             modifier = Modifier.padding(top = 16.dp),
         )
         Text(
-            text = stringResource(if (domainScope != null) Res.string.no_results_hint_scope else Res.string.no_results_hint),
+            text = stringResource(if (canSwitchDomain) Res.string.no_results_hint_scope else Res.string.no_results_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),

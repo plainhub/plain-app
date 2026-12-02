@@ -186,5 +186,6 @@
     <string name="no_results_for">"%1$s" için sonuç bulunamadı</string>
     <string name="no_results_hint">Daha kısa bir anahtar kelime deneyin veya bir tür filtresi seçin.</string>
     <string name="no_results_hint_scope">Daha kısa bir anahtar kelime deneyin veya "Tümü"ne geri dönün</string>
+    <string name="recent_searches">Son aramalar</string>
     <string name="clear_search_term">Arama terimini temizle</string>
 </resources>

@@ -186,5 +186,6 @@
     <string name="no_results_for">"%1$s" के लिए कोई परिणाम नहीं मिला</string>
     <string name="no_results_hint">छोटा कीवर्ड आज़माएं या कोई प्रकार फ़िल्टर चुनें।</string>
     <string name="no_results_hint_scope">छोटा कीवर्ड आज़माएं या "सभी" पर वापस जाएं</string>
+    <string name="recent_searches">हाल की खोजें</string>
     <string name="clear_search_term">खोज शब्द साफ़ करें</string>
 </resources>

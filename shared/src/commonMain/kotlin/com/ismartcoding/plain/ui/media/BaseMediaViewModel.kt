@@ -11,11 +11,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ismartcoding.plain.IData
 import com.ismartcoding.plain.features.media.actions.MediaAction
+import com.ismartcoding.plain.features.media.mediaSearchQuery
 import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.models.mediaSortBy
 import com.ismartcoding.plain.models.MediaSortBy
 import com.ismartcoding.plain.models.Tag
-import com.ismartcoding.plain.helpers.SearchHelper
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.components.DialogHelper
 import kotlinx.coroutines.CoroutineScope
@@ -63,34 +63,12 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     override val queryText = mutableStateOf("")
 
 
-    internal open fun getTotalQuery(): String {
-        var query = "${SearchHelper.buildTextFilter(queryText.value)} trash:false"
-        if (bucketId.value.isNotEmpty()) {
-            query += " bucket_id:${bucketId.value}"
-        }
-        return query
-    }
+    internal open fun getTotalQuery(): String = mediaSearchQuery(queryText.value, bucketId = bucketId.value)
 
-    internal fun getTrashQuery(): String {
-        var query = "${SearchHelper.buildTextFilter(queryText.value)} trash:true"
-        if (bucketId.value.isNotEmpty()) {
-            query += " bucket_id:${bucketId.value}"
-        }
-        return query
-    }
+    internal fun getTrashQuery(): String = mediaSearchQuery(queryText.value, trash = true, bucketId = bucketId.value)
 
-    internal open suspend fun getQuery(): String {
-        var query = "${SearchHelper.buildTextFilter(queryText.value)} trash:${trash.value}"
-        if (tag.value != null) {
-            val tagId = tag.value!!.id
-            val ids = source.tags.keys(tagId)
-            query += " ids:${ids.joinToString(",")}"
-        }
-        if (bucketId.value.isNotEmpty()) {
-            query += " bucket_id:${bucketId.value}"
-        }
-        return query
-    }
+    internal open suspend fun getQuery(): String =
+        mediaSearchQuery(queryText.value, trash.value, bucketId.value, tag.value?.let { source.tags.keys(it.id) })
 
     internal fun loadFromPage(
         scope: CoroutineScope,

@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.navigation
 
+import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import kotlinx.serialization.Serializable
 
 class Routing {
@@ -98,6 +99,14 @@ class Routing {
 
     @Serializable
     object Images
+
+    @Serializable
+    data class Search(
+        val domain: GlobalSearchDomain,
+        val bucketId: String = "",
+        val tagId: String? = null,
+        val trash: Boolean = false,
+    )
 
     @Serializable
     object Videos

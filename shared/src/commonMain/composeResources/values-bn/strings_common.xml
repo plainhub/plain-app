@@ -186,5 +186,6 @@
     <string name="no_results_for">"%1$s"-এর জন্য কোনো ফলাফল পাওয়া যায়নি</string>
     <string name="no_results_hint">ছোট কীওয়ার্ড চেষ্টা করুন বা একটি ধরন ফিল্টার বেছে নিন।</string>
     <string name="no_results_hint_scope">ছোট কীওয়ার্ড চেষ্টা করুন বা "সব"-এ ফিরে যান</string>
+    <string name="recent_searches">সাম্প্রতিক খোঁজ</string>
     <string name="clear_search_term">অনুসন্ধান শব্দ মুছুন</string>
 </resources>

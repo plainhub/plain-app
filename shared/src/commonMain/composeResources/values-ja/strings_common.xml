@@ -186,5 +186,6 @@
     <string name="no_results_for">「%1$s」に関連する結果は見つかりませんでした</string>
     <string name="no_results_hint">もっと短いキーワードを試すか、タイプで絞り込んでください</string>
     <string name="no_results_hint_scope">もっと短いキーワードを試すか、「すべて」に戻ってください</string>
+    <string name="recent_searches">最近の検索</string>
     <string name="clear_search_term">検索語を消去</string>
 </resources>
