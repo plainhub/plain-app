@@ -2,7 +2,6 @@ package com.ismartcoding.plain.ui.media
 
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.ISearchableViewModel
 import com.ismartcoding.plain.ui.state.launchSafe
 
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,7 +27,7 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     val dataType: DataType,
     protected val pageSize: Int = 1000,
     private val initialPageSize: Int = pageSize,
-) : ISearchableViewModel<T>, ViewModel() {
+) : ViewModel() {
     internal var onMediaChanged: (suspend () -> Unit)? = null
 
     internal val _itemsFlow = MutableStateFlow<List<T>>(emptyList())
@@ -58,17 +57,18 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     /** When true, folders are displayed as a list instead of a grid (e.g. audio). */
     open val showFoldersAsList: Boolean = false
 
-    override val showSearchBar = mutableStateOf(false)
-    override val searchActive = mutableStateOf(false)
-    override val queryText = mutableStateOf("")
+    internal open val fileExtension: String get() = ""
 
+    internal fun getTotalQuery(): String = mediaSearchQuery(bucketId = bucketId.value)
 
-    internal open fun getTotalQuery(): String = mediaSearchQuery(queryText.value, bucketId = bucketId.value)
+    internal fun getTrashQuery(): String = mediaSearchQuery(trash = true, bucketId = bucketId.value)
 
-    internal fun getTrashQuery(): String = mediaSearchQuery(queryText.value, trash = true, bucketId = bucketId.value)
-
-    internal open suspend fun getQuery(): String =
-        mediaSearchQuery(queryText.value, trash.value, bucketId.value, tag.value?.let { source.tags.keys(it.id) })
+    internal suspend fun getQuery(extension: String = fileExtension): String = mediaSearchQuery(
+        trash = trash.value,
+        bucketId = bucketId.value,
+        ids = tag.value?.let { source.tags.keys(it.id) },
+        fileExtension = extension,
+    )
 
     internal fun loadFromPage(
         scope: CoroutineScope,

@@ -82,16 +82,16 @@ internal suspend fun GlobalSearchViewModel.queryDomain(
         GlobalSearchDomain.NOTES ->
             device.notes.search("${SearchHelper.buildTextFilter(q)} trash:false", limit, offset).map { it.toHit(q) }
         GlobalSearchDomain.AUDIO ->
-            device.catalog.rows(DataType.AUDIO, mediaQuery, limit, offset, mediaSortBy(DataType.AUDIO, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.AUDIO, mediaQuery, limit, offset, searchMediaSortBy(DataType.AUDIO))
                 .filterIsInstance<AudioTrack>().map { it.toHit() }
         GlobalSearchDomain.IMAGES ->
-            device.catalog.rows(DataType.IMAGE, mediaQuery, limit, offset, mediaSortBy(DataType.IMAGE, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.IMAGE, mediaQuery, limit, offset, searchMediaSortBy(DataType.IMAGE))
                 .filterIsInstance<MediaImage>().map { it.toHit() }
         GlobalSearchDomain.VIDEOS ->
-            device.catalog.rows(DataType.VIDEO, mediaQuery, limit, offset, mediaSortBy(DataType.VIDEO, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.VIDEO, mediaQuery, limit, offset, searchMediaSortBy(DataType.VIDEO))
                 .filterIsInstance<MediaVideo>().map { it.toHit() }
         GlobalSearchDomain.DOCS ->
-            device.catalog.rows(DataType.DOC, mediaQuery, limit, offset, mediaSortBy(DataType.DOC, "UPDATED_AT_DESC"))
+            device.catalog.rows(DataType.DOC, mediaQuery, limit, offset, searchMediaSortBy(DataType.DOC))
                 .filterIsInstance<Document>().map { it.toHit() }
         GlobalSearchDomain.FILES ->
             device.files.indexed(SearchHelper.buildTextFilter(q), limit, offset, FileSortBy.UPDATED_AT_DESC).map { it.toHit() }
@@ -108,6 +108,9 @@ internal suspend fun GlobalSearchViewModel.queryDomain(
         GlobalSearchDomain.APPS ->
             device.packages.search(SearchHelper.buildTextFilter(q), limit, offset, FileSortBy.UPDATED_AT_DESC).map { it.toHit() }
     }).map { it.copy(key = device.key + ":" + it.key, device = device) }
+
+private fun GlobalSearchViewModel.searchMediaSortBy(type: DataType) =
+    mediaSortBy(type, searchScope?.route?.sortBy ?: "UPDATED_AT_DESC")
 
 /**
  * Re-fetches the currently loaded hits of an editable domain by their source

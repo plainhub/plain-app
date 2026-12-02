@@ -25,7 +25,6 @@ import com.ismartcoding.plain.ui.media.MediaTopBar
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.navigation.NavLoadGate
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import kotlinx.coroutines.Dispatchers
@@ -62,14 +61,8 @@ fun DocsPage(
         }
     }
 
-    PBackHandler(enabled = dragSelectState.selectMode || docsVM.showSearchBar.value) {
-        if (dragSelectState.selectMode) {
-            dragSelectState.exitSelectMode()
-        } else if (docsVM.showSearchBar.value && (!docsVM.searchActive.value || docsVM.queryText.value.isEmpty())) {
-            docsVM.exitSearchMode()
-            docsVM.showLoading.value = true
-            scope.launch(Dispatchers.Default) { docsVM.loadAsync(tagsVM) }
-        }
+    PBackHandler(enabled = dragSelectState.selectMode) {
+        dragSelectState.exitSelectMode()
     }
 
     DocsPageEffects(docsState, docsVM, tagsVM, mediaFoldersVM, initialLoadGate)
@@ -100,11 +93,6 @@ fun DocsPage(
                     scope.launch(Dispatchers.Default) {
                         Prefs.set(PrefKeys.DOC_SORT_BY, sortBy.name)
                         docsVM.sortBy.value = sortBy
-                        docsVM.loadAsync(tagsVM)
-                    }
-                },
-                onSearchAction = { _ ->
-                    scope.launch(Dispatchers.Default) {
                         docsVM.loadAsync(tagsVM)
                     }
                 },

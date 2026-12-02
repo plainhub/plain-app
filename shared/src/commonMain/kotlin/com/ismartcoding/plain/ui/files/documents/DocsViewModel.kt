@@ -21,6 +21,7 @@ class DocsViewModel internal constructor(source: ContentSource = ContentSource.L
     override val showFoldersAsList = true
     val scrollStateMap = mutableStateMapOf<Int, LazyListState>()
     val fileType = mutableStateOf("")
+    override val fileExtension: String get() = fileType.value
     var tabs = mutableStateOf(listOf<VTabData>())
 
     fun prepareFile(path: String, onReady: (String) -> Unit) {
@@ -35,14 +36,6 @@ class DocsViewModel internal constructor(source: ContentSource = ContentSource.L
         }
     }
 
-    override suspend fun getQuery(): String {
-        val query = super.getQuery()
-        if (fileType.value.isNotEmpty()) {
-            return "$query ext:${fileType.value}"
-        }
-        return query
-    }
-
     override suspend fun loadAsync(tagsVM: TagsViewModel) = withIO {
         _itemsFlow.value = searchMediaAsync(getQuery())
         tagsVM.loadAsync(_itemsFlow.value.map { it.id }.toSet())
@@ -50,7 +43,7 @@ class DocsViewModel internal constructor(source: ContentSource = ContentSource.L
         totalTrash.intValue = countMediaAsync(getTrashQuery())
         noMore.value = _itemsFlow.value.size < pageSize
         if (!trash.value) {
-            val extGroups = source.catalog.docExtGroups(super.getQuery())
+            val extGroups = source.catalog.docExtGroups(getQuery(extension = ""))
             val trashTabs = listOf(VTabData(LocaleHelper.getStringAsync(Res.string.trash), "trash", totalTrash.intValue))
             val extensions = extGroups.map { VTabData(it.first, it.first.lowercase(), it.second) }
             tabs.value = listOf(VTabData(LocaleHelper.getStringAsync(Res.string.all), "", total.intValue)) + trashTabs + extensions

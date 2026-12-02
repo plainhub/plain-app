@@ -26,10 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.dp
 import android.os.Bundle
+import android.graphics.Bitmap
+import android.media.MediaScannerConnection
+import android.os.Environment
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import com.ismartcoding.plain.platform.system.DataType
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.graphql.Mutation
@@ -1257,46 +1261,104 @@ class ManagedDeviceUiAcceptanceTest {
     }
 
     @Test
-    fun imageSearchReusesSubmittedKeywordsAfterReopeningThePage() = runBlocking {
-        val keyword = "picture-${UUID.randomUUID().toString().take(8)}"
-        val draft = "draft-${UUID.randomUUID().toString().take(8)}"
-        fun typeKeyword(value: String): UiNode {
-            val input = awaitNode("image search input") { it.isEditable }
-            assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
-                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
-            }))
-            return awaitNode("typed image keyword") { it.isEditable && it.text == value }
-        }
-
+    fun mediaSearchReusesSubmittedKeywordsAfterReopeningThePage() = runBlocking {
+        val pages = listOf(Res.string.images, Res.string.videos, Res.string.audios, Res.string.docs).map { text(it) }
+        val search = text(Res.string.search)
+        val back = text(Res.string.back)
         ActivityScenario.launch(MainActivity::class.java).use {
             click(text(Res.string.tools), "open tools")
-            click(text(Res.string.images), "open images")
-            click(text(Res.string.search), "open image search")
+            for (page in pages) {
+                val keyword = "media-${UUID.randomUUID().toString().take(8)}"
+                val draft = "draft-${UUID.randomUUID().toString().take(8)}"
+                click(page, "open $page")
+                click(search, "open search from $page")
+                awaitNode("$page search back button") { it.contentDescription == back }
+                assertTrue("$page search should hide the category tabs", pages.none { it in allText() })
 
-            typeKeyword(draft)
-            click(text(Res.string.clear_search_term), "clear unsubmitted draft")
-            val typed = typeKeyword(keyword)
-            instrumentation.runOnMainSync {
-                val submit = typed.semantic.config.getOrNull(SemanticsActions.OnImeAction)?.action
-                assertNotNull("Image search must support keyboard submission", submit)
-                assertTrue(submit!!.invoke())
+                typeSearchKeyword(draft)
+                click(text(Res.string.clear_search_term), "clear unsubmitted draft")
+                submitSearchKeyword(keyword)
+                click(text(Res.string.clear_search_term), "clear submitted search input")
+                awaitNode("submitted keyword in recent searches") { !it.isEditable && it.text == keyword }
+                assertFalse(allText().contains(draft))
+
+                click(back, "close $page search")
+                awaitNode("$page folders button") { it.contentDescription == text(Res.string.folders) }
+                click(search, "reopen $page search")
+                click(keyword, "rerun recent keyword")
+                awaitNode("keyword from recent searches") { it.isEditable && it.text == keyword }
+                click(text(Res.string.clear_search_term), "show recent keywords")
+                click(text(Res.string.clear), "clear recent keywords")
+                assertFalse(allText().contains(keyword))
+                click(back, "close $page search")
+                click(text(Res.string.close), "return from $page to tools")
             }
+        }
+    }
 
-            click(text(Res.string.clear_search_term), "clear submitted search input")
-            awaitNode("empty image search input") { it.isEditable && it.text.isNullOrEmpty() }
-            assertTrue("The submitted keyword should appear in recent image searches", uiNodes().any {
-                it.isVisible && !it.isEditable && it.text == keyword
-            })
-            assertFalse(allText().contains(draft))
+    @Test
+    @SdkSuppress(minSdkVersion = 29)
+    fun onlyGlobalSearchShowsImageResultSectionHeading() = runBlocking {
+        val keyword = "sectionheading${UUID.randomUUID().toString().take(8)}"
+        val filename = "$keyword.png"
+        val context = instrumentation.targetContext
+        val file = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), filename)
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        var image: android.net.Uri? = null
+        try {
+            file.outputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            val scanned = kotlinx.coroutines.CompletableDeferred<android.net.Uri?>()
+            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null) { _, uri -> scanned.complete(uri) }
+            image = checkNotNull(kotlinx.coroutines.withTimeout(10_000) { scanned.await() })
+            awaitValue("fixture becomes searchable", timeoutMillis = 15_000) {
+                GraphqlApi.execute(Query.mediaCount(DataType.IMAGE, "$keyword trash:false")).takeIf { it == 1 }
+            }
+            val images = text(Res.string.images)
+            val search = text(Res.string.search)
+            ActivityScenario.launch(MainActivity::class.java).use {
+                click(text(Res.string.tools), "open tools")
+                click(images, "open images")
+                click(search, "open image search")
+                submitSearchKeyword(keyword)
+                awaitNode("image search result") { it.contentDescription == keyword }
+                assertFalse("Scoped image results should omit their section heading", images in allText())
 
-            click(text(Res.string.back), "close image search")
-            awaitNode("images toolbar") { it.contentDescription == text(Res.string.folders) }
-            click(text(Res.string.search), "reopen image search")
-            click(keyword, "rerun recent image search")
-            awaitNode("keyword from recent searches") { it.isEditable && it.text == keyword }
-            click(text(Res.string.clear_search_term), "show recent image keywords")
-            click(text(Res.string.clear), "clear recent image keywords")
-            assertFalse(allText().contains(keyword))
+                click(text(Res.string.back), "close image search")
+                click(text(Res.string.close), "return to tools")
+                click(search, "open global search")
+                click(images, "select the global Images tab")
+                submitSearchKeyword(keyword)
+                val result = awaitNode("global image result") { it.contentDescription == keyword }
+                val count = awaitNode("global image section count") {
+                    it.text == "1" && it.boundsInWindow.center.y < result.boundsInWindow.top
+                }
+                assertTrue(uiNodes().any {
+                    it.isVisible && it.text == images && it.boundsInWindow.center.y in count.boundsInWindow.top..count.boundsInWindow.bottom
+                })
+            }
+        } finally {
+            bitmap.recycle()
+            image?.let { context.contentResolver.delete(it, null, null) }
+            if (file.exists()) check(file.delete())
+        }
+    }
+
+    private fun typeSearchKeyword(value: String): UiNode {
+        val input = awaitNode("search input") { it.isEditable }
+        assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+        }))
+        return awaitNode("typed search keyword") { it.isEditable && it.text == value }
+    }
+
+    private fun submitSearchKeyword(value: String) {
+        val input = typeSearchKeyword(value)
+        instrumentation.runOnMainSync {
+            val submit = input.semantic.config.getOrNull(SemanticsActions.OnImeAction)?.action
+            assertNotNull("Search must support keyboard submission", submit)
+            assertTrue(submit!!.invoke())
         }
     }
 

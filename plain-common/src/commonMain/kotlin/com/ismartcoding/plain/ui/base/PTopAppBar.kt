@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.ui.base
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ fun PTopAppBar(
     subtitleColor: Color? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    onDoubleClick: (() -> Unit)? = null,
     onTitleClick: (() -> Unit)? = null,
 ) {
     val topBarColor = containerColor ?: MaterialTheme.colorScheme.background
@@ -56,7 +58,7 @@ fun PTopAppBar(
     // Surface here and keep the inner bar transparent so both change together.
     Surface(
         color = topBarColor,
-        modifier = modifier,
+        modifier = if (onDoubleClick == null) modifier else modifier.combinedClickable(onClick = {}, onDoubleClick = onDoubleClick),
     ) {
         TopAppBar(
             title = {

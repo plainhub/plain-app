@@ -78,12 +78,10 @@ internal fun VideoActionButtons(
             subtitle = m.fileMimeType() + " · " + m.size.formatBytes(),
         )
         PSheetPrimaryActionsRow {
-            if (!videosVM.showSearchBar.value) {
-                PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                    dragSelectState.enterSelectMode()
-                    dragSelectState.select(m.id)
-                    onDismiss()
-                }
+            PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
+                dragSelectState.enterSelectMode()
+                dragSelectState.select(m.id)
+                onDismiss()
             }
             PSheetPrimaryAction(UiRes.drawable.ui_drawable_share_2, stringResource(Res.string.share)) {
                 videosVM.share(listOf(m.id))

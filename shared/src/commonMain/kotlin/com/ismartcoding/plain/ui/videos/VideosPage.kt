@@ -56,7 +56,6 @@ import com.ismartcoding.plain.ui.media.groupMediaByDate
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.navigation.NavLoadGate
 import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
@@ -149,15 +148,11 @@ fun VideosPage(
         }
     }
 
-    PBackHandler(enabled = previewerState.visible || dragSelectState.selectMode || castVM.castMode.value || videosVM.showSearchBar.value) {
+    PBackHandler(enabled = previewerState.visible || dragSelectState.selectMode || castVM.castMode.value) {
         when {
             previewerState.visible -> scope.launch { previewerState.closeTransform() }
             dragSelectState.selectMode -> dragSelectState.exitSelectMode()
             castVM.castMode.value -> castVM.exitCastMode()
-            videosVM.showSearchBar.value && (!videosVM.searchActive.value || videosVM.queryText.value.isEmpty()) -> {
-                videosVM.exitSearchMode(); videosVM.showLoading.value = true
-                scope.launchSafe(onDone = { videosVM.showLoading.value = false }) { videosVM.loadAsync(tagsVM) }
-            }
         }
     }
 
@@ -179,7 +174,6 @@ fun VideosPage(
     CastDialog(castVM)
 
     val isGroupMode = videosVM.sortBy.value == VideoSortBy.TAKEN_AT_DESC
-            && videosVM.queryText.value.isEmpty()
     val groupedItems = remember(itemsState, isGroupMode) {
         if (isGroupMode) groupMediaByDate(itemsState, { it.takenAt ?: it.createdAt }) else null
     }
@@ -191,18 +185,17 @@ fun VideosPage(
         castVM = castVM,
         mediaFoldersVM = mediaFoldersVM,
         dragSelectState = dragSelectState,
-                scrollBehavior = scrollBehavior,
-                bucketsMap = bucketsMap,
-                itemsState = itemsState,
-                scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
-                onSortSelected = { sortBy ->
-                    scope.launchSafe(onDone = { videosVM.showLoading.value = false }) {
-                        Prefs.set(PrefKeys.VIDEO_SORT_BY, sortBy.name)
-                        videosVM.sortBy.value = sortBy
-                        videosVM.loadAsync(tagsVM)
-                    }
-                },
-                onSearchAction = { tv -> scope.launchSafe(onDone = { videosVM.showLoading.value = false }) { videosVM.loadAsync(tv) } },
+        scrollBehavior = scrollBehavior,
+        bucketsMap = bucketsMap,
+        itemsState = itemsState,
+        scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
+        onSortSelected = { sortBy ->
+            scope.launchSafe(onDone = { videosVM.showLoading.value = false }) {
+                Prefs.set(PrefKeys.VIDEO_SORT_BY, sortBy.name)
+                videosVM.sortBy.value = sortBy
+                videosVM.loadAsync(tagsVM)
+            }
+        },
         bottomBar = {
             AnimatedBottomAction(visible = dragSelectState.showBottomActions()) {
                 MediaFilesSelectModeBottomActions(
@@ -227,7 +220,7 @@ fun VideosPage(
 
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    NoDataColumn(loading = videosVM.showLoading.value, search = videosVM.showSearchBar.value)
+                    NoDataColumn(loading = videosVM.showLoading.value)
                     return@PullToRefresh
                 }
 

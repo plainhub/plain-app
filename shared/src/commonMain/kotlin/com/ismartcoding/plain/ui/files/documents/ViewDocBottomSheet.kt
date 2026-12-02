@@ -119,12 +119,10 @@ fun ViewDocBottomSheet(
                         subtitle = m.path.getMimeType() + " · " + m.size.formatBytes(),
                     )
                     PSheetPrimaryActionsRow {
-                        if (!docsVM.showSearchBar.value) {
-                            PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                                dragSelectState.enterSelectMode()
-                                dragSelectState.select(m.id)
-                                onDismiss()
-                            }
+                        PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
+                            dragSelectState.enterSelectMode()
+                            dragSelectState.select(m.id)
+                            onDismiss()
                         }
                         if (!docsVM.trash.value) {
                             PSheetPrimaryAction(UiRes.drawable.ui_drawable_share_2, stringResource(Res.string.share)) {

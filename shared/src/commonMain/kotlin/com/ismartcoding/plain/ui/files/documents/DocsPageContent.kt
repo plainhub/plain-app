@@ -94,7 +94,7 @@ internal fun ColumnScope.DocsPageContent(
                     }
                 }
             } else {
-                NoDataColumn(loading = docsVM.showLoading.value, search = docsVM.showSearchBar.value)
+                NoDataColumn(loading = docsVM.showLoading.value)
             }
         }
     }

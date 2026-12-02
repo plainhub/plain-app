@@ -74,12 +74,10 @@ internal fun AudioActionButtons(
             subtitle = (if (m.artist.isNotEmpty()) m.artist + " · " else "") + m.durationMs.formatDurationMs(),
         )
         PSheetPrimaryActionsRow {
-            if (!audioVM.showSearchBar.value) {
-                PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
-                    dragSelectState.enterSelectMode()
-                    dragSelectState.select(m.id)
-                    onDismiss()
-                }
+            PSheetPrimaryAction(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
+                dragSelectState.enterSelectMode()
+                dragSelectState.select(m.id)
+                onDismiss()
             }
             if (!audioVM.trash.value) {
                 PSheetPrimaryAction(UiRes.drawable.ui_drawable_share_2, stringResource(Res.string.share)) {

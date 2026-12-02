@@ -6,13 +6,11 @@ import kotlinx.coroutines.IO
 import com.ismartcoding.plain.ui.base.*
 import androidx.navigation.NavHostController
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.ismartcoding.plain.IData
 import com.ismartcoding.plain.ui.state.ISearchableViewModel
@@ -48,24 +46,14 @@ fun <T : IData> SearchableTopBar(
         return
     }
 
-    val topBarModifier = if (scrollToTop != null) {
-        Modifier.combinedClickable(onClick = {}, onDoubleClick = {
-            scope.launch {
-                scrollToTop()
-            }
-        })
-    } else {
-        Modifier
-    }
-
     PTopAppBar(
-        modifier = topBarModifier,
         onNavigateBack = { (navController as? NavHostController)?.navigateUp() },
         title = title,
         subtitle = subtitle,
         containerColor = containerColor,
         subtitleColor = subtitleColor,
         scrollBehavior = scrollBehavior,
+        onDoubleClick = scrollToTop,
         navigationIcon = navigationIcon,
         actions = actions
     )

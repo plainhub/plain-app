@@ -61,7 +61,7 @@ internal fun ColumnScope.AudioPageList(
     val headerCount = if (tabsHeader == null) 1 else 2
     PullToRefresh(refreshLayoutState = topRefreshLayoutState, userEnable = !dragSelectState.selectMode, modifier = Modifier.weight(1f)) {
         if (tabsHeader == null && tracks.isEmpty()) {
-            NoDataColumn(loading = loading, search = audioVM.showSearchBar.value)
+            NoDataColumn(loading = loading)
         } else {
             LazyColumnScrollbar(state = scrollState) {
                 LazyColumn(
