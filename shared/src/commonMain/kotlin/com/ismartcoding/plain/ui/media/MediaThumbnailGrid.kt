@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -26,11 +29,12 @@ import coil3.request.ImageRequest
 import com.ismartcoding.plain.features.chat.peer.ResourceSize
 import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.models.MediaBucketCover
-import androidx.compose.runtime.collectAsState
 import com.ismartcoding.plain.platform.media.applyForceVideoDecoder
+import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.extensions.rememberImageResource
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
+import com.ismartcoding.plain.ui.platform.media.loadAudioCoverBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -40,11 +44,13 @@ fun MediaThumbnailGrid(
     items: List<MediaBucketCover>,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    dataType: DataType = DataType.DEFAULT,
 ) {
     val images = remember(items) { items.take(9) }
     if (images.isEmpty()) return
     val imageVersions = remember(images) { images.map { it.path to it.updatedAt } }
     val source = LocalContentSource.current
+    val useLocalAudioCover = source == ContentSource.Local && dataType == DataType.AUDIO
     val columns = when (images.size) {
         1 -> 1
         in 2..4 -> 2
@@ -89,32 +95,51 @@ fun MediaThumbnailGrid(
             for (row in rows) {
                 Row(horizontalArrangement = Arrangement.Center) {
                     for (cover in row) {
-                        val path = cover.path
-                        val data = if (source is ContentSource.Remote) {
-                            remoteThumbnails[path]
-                        } else {
-                            rememberImageResource(path, source)
-                        }
-                        val context = LocalPlatformContext.current
-                        val request = remember(context, source, path, data, cellPixels) {
-                            ImageRequest.Builder(context)
-                                .data(data)
-                                .size(cellPixels)
-                                .applyForceVideoDecoder(source == ContentSource.Local && path.isVideoFast())
-                                .build()
-                        }
-                        val painter = rememberAsyncImagePainter(request)
-                        val imageState by painter.state.collectAsState()
                         Box(Modifier.size(cellSize)) {
-                            if (imageState is AsyncImagePainter.State.Success) {
-                                Image(painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            if (useLocalAudioCover) {
+                                LocalAudioThumbnail(cover)
                             } else {
-                                ThumbnailPlaceholder(cover.thumbHash, Modifier.fillMaxSize())
+                                val path = cover.path
+                                val data = if (source is ContentSource.Remote) {
+                                    remoteThumbnails[path]
+                                } else {
+                                    rememberImageResource(path, source)
+                                }
+                                val context = LocalPlatformContext.current
+                                val request = remember(context, source, path, data, cellPixels) {
+                                    ImageRequest.Builder(context)
+                                        .data(data)
+                                        .size(cellPixels)
+                                        .applyForceVideoDecoder(source == ContentSource.Local && path.isVideoFast())
+                                        .build()
+                                }
+                                val painter = rememberAsyncImagePainter(request)
+                                val imageState by painter.state.collectAsState()
+                                if (imageState is AsyncImagePainter.State.Success) {
+                                    Image(painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                } else {
+                                    ThumbnailPlaceholder(cover.thumbHash, Modifier.fillMaxSize())
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LocalAudioThumbnail(cover: MediaBucketCover) {
+    key(cover.path, cover.updatedAt) {
+        val artwork by produceState<ImageBitmap?>(null) {
+            value = loadAudioCoverBitmap(cover.path)
+        }
+        val bitmap = artwork
+        if (bitmap == null) {
+            ThumbnailPlaceholder(cover.thumbHash, Modifier.fillMaxSize())
+        } else {
+            Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
 }

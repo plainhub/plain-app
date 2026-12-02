@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.IData
-import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.MediaSidebarBucketItem
@@ -169,13 +168,12 @@ fun <T : IData> MediaSidebarDrawer(
                 )
             }
             if (foldersExpanded) {
-                val isMedia = mediaVM.dataType == DataType.IMAGE || mediaVM.dataType == DataType.VIDEO
                 val coversEnabled = openLoader.hasOpened
                 val coverRevision = mediaFoldersVM.coverRevision
                 items(buckets, key = { "bucket:${it.id}" }) { bucket ->
                     MediaSidebarBucketItem(
                         m = bucket,
-                        isMedia = isMedia,
+                        dataType = mediaVM.dataType,
                         coversEnabled = coversEnabled,
                         coverRevision = coverRevision,
                         isSelected = !mediaVM.trash.value && mediaVM.bucketId.value == bucket.id,

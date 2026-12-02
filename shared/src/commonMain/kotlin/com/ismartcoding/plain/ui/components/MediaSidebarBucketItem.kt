@@ -1,8 +1,5 @@
 package com.ismartcoding.plain.ui.components
 
-import com.ismartcoding.plain.models.MediaBucket
-import com.ismartcoding.plain.models.MediaBucketCover
-import com.ismartcoding.plain.i18n.*
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -11,21 +8,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.lib.extensions.formatBytes
+import com.ismartcoding.plain.models.MediaBucket
+import com.ismartcoding.plain.models.MediaBucketCover
+import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.ui.media.MediaThumbnailGrid
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.folder as ui_drawable_folder
-import com.ismartcoding.plain.i18n.folder
 
 @Composable
 fun MediaSidebarBucketItem(
     m: MediaBucket,
-    isMedia: Boolean = false,
+    dataType: DataType,
     isSelected: Boolean = false,
     coversEnabled: Boolean,
     coverRevision: Int,
     onClick: () -> Unit,
 ) {
-    val covers = sidebarBucketCovers(m, isMedia, coversEnabled)
+    val covers = sidebarBucketCovers(m, dataType, coversEnabled)
     val showThumbnail = covers.isNotEmpty()
     SidebarItem(
         label = m.name,
@@ -40,6 +39,7 @@ fun MediaSidebarBucketItem(
                         items = covers,
                         contentDescription = null,
                         modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.medium),
+                        dataType = dataType,
                     )
                 }
             }
@@ -48,5 +48,10 @@ fun MediaSidebarBucketItem(
     )
 }
 
-internal fun sidebarBucketCovers(bucket: MediaBucket, isMedia: Boolean, coversEnabled: Boolean): List<MediaBucketCover> =
-    if (isMedia && coversEnabled) bucket.coverItems else emptyList()
+internal fun sidebarBucketCovers(bucket: MediaBucket, dataType: DataType, coversEnabled: Boolean): List<MediaBucketCover> {
+    if (!coversEnabled) return emptyList()
+    return when (dataType) {
+        DataType.AUDIO, DataType.IMAGE, DataType.VIDEO -> bucket.coverItems
+        else -> emptyList()
+    }
+}
