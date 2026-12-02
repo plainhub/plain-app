@@ -292,7 +292,7 @@ class SharedComponentSpacingTest {
     }
 
     @Test
-    fun pairedDeviceMoreIconHasEightDpEndInset() {
+    fun pairedDeviceMoreButtonHasEightDpEndInset() {
         val time = Instant.fromEpochMilliseconds(0)
         val peer = com.ismartcoding.plain.models.Peer("fixture", "Fixture", "", publicKey = "key", token = "paired",
             status = com.ismartcoding.plain.features.nearby.PeerStatus.PAIRED, port = null,
@@ -302,10 +302,15 @@ class SharedComponentSpacingTest {
             await { nodes().any { more in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() } }
             val icon = nodes().single { more in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
             val card = tagged("nearby-device:${peer.id}").boundsInRoot
-            val glyphRight = icon.boundsInRoot.left + icon.boundsInRoot.width * (800f / 960f)
-            assertEquals("Visible dots to card edge", 8f, card.right - glyphRight, 0.5f)
             val button = generateSequence(icon) { it.parent }.first { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
-            assertTrue("Menu touch target", button.touchBoundsInRoot.width >= 48f && button.touchBoundsInRoot.height >= 48f)
+            val target = button.touchBoundsInRoot
+            assertEquals("Button end to card end", 8f, card.right - target.right, 0.5f)
+            assertTrue("Menu touch target", target.width >= 48f && target.height >= 48f)
+            val image = icon.boundsInRoot
+            assertEquals("Standard icon width", 24f, image.width, 0.5f)
+            assertEquals("Standard icon height", 24f, image.height, 0.5f)
+            assertEquals("Icon centered horizontally", target.center.x, image.center.x, 0.5f)
+            assertEquals("Icon centered vertically", target.center.y, image.center.y, 0.5f)
         }
     }
 
