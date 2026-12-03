@@ -22,7 +22,15 @@ final class FilePickerController: NSObject, IosFilePicker {
     private var currentType: String = ""
     private var photoDelegate: PhotoPickerDelegate?
     private var documentDelegate: DocumentPickerDelegate?
-    private let directoryAccess = DirectoryAccess()
+    private let directoryAccess = DirectoryAccess(store: RustDirectoryBookmarkStore())
+
+    func restoreGrantedDirectories() {
+        do {
+            try directoryAccess.restore()
+        } catch {
+            NSLog("Directory bookmarks could not be loaded: %@", error.localizedDescription)
+        }
+    }
 
     func grantedDirectories() -> [GrantedDirectory] {
         directoryAccess.directories().map { GrantedDirectory(path: $0.path, name: $0.name, alias: $0.alias) }
@@ -129,6 +137,29 @@ final class FilePickerController: NSObject, IosFilePicker {
             top = presented
         }
         return top
+    }
+}
+
+private struct RustDirectoryBookmarkStore: DirectoryBookmarkStore {
+    func list() throws -> [DirectoryBookmark] {
+        try IosVolumeBookmarks.shared.list().map(directoryBookmark)
+    }
+
+    func save(id: String?, path: String, bookmark: Data) throws -> DirectoryBookmark {
+        try directoryBookmark(IosVolumeBookmarks.shared.save(id: id, path: path, bookmark: bookmark.base64EncodedString()))
+    }
+
+    func rename(id: String, alias: String) throws -> String {
+        try IosVolumeBookmarks.shared.rename(id: id, alias: alias)
+    }
+
+    func remove(id: String) throws {
+        try IosVolumeBookmarks.shared.remove(id: id)
+    }
+
+    private func directoryBookmark(_ record: VolumeBookmark) throws -> DirectoryBookmark {
+        guard let bookmark = Data(base64Encoded: record.bookmark) else { throw CocoaError(.fileReadCorruptFile) }
+        return DirectoryBookmark(id: record.id, path: record.path, alias: record.alias, bookmark: bookmark)
     }
 }
 

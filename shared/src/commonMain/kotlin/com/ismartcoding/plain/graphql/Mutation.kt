@@ -41,6 +41,24 @@ import kotlin.time.Instant
 import kotlinx.serialization.json.JsonElement
 
 object Mutation {
+    internal fun saveVolumeBookmark(id: String?, path: String, bookmark: String): GraphqlRequest<com.ismartcoding.plain.models.VolumeBookmark> = GraphqlRequest(
+        $$"mutation($id: ID, $path: String!, $bookmark: String!) { saveVolumeBookmark(id: $id, path: $path, bookmark: $bookmark) { $${Fragments.VOLUME_BOOKMARK} } }",
+        mapOf(variable("id", id), variable("path", path), variable("bookmark", bookmark)),
+        field = "saveVolumeBookmark",
+    )
+
+    internal fun setVolumeBookmarkAlias(id: String, alias: String): GraphqlRequest<String> = GraphqlRequest(
+        $$"mutation($id: ID!, $alias: String!) { setVolumeBookmarkAlias(id: $id, alias: $alias) }",
+        mapOf(variable("id", id), variable("alias", alias)),
+        field = "setVolumeBookmarkAlias",
+    )
+
+    internal fun deleteVolumeBookmark(id: String): GraphqlRequest<Boolean> = GraphqlRequest(
+        $$"mutation($id: ID!) { deleteVolumeBookmark(id: $id) }",
+        mapOf(variable("id", id)),
+        field = "deleteVolumeBookmark",
+    )
+
     fun updateDeviceName(name: String): GraphqlRequest<Boolean> = GraphqlRequest(
         $$"mutation($name: String!) { updateDeviceName(name: $name) }",
         mapOf(variable("name", name)), field = "updateDeviceName",

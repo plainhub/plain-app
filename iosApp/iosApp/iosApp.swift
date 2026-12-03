@@ -29,6 +29,7 @@ struct PlainApp: SwiftUI.App {
         IosPlatformRegistry.shared.setLauncherShortcutPublisher(publisher: LauncherShortcutPublisher())
         UNUserNotificationCenter.current().delegate = notificationDelegate
         AppInitializerKt.initializeApp()
+        filePicker.restoreGrantedDirectories()
         #if PLAIN_UI_WORKFLOWS
         NativeWorkflowRuntime.shared.prepare()
         #endif

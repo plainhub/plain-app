@@ -52,12 +52,18 @@ import com.ismartcoding.plain.models.Tag
 import com.ismartcoding.plain.models.TagRelation
 import com.ismartcoding.plain.models.Video
 import com.ismartcoding.plain.models.VideoFileInfo
+import com.ismartcoding.plain.models.VolumeBookmark
 import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.rust.graphql.GraphqlRequest
 import com.ismartcoding.plain.rust.graphql.selectionQuery
 import com.ismartcoding.plain.rust.graphql.variable
 
 object Query {
+    internal fun volumeBookmarks(): GraphqlRequest<List<VolumeBookmark>> = GraphqlRequest(
+        "query { volumeBookmarks { ${Fragments.VOLUME_BOOKMARK} } }",
+        field = "volumeBookmarks",
+    )
+
     fun exportFeeds(): GraphqlRequest<String> = GraphqlRequest(
         $$"query { exportFeeds }",
         field = "exportFeeds",

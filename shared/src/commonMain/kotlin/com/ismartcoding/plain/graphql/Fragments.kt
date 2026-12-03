@@ -19,6 +19,7 @@ internal object Fragments {
     const val POMODORO = "date completedCount currentRound timeLeftSec totalTimeSec isRunning isPaused state"
     const val FILE = "name path url permission createdAt updatedAt size isDir childCount mediaId isSystem"
     const val FAVORITE_FOLDER = "rootPath fullPath alias"
+    const val VOLUME_BOOKMARK = "id path alias bookmark"
     const val FILE_TASK = "id clientId type status title error totalBytes doneBytes totalItems doneItems createdAt updatedAt completedOps { src dst }"
     const val SHARE = "id name password readOnly expiresAt data { virtualPath realPath isDir } url"
     const val MEDIA_COMMON = "id title path size bucketId createdAt updatedAt"
