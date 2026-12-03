@@ -66,7 +66,7 @@ emit app '{ app { clientId deviceName deviceType buildChannel developerMode debu
 emit device_info '{ deviceInfo { name manufacturer model osName osVersion appVersion appBuildNumber } }'
 emit device_status '{ deviceStatus { uptimeSec batteryLevel charging storageAvailable } }'
 emit peers '{ peers { id name ip port online } }'
-emit mounts '{ mounts { id name path mountPoint totalBytes freeBytes } }'
+emit mounts '{ mounts { id name path mountPoint totalBytes usedBytes } }'
 emit file_info '{ fileInfo(path: "/sdcard") { path size } }'
 
 # --- notes, feeds, bookmarks, tags ------------------------------------------

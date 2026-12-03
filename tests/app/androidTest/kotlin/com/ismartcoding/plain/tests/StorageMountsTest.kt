@@ -19,7 +19,7 @@ class StorageMountsTest {
     @Test
     fun mountsReturnCapacityForEachMountedPath() = runBlocking {
         val mounts = GraphqlApi.execute(GraphqlRequest<List<JsonObject>>(
-            "query { mounts { path totalBytes freeBytes driveType } }", field = "mounts",
+            "query { mounts { path totalBytes usedBytes driveType } }", field = "mounts",
         )).filter { it.getValue("driveType").jsonPrimitive.content != "APP" }
         val paths = mounts.map { it.getValue("path").jsonPrimitive.content }
         assertEquals(paths.distinct(), paths)
@@ -35,7 +35,7 @@ class StorageMountsTest {
             val path = mount.getValue("path").jsonPrimitive.content
             val total = mount.getValue("totalBytes").jsonPrimitive.long
             assertEquals(StatFs(path).totalBytes, total)
-            assertTrue(mount.getValue("freeBytes").jsonPrimitive.long in 0..total)
+            assertTrue(mount.getValue("usedBytes").jsonPrimitive.long in 0..total)
         }
     }
 }
