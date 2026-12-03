@@ -128,7 +128,7 @@ dependencies = [
 [[package]]
 name = "block2"
 version = "0.6.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "objc2",
 ]
@@ -445,14 +445,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dispatch2"
-version = "0.3.1"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
-dependencies = [
- "objc2",
-]
-
-[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -664,7 +656,7 @@ dependencies = [
 [[package]]
 name = "heic-rs"
 version = "0.1.4"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 
 [[package]]
 name = "hkdf"
@@ -1016,64 +1008,20 @@ dependencies = [
 [[package]]
 name = "objc2"
 version = "0.6.5"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "objc2-encode",
 ]
 
 [[package]]
-name = "objc2-av-foundation"
-version = "0.3.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
-dependencies = [
- "bitflags",
- "block2",
- "dispatch2",
- "objc2",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation",
-]
-
-[[package]]
-name = "objc2-core-foundation"
-version = "0.3.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
-dependencies = [
- "bitflags",
- "objc2",
-]
-
-[[package]]
-name = "objc2-core-media"
-version = "0.3.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
-dependencies = [
- "bitflags",
- "objc2",
- "objc2-core-foundation",
-]
-
-[[package]]
-name = "objc2-core-video"
-version = "0.3.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
-dependencies = [
- "bitflags",
- "objc2",
- "objc2-core-foundation",
-]
-
-[[package]]
 name = "objc2-encode"
 version = "4.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 
 [[package]]
 name = "objc2-foundation"
 version = "0.3.2"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "bitflags",
  "objc2",
@@ -1220,7 +1168,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "plain-graphql"
 version = "0.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "bytes",
  "futures-util",
@@ -1232,7 +1180,7 @@ dependencies = [
 [[package]]
 name = "plain-graphql-macros"
 version = "0.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1242,13 +1190,13 @@ dependencies = [
 [[package]]
 name = "plain-libs"
 version = "0.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "argon2",
  "bitflags",
+ "block2",
  "bytes",
  "cbc",
- "cfg-if",
  "chacha20poly1305",
  "curve25519-dalek",
  "der 0.8.2",
@@ -1270,6 +1218,8 @@ dependencies = [
  "mio",
  "ndarray",
  "num-traits",
+ "objc2",
+ "objc2-foundation",
  "p256",
  "pbkdf2",
  "percent-encoding",
@@ -1308,21 +1258,16 @@ dependencies = [
 [[package]]
 name = "plain-rs"
 version = "0.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "block2",
  "bytes",
- "dispatch2",
  "futures-core",
  "futures-util",
  "hmac 0.13.0",
  "libc",
  "log",
  "objc2",
- "objc2-av-foundation",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
  "objc2-foundation",
  "parking_lot",
  "plain-graphql",
@@ -1352,7 +1297,7 @@ dependencies = [
 [[package]]
 name = "plain-server"
 version = "0.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "futures-util",
  "log",
@@ -1514,11 +1459,9 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 [[package]]
 name = "rav1d"
 version = "1.1.0"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "bitflags",
- "cfg-if",
- "libc",
  "parking_lot",
  "zerocopy",
 ]
@@ -1973,7 +1916,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 [[package]]
 name = "undoc"
 version = "0.27.3"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "plain-libs",
  "serde",
@@ -2263,7 +2206,7 @@ dependencies = [
 [[package]]
 name = "zerocopy"
 version = "0.7.35"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "zerocopy-derive",
 ]
@@ -2271,7 +2214,7 @@ dependencies = [
 [[package]]
 name = "zerocopy-derive"
 version = "0.7.35"
-source = "git+https://github.com/plainhub/plain-core.git?branch=main#617010cbe13d4ea19dba2537e7f7887baff20744"
+source = "git+https://github.com/plainhub/plain-core.git?branch=main#e1c010fe6c840790822bc7c93ca32d2449c96d63"
 dependencies = [
  "proc-macro2",
  "quote",

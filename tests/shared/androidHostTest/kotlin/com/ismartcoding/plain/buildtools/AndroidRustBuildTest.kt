@@ -29,7 +29,7 @@ class AndroidRustBuildTest {
     }
 
     @Test
-    fun debugUsesOnlyTheIncrementalNativeProfile() {
+    fun debugUsesOnlyTheDevelopmentNativeProfile() {
         assertEquals(listOf("buildPlainRustAndroidDebug"), plan("Debug", "selected"))
         val command = plan("Debug", "command")
         assertTrue("rustc" in command)
@@ -53,7 +53,7 @@ class AndroidRustBuildTest {
         }
         val dev = section("profile.dev")
         assertEquals("false", dev["lto"])
-        assertEquals("true", dev["incremental"])
+        assertEquals("false", dev["incremental"])
         assertTrue(dev.getValue("codegen-units").toInt() > 1)
         for (name in listOf("plain-server", "plain-rs")) {
             assertEquals("1", section("profile.dev.package.$name")["opt-level"])

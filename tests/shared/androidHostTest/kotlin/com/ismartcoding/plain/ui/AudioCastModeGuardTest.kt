@@ -10,7 +10,7 @@ import kotlin.test.fail
  * 1. the Cast Mode menu entry only shows on views with an audio list — the
  *    audio home sections (quick actions / artists / playlists) must not offer
  *    it; MediaTopBar gates the entry behind showCastModeMenu and AudioHomePage
- *    passes it only while a sidebar filter flattens the list;
+ *    passes it on the All tab or while a sidebar filter flattens the list;
  * 2. tapping an audio item in cast mode casts it immediately — castItem must
  *    not add the tapped track to the cast playlist and the row must not fall
  *    back to on-device playback (playAsync);
@@ -18,7 +18,7 @@ import kotlin.test.fail
  *    cast queue;
  * 4. the cast playlist opens from the corner FAB (CastQueueFab); no bottom
  *    cast player bar remains to be mistaken for on-device playback;
- * 5. every audio list page (all-items, artist, playlist) uses MediaTopBar so
+ * 5. both standalone audio list pages (artist and playlist) use MediaTopBar so
  *    the cast-mode top bar (title + secondary container) behaves the same, and
  *    exposes sort + cast actions.
  */
@@ -28,8 +28,6 @@ class AudioCastModeGuardTest {
         "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/media/MediaTopBar.kt"
     private val homePath =
         "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/audio/AudioHomePage.kt"
-    private val allPath =
-        "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/audio/AudioAllPage.kt"
     private val artistPath =
         "shared/src/commonMain/kotlin/com/ismartcoding/plain/ui/audio/AudioArtistPage.kt"
     private val playlistPath =
@@ -88,14 +86,14 @@ class AudioCastModeGuardTest {
         )
         val home = source(homePath)
         assertTrue(
-            "showCastModeMenu = sidebarFilterActive" in home,
-            "AudioHomePage must show the Cast Mode menu only while a sidebar filter flattens the list; the home sections view has no list to cast from",
+            "showCastModeMenu = sidebarFilterActive || tab == AudioHomeTab.ALL," in home,
+            "AudioHomePage must show the Cast Mode menu on the All tab or while a sidebar filter flattens the list",
         )
     }
 
     @Test
     fun listPagesUseSharedMediaTopBarWithSortAndCastActions() {
-        for (path in listOf(allPath, artistPath, playlistPath)) {
+        for (path in listOf(artistPath, playlistPath)) {
             val src = source(path)
             assertTrue(
                 "MediaTopBar(" in src,
@@ -119,7 +117,7 @@ class AudioCastModeGuardTest {
             "FloatingActionButton(" in fab && "AudioCastPlaylistPage(" in fab,
             "CastQueueFab is the cast-playlist entry: a corner FAB opening the sheet, replacing the old bottom cast player bar",
         )
-        for (path in listOf(homePath, allPath, artistPath, playlistPath)) {
+        for (path in listOf(homePath, artistPath, playlistPath)) {
             val src = source(path)
             assertTrue(
                 "CastQueueFab(" in src && "AudioCastPlayerBar(" !in src,

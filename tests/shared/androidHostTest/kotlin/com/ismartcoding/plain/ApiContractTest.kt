@@ -82,7 +82,7 @@ class ApiContractTest {
         "deleteNotifications", "deleteClipboardItems", "deleteFiles",
         "deleteSms", "trashSms", "restoreSms", "deleteCalls", "deleteContacts",
         "deleteChatItems", "trashNotes", "restoreNotes", "deleteNotes",
-        "deleteFeedEntries", "markFeedEntriesRead", "deleteMediaItems", "trashMediaItems",
+        "deleteFeedEntries", "markFeedEntriesRead", "trashMediaItems",
         "restoreMediaItems", "moveMediaItems",
     )
 
@@ -98,10 +98,10 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 125 || mutations.size != 181 || subscriptions.size != 39) {
+        if (queries.size != 125 || mutations.size != 182 || subscriptions.size != 39) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 181 / 39. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 182 / 39. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
@@ -112,6 +112,7 @@ class ApiContractTest {
         assertTrue("mounts: [Mount!]!" in operationFieldDeclarationsIn("Query"))
         assertTrue("mountsChanged: [Mount!]!" in operationFieldDeclarationsIn("Subscription"))
         assertTrue("setMountAlias(id: ID!, alias: String!): Boolean!" in operationFieldDeclarationsIn("Mutation"))
+        assertTrue("refreshMountSizes: Boolean!" in operationFieldDeclarationsIn("Mutation"))
         assertFalse("setVolumeBookmarkAlias" in operationFieldNamesIn("Mutation"))
 
         val selectedFields = Fragments.MOUNT.split(' ').toSet()
@@ -121,7 +122,11 @@ class ApiContractTest {
             if (owner == "Mount") assertFalse(name in setOf("displayName", "alias", "label"))
             if (owner == "VolumeBookmark") assertFalse(name == "alias")
         }
-        assertEquals(mapOf("id" to "ID!", "name" to "String!", "path" to "String!", "driveType" to "DriveType!"), mountFields)
+        assertEquals(
+            mapOf("id" to "ID!", "name" to "String!", "path" to "String!",
+                "totalBytes" to "Long", "usedBytes" to "Long", "driveType" to "DriveType!"),
+            mountFields,
+        )
     }
 
     @Test
@@ -160,16 +165,18 @@ class ApiContractTest {
 
     @Test
     fun idSuffixedFieldsUseTheIdScalar() {
-        val auditSnapshotIds = mutableMapOf(
+        val stringIdFields = mutableMapOf(
             "EventDisk.id" to "String", // Captured platform disk identifier.
             "EventVolume.id" to "String", // Captured platform volume identifier.
             "EventSession.clientId" to "String!", // Captured identity, not the current Session entity field.
+            "ActionCompletion.confirmationId" to "String!",
+            "DeleteReceipt.confirmationId" to "String",
         )
         forEachTypedField { (owner, name, type) ->
             val field = "$owner.$name"
-            val auditType = auditSnapshotIds.remove(field)
-            if (auditType != null) {
-                assertEquals(auditType, type, "Audit snapshot wire type changed: $field")
+            val stringType = stringIdFields.remove(field)
+            if (stringType != null) {
+                assertEquals(stringType, type, "Wire type changed: $field")
                 return@forEachTypedField
             }
             val isIdName = isIdName(name)
@@ -179,7 +186,7 @@ class ApiContractTest {
                 fail("Field $field is typed '$type' — id-suffixed fields must use the ID scalar (spec §IDs).")
             }
         }
-        assertTrue(auditSnapshotIds.isEmpty(), "Missing audit snapshot fields: ${auditSnapshotIds.keys}")
+        assertTrue(stringIdFields.isEmpty(), "Missing string identifier fields: ${stringIdFields.keys}")
     }
 
     @Test
@@ -195,18 +202,13 @@ class ApiContractTest {
     }
 
     @Test
-    fun bulkMutationsReturnActionResult() {
+    fun bulkMutationsReturnDeclaredReceipts() {
         val returns = mutationReturnTypes()
         actionResultMutations.forEach { op ->
             val type = returns[op] ?: fail("Mutation $op disappeared from the schema — update ApiContractTest.actionResultMutations.")
             assertEquals("ActionResult!", type, "Bulk mutation $op must return ActionResult! (spec §bulk operations).")
         }
-        // And nothing else may return the legacy shapes.
-        returns.forEach { (op, type) ->
-            if (op in actionResultMutations && type != "ActionResult!") {
-                fail("Bulk mutation $op returns $type — must be ActionResult!.")
-            }
-        }
+        assertEquals("DeleteReceipt!", returns["deleteMediaItems"])
     }
 
     @Test
@@ -219,14 +221,12 @@ class ApiContractTest {
                 fail("Mutation $sig must declare query: String! — the empty-query bulk guard relies on a required query (spec §5).")
             }
         }
-        // Registry drift: every ActionResult mutation addressed by query (plus
-        // saveFeedEntriesToNotes) must be registered here so it gets the blank-query guard.
         val queryShaped = signatures
-            .filter { it.substringBefore("(").trim() in actionResultMutations }
             .filter { it.contains("query: String!") }
             .map { it.substringBefore("(").trim() }
+            .filter { it in actionResultMutations }
             .toSet()
-        val expected = queryShaped + setOf("saveFeedEntriesToNotes")
+        val expected = queryShaped + setOf("deleteMediaItems", "saveFeedEntriesToNotes")
         assertEquals(expected, bulkQueryMutations,
             "Query-shaped bulk mutations drifted — update bulkQueryMutations and guard the new entry (spec §5).")
     }

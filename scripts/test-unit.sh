@@ -65,7 +65,12 @@ run_rust() {
     case_block "rust_plain_rs" "cargo not on PATH"
     return
   fi
-  local wt rev
+  local wt rev toolchain
+  if ! toolchain=$(rustup show active-toolchain); then
+    case_block "rust_plain_rs" "cannot resolve the App Rust toolchain"
+    return
+  fi
+  toolchain=${toolchain%% *}
   if [ -d "$REPO_ROOT/.cargo/core-dependency-state" ]; then
     wt=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["core"])' \
          "$REPO_ROOT/.cargo/core-dependency-state/state.json") || return
@@ -84,7 +89,8 @@ run_rust() {
     fi
     trap 'git -C "$CORE_ROOT" worktree remove --force "$wt" 2>/dev/null' RETURN
   fi
-  if ! (cd "$wt" && cargo test --locked --quiet -p plain-server --lib --features core,http_transport) \
+  if ! (cd "$wt" && RUSTUP_TOOLCHAIN="$toolchain" CARGO_INCREMENTAL=0 \
+        cargo test --locked --quiet -p plain-server --lib --features core,http_transport) \
         > /tmp/plain-unit-rust.log 2>&1; then
     tail -40 /tmp/plain-unit-rust.log
     case_fail "rust_plain_rs" "cargo test failed, see /tmp/plain-unit-rust.log"

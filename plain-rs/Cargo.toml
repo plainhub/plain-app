@@ -24,7 +24,7 @@ jni = "0.22"
 opt-level = 1
 lto = false
 codegen-units = 16
-incremental = true
+incremental = false
 debug = 0
 
 [profile.dev.package."*"]
@@ -33,10 +33,6 @@ opt-level = 3
 
 [profile.dev.package.plain-server]
 opt-level = 1
-
-[profile.dev.package.plain-libs]
-incremental = false
-opt-level = 3
 
 [profile.dev.package.plain-rs]
 opt-level = 1
