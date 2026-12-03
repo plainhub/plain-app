@@ -20,6 +20,10 @@ open class FilesApi internal constructor(
     suspend fun roots(): List<ManagedStorageRoot> = api.execute(Query.mounts())
         .map { ManagedStorageRoot(it.name, it.path) }
 
+    internal suspend fun refreshMountSizes() {
+        check(api.execute(Mutation.refreshMountSizes()))
+    }
+
     internal suspend fun setMountAlias(id: String, alias: String) {
         check(api.execute(Mutation.setMountAlias(id, alias)))
     }

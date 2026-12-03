@@ -86,6 +86,7 @@
     <string name="preview">Xem trước</string>
     <string name="edit_mode">Chế độ chỉnh sửa</string>
     <string name="read_mode">Chế độ đọc</string>
+    <string name="calculating">Đang tính…</string>
     <string name="loading">Đang tải...</string>
     <string name="searching">Đang tìm kiếm...</string>
     <string name="searching_devices">Đang tìm kiếm thiết bị...</string>

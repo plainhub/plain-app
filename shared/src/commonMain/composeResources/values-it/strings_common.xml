@@ -86,6 +86,7 @@
     <string name="preview">Anteprima</string>
     <string name="edit_mode">Modalità di modifica</string>
     <string name="read_mode">Modalità di lettura</string>
+    <string name="calculating">Calcolo in corso…</string>
     <string name="loading">Caricamento…</string>
     <string name="searching">Ricerca…</string>
     <string name="searching_devices">Ricerca dispositivi…</string>

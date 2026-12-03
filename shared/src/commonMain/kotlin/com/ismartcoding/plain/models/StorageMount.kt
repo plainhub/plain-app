@@ -10,6 +10,8 @@ internal data class StorageMount(
     val name: String,
     val path: String,
     val driveType: DriveType,
+    val totalBytes: Long? = null,
+    val usedBytes: Long? = null,
 ) {
     val filesType: FilesType get() = when (driveType) {
         DriveType.INTERNAL_STORAGE -> FilesType.INTERNAL_STORAGE

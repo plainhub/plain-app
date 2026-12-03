@@ -74,6 +74,17 @@ class FolderOptionsTest {
     }
 
     @Test
+    fun directorySizesUseTheMountSnapshotWithoutChangingDiskLabels() {
+        val rows = options(selectedPath = documents, mounts = listOf(
+            mount(documents, "Documents"),
+            mount("/empty", "Empty").copy(usedBytes = 0),
+            mount("/disk", "Disk").copy(totalBytes = 100, usedBytes = 40),
+            StorageMount("app", "App Data", appData, DriveType.APP, usedBytes = 1500000),
+        ))
+        assertEquals(listOf(null, "Calculating…", "0 B", null, "1.5 MB"), rows.map { it.subtitle })
+    }
+
+    @Test
     fun volumeBrowsingStillShowsInternalStorage() {
         val options = options(
             selectedPath = "$documents/Downloads",
@@ -101,6 +112,7 @@ class FolderOptionsTest {
         usesSystemDirectoryPicker = usesSystemDirectoryPicker,
         isLocal = true,
         recentsText = "Recent",
+        calculatingText = "Calculating…",
         appDataText = "App Data",
     )
 

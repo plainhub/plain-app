@@ -86,6 +86,7 @@
     <string name="preview">Предпросмотр</string>
     <string name="edit_mode">Режим редактирования</string>
     <string name="read_mode">Режим чтения</string>
+    <string name="calculating">Подсчёт…</string>
     <string name="loading">Загрузка…</string>
     <string name="searching">Поиск…</string>
     <string name="searching_devices">Поиск устройств…</string>

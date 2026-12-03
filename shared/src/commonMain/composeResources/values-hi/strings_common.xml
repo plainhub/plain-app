@@ -86,6 +86,7 @@
     <string name="preview">पूर्वावलोकन</string>
     <string name="edit_mode">संपादन मोड</string>
     <string name="read_mode">पठन मोड</string>
+    <string name="calculating">गणना जारी है…</string>
     <string name="loading">लोड हो रहा है...</string>
     <string name="searching">खोज रहा है...</string>
     <string name="searching_devices">डिवाइस खोज रहा है...</string>

@@ -86,6 +86,7 @@
     <string name="preview">Voorbeeld</string>
     <string name="edit_mode">Bewerkmodus</string>
     <string name="read_mode">Leesmodus</string>
+    <string name="calculating">Berekenen…</string>
     <string name="loading">Laden…</string>
     <string name="searching">Zoeken…</string>
     <string name="searching_devices">Apparaten zoeken…</string>

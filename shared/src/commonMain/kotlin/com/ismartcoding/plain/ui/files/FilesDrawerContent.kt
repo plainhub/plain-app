@@ -111,6 +111,7 @@ fun FilesDrawerContent(
         isLocal = isLocal,
         recentsText = recentsText,
         appDataText = appDataText,
+        calculatingText = stringResource(Res.string.calculating),
     )
 
     // Reload shares whenever the drawer opens or the share list changes
@@ -129,6 +130,7 @@ fun FilesDrawerContent(
         Box {
             SidebarItem(
                 label = item.title,
+                subtitle = item.subtitle,
                 icon = if (item.type == FilesType.RECENTS) UiRes.drawable.ui_drawable_history else UiRes.drawable.ui_drawable_folder,
                 isSelected = !showingTrash && item.isChecked,
                 onLongClick = if (manageable) ({ contextMenuFolder = item }) else null,

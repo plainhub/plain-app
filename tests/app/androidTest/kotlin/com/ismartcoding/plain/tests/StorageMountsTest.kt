@@ -24,7 +24,8 @@ class StorageMountsTest {
         ))
         val app = snapshot.single { it.getValue("driveType").jsonPrimitive.content == "APP" }
         assertEquals(JsonNull, app.getValue("totalBytes"))
-        assertEquals(JsonNull, app.getValue("usedBytes"))
+        val appBytes = app.getValue("usedBytes")
+        assertTrue(appBytes == JsonNull || appBytes.jsonPrimitive.long >= 0)
         val mounts = snapshot.filter { it !== app }
         val paths = mounts.map { it.getValue("path").jsonPrimitive.content }
         assertEquals(paths.distinct(), paths)

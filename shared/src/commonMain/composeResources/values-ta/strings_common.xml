@@ -86,6 +86,7 @@
     <string name="preview">முன்னோட்டம்</string>
     <string name="edit_mode">திருத்து முறை</string>
     <string name="read_mode">படி முறை</string>
+    <string name="calculating">கணக்கிடுகிறது…</string>
     <string name="loading">ஏற்றுகிறது...</string>
     <string name="searching">தேடுகிறது...</string>
     <string name="searching_devices">கருவிகளை தேடுகிறது...</string>

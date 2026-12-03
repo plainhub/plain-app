@@ -47,6 +47,10 @@ object Mutation {
         field = "saveVolumeBookmark",
     )
 
+    internal fun refreshMountSizes(): GraphqlRequest<Boolean> = GraphqlRequest(
+        "mutation { refreshMountSizes }", field = "refreshMountSizes",
+    )
+
     internal fun setMountAlias(id: String, alias: String): GraphqlRequest<Boolean> = GraphqlRequest(
         $$"mutation($id: ID!, $alias: String!) { setMountAlias(id: $id, alias: $alias) }",
         mapOf(variable("id", id), variable("alias", alias)),

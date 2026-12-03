@@ -291,7 +291,10 @@ fun FilesPage(
                     audioQueueVM = audioQueueVM,
                     showingTrash = showTrash,
                     loading = if (showTrash) trash?.files == null else filesVM.isLoading.value,
-                    onRefresh = trash?.let { it::refresh } ?: filesVM::loadAsync,
+                    onRefresh = trash?.let { it::refresh } ?: {
+                        filesVM.loadAsync()
+                        filesVM.source.files.refreshMountSizes()
+                    },
                 )
             }
         }

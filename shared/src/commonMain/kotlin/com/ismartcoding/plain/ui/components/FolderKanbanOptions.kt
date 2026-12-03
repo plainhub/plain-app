@@ -3,6 +3,7 @@ package com.ismartcoding.plain.ui.components
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.features.files.FolderOption
+import com.ismartcoding.plain.lib.extensions.formatBytes
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.models.FavoriteFolder
 import com.ismartcoding.plain.models.StorageMount
@@ -18,7 +19,10 @@ internal fun buildFolderOptions(
     isLocal: Boolean,
     recentsText: String,
     appDataText: String,
+    calculatingText: String,
 ): List<FolderOption> = buildList {
+    fun StorageMount.subtitle() = if (totalBytes == null) usedBytes?.formatBytes() ?: calculatingText else null
+
     val storageMounts = mounts.filter { it.driveType != DriveType.APP }
     val allPaths = storageMounts.map { it.path } + appPath + favoriteFolders.map { it.fullPath }
     val selected = allPaths.filter { selectedPath.isInStorageDirectory(it) }.maxByOrNull { it.length }
@@ -31,10 +35,14 @@ internal fun buildFolderOptions(
             type = if (isLocal) mount.filesType else FilesType.INTERNAL_STORAGE,
             isChecked = selected == mount.path,
             title = mount.name,
+            subtitle = mount.subtitle(),
             grantedMountId = mount.id.takeIf { usesSystemDirectoryPicker },
         ))
     }
-    add(FolderOption(rootPath = appPath, fullPath = appPath, type = FilesType.APP, isChecked = selected == appPath, title = appDataText))
+    add(FolderOption(
+        rootPath = appPath, fullPath = appPath, type = FilesType.APP, isChecked = selected == appPath,
+        title = appDataText, subtitle = mounts.firstOrNull { it.driveType == DriveType.APP }?.subtitle(),
+    ))
 
     for (favorite in favoriteFolders) {
         val title = favorite.alias ?: if (isLocal) {

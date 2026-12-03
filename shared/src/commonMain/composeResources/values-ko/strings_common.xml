@@ -86,6 +86,7 @@
     <string name="preview">미리보기</string>
     <string name="edit_mode">편집 모드</string>
     <string name="read_mode">읽기 모드</string>
+    <string name="calculating">계산 중…</string>
     <string name="loading">로딩 중…</string>
     <string name="searching">검색 중…</string>
     <string name="searching_devices">기기 검색 중…</string>
