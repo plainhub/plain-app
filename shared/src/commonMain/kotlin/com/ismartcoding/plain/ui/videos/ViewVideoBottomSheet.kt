@@ -55,7 +55,7 @@ fun ViewVideoBottomSheet(
         FileRenameDialog(path = m.path, onDismiss = {
             videosVM.showRenameDialog.value = false
         }, onRename = { p, name -> videosVM.source.files.rename(p, name) }, onRenamed = {
-            videosVM.loadAsync(tagsVM)
+            videosVM.reloadAfterMediaChange(tagsVM)
             onDismiss()
         })
     }
@@ -77,7 +77,7 @@ fun ViewVideoBottomSheet(
                         tagsVM = tagsVM,
                         tagsMap = tagsMap,
                         tagsState = tagsState,
-                        onChangedAsync = { videosVM.loadAsync(tagsVM) }
+                        onChangedAsync = { videosVM.reloadAfterMediaChange(tagsVM) }
                     )
                 }
             }

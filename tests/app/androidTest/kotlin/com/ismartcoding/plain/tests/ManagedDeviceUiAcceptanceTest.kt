@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.dp
+import android.accessibilityservice.AccessibilityService
 import android.os.Bundle
 import android.graphics.Bitmap
 import android.media.MediaScannerConnection
@@ -1298,23 +1299,8 @@ class ManagedDeviceUiAcceptanceTest {
 
     @Test
     @SdkSuppress(minSdkVersion = 29)
-    fun onlyGlobalSearchShowsImageResultSectionHeading() = runBlocking {
-        val keyword = "sectionheading${UUID.randomUUID().toString().take(8)}"
-        val filename = "$keyword.png"
-        val context = instrumentation.targetContext
-        val file = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), filename)
-        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
-        var image: android.net.Uri? = null
-        try {
-            file.outputStream().use {
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-            }
-            val scanned = kotlinx.coroutines.CompletableDeferred<android.net.Uri?>()
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null) { _, uri -> scanned.complete(uri) }
-            image = checkNotNull(kotlinx.coroutines.withTimeout(10_000) { scanned.await() })
-            awaitValue("fixture becomes searchable", timeoutMillis = 15_000) {
-                GraphqlApi.execute(Query.mediaCount(DataType.IMAGE, "$keyword trash:false")).takeIf { it == 1 }
-            }
+    fun scopedImageSearchShowsActionsWithoutSectionHeading() = runBlocking {
+        withSearchImage { keyword ->
             val images = text(Res.string.images)
             val search = text(Res.string.search)
             ActivityScenario.launch(MainActivity::class.java).use {
@@ -1322,22 +1308,69 @@ class ManagedDeviceUiAcceptanceTest {
                 click(images, "open images")
                 click(search, "open image search")
                 submitSearchKeyword(keyword)
-                awaitNode("image search result") { it.contentDescription == keyword }
+                val imageResult = awaitNode("image search result") { it.contentDescription == keyword }
                 assertFalse("Scoped image results should omit their section heading", images in allText())
+                assertTrue("A scoped image result opens its original action menu", imageResult.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+                click(text(Res.string.select), "select the search result")
+                click(text(Res.string.unselect_all), "clear search selection")
+                click(text(Res.string.close), "leave search selection")
+                val preview = awaitNode("image result after selection") { it.contentDescription == keyword && it.isClickable }
+                assertTrue("Search can open the image preview", preview.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                click(text(Res.string.more_info), "open metadata and tags from the search preview")
+                awaitNode("media information shows tags") { it.text == text(Res.string.tags) }
+                assertTrue(instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+                val moreInfo = text(Res.string.more_info)
+                awaitNode("preview after dismissing media information") { it.contentDescription == moreInfo }
+                assertTrue(instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+                awaitValue("scoped result after closing preview") {
+                    val visible = uiNodes().filter { it.isVisible }
+                    Unit.takeIf { visible.any { it.contentDescription == keyword } && visible.none { it.contentDescription == moreInfo } }
+                }
+            }
+        }
+    }
 
-                click(text(Res.string.back), "close image search")
-                click(text(Res.string.close), "return to tools")
-                click(search, "open global search")
+    @Test
+    @SdkSuppress(minSdkVersion = 29)
+    fun globalImagePreviewOpensInformation() = runBlocking {
+        withSearchImage { keyword ->
+            val images = text(Res.string.images)
+            ActivityScenario.launch(MainActivity::class.java).use {
+                click(text(Res.string.tools), "open tools")
+                click(text(Res.string.search), "open global search")
                 click(images, "select the global Images tab")
                 submitSearchKeyword(keyword)
-                val result = awaitNode("global image result") { it.contentDescription == keyword }
+                val result = awaitNode("global image result") { it.contentDescription == keyword && it.isClickable }
                 val count = awaitNode("global image section count") {
                     it.text == "1" && it.boundsInWindow.center.y < result.boundsInWindow.top
                 }
                 assertTrue(uiNodes().any {
                     it.isVisible && it.text == images && it.boundsInWindow.center.y in count.boundsInWindow.top..count.boundsInWindow.bottom
                 })
+                assertTrue("Search can open the image preview", result.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                click(text(Res.string.more_info), "open information from the global preview")
+                awaitNode("media information shows the file size") { it.text == text(Res.string.file_size) }
             }
+        }
+    }
+
+    private suspend fun withSearchImage(test: suspend (String) -> Unit) {
+        val keyword = "searchimage${UUID.randomUUID().toString().take(8)}"
+        val context = instrumentation.targetContext
+        val file = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "$keyword.png")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        var image: android.net.Uri? = null
+        try {
+            file.outputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            val scanned = CompletableDeferred<android.net.Uri?>()
+            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null) { _, uri -> scanned.complete(uri) }
+            image = checkNotNull(withTimeout(10_000) { scanned.await() })
+            awaitValue("fixture becomes searchable", timeoutMillis = 15_000) {
+                GraphqlApi.execute(Query.mediaCount(DataType.IMAGE, "$keyword trash:false")).takeIf { it == 1 }
+            }
+            test(keyword)
         } finally {
             bitmap.recycle()
             image?.let { context.contentResolver.delete(it, null, null) }

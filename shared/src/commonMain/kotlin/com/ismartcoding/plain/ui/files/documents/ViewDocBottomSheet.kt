@@ -94,6 +94,7 @@ fun ViewDocBottomSheet(
         }, onRename = { p, name -> docsVM.source.files.rename(p, name) }, onRenamed = {
             m.path = it
             m.title = it.getFilenameFromPath()
+            docsVM.reloadResults?.invoke()
         })
     }
 
@@ -174,7 +175,7 @@ fun ViewDocBottomSheet(
                         tagsVM = tagsVM,
                         tagsMap = tagsMapState,
                         tagsState = tagsState,
-                        onChangedAsync = { docsVM.loadAsync(tagsVM) }
+                        onChangedAsync = { docsVM.reloadAfterMediaChange(tagsVM) }
                     )
                     VerticalSpace(dp = 16.dp)
                 }

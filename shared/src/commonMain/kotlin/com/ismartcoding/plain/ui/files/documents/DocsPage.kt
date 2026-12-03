@@ -98,7 +98,7 @@ fun DocsPage(
                 },
         bottomBar = {
             AnimatedBottomAction(visible = dragSelectState.showBottomActions()) {
-                DocFilesSelectModeBottomActions(docsVM, tagsVM, tagsState, dragSelectState)
+                DocFilesSelectModeBottomActions(docsVM, tagsVM, tagsState, dragSelectState, itemsState)
             }
         },
     ) { paddingValues ->

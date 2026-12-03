@@ -4,7 +4,6 @@ import com.ismartcoding.plain.ui.media.MediaSelectionTrashActions
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +33,7 @@ fun DocFilesSelectModeBottomActions(
     tagsVM: TagsViewModel,
     tagsState: List<Tag>,
     dragSelectState: DragSelectState,
+    items: List<com.ismartcoding.plain.models.Doc>,
 ) {
     val scope = rememberCoroutineScope()
     var showSelectTagsDialog by remember { mutableStateOf(false) }
@@ -41,7 +41,7 @@ fun DocFilesSelectModeBottomActions(
 
     if (showSelectTagsDialog) {
         val selectedIds = dragSelectState.selectedIds
-        val selectedItems = docsVM.itemsFlow.collectAsState().value.filter { selectedIds.contains(it.id) }
+        val selectedItems = items.filter { selectedIds.contains(it.id) }
         BatchSelectTagsDialog(tagsVM, tagsState, selectedItems, removeFromTags) {
             showSelectTagsDialog = false
             dragSelectState.exitSelectMode()

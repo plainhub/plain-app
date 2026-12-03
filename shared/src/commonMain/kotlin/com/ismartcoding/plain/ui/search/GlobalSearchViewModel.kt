@@ -221,10 +221,13 @@ class GlobalSearchViewModel internal constructor(
                 refreshJobs.remove(device)?.cancel()
                 refreshJobs[device] = viewModelScope.launchSafe {
                     try {
-                        val fresh = reloadDomainHits(entry, hits, query, device.device)
+                        val filter = searchScope?.let { mediaQuery(query, device.device) }
+                        val fresh = if (filter == null) reloadDomainHits(entry, hits, query, device.device)
+                        else queryDomain(entry, query, hits.size, 0, device.device, filter)
+                        val total = filter?.let { countDomain(entry, query, device.device, it) }
                         if (searchedQuery.value != query || queryText.value.trim() != query || domainStates[entry] !== state || device.hits.value != hits) return@launchSafe
-                        if (fresh != null && fresh != hits) {
-                            device.total.intValue = (device.total.intValue - hits.size + fresh.size).coerceAtLeast(0)
+                        if (fresh != null) {
+                            device.total.intValue = total ?: (device.total.intValue - hits.size + fresh.size).coerceAtLeast(0)
                             device.hits.value = fresh
                             device.loaded.intValue = fresh.size
                         }

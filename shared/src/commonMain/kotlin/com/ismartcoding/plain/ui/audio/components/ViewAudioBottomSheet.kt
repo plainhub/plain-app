@@ -52,7 +52,7 @@ fun ViewAudioBottomSheet(
         FileRenameDialog(path = m.path, onDismiss = {
             audioVM.showRenameDialog.value = false
         }, onRename = { p, name -> audioVM.source.files.rename(p, name) }, onRenamed = {
-            audioVM.loadAsync(tagsVM)
+            audioVM.reloadAfterMediaChange(tagsVM)
             onDismiss()
         })
     }
@@ -87,7 +87,7 @@ fun ViewAudioBottomSheet(
                         tagsMap = tagsMapState,
                         tagsState = tagsState,
                         onChangedAsync = {
-                            audioVM.loadAsync(tagsVM)
+                            audioVM.reloadAfterMediaChange(tagsVM)
                         }
                     )
                 }

@@ -134,12 +134,12 @@ fun ViewMediaBottomSheet(
                     trashActions = trashActions, onDismiss = onDismiss,
                     onCast = castViewModel?.let { vm -> { vm.showCastDialog.value = true } })
             }
-            if (m.data is MediaImage || m.data is MediaVideo) {
+            if ((m.data is MediaImage || m.data is MediaVideo) && tagsVM != null && tagsMap != null) {
                 item {
                     VerticalSpace(dp = 16.dp)
                     PSectionTitle(title = stringResource(Res.string.tags))
                     TagSelector(
-                        data = m.data, tagsVM = tagsVM!!, tagsMap = tagsMap!!,
+                        data = m.data, tagsVM = tagsVM, tagsMap = tagsMap,
                         tagsState = tagsState, onChangedAsync = { onTagsChangedAsync() })
                     VerticalSpace(dp = 16.dp)
                 }

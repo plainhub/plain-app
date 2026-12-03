@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.IData
+import com.ismartcoding.plain.ui.base.dragselect.gridDragSelect
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PIcon
@@ -54,6 +56,7 @@ internal fun SearchResults(
     localDeviceName: String,
     paddingValues: PaddingValues,
     rowContexts: Map<com.ismartcoding.plain.rust.graphql.ContentSource, GlobalSearchRowContext>,
+    scopedItems: List<IData>,
     onOpen: (GlobalSearchHit) -> Unit,
     onPreviewMedia: (GlobalSearchHit, TransformItemState) -> Unit,
 ) {
@@ -81,6 +84,7 @@ internal fun SearchResults(
     val lastSection = visibleSections.lastOrNull()
 
     val gridState = viewModel.gridState
+    val selection = viewModel.searchScope?.let { rowContexts.getValue(it.device).dragSelectState }
     LaunchedEffect(lastSection, gridState) {
         if (lastSection == null) return@LaunchedEffect
         snapshotFlow {
@@ -98,7 +102,9 @@ internal fun SearchResults(
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(104.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(
+            if (selection == null) Modifier else Modifier.gridDragSelect(scopedItems, selection)
+        ),
         state = gridState,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -137,15 +143,15 @@ internal fun SearchResults(
                     if (error == null) {
                         items(
                             items = device.hits.value,
-                            key = { it.key },
+                            key = { if (showSectionHeadings) it.key else it.source.mediaRow?.id ?: it.key },
                             span = { hit -> GridItemSpan(if (hit.source.isSearchMedia()) 1 else maxLineSpan) },
                             contentType = { hit -> if (hit.source.isSearchMedia()) "media" else d },
                         ) { hit ->
                             val context = rowContexts.getValue(device.device)
                             if (hit.source.isSearchMedia()) {
-                                GlobalSearchMediaTile(hit, context.previewerState, onPreviewMedia)
+                                GlobalSearchMediaTile(hit, context.previewerState, onPreviewMedia, context.takeUnless { showSectionHeadings })
                             } else {
-                                GlobalSearchRow(hit, query, context, onOpen)
+                                GlobalSearchRow(hit, query, context, onOpen, scoped = !showSectionHeadings)
                             }
                         }
                     }

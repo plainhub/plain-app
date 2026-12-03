@@ -29,6 +29,7 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     private val initialPageSize: Int = pageSize,
 ) : ViewModel() {
     internal var onMediaChanged: (suspend () -> Unit)? = null
+    internal var reloadResults: (suspend () -> Unit)? = null
 
     internal val _itemsFlow = MutableStateFlow<List<T>>(emptyList())
     val itemsFlow: StateFlow<List<T>> = _itemsFlow
@@ -134,11 +135,15 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
         viewModelScope.launchSafe { applyMediaAction(tagsVM) { source.mediaActions.run(dataType, MediaAction.RESTORE, ids) } }
     }
 
+    internal suspend fun reloadAfterMediaChange(tagsVM: TagsViewModel) {
+        reloadResults?.invoke() ?: loadAsync(tagsVM)
+    }
+
     private suspend fun applyMediaAction(tagsVM: TagsViewModel, action: suspend () -> Unit) {
         DialogHelper.showLoading()
         try { action() }
         finally {
-            try { loadAsync(tagsVM) }
+            try { reloadAfterMediaChange(tagsVM) }
             finally {
                 DialogHelper.hideLoading()
                 onMediaChanged?.invoke()

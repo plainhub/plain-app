@@ -4,6 +4,7 @@ import org.jetbrains.compose.resources.painterResource
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +39,7 @@ import com.ismartcoding.plain.ui.components.DocItem
 import com.ismartcoding.plain.ui.notes.components.NoteListItem
 import com.ismartcoding.plain.ui.apps.components.PackageListItem
 import com.ismartcoding.plain.ui.media.MediaGridThumbnail
+import com.ismartcoding.plain.ui.media.SelectionCheckbox
 import com.ismartcoding.plain.ui.media.SizeLabel
 import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
@@ -62,6 +64,7 @@ fun GlobalSearchRow(
     query: String,
     ctx: GlobalSearchRowContext,
     onOpen: (GlobalSearchHit) -> Unit,
+    scoped: Boolean = false,
 ) {
     CompositionLocalProvider(LocalContentSource provides hit.device) {
     when (val src = hit.source) {
@@ -100,7 +103,7 @@ fun GlobalSearchRow(
                 m = src.doc,
                 tags = emptyList(),
                 onTagClick = { },
-                onOpen = { onOpen(hit) },
+                onOpen = if (scoped) null else { { onOpen(hit) } },
             )
         }
 
@@ -149,18 +152,33 @@ internal fun GlobalSearchMediaTile(
     hit: GlobalSearchHit,
     previewerState: MediaPreviewerState,
     onPreview: (GlobalSearchHit, TransformItemState) -> Unit,
+    scoped: GlobalSearchRowContext?,
 ) {
     val image = (hit.source as? GlobalSearchSource.Image)?.image
     val video = (hit.source as? GlobalSearchSource.Video)?.video
     val media = image ?: video ?: return
     val type = if (video == null) DataType.IMAGE else DataType.VIDEO
     val itemState = rememberTransformItemState()
+    val selection = scoped?.dragSelectState
     CompositionLocalProvider(LocalContentSource provides hit.device) {
         Box(
             Modifier
                 .padding(bottom = 4.dp)
                 .semantics { contentDescription = hit.title }
-                .clickable { onPreview(hit, itemState) },
+                .combinedClickable(
+                    onClick = {
+                        if (selection?.selectMode == true) selection.select(media.id)
+                        else onPreview(hit, itemState)
+                    },
+                    onLongClick = scoped?.let { context ->
+                        {
+                            if (!context.dragSelectState.selectMode) {
+                                if (video != null) context.videosVM.selectedItem.value = video
+                                else context.imagesVM.selectedItem.value = image
+                            }
+                        }
+                    },
+                ),
         ) {
             MediaGridThumbnail(
                 uri = getMediaItemUriString(type, media.id, media.path),
@@ -175,6 +193,13 @@ internal fun GlobalSearchMediaTile(
                 Box(Modifier.align(Alignment.BottomEnd)) {
                     SizeLabel(video.durationMs.formatDurationMs())
                 }
+            }
+            if (selection?.selectMode == true) {
+                SelectionCheckbox(
+                    selected = selection.isSelected(media.id),
+                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                    onClick = { selection.select(media.id) },
+                )
             }
         }
     }

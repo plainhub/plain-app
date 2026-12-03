@@ -76,7 +76,7 @@ fun ViewImageBottomSheet(
         FileRenameDialog(path = m.path, onDismiss = {
             imagesVM.showRenameDialog.value = false
         }, onRename = { p, name -> imagesVM.source.files.rename(p, name) }, onRenamed = {
-            imagesVM.loadAsync(tagsVM)
+            imagesVM.reloadAfterMediaChange(tagsVM)
             onDismiss()
         })
     }
@@ -96,7 +96,7 @@ fun ViewImageBottomSheet(
                     VerticalSpace(dp = 16.dp)
                     PSectionTitle(title = stringResource(Res.string.tags))
                     TagSelector(data = m, tagsVM = tagsVM, tagsMap = tagsMap, tagsState = tagsState,
-                        onChangedAsync = { imagesVM.loadAsync(tagsVM) })
+                        onChangedAsync = { imagesVM.reloadAfterMediaChange(tagsVM) })
                 }
             }
             item {

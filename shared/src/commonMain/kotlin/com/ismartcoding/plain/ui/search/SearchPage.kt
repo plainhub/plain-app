@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +37,11 @@ import com.ismartcoding.plain.platform.media.checkAudioPlaybackPermission
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.PAlert
 import com.ismartcoding.plain.ui.base.PFilterChip
+import com.ismartcoding.plain.ui.base.PScaffold
 import com.ismartcoding.plain.ui.base.PTextButton
+import com.ismartcoding.plain.ui.base.PTopAppBar
+import com.ismartcoding.plain.ui.base.PTopRightButton
+import com.ismartcoding.plain.ui.components.NavigationCloseIcon
 import com.ismartcoding.plain.ui.components.ButtonSize
 import com.ismartcoding.plain.ui.components.dismissKeyboardOnRelease
 import com.ismartcoding.plain.ui.components.rememberDismissKeyboard
@@ -42,6 +49,7 @@ import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.media.MediaPreviewData
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformItemState
 import com.ismartcoding.plain.ui.navigation.MainNavScaffold
+import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.app.MainViewModel
 import com.ismartcoding.plain.ui.base.AlertType
 import com.ismartcoding.plain.lib.withIO
@@ -51,6 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchPage(
     navController: NavHostController,
@@ -63,7 +72,8 @@ fun SearchPage(
     val domains = viewModel.domains.value
     val query = viewModel.queryText.value
     val domainScope = viewModel.domain.value
-    val showDomainTabs = viewModel.searchScope == null
+    val mediaSearch = viewModel.searchScope
+    val showDomainTabs = mediaSearch == null
     val searchPeers = viewModel.searchPeers.value
     val localDeviceName = Prefs.deviceName.collectAsState().value.ifEmpty { getDeviceName() }
 
@@ -99,10 +109,17 @@ fun SearchPage(
         }
     }
 
-    val rowContext = rememberGlobalSearchRowContext(navController, audioQueueVM)
+    val searchGrid = remember(viewModel) { { viewModel.gridState } }
+    val rowContext = rememberGlobalSearchRowContext(navController, audioQueueVM, searchGrid)
     val rowContexts = rememberGlobalSearchDeviceContexts(
-        rowContext, viewModel.domainStates.values.flatMap { state -> state.devices.map { it.device } }.distinct(),
+        rowContext,
+        (viewModel.domainStates.values.flatMap { state -> state.devices.map { it.device } } + listOfNotNull(mediaSearch?.device)).distinct(),
     )
+    val mediaContext = mediaSearch?.let { rowContexts.getValue(it.device) }
+    val selection = mediaContext?.dragSelectState
+    val scopedItems = mediaSearch?.let { search ->
+        viewModel.domainStates[search.route.domain]?.hits?.value.orEmpty().mapNotNull { it.source.mediaRow }
+    }.orEmpty()
     val onOpen: (GlobalSearchHit) -> Unit = { hit ->
         when (val action = hit.action) {
             is GlobalSearchAction.Navigate -> MainViewModel.openSearchHit(hit)
@@ -125,17 +142,27 @@ fun SearchPage(
         }
     }
 
-    MainNavScaffold(
-        selectedIndex = 3,
-        onTabSelected = onTabSelected,
-        topBar = {
+    val topBar = @Composable {
+        if (selection?.selectMode == true) {
+            PTopAppBar(
+                title = stringResource(Res.string.x_selected, selection.selectedIds.size),
+                navigationIcon = { NavigationCloseIcon(selection::exitSelectMode) },
+                actions = {
+                    PTopRightButton(
+                        label = stringResource(if (selection.isAllSelected(scopedItems)) Res.string.unselect_all else Res.string.select_all),
+                        click = { selection.toggleSelectAll(scopedItems) },
+                    )
+                },
+            )
+        } else {
             GlobalSearchTopBar(
                 viewModel,
                 domainScope,
                 onBack = if (showDomainTabs) null else { { navController.navigateUp() } },
             )
-        },
-    ) { paddingValues ->
+        }
+    }
+    val content = @Composable { paddingValues: PaddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -190,6 +217,7 @@ fun SearchPage(
                     localDeviceName = localDeviceName,
                     paddingValues = paddingValues,
                     rowContexts = rowContexts,
+                    scopedItems = scopedItems,
                     onOpen = onOpen,
                     onPreviewMedia = onPreviewMedia,
                 )
@@ -197,7 +225,23 @@ fun SearchPage(
         }
     }
 
-    MediaPreviewer(state = rowContext.previewerState)
+    if (mediaSearch != null && mediaContext != null) {
+        val preview = mediaContext.previewerState
+        val showingPreview = preview.animateContainerVisibleState.targetState
+        PBackHandler(enabled = showingPreview || mediaContext.dragSelectState.selectMode) {
+            if (showingPreview) scope.launch { preview.closeTransform() }
+            else mediaContext.dragSelectState.exitSelectMode()
+        }
+        PScaffold(
+            topBar = topBar,
+            bottomBar = { SearchMediaSelectionActions(mediaSearch, mediaContext, scopedItems) },
+            content = content,
+        )
+        SearchMediaMenus(mediaSearch, viewModel, mediaContext, scopedItems)
+    } else {
+        MainNavScaffold(selectedIndex = 3, onTabSelected = onTabSelected, topBar = topBar, content = content)
+        MediaPreviewer(state = rowContext.previewerState)
+    }
 }
 
 @Composable
