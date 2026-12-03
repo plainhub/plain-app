@@ -30,7 +30,7 @@ internal fun buildFolderOptions(
             fullPath = mount.path,
             type = if (isLocal) mount.filesType else FilesType.INTERNAL_STORAGE,
             isChecked = selected == mount.path,
-            title = mount.title,
+            title = mount.name,
             grantedMountId = mount.id.takeIf { usesSystemDirectoryPicker },
         ))
     }
@@ -39,7 +39,7 @@ internal fun buildFolderOptions(
     for (favorite in favoriteFolders) {
         val title = favorite.alias ?: if (isLocal) {
             val rootTitle = if (favorite.rootPath == appPath) appDataText else
-                mounts.firstOrNull { it.path == favorite.rootPath }?.title ?: favorite.rootPath
+                mounts.firstOrNull { it.path == favorite.rootPath }?.name ?: favorite.rootPath
             val relativePath = if (favorite.fullPath.isInStorageDirectory(favorite.rootPath)) {
                 favorite.fullPath.removePrefix(favorite.rootPath).trimStart('/')
             } else {

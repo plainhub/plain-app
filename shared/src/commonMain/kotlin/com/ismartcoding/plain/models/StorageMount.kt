@@ -8,11 +8,9 @@ import kotlinx.serialization.Serializable
 internal data class StorageMount(
     val id: String,
     val name: String,
-    val displayName: String,
     val path: String,
     val driveType: DriveType,
 ) {
-    val title: String get() = displayName.ifEmpty { name }
     val filesType: FilesType get() = when (driveType) {
         DriveType.INTERNAL_STORAGE -> FilesType.INTERNAL_STORAGE
         DriveType.SDCARD -> FilesType.SDCARD

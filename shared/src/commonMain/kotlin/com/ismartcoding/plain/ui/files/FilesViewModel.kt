@@ -234,7 +234,7 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     private fun getRootDisplayName(): String = when (type) {
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)
         FilesType.RECENTS -> LocaleHelper.getString(Res.string.recents)
-        else -> mounts.firstOrNull { it.path == rootPath }?.title ?: when (type) {
+        else -> mounts.firstOrNull { it.path == rootPath }?.name ?: when (type) {
             FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
             FilesType.USB_STORAGE -> LocaleHelper.getString(Res.string.usb_storage)
             else -> if (source.usesSystemDirectoryPicker) LocaleHelper.getString(Res.string.internal_storage) else getInternalStorageName()

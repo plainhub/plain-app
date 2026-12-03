@@ -118,9 +118,10 @@ class ApiContractTest {
         val mountFields = mutableMapOf<String, String>()
         forEachTypedField { (owner, name, type) ->
             if (owner == "Mount" && name in selectedFields) mountFields[name] = type
+            if (owner == "Mount") assertFalse(name in setOf("displayName", "alias", "label"))
             if (owner == "VolumeBookmark") assertFalse(name == "alias")
         }
-        assertEquals(mapOf("id" to "ID!", "name" to "String!", "displayName" to "String!", "path" to "String!", "driveType" to "DriveType!"), mountFields)
+        assertEquals(mapOf("id" to "ID!", "name" to "String!", "path" to "String!", "driveType" to "DriveType!"), mountFields)
     }
 
     @Test

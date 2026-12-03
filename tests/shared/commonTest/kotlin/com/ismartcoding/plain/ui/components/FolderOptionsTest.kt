@@ -29,10 +29,10 @@ class FolderOptionsTest {
         val options = options(
             selectedPath = "$projects/Child",
             mounts = listOf(
-                StorageMount("app", "App Data", "", appData, DriveType.APP),
+                StorageMount("app", "App Data", appData, DriveType.APP),
                 mount(downloads, "Downloads"),
                 mount(projects, "Projects"),
-                mount(systemRoot, "File Provider Storage", "Local Files"),
+                mount(systemRoot, "Local Files"),
             ),
         )
 
@@ -61,7 +61,7 @@ class FolderOptionsTest {
         val before = options(selectedPath = reports.path, mounts = listOf(reports, archives))
         val after = options(
             selectedPath = archives.path,
-            mounts = listOf(reports, archives.copy(displayName = "Prior years")),
+            mounts = listOf(reports, archives.copy(name = "Prior years")),
         )
         val beforeFolders = before.filter { it.isGrantedDirectory }
         val afterFolders = after.filter { it.isGrantedDirectory }
@@ -77,7 +77,7 @@ class FolderOptionsTest {
     fun volumeBrowsingStillShowsInternalStorage() {
         val options = options(
             selectedPath = "$documents/Downloads",
-            mounts = listOf(mount(documents, "Internal Storage", displayName = "")),
+            mounts = listOf(mount(documents, "Internal Storage")),
             usesSystemDirectoryPicker = false,
         )
 
@@ -104,6 +104,6 @@ class FolderOptionsTest {
         appDataText = "App Data",
     )
 
-    private fun mount(path: String, name: String, displayName: String = name) =
-        StorageMount("mount:$path", name, displayName, path, DriveType.INTERNAL_STORAGE)
+    private fun mount(path: String, name: String) =
+        StorageMount("mount:$path", name, path, DriveType.INTERNAL_STORAGE)
 }

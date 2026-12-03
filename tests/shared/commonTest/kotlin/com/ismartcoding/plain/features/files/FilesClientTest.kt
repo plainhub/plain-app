@@ -9,17 +9,19 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class FilesClientTest {
     @Test
-    fun rootsUseTheCanonicalMountDisplayName() = runTest {
+    fun rootsUseTheCanonicalMountName() = runTest {
         val path = "/file-provider/Documents"
         val api = GraphqlClient { operation ->
-            assertTrue("displayName" in operation.query)
+            assertTrue("name" in operation.query)
+            assertFalse("displayName" in operation.query)
             GraphqlResponse(data = JsonHelper.jsonDecode(
-                """{"mounts":[{"id":"bookmark-id","name":"Documents","displayName":"Renamed documents","path":"$path","driveType":"INTERNAL_STORAGE"}]}""",
+                """{"mounts":[{"id":"bookmark-id","name":"Renamed documents","path":"$path","driveType":"INTERNAL_STORAGE"}]}""",
             ))
         }
         val client = FilesApi(api, upload = { _, _ -> error("Unexpected upload") })
