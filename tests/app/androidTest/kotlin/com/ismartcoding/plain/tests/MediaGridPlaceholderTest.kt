@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,6 +46,7 @@ import coil3.size.Precision
 import coil3.size.Scale
 import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.models.MediaBucketCover
+import com.ismartcoding.plain.ui.media.FileEntryThumb
 import com.ismartcoding.plain.ui.media.MediaGridThumbnail
 import com.ismartcoding.plain.ui.media.MediaThumbnailGrid
 import com.ismartcoding.plain.ui.media.ThumbnailPlaceholder
@@ -217,6 +219,70 @@ class MediaGridPlaceholderTest {
     }
 
     @Test
+    fun fileEntryThumbnailsCropLandscapeAndPortraitToSquares() {
+        val folder = createTempDirectory(instrumentation.targetContext.cacheDir.toPath(), "file-entry-thumbnails-").toFile()
+        val landscape = File(folder, "landscape.png")
+        val portrait = File(folder, "portrait.png")
+        val sample = AtomicReference<Rect>()
+
+        try {
+            writePreview(landscape, Color.RED, width = 32, height = 16)
+            writePreview(portrait, Color.BLUE, width = 16, height = 32)
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var activity: MainActivity
+                scenario.onActivity {
+                    activity = it
+                    it.setContent {
+                        AppTheme(useDarkTheme = false) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Row(Modifier.background(androidx.compose.ui.graphics.Color.White).captureBounds(sample)) {
+                                    val previewerState = rememberPreviewerState()
+                                    val widthPx = with(LocalDensity.current) { 48.dp.toPx() }.toInt()
+                                    for (file in listOf(landscape, portrait)) {
+                                        FileEntryThumb(
+                                            name = file.name,
+                                            path = file.absolutePath,
+                                            isDir = false,
+                                            isMedia = true,
+                                            itemState = rememberTransformItemState(),
+                                            previewerState = previewerState,
+                                            widthPx = widthPx,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val landscapePixels = List(5) { Color.RED }
+                val portraitPixels = List(5) { Color.BLUE }
+                assertScreenshot(activity, sample, landscapePixels + portraitPixels) { bitmap ->
+                    val side = bitmap.height
+                    assertEquals(side * 2, bitmap.width)
+                    val center = side / 2
+                    val nearEdge = side / 8
+                    val farEdge = side - nearEdge - 1
+                    listOf(
+                        bitmap.getPixel(center, center),
+                        bitmap.getPixel(nearEdge, center),
+                        bitmap.getPixel(farEdge, center),
+                        bitmap.getPixel(center, nearEdge),
+                        bitmap.getPixel(center, farEdge),
+                        bitmap.getPixel(side + center, center),
+                        bitmap.getPixel(side + center, nearEdge),
+                        bitmap.getPixel(side + center, farEdge),
+                        bitmap.getPixel(side + nearEdge, center),
+                        bitmap.getPixel(side + farEdge, center),
+                    )
+                }
+            }
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
     fun folderPreviewFillsTheSameCircleForAnyNumberOfCovers() {
         val folder = createTempDirectory(instrumentation.targetContext.cacheDir.toPath(), "folder-preview-").toFile()
         val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)
@@ -293,8 +359,8 @@ class MediaGridPlaceholderTest {
         }
     }
 
-    private fun writePreview(file: File, color: Int) {
-        val image = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+    private fun writePreview(file: File, color: Int, width: Int = 16, height: Int = 16) {
+        val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         try {
             image.eraseColor(color)
             file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }

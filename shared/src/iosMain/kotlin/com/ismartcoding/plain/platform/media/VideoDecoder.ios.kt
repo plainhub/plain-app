@@ -10,6 +10,7 @@ import coil3.fetch.SourceFetchResult
 import coil3.request.ImageRequest
 import coil3.request.Options
 import coil3.size.Dimension
+import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.lib.toByteArray
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -22,11 +23,11 @@ import platform.UIKit.UIImage
 import platform.UIKit.UIImagePNGRepresentation
 
 actual fun ImageRequest.Builder.applyForceVideoDecoder(force: Boolean): ImageRequest.Builder {
-    if (force) decoderFactory(VideoFrameDecoder.Factory())
+    if (force) decoderFactory(VideoFrameDecoder.Factory(force = true))
     return this
 }
 
-private class VideoFrameDecoder(
+internal class VideoFrameDecoder private constructor(
     private val source: ImageSource,
     private val options: Options,
 ) : Decoder {
@@ -59,8 +60,10 @@ private class VideoFrameDecoder(
         return DecodeResult(decodeIosImage(bytes), isSampled = width != null || height != null)
     }
 
-    class Factory : Decoder.Factory {
-        override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder =
-            VideoFrameDecoder(result.source, options)
+    class Factory(private val force: Boolean = false) : Decoder.Factory {
+        override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder? {
+            if (!force && result.source.fileOrNull()?.name?.isVideoFast() != true) return null
+            return VideoFrameDecoder(result.source, options)
+        }
     }
 }

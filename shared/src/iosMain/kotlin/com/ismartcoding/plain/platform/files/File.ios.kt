@@ -19,11 +19,13 @@ import com.ismartcoding.plain.lib.toNSData
 import com.ismartcoding.plain.lib.DecodePolicy
 import com.ismartcoding.plain.lib.toByteArray
 import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.CValue
 import kotlinx.coroutines.ensureActive
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSFileManager
@@ -160,14 +162,7 @@ actual suspend fun decodeImageFileToPng(path: String): ByteArray? = withIO {
         val scale = minOf(cap / iw, cap / ih, 1.0)
         val outW = iw * scale
         val outH = ih * scale
-        UIGraphicsBeginImageContextWithOptions(CGSizeMake(outW, outH), false, 1.0)
-        val png = try {
-            image.drawInRect(CGRectMake(0.0, 0.0, outW, outH))
-            UIGraphicsGetImageFromCurrentImageContext()?.let { UIImagePNGRepresentation(it) }
-        } finally {
-            UIGraphicsEndImageContext()
-        }
-        png?.toByteArray()
+        image.renderPng(outW, outH, CGRectMake(0.0, 0.0, outW, outH))
     } catch (e: Exception) {
         LogCat.e("decodeImageFileToPng: ${e.message}")
         null
@@ -191,39 +186,43 @@ actual suspend fun decodeThumbnailBytes(
                 if (centerCrop) platform.Photos.PHImageContentModeAspectFill else platform.Photos.PHImageContentModeAspectFit,
             )
         }
-        val mgr = NSFileManager.defaultManager
-        if (!mgr.fileExistsAtPath(path)) return@withIO null
-        val data = mgr.contentsAtPath(path) ?: return@withIO null
-        val image = UIImage(data = data) ?: return@withIO null
-        val iw = image.size.useContents { width }
-        val ih = image.size.useContents { height }
-        if (iw <= 0.0 || ih <= 0.0) return@withIO null
-
-        val scaleW = width.toDouble() / iw
-        val scaleH = height.toDouble() / ih
-        val scale = if (centerCrop) maxOf(scaleW, scaleH) else minOf(scaleW, scaleH)
-        val scaledW = iw * scale
-        val scaledH = ih * scale
-
-        val targetW = if (centerCrop) width.toDouble() else scaledW
-        val targetH = if (centerCrop) height.toDouble() else scaledH
-        val offsetX = if (centerCrop) (width - scaledW) / 2.0 else 0.0
-        val offsetY = if (centerCrop) (height - scaledH) / 2.0 else 0.0
-
-        UIGraphicsBeginImageContextWithOptions(CGSizeMake(targetW, targetH), false, 0.0)
-        try {
-            image.drawInRect(CGRectMake(offsetX, offsetY, scaledW, scaledH))
-            val result = UIGraphicsGetImageFromCurrentImageContext() ?: return@withIO null
-            val png = UIImagePNGRepresentation(result) ?: return@withIO null
-            png.toByteArray()
-        } finally {
-            UIGraphicsEndImageContext()
-        }
+        decodeFileThumbnail(path, width, height, centerCrop)
     } catch (canceled: CancellationException) {
         throw canceled
     } catch (e: Exception) {
         LogCat.e("getThumbnailBytes: ${e.message}")
         null
+    }
+}
+
+@OptIn(BetaInteropApi::class)
+internal fun decodeFileThumbnail(path: String, width: Int, height: Int, centerCrop: Boolean): ByteArray? {
+    val data = NSFileManager.defaultManager.contentsAtPath(path) ?: return null
+    val image = UIImage(data = data) ?: return null
+    val imageWidth = image.size.useContents { this.width }
+    val imageHeight = image.size.useContents { this.height }
+    if (imageWidth <= 0.0 || imageHeight <= 0.0) return null
+
+    val scaleW = width.toDouble() / imageWidth
+    val scaleH = height.toDouble() / imageHeight
+    val scale = if (centerCrop) maxOf(scaleW, scaleH) else minOf(scaleW, scaleH)
+    val scaledW = imageWidth * scale
+    val scaledH = imageHeight * scale
+
+    val targetW = if (centerCrop) width.toDouble() else scaledW.coerceAtLeast(1.0)
+    val targetH = if (centerCrop) height.toDouble() else scaledH.coerceAtLeast(1.0)
+    val offsetX = if (centerCrop) (width - scaledW) / 2.0 else 0.0
+    val offsetY = if (centerCrop) (height - scaledH) / 2.0 else 0.0
+    return image.renderPng(targetW, targetH, CGRectMake(offsetX, offsetY, scaledW, scaledH))
+}
+
+private fun UIImage.renderPng(width: Double, height: Double, rect: CValue<CGRect>): ByteArray? {
+    UIGraphicsBeginImageContextWithOptions(CGSizeMake(width, height), false, 1.0)
+    return try {
+        drawInRect(rect)
+        UIGraphicsGetImageFromCurrentImageContext()?.let { UIImagePNGRepresentation(it) }?.toByteArray()
+    } finally {
+        UIGraphicsEndImageContext()
     }
 }
 
