@@ -15,9 +15,11 @@ import com.ismartcoding.plain.Prefs
 
 import com.ismartcoding.plain.i18n.*
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ismartcoding.plain.features.files.FilePathData
@@ -27,26 +29,24 @@ import com.ismartcoding.plain.platform.system.hasPermission
 import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.features.files.ZipBrowserHelper
 import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.models.StorageMount
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
-import com.ismartcoding.plain.platform.system.appDir
-import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStorageName
-import com.ismartcoding.plain.platform.files.displayTitle
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.platform.files.systemStorageRoot
-import com.ismartcoding.plain.features.files.DriveType
-import com.ismartcoding.plain.platform.files.storageRoots
 import com.ismartcoding.plain.ui.components.DialogHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 class FilesViewModel internal constructor(val source: ContentSource = ContentSource.Local) : ISearchableViewModel<FileEntry>, ISelectableViewModel<FileEntry>, ViewModel() {
     var rootPath = source.rootPath
-    private var _selectedPath = rootPath
+    private var _selectedPath by mutableStateOf(rootPath)
     var selectedPath: String
         get() = _selectedPath
         set(value) {
@@ -67,7 +67,9 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     val selectedBreadcrumbIndex = mutableIntStateOf(0)
     var cutFiles = mutableListOf<FileEntry>()
     var copyFiles = mutableListOf<FileEntry>()
-    var type: FilesType = FilesType.INTERNAL_STORAGE
+    var type by mutableStateOf(FilesType.INTERNAL_STORAGE)
+    internal var mounts by mutableStateOf<List<StorageMount>>(emptyList())
+        private set
     val hasPermission = mutableStateOf(when (source) {
         ContentSource.Local -> AppFeatureType.FILES.hasPermission()
         is ContentSource.Remote -> com.ismartcoding.plain.features.web.AccessFeature.FILES in source.info.access
@@ -96,7 +98,6 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     val showCreateShareDialog = mutableStateOf(false)
     val shareItems = mutableStateListOf<com.ismartcoding.plain.models.File>()
     val isDeleting = mutableStateOf(false)
-    val favoriteFoldersVersion = mutableIntStateOf(0)
 
     /** Bumped whenever the share list changes, so the drawer share section can refresh. */
     val sharesVersion = mutableIntStateOf(0)
@@ -157,14 +158,21 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
         if (path.startsWith(appData)) appData else source.rootPath
     }
 
-    fun inferFileTypeFromRoot(rootPath: String): FilesType {
-        if (source is ContentSource.Remote) return if (rootPath == source.appPath) FilesType.APP else FilesType.INTERNAL_STORAGE
-        if (rootPath == appDir()) return FilesType.APP
-        return when (storageRoots().find { it.path == rootPath }?.type) {
-            DriveType.SDCARD -> FilesType.SDCARD
-            DriveType.USB_STORAGE -> FilesType.USB_STORAGE
-            else -> FilesType.INTERNAL_STORAGE
+    internal suspend fun observeMounts() {
+        source.mountsChanged().collect { snapshot ->
+            currentCoroutineContext().ensureActive()
+            mounts = snapshot
+            if (type != FilesType.RECENTS) {
+                type = inferFileTypeFromRoot(rootPath)
+                updateRootBreadcrumb()
+            }
         }
+    }
+
+    private fun inferFileTypeFromRoot(rootPath: String): FilesType = when {
+        rootPath == source.appPath -> FilesType.APP
+        source is ContentSource.Local -> mounts.firstOrNull { it.path == rootPath }?.filesType ?: FilesType.INTERNAL_STORAGE
+        else -> FilesType.INTERNAL_STORAGE
     }
 
     fun rebuildBreadcrumbs(targetPath: String) {
@@ -223,19 +231,17 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
 
     fun canNavigateBack(): Boolean = navigationHistoryInternal.isNotEmpty()
 
-    fun getRootDisplayName(): String = when (type) {
-        FilesType.INTERNAL_STORAGE -> if (source.usesSystemDirectoryPicker) {
-            systemStorageDirectories().firstOrNull { it.path == rootPath }
-                ?.displayTitle { LocaleHelper.getString(Res.string.files_local_storage) }
-                ?: LocaleHelper.getString(Res.string.internal_storage)
-        } else getInternalStorageName()
+    private fun getRootDisplayName(): String = when (type) {
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)
-        FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
-        FilesType.USB_STORAGE -> LocaleHelper.getString(Res.string.usb_storage)
         FilesType.RECENTS -> LocaleHelper.getString(Res.string.recents)
+        else -> mounts.firstOrNull { it.path == rootPath }?.title ?: when (type) {
+            FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
+            FilesType.USB_STORAGE -> LocaleHelper.getString(Res.string.usb_storage)
+            else -> if (source.usesSystemDirectoryPicker) LocaleHelper.getString(Res.string.internal_storage) else getInternalStorageName()
+        }
     }
 
-    fun updateRootBreadcrumb() { if (breadcrumbs.isNotEmpty()) breadcrumbs[0] = BreadcrumbItem(getRootDisplayName(), rootPath) }
+    private fun updateRootBreadcrumb() { if (breadcrumbs.isNotEmpty()) breadcrumbs[0] = BreadcrumbItem(getRootDisplayName(), rootPath) }
     fun getQuery(): String = queryText.value.trim()
 
     suspend fun loadAsync() {

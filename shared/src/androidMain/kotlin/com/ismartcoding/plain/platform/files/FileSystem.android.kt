@@ -25,10 +25,6 @@ internal actual fun storageStats(path: String): StorageStats? = try {
 
 internal actual fun grantedStorageDirectories(): List<GrantedDirectory> = emptyList()
 
-internal actual fun renameGrantedDirectory(path: String, alias: String) {
-    error("The system directory picker is unavailable")
-}
-
 internal actual fun removeGrantedDirectory(path: String) {
     error("The system directory picker is unavailable")
 }

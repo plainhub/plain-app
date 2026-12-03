@@ -33,20 +33,12 @@ final class FilePickerController: NSObject, IosFilePicker {
     }
 
     func grantedDirectories() -> [GrantedDirectory] {
-        directoryAccess.directories().map { GrantedDirectory(path: $0.path, name: $0.name, alias: $0.alias) }
-    }
-
-    func renameGrantedDirectory(path: String, alias: String) -> String? {
-        directoryMutationError { try directoryAccess.rename(path: path, alias: alias) }
+        directoryAccess.directories().map { GrantedDirectory(path: $0.path, name: $0.name, bookmarkId: $0.bookmarkId) }
     }
 
     func removeGrantedDirectory(path: String) -> String? {
-        directoryMutationError { try directoryAccess.remove(path: path) }
-    }
-
-    private func directoryMutationError(_ mutation: () throws -> Void) -> String? {
         do {
-            try mutation()
+            try directoryAccess.remove(path: path)
             return nil
         } catch {
             return error.localizedDescription
@@ -149,17 +141,13 @@ private struct RustDirectoryBookmarkStore: DirectoryBookmarkStore {
         try directoryBookmark(IosVolumeBookmarks.shared.save(id: id, path: path, bookmark: bookmark.base64EncodedString()))
     }
 
-    func rename(id: String, alias: String) throws -> String {
-        try IosVolumeBookmarks.shared.rename(id: id, alias: alias)
-    }
-
     func remove(id: String) throws {
         try IosVolumeBookmarks.shared.remove(id: id)
     }
 
     private func directoryBookmark(_ record: VolumeBookmark) throws -> DirectoryBookmark {
         guard let bookmark = Data(base64Encoded: record.bookmark) else { throw CocoaError(.fileReadCorruptFile) }
-        return DirectoryBookmark(id: record.id, path: record.path, alias: record.alias, bookmark: bookmark)
+        return DirectoryBookmark(id: record.id, path: record.path, bookmark: bookmark)
     }
 }
 

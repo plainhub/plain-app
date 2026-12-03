@@ -15,10 +15,6 @@ object IosVolumeBookmarks {
         runBlocking { GraphqlApi.execute(Mutation.saveVolumeBookmark(id, path, bookmark)) }
 
     @Throws(Exception::class)
-    fun rename(id: String, alias: String): String =
-        runBlocking { GraphqlApi.execute(Mutation.setVolumeBookmarkAlias(id, alias)) }
-
-    @Throws(Exception::class)
     fun remove(id: String) {
         runBlocking { GraphqlApi.execute(Mutation.deleteVolumeBookmark(id)) }
     }

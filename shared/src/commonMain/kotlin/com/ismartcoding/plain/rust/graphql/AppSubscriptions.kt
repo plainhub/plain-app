@@ -3,7 +3,6 @@ package com.ismartcoding.plain.rust.graphql
 import com.ismartcoding.plain.models.ChatItemId
 import com.ismartcoding.plain.models.MediaChange
 import com.ismartcoding.plain.models.FileIndexScanProgress
-import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
@@ -90,16 +89,20 @@ object AppSubscriptions {
         if (granted) subscription<FileIndexScanProgress>("fileIndexScanProgressUpdated", "{ indexed pending total state error }") else emptyFlow()
     }.shareIn(scope, SharingStarted.WhileSubscribed())
 
-    internal inline fun <reified T> subscription(field: String, selection: String = ""): Flow<SubscriptionUpdate<T>> = flow {
+    internal inline fun <reified T> subscription(field: String, selection: String = ""): Flow<SubscriptionUpdate<T>> =
+        subscription(GraphqlRequest<T>("subscription { $field $selection }", field = field))
+
+    internal fun <T> subscription(request: GraphqlRequest<T>): Flow<SubscriptionUpdate<T>> = flow {
+        val field = requireNotNull(request.field)
         while (currentCoroutineContext().isActive) {
             try {
-                RustGraphqlSubscriptions.subscribe(GraphqlOperation("subscription { $field $selection }")).collect { response ->
+                RustGraphqlSubscriptions.subscribe(request.operation).collect { response ->
                     if (response.errors.isNotEmpty()) throw GraphqlSubscriptionException(response.errors)
                     if (response.extensions?.get("subscriptionReady")?.jsonPrimitive?.booleanOrNull == true) {
                         emit(SubscriptionUpdate.Attached)
                     }
-                    response.data?.get(field)?.let {
-                        emit(SubscriptionUpdate.Data(JsonHelper.jsonDecodeFromElement<T>(it)))
+                    response.data?.takeIf { field in it }?.let {
+                        emit(SubscriptionUpdate.Data(request.decode(it)))
                     }
                 }
                 return@flow

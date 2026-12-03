@@ -34,7 +34,7 @@ class StorageVolumeFactsTest {
                     else -> error(path)
                 }
             },
-            grants = listOf(GrantedDirectory("/shared/bookmarks", "bookmarks", alias = "Sidebar label")),
+            grants = listOf(GrantedDirectory("/shared/bookmarks", "bookmarks", bookmarkId = "bookmark-id")),
             appPath = "/app",
             name = { it.name },
         )
@@ -44,6 +44,7 @@ class StorageVolumeFactsTest {
         assertEquals(listOf(100L, 80L, 60L, 0L, 0L), facts.map { it.totalBytes })
         assertEquals(listOf(50L, 20L, 10L, 0L, 0L), facts.map { it.freeBytes })
         assertEquals("USB_STORAGE 1", facts[2].name)
+        assertEquals(listOf(null, null, null, "bookmark-id", null), facts.map { it.bookmarkId })
     }
 
     @Test

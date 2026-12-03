@@ -48,6 +48,7 @@ import com.ismartcoding.plain.models.Peer
 import com.ismartcoding.plain.models.PomodoroToday
 import com.ismartcoding.plain.models.Share
 import com.ismartcoding.plain.models.Sms
+import com.ismartcoding.plain.models.StorageMount
 import com.ismartcoding.plain.models.Tag
 import com.ismartcoding.plain.models.TagRelation
 import com.ismartcoding.plain.models.Video
@@ -59,6 +60,10 @@ import com.ismartcoding.plain.rust.graphql.selectionQuery
 import com.ismartcoding.plain.rust.graphql.variable
 
 object Query {
+    internal fun mounts(): GraphqlRequest<List<StorageMount>> = GraphqlRequest(
+        "query { mounts { ${Fragments.MOUNT} } }", field = "mounts",
+    )
+
     internal fun volumeBookmarks(): GraphqlRequest<List<VolumeBookmark>> = GraphqlRequest(
         "query { volumeBookmarks { ${Fragments.VOLUME_BOOKMARK} } }",
         field = "volumeBookmarks",

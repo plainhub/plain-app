@@ -5,21 +5,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ismartcoding.plain.lib.Channel
 import com.ismartcoding.plain.ui.navigation.PBackHandler
-import com.ismartcoding.plain.platform.system.appDir
-import com.ismartcoding.plain.platform.files.fileExists
-import com.ismartcoding.plain.platform.files.getInternalStoragePath
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.events.PermissionsResultEvent
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.components.StoragePermissionResumeEffect
+import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.components.refreshStoragePermission
 import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.state.exitSelectMode
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.ismartcoding.plain.ui.state.launchSafe
@@ -40,6 +42,20 @@ internal fun FilesPageEffects(
     else com.ismartcoding.plain.ui.permissions.RemotePermissionEffects(
         filesVM.source as ContentSource.Remote, com.ismartcoding.plain.features.web.AccessFeature.FILES, filesVM.hasPermission,
     )
+    val canObserveMounts = filesVM.source is ContentSource.Local || filesVM.hasPermission.value
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(filesVM, lifecycle, canObserveMounts) {
+        if (!canObserveMounts) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                filesVM.observeMounts()
+            } catch (canceled: CancellationException) {
+                throw canceled
+            } catch (error: Exception) {
+                DialogHelper.showMessage(error)
+            }
+        }
+    }
 
     PBackHandler(enabled = previewerState.visible || filesVM.selectMode.value || filesVM.showSearchBar.value || filesVM.showPasteBar.value || filesVM.canNavigateBack()) {
         when {

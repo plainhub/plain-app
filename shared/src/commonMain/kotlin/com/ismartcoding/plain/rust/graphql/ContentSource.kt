@@ -11,12 +11,17 @@ import com.ismartcoding.plain.features.files.FilesApi
 import com.ismartcoding.plain.features.files.FilesClient
 import com.ismartcoding.plain.features.shares.SharesApi
 import com.ismartcoding.plain.features.shares.SharesClient
+import com.ismartcoding.plain.graphql.Subscription
 import com.ismartcoding.plain.models.ManagedDeviceInfo
+import com.ismartcoding.plain.models.StorageMount
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStoragePath
 import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.platform.media.prepareFileForExternalUse
 import com.ismartcoding.plain.platform.system.appDir
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
 
 sealed class ContentSource(val api: GraphqlClient) {
     object Local : ContentSource(GraphqlApi)
@@ -62,6 +67,20 @@ sealed class ContentSource(val api: GraphqlClient) {
         Local -> FilesClient
         is Remote -> FilesApi(api, client::writeChunks, client::absoluteResourceUrl)
     } }
+
+    internal fun mountsChanged(): Flow<List<StorageMount>> {
+        val request = Subscription.mountsChanged()
+        return when (this) {
+            Local -> AppSubscriptions.subscription(request).transform { update ->
+                when (update) {
+                    is SubscriptionUpdate.Data -> emit(update.value)
+                    is SubscriptionUpdate.Failed -> throw update.error
+                    SubscriptionUpdate.Attached -> Unit
+                }
+            }
+            is Remote -> client.subscribe(request.operation).map { request.decode(checkNotNull(it.data)) }
+        }
+    }
     val tasks: FileTaskApi by lazy { if (this is Remote) FileTaskApi(api) else FileTaskClient }
     val favorites: FavoriteFoldersApi by lazy { if (this is Remote) FavoriteFoldersApi(api) else FavoriteFoldersClient }
     val locations: FileLocationApi by lazy { if (this is Remote) FileLocationApi(api) else FileLocationClient }

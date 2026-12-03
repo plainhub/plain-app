@@ -22,18 +22,22 @@ import com.ismartcoding.plain.ui.apps.AppsViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableSharedFlow
 import com.ismartcoding.plain.rust.graphql.GraphqlResponse
 import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -50,6 +54,53 @@ import kotlin.test.assertFailsWith
 import kotlin.time.Instant
 
 class ManagedDeviceLoadTest {
+    @Test
+    fun mountSnapshotsComeFromTheCurrentSubscriptionWithoutParallelQueries() = runTest {
+        val epoch = Instant.fromEpochMilliseconds(0)
+        val peer = Peer(
+            id = "fixture-peer", name = "Device", ip = "device.test", status = PeerStatus.PAIRED, port = 8443,
+            deviceType = DeviceType.PHONE, createdAt = epoch, updatedAt = epoch,
+            publicKey = "fixture-key", token = "fixture-token",
+        )
+        var queries = 0
+        val http = PeerHttpClient(peer, peers = { listOf(peer) }, executeGraphql = { _, _ ->
+            queries++
+            JsonHelper.jsonDecode("""{"data":{"app":{"deviceName":"Device","capabilities":[],"access":["FILES"],"appDir":"/app","downloadsDir":"/downloads","urlToken":"fixture-token","tlsCertificateSha256":null}}}""")
+        })
+        val subscribed = mutableListOf<GraphqlOperation>()
+        val updates = MutableSharedFlow<SubscriptionUpdate<GraphqlResponse>>()
+        val client = ManagedDeviceClient.load(peer, http, updates = { operations ->
+            subscribed.addAll(operations)
+            updates
+        })
+        val source = ContentSource.Remote(client)
+        val received = mutableListOf<String>()
+        fun observe() = launch(start = CoroutineStart.UNDISPATCHED) {
+            source.mountsChanged().collect { received.add(it.single().title) }
+        }
+        suspend fun sendMount(name: String) {
+            val response = GraphqlResponse(data = JsonHelper.jsonDecode(
+                """{"mountsChanged":[{"id":"mount-id","name":"Documents","displayName":"$name","path":"/documents","driveType":"INTERNAL_STORAGE"}]}""",
+            ))
+            updates.emit(SubscriptionUpdate.Data(response))
+        }
+
+        val first = observe()
+        updates.emit(SubscriptionUpdate.Attached)
+        sendMount("Documents")
+        sendMount("Updated documents")
+        first.cancelAndJoin()
+        sendMount("While inactive")
+        val reopened = observe()
+        updates.emit(SubscriptionUpdate.Attached)
+        sendMount("Latest documents")
+        assertEquals(listOf("Documents", "Updated documents", "Latest documents"), received)
+        assertEquals(2, subscribed.size)
+        assertTrue(subscribed.all { it.query.startsWith("subscription { mountsChanged") })
+        assertEquals(1, queries)
+        reopened.cancelAndJoin()
+    }
+
     @Test
     fun remote_file_ids_are_reused_for_the_same_reference_and_session() = runTest {
         val peer = Peer(

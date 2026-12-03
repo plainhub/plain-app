@@ -34,7 +34,7 @@ struct DirectoryAccessTests {
         precondition(access!.directories().isEmpty)
         precondition(access!.hasUnavailableDirectories())
         try retainsInsertionOrder()
-        try restoresRenamedGrantsAndRemovesAccess()
+        try restoresGrantsAndRemovesAccess()
         try refreshesMovedGrantById()
         print("Directory access tests passed")
     }
@@ -67,7 +67,7 @@ struct DirectoryAccessTests {
         }
     }
 
-    private static func restoresRenamedGrantsAndRemovesAccess() throws {
+    private static func restoresGrantsAndRemovesAccess() throws {
         let manager = FileManager.default
         let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? manager.removeItem(at: root) }
@@ -84,18 +84,17 @@ struct DirectoryAccessTests {
         var access: DirectoryAccess? = try restored(store)
         for folder in folders { _ = try access!.add(folder) }
         precondition(paths(access!) == expected)
-        precondition(access!.directories().allSatisfy { $0.alias == nil })
+        let bookmarkId = access!.directories()[1].bookmarkId
 
-        try access!.rename(path: expected[1], alias: "  Vacation  ")
         _ = try access!.add(folders[1])
         precondition(paths(access!) == expected)
-        precondition(access!.directories()[1].alias == "Vacation")
+        precondition(access!.directories()[1].bookmarkId == bookmarkId)
         precondition(access!.directories()[1].name == "Photos")
         access = nil
 
         access = try restored(store)
         precondition(paths(access!) == expected)
-        precondition(access!.directories()[1].alias == "Vacation")
+        precondition(access!.directories()[1].bookmarkId == bookmarkId)
         try access!.remove(path: expected[1])
         try access!.remove(path: expected[1])
         precondition(paths(access!) == [expected[0], expected[2]])
@@ -107,7 +106,7 @@ struct DirectoryAccessTests {
         precondition(paths(reopened) == [expected[0], expected[2]])
         _ = try reopened.add(folders[1])
         precondition(paths(reopened) == [expected[0], expected[2], expected[1]])
-        precondition(reopened.directories()[2].alias == nil)
+        precondition(reopened.directories()[2].bookmarkId != bookmarkId)
     }
 
     private static func refreshesMovedGrantById() throws {
@@ -117,12 +116,11 @@ struct DirectoryAccessTests {
         let store = TestBookmarkStore()
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let entry = store.save(id: nil, path: folder.path + "-previous", bookmark: bookmark)
-        _ = try store.rename(id: entry.id, alias: "Library")
 
         let access = try restored(store)
         let path = folder.resolvingSymlinksInPath().path
         precondition(paths(access) == [path])
-        precondition(access.directories()[0].alias == "Library")
+        precondition(access.directories()[0].bookmarkId == entry.id)
         precondition(store.list().map(\.id) == [entry.id])
         precondition(store.list()[0].path == path)
     }
@@ -136,20 +134,13 @@ private final class TestBookmarkStore: DirectoryBookmarkStore {
     func save(id: String?, path: String, bookmark: Data) -> DirectoryBookmark {
         if let index = entries.firstIndex(where: { id == nil ? $0.path == path : $0.id == id }) {
             let current = entries[index]
-            let updated = DirectoryBookmark(id: current.id, path: path, alias: current.alias, bookmark: bookmark)
+            let updated = DirectoryBookmark(id: current.id, path: path, bookmark: bookmark)
             entries[index] = updated
             return updated
         }
-        let entry = DirectoryBookmark(id: UUID().uuidString, path: path, alias: "", bookmark: bookmark)
+        let entry = DirectoryBookmark(id: UUID().uuidString, path: path, bookmark: bookmark)
         entries.append(entry)
         return entry
-    }
-
-    func rename(id: String, alias: String) throws -> String {
-        guard let index = entries.firstIndex(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
-        let current = entries[index]
-        entries[index] = DirectoryBookmark(id: id, path: current.path, alias: alias, bookmark: current.bookmark)
-        return alias
     }
 
     func remove(id: String) {

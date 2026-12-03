@@ -3,8 +3,7 @@ package com.ismartcoding.plain.ui.components
 import com.ismartcoding.plain.features.files.DriveType
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.features.files.FolderOption
-import com.ismartcoding.plain.platform.files.GrantedDirectory
-import com.ismartcoding.plain.platform.files.StorageRoot
+import com.ismartcoding.plain.models.StorageMount
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,13 +28,11 @@ class FolderOptionsTest {
 
         val options = options(
             selectedPath = "$projects/Child",
-            grants = listOf(
-                GrantedDirectory(documents, "Documents"),
-                GrantedDirectory("$documents/downloads", "Private Downloads"),
-                GrantedDirectory(appData, "App Data"),
-                GrantedDirectory(downloads, "Downloads"),
-                GrantedDirectory(projects, "Projects"),
-                GrantedDirectory(systemRoot, "File Provider Storage"),
+            mounts = listOf(
+                StorageMount("app", "App Data", "", appData, DriveType.APP),
+                mount(downloads, "Downloads"),
+                mount(projects, "Projects"),
+                mount(systemRoot, "File Provider Storage", "Local Files"),
             ),
         )
 
@@ -46,61 +43,67 @@ class FolderOptionsTest {
         assertEquals(projects, options.single { it.isChecked }.fullPath)
         assertTrue(folders.none { it.isFavoriteFolder })
         assertTrue(folders.all { it.isGrantedDirectory })
+        assertEquals(listOf("mount:$downloads", "mount:$projects", "mount:$systemRoot"), folders.map { it.grantedMountId })
     }
 
     @Test
     fun directoryPickerDoesNotSelectAFolderWithOnlyAMatchingPathPrefix() {
         val downloads = "/file-provider/Downloads"
-        val options = options(selectedPath = "$downloads-old/Child", grants = listOf(GrantedDirectory(downloads, "Downloads")))
+        val options = options(selectedPath = "$downloads-old/Child", mounts = listOf(mount(downloads, "Downloads")))
 
         assertTrue(options.none { it.isChecked })
     }
 
     @Test
     fun selectingAndRenamingKeepTheOrderOfGrantedDirectories() {
-        val reports = GrantedDirectory("/file-provider/Reports", "Reports")
-        val archives = GrantedDirectory("/file-provider/Archives", "Archives")
-        val before = options(selectedPath = reports.path, grants = listOf(reports, archives))
+        val reports = mount("/file-provider/Reports", "Reports")
+        val archives = mount("/file-provider/Archives", "Archives")
+        val before = options(selectedPath = reports.path, mounts = listOf(reports, archives))
         val after = options(
             selectedPath = archives.path,
-            grants = listOf(reports, archives.copy(alias = "Prior years")),
+            mounts = listOf(reports, archives.copy(displayName = "Prior years")),
         )
         val beforeFolders = before.filter { it.isGrantedDirectory }
         val afterFolders = after.filter { it.isGrantedDirectory }
 
         assertEquals(listOf(reports.path, archives.path), beforeFolders.map { it.fullPath })
         assertEquals(beforeFolders.map { it.fullPath }, afterFolders.map { it.fullPath })
+        assertEquals(beforeFolders.map { it.grantedMountId }, afterFolders.map { it.grantedMountId })
         assertEquals(listOf("Reports", "Prior years"), afterFolders.map { it.title })
         assertEquals(archives.path, after.single { it.isChecked }.fullPath)
     }
 
     @Test
     fun volumeBrowsingStillShowsInternalStorage() {
-        val options = options(selectedPath = "$documents/Downloads", usesSystemDirectoryPicker = false)
+        val options = options(
+            selectedPath = "$documents/Downloads",
+            mounts = listOf(mount(documents, "Internal Storage", displayName = "")),
+            usesSystemDirectoryPicker = false,
+        )
 
         assertEquals(listOf("", documents, appData), options.map { it.fullPath })
         val selected = options.single { it.isChecked }
         assertEquals(documents, selected.fullPath)
         assertEquals("Internal Storage", selected.title)
+        assertEquals(null, selected.grantedMountId)
     }
 
     private fun options(
         selectedPath: String,
-        grants: List<GrantedDirectory> = emptyList(),
+        mounts: List<StorageMount> = emptyList(),
         usesSystemDirectoryPicker: Boolean = true,
-    ): List<FolderOption> = localFolderOptions(
-        roots = listOf(StorageRoot(documents, DriveType.INTERNAL_STORAGE)),
-        grants = grants,
+    ): List<FolderOption> = buildFolderOptions(
+        mounts = mounts,
         appPath = appData,
         favoriteFolders = emptyList(),
         selectedPath = selectedPath,
         filesType = FilesType.INTERNAL_STORAGE,
         usesSystemDirectoryPicker = usesSystemDirectoryPicker,
+        isLocal = true,
         recentsText = "Recent",
-        internalStorageText = "Internal Storage",
-        sdcardText = "SD Card",
-        usbStorageText = "USB Storage",
         appDataText = "App Data",
-        localStorageText = "Local Files",
     )
+
+    private fun mount(path: String, name: String, displayName: String = name) =
+        StorageMount("mount:$path", name, displayName, path, DriveType.INTERNAL_STORAGE)
 }

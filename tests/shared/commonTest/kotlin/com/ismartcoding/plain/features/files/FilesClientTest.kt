@@ -9,9 +9,37 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class FilesClientTest {
+    @Test
+    fun rootsUseTheCanonicalMountDisplayName() = runTest {
+        val path = "/file-provider/Documents"
+        val api = GraphqlClient { operation ->
+            assertTrue("displayName" in operation.query)
+            GraphqlResponse(data = JsonHelper.jsonDecode(
+                """{"mounts":[{"id":"bookmark-id","name":"Documents","displayName":"Renamed documents","path":"$path","driveType":"INTERNAL_STORAGE"}]}""",
+            ))
+        }
+        val client = FilesApi(api, upload = { _, _ -> error("Unexpected upload") })
+
+        assertEquals(listOf("Renamed documents" to path), client.roots().map { it.name to it.path })
+    }
+
+    @Test
+    fun renamesByCanonicalMountId() = runTest {
+        val id = "bookmark:5f0c"
+        val api = GraphqlClient { operation ->
+            assertTrue("setMountAlias" in operation.query)
+            assertEquals(JsonPrimitive(id), operation.variables["id"])
+            assertEquals(JsonPrimitive("My documents"), operation.variables["alias"])
+            GraphqlResponse(data = JsonHelper.jsonDecode("""{"setMountAlias":true}"""))
+        }
+
+        FilesApi(api, upload = { _, _ -> error("Unexpected upload") }).setMountAlias(id, "My documents")
+    }
+
     @Test
     fun sends_the_decoded_file_uri_path_to_the_write_mutation() = runTest {
         val expected = "/tmp/示例 +%#.txt"

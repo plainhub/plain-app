@@ -102,7 +102,6 @@ fun FileInfoBottomSheet(filesVM: FilesViewModel, showingTrash: Boolean) {
                                 } else {
                                     filesVM.source.favorites.add(filesVM.rootPath,file.path)
                                 }
-                                filesVM.favoriteFoldersVersion.value++
                             }
                         },
                         showRenameDialog = showRenameDialog,

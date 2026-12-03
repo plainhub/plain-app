@@ -47,10 +47,10 @@ object Mutation {
         field = "saveVolumeBookmark",
     )
 
-    internal fun setVolumeBookmarkAlias(id: String, alias: String): GraphqlRequest<String> = GraphqlRequest(
-        $$"mutation($id: ID!, $alias: String!) { setVolumeBookmarkAlias(id: $id, alias: $alias) }",
+    internal fun setMountAlias(id: String, alias: String): GraphqlRequest<Boolean> = GraphqlRequest(
+        $$"mutation($id: ID!, $alias: String!) { setMountAlias(id: $id, alias: $alias) }",
         mapOf(variable("id", id), variable("alias", alias)),
-        field = "setVolumeBookmarkAlias",
+        field = "setMountAlias",
     )
 
     internal fun deleteVolumeBookmark(id: String): GraphqlRequest<Boolean> = GraphqlRequest(

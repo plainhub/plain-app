@@ -18,8 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,9 +28,11 @@ import com.ismartcoding.plain.ui.resources.trash_2
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.models.FavoriteFolder
 import com.ismartcoding.plain.models.Share
+import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.removeGrantedDirectory
-import com.ismartcoding.plain.platform.files.renameGrantedDirectory
+import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
@@ -74,44 +74,44 @@ fun FilesDrawerContent(
     onSelect: (FolderOption) -> Unit,
 ) {
     val recentsText = stringResource(Res.string.recents)
-    val internalStorageText = stringResource(Res.string.internal_storage)
-    val sdcardText = stringResource(Res.string.sdcard)
-    val usbStorageText = stringResource(Res.string.usb_storage)
-    val fileTransferAssistantText = stringResource(Res.string.app_data)
-    val localStorageText = stringResource(Res.string.files_local_storage)
+    val appDataText = stringResource(Res.string.app_data)
     val scope = rememberCoroutineScope()
     val favoriteFolders by filesVM.source.favorites.items.collectAsState()
-    val options = remember { mutableStateListOf<FolderOption>() }
+    var visibleFavorites by remember(filesVM) { mutableStateOf<List<FavoriteFolder>>(emptyList()) }
     var shares by remember { mutableStateOf<List<Share>>(emptyList()) }
     var contextMenuFolder by remember { mutableStateOf<FolderOption?>(null) }
     var contextMenuShareId by remember { mutableStateOf<String?>(null) }
     var renameFolder by remember { mutableStateOf<FolderOption?>(null) }
-    var grantedDirectoriesVersion by remember { mutableIntStateOf(0) }
     var favoritesExpanded by remember { mutableStateOf(true) }
     var sharesExpanded by remember { mutableStateOf(true) }
 
     val removeFavorite: (String) -> Unit = { fullPath ->
         scope.launchSafe {
             filesVM.source.favorites.remove(fullPath)
-            filesVM.favoriteFoldersVersion.value++
         }
     }
 
-    val directoryGrantsRefresh = filesVM.source.usesSystemDirectoryPicker && drawerState.isOpen
-    LaunchedEffect(
-        favoriteFolders,
-        filesVM.favoriteFoldersVersion.intValue,
-        filesVM.selectedPathVersion.intValue,
-        directoryGrantsRefresh,
-        grantedDirectoriesVersion,
-    ) {
+    LaunchedEffect(filesVM) {
         try {
-            val items = buildFolderOptions(filesVM, recentsText, internalStorageText, sdcardText, usbStorageText, fileTransferAssistantText, localStorageText)
-            options.clear()
-            options.addAll(items)
+            filesVM.source.favorites.refresh()
         } catch (canceled: CancellationException) { throw canceled }
         catch (error: Exception) { DialogHelper.showMessage(error) }
     }
+    val isLocal = filesVM.source is ContentSource.Local
+    LaunchedEffect(favoriteFolders, filesVM.selectedPathVersion.intValue, isLocal) {
+        visibleFavorites = if (isLocal) withIO { favoriteFolders.filter { fileExists(it.fullPath) } } else favoriteFolders
+    }
+    val options = buildFolderOptions(
+        mounts = filesVM.mounts,
+        appPath = filesVM.source.appPath,
+        favoriteFolders = visibleFavorites,
+        selectedPath = filesVM.selectedPath,
+        filesType = filesVM.type,
+        usesSystemDirectoryPicker = filesVM.source.usesSystemDirectoryPicker,
+        isLocal = isLocal,
+        recentsText = recentsText,
+        appDataText = appDataText,
+    )
 
     // Reload shares whenever the drawer opens or the share list changes
     // (created via dialog, edited on the EditShare page, or deleted here).
@@ -157,7 +157,6 @@ fun FilesDrawerContent(
                                 contextMenuFolder = null
                                 scope.launchSafe {
                                     withIO { removeGrantedDirectory(item.fullPath) }
-                                    grantedDirectoriesVersion++
                                     onDirectoryRemoved(item.fullPath)
                                 }
                             },
@@ -263,16 +262,15 @@ fun FilesDrawerContent(
             title = stringResource(Res.string.rename),
             value = folder.title,
             placeholder = stringResource(Res.string.name),
+            validator = { !folder.isGrantedDirectory || it.isNotBlank() },
             onDismissRequest = { renameFolder = null },
             onConfirm = { name ->
                 scope.launchSafe {
-                    if (folder.isGrantedDirectory) {
-                        withIO { renameGrantedDirectory(folder.fullPath, name) }
-                        grantedDirectoriesVersion++
-                        if (filesVM.rootPath == folder.fullPath) filesVM.updateRootBreadcrumb()
+                    val mountId = folder.grantedMountId
+                    if (mountId != null) {
+                        filesVM.source.files.setMountAlias(mountId, name)
                     } else {
                         filesVM.source.favorites.rename(folder.fullPath, name)
-                        filesVM.favoriteFoldersVersion.value++
                     }
                 }
                 renameFolder = null

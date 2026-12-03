@@ -9,5 +9,7 @@ class FolderOption(
     var title: String,
     var isChecked: Boolean = false,
     var isFavoriteFolder: Boolean = false,
-    val isGrantedDirectory: Boolean = false,
-)
+    internal val grantedMountId: String? = null,
+) {
+    val isGrantedDirectory: Boolean get() = grantedMountId != null
+}

@@ -98,13 +98,29 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 125 || mutations.size != 182 || subscriptions.size != 38) {
+        if (queries.size != 125 || mutations.size != 181 || subscriptions.size != 39) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 182 / 38. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 181 / 39. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
+    }
+
+    @Test
+    fun mountNamesAndAliasesUseTheSharedMountContract() {
+        assertTrue("mounts: [Mount!]!" in operationFieldDeclarationsIn("Query"))
+        assertTrue("mountsChanged: [Mount!]!" in operationFieldDeclarationsIn("Subscription"))
+        assertTrue("setMountAlias(id: ID!, alias: String!): Boolean!" in operationFieldDeclarationsIn("Mutation"))
+        assertFalse("setVolumeBookmarkAlias" in operationFieldNamesIn("Mutation"))
+
+        val selectedFields = Fragments.MOUNT.split(' ').toSet()
+        val mountFields = mutableMapOf<String, String>()
+        forEachTypedField { (owner, name, type) ->
+            if (owner == "Mount" && name in selectedFields) mountFields[name] = type
+            if (owner == "VolumeBookmark") assertFalse(name == "alias")
+        }
+        assertEquals(mapOf("id" to "ID!", "name" to "String!", "displayName" to "String!", "path" to "String!", "driveType" to "DriveType!"), mountFields)
     }
 
     @Test

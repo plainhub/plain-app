@@ -22,7 +22,6 @@ interface IosPermissionChecker {
 
 interface IosFilePicker {
     fun grantedDirectories(): List<GrantedDirectory>
-    fun renameGrantedDirectory(path: String, alias: String): String?
     fun removeGrantedDirectory(path: String): String?
     fun hasUnavailableDirectories(): Boolean
     fun pickFile(tag: String, type: String, multiple: Boolean)
