@@ -45,6 +45,8 @@ import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.models.Peer
+import com.ismartcoding.plain.models.Share
+import com.ismartcoding.plain.models.SharePath
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.rust.graphql.GraphqlRequest
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
@@ -96,6 +98,7 @@ import com.ismartcoding.plain.ui.files.FilesPage
 import com.ismartcoding.plain.ui.files.stored.AppFilesPage
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
 import com.ismartcoding.plain.ui.navigation.MainDialogs
+import com.ismartcoding.plain.ui.shares.EditSharePage
 import com.ismartcoding.plain.ui.search.GlobalSearchDevices
 import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import com.ismartcoding.plain.ui.search.SearchPage
@@ -260,6 +263,46 @@ class ManagedDeviceUiAcceptanceTest {
             awaitNode("share picker retained after target failure") { it.text == text(Res.string.add_items) }
             awaitNode("target directory retained after failure") { it.text == "/target-share-root" }
             assertEquals(1, synchronized(requests) { requests.count { it.query.contains("files(") } })
+        }
+    }
+
+    @Test
+    fun shareEditorShowsTheFullDirectoryPathOnANarrowScreen() = runBlocking {
+        val directory = "/fixture/library/" + "Archive".repeat(12) + "/shared-directory"
+        val file = "$directory/shared-file.txt"
+        val source = shareFixtureSource(mutableListOf(), sharePaths = listOf(
+            SharePath("/shared-directory", directory, true),
+            SharePath("/shared-file.txt", file, false),
+        ))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTheme(useDarkTheme = false) {
+                        val navigation = rememberNavController()
+                        CompositionLocalProvider(LocalContentSource provides source) {
+                            Box(Modifier.width(414.dp)) {
+                                EditSharePage(navigation, "share-ui-fixture")
+                            }
+                        }
+                    }
+                }
+            }
+            val directoryNode = awaitNode("shared directory path") { it.text == directory }
+            val fileNode = awaitNode("shared file path") { it.text == file }
+            instrumentation.runOnMainSync {
+                val directoryLayouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                assertTrue(directoryNode.semantic.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(directoryLayouts) == true)
+                val directoryLayout = directoryLayouts.single()
+                assertFalse("The directory path overflows its text area", directoryLayout.hasVisualOverflow)
+                assertTrue("The directory path wraps", directoryLayout.lineCount > 1)
+                assertEquals(directory.length, directoryLayout.getLineEnd(directoryLayout.lineCount - 1, visibleEnd = true))
+
+                val fileLayouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                assertTrue(fileNode.semantic.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(fileLayouts) == true)
+                val fileLayout = fileLayouts.single()
+                assertEquals(1, fileLayout.lineCount)
+                assertTrue(fileLayout.isLineEllipsized(0))
+            }
         }
     }
 
@@ -605,6 +648,7 @@ class ManagedDeviceUiAcceptanceTest {
         capabilities: List<com.ismartcoding.plain.platform.system.Capability> = emptyList(),
         readFeatures: () -> String = { "NOTES|FILES" },
         expiry: kotlin.time.Instant? = null,
+        sharePaths: List<SharePath> = listOf(SharePath("/root", "/target-share-root/existing.txt", false)),
     ): com.ismartcoding.plain.rust.graphql.ContentSource.Remote {
         val peer = com.ismartcoding.plain.models.Peer(
             id = "share-ui-fixture-peer", name = "Target fixture", ip = "device.test", port = 8443,
@@ -642,7 +686,13 @@ class ManagedDeviceUiAcceptanceTest {
                         JsonHelper.jsonEncode(mapOf("data" to mapOf("createNote" to JsonHelper.jsonEncodeToElement(note))))
                     }
                     operation.query.contains("setKeyValue(") -> """{"data":{"setKeyValue":true}}"""
-                    operation.query.contains("share(") -> """{"data":{"share":{"id":"share-ui-fixture","name":"Target fixture share","password":"","readOnly":true,"expiresAt":null,"data":[{"virtualPath":"/root","realPath":"/target-share-root/existing.txt","isDir":false}],"url":"https://device.test:8443/s/share-ui-fixture#fixture-share-token"}}}"""
+                    operation.query.contains("share(") -> {
+                        val share = Share(
+                            id = "share-ui-fixture", name = "Target fixture share", password = "", expiresAt = null,
+                            readOnly = true, data = sharePaths, url = "https://device.test:8443/s/share-ui-fixture#fixture-share-token",
+                        )
+                        JsonHelper.jsonEncode(mapOf("data" to mapOf("share" to share)))
+                    }
                     operation.query.contains("sendShare(") -> """{"data":{"sendShare":[]}}"""
                     operation.query.contains("peers {") -> JsonHelper.jsonEncode(mapOf("data" to mapOf("peers" to JsonHelper.jsonEncodeToElement(readPeers()))))
                     operation.query.contains("chatChannels") || operation.query.contains("chatConversations") -> """{"data":{"chatChannels":[],"chatConversations":[],"peers":[]}}"""

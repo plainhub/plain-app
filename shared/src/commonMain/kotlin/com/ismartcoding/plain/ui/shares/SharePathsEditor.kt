@@ -33,6 +33,7 @@ internal fun SharePathsEditor(paths: List<String>, dirFlags: Map<String, Boolean
     Text(stringResource(Res.string.shared_items), style = MaterialTheme.typography.titleSmall)
     VerticalSpace(8.dp)
     paths.forEach { path ->
+        val isDirectory = dirFlags[path] == true
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -40,7 +41,7 @@ internal fun SharePathsEditor(paths: List<String>, dirFlags: Map<String, Boolean
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(if (dirFlags[path] == true) UiRes.drawable.ui_drawable_folder else UiRes.drawable.ui_drawable_file_text),
+                painter = painterResource(if (isDirectory) UiRes.drawable.ui_drawable_folder else UiRes.drawable.ui_drawable_file_text),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(end = 16.dp),
@@ -54,8 +55,8 @@ internal fun SharePathsEditor(paths: List<String>, dirFlags: Map<String, Boolean
                     text = path,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = if (isDirectory) Int.MAX_VALUE else 1,
+                    overflow = if (isDirectory) TextOverflow.Clip else TextOverflow.Ellipsis,
                 )
             }
             PIconButton(
