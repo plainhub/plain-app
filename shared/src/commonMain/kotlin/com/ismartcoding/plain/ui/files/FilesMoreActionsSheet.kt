@@ -42,17 +42,18 @@ import com.ismartcoding.plain.i18n.sort
 @Composable
 fun FilesMoreActionsSheet(
     filesVM: FilesViewModel,
+    showFolderActions: Boolean,
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val showHiddenFiles by Prefs.showHiddenFiles.collectAsState()
-    val isZip = ZipBrowserHelper.isZipPath(filesVM.selectedPath)
+    val showFileActions = showFolderActions && !ZipBrowserHelper.isZipPath(filesVM.selectedPath)
 
     PModalBottomSheet(onDismissRequest = onDismiss) {
         Column {
             VerticalSpace(16.dp)
             PSheetActionCard {
-                if (!isZip) {
+                if (showFileActions) {
                     PSheetActionRow(UiRes.drawable.ui_drawable_list_checks, stringResource(Res.string.select)) {
                         onDismiss()
                         filesVM.enterSelectMode()
@@ -83,7 +84,7 @@ fun FilesMoreActionsSheet(
                     },
                 )
             }
-            if (!isZip) {
+            if (showFileActions) {
                 VerticalSpace(16.dp)
                 PSheetActionCard {
                     PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.create_folder)) {

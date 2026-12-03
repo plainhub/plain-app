@@ -99,6 +99,7 @@ fun FilesPage(
     val canChooseFolder = filesVM.source.usesSystemDirectoryPicker
     val rootBreadcrumb = filesVM.breadcrumbs.firstOrNull()
     val needsFolderSelection = canChooseFolder && !showTrash && rootBreadcrumb?.path == filesVM.source.rootPath
+    val toolbarActions = FilesPageToolbarActions(showTrash, filesVM.selectMode.value, needsFolderSelection)
     fun openFolder(rootPath: String, path: String, type: FilesType, favoriteTitle: String? = null) {
         filesVM.exitSelectMode()
         if (canChooseFolder && type == FilesType.INTERNAL_STORAGE && favoriteTitle == null) filesVM.exitSearchMode()
@@ -135,9 +136,10 @@ fun FilesPage(
     if (canBrowse && !showTrash) FilesPageDialogs(filesVM, scope)
     if (canListFiles) FileInfoBottomSheet(filesVM, showingTrash = showTrash)
 
-    if (canBrowse && !showTrash && !needsFolderSelection && showMoreSheet) {
+    if (canBrowse && !showTrash && showMoreSheet) {
         FilesMoreActionsSheet(
             filesVM = filesVM,
+            showFolderActions = !needsFolderSelection,
             onDismiss = { showMoreSheet = false },
         )
     }
@@ -212,16 +214,12 @@ fun FilesPage(
             subtitle = subtitle,
             navigationIcon = { if (filesVM.selectMode.value) NavigationCloseIcon { filesVM.exitSelectMode() } else PIconButton(icon = UiRes.drawable.ui_drawable_left_panel_open, contentDescription = stringResource(Res.string.folders), click = { scope.launch { if (drawerState.isOpen) drawerState.close() else drawerState.open() } }) },
             actions = {
-                if (!showTrash && !filesVM.selectMode.value) {
-                    if (needsFolderSelection) {
-                        NavigationCloseIcon { navController.navigateUp() }
-                    } else {
-                        ActionButtonSearch { filesVM.enterSearchMode() }
-                        PCapsuleMoreClose(
-                            onClose = { navController.navigateUp() },
-                            onMore = { showMoreSheet = true },
-                        )
-                    }
+                if (toolbarActions.showCapsule) {
+                    if (toolbarActions.showSearch) ActionButtonSearch { filesVM.enterSearchMode() }
+                    PCapsuleMoreClose(
+                        onClose = { navController.navigateUp() },
+                        onMore = { showMoreSheet = true },
+                    )
                 } else if (filesVM.selectMode.value) {
                     PTopRightButton(
                         label = stringResource(if (visibleFiles.all { it.id in filesVM.selectedIds }) Res.string.unselect_all else Res.string.select_all),
@@ -300,4 +298,9 @@ fun FilesPage(
     }
     }
     MediaPreviewer(state = previewerState)
+}
+
+internal class FilesPageToolbarActions(showTrash: Boolean, selectMode: Boolean, needsFolderSelection: Boolean) {
+    val showCapsule = !showTrash && !selectMode
+    val showSearch = showCapsule && !needsFolderSelection
 }
