@@ -33,7 +33,7 @@ internal fun storageVolumeFacts(
         add(MountFacts(label, path, stats.totalBytes, stats.freeBytes, type))
     }
     for ((path, displayName, bookmarkId) in grants) {
-        add(MountFacts(grantedDirectoryTitle(displayName, grantedFolderFallback), path, 0, 0, DriveType.INTERNAL_STORAGE, bookmarkId))
+        add(MountFacts(grantedDirectoryTitle(displayName, grantedFolderFallback), path, null, null, DriveType.INTERNAL_STORAGE, bookmarkId))
     }
-    if (appPath.isNotEmpty()) add(MountFacts(name(DriveType.APP), appPath, 0, 0, DriveType.APP))
+    if (appPath.isNotEmpty()) add(MountFacts(name(DriveType.APP), appPath, null, null, DriveType.APP))
 }

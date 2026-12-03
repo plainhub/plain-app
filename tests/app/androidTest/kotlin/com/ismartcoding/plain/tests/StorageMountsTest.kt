@@ -9,6 +9,7 @@ import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.rust.graphql.GraphqlRequest
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
@@ -18,9 +19,13 @@ import org.junit.Test
 class StorageMountsTest {
     @Test
     fun mountsReturnCapacityForEachMountedPath() = runBlocking {
-        val mounts = GraphqlApi.execute(GraphqlRequest<List<JsonObject>>(
+        val snapshot = GraphqlApi.execute(GraphqlRequest<List<JsonObject>>(
             "query { mounts { path totalBytes usedBytes driveType } }", field = "mounts",
-        )).filter { it.getValue("driveType").jsonPrimitive.content != "APP" }
+        ))
+        val app = snapshot.single { it.getValue("driveType").jsonPrimitive.content == "APP" }
+        assertEquals(JsonNull, app.getValue("totalBytes"))
+        assertEquals(JsonNull, app.getValue("usedBytes"))
+        val mounts = snapshot.filter { it !== app }
         val paths = mounts.map { it.getValue("path").jsonPrimitive.content }
         assertEquals(paths.distinct(), paths)
         assertTrue(Environment.getExternalStorageDirectory().absolutePath in paths)

@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 internal data class MountFacts(
     val name: String,
     val path: String,
-    val totalBytes: Long,
-    val freeBytes: Long,
+    val totalBytes: Long?,
+    val freeBytes: Long?,
     val driveType: DriveType,
     val bookmarkId: String? = null,
 )

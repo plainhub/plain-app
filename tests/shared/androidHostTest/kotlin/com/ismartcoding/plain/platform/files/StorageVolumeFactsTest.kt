@@ -41,8 +41,8 @@ class StorageVolumeFactsTest {
         assertEquals(1, queries)
         assertEquals(listOf("/primary", "/sd", "/removed", "/usb"), paths)
         assertEquals(listOf("/primary", "/sd", "/usb", "/shared/bookmarks", "/app"), facts.map { it.path })
-        assertEquals(listOf(100L, 80L, 60L, 0L, 0L), facts.map { it.totalBytes })
-        assertEquals(listOf(50L, 20L, 10L, 0L, 0L), facts.map { it.freeBytes })
+        assertEquals(listOf(100L, 80L, 60L, null, null), facts.map { it.totalBytes })
+        assertEquals(listOf(50L, 20L, 10L, null, null), facts.map { it.freeBytes })
         assertEquals("USB_STORAGE 1", facts[2].name)
         assertEquals(listOf(null, null, null, "bookmark-id", null), facts.map { it.bookmarkId })
     }
