@@ -42,7 +42,7 @@ class BleBinaryWireRustTest {
         val message = RustBleWire.nearby("DISCOVER:".encodeToByteArray())
         val frame = checkNotNull(RustBleWire.frame(message, 255, 0, 20))
         assertArrayEquals(byteArrayOf(0x13, -1, 0), frame.copyOfRange(0, 3))
-        assertEquals(20, frame.size)
+        assertEquals(14, frame.size)
     }
 
     @Test fun incompleteExchangeDisconnectsBeforeIdCanBeReused() = runBlocking {

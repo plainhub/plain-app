@@ -1,7 +1,6 @@
 //! Keep the codec implementation in plain-rs while exposing this app's JNI package.
-//! The dependency still exports the old package names; its C ABI remains unchanged.
 
-use jni::sys::{JNIEnv, jboolean, jbyteArray, jint, jlong, jobject};
+use jni::sys::{JNIEnv, jbyteArray, jint, jlong, jobject};
 
 unsafe extern "system" {
     #[link_name = "Java_com_ismartcoding_plain_rust_bridge_RustBleBridge_encoderNative"]
@@ -10,7 +9,6 @@ unsafe extern "system" {
         object: jobject,
         data: jbyteArray,
         id: jint,
-        response: jboolean,
         limit: jint,
     ) -> jlong;
     #[link_name = "Java_com_ismartcoding_plain_rust_bridge_RustBleBridge_newNative"]
@@ -28,7 +26,6 @@ unsafe extern "system" {
         id: jint,
         sequence: jint,
         limit: jint,
-        response: jboolean,
         data: jbyteArray,
     ) -> jbyteArray;
 }
@@ -39,10 +36,9 @@ pub unsafe extern "system" fn Java_com_ismartcoding_plain_rust_native_RustBleBri
     object: jobject,
     data: jbyteArray,
     id: jint,
-    response: jboolean,
     limit: jint,
 ) -> jlong {
-    unsafe { encoder(env, object, data, id, response, limit) }
+    unsafe { encoder(env, object, data, id, limit) }
 }
 
 #[unsafe(no_mangle)]
@@ -80,12 +76,7 @@ pub unsafe extern "system" fn Java_com_ismartcoding_plain_rust_native_RustBleBri
     id: jint,
     sequence: jint,
     limit: jint,
-    response: jboolean,
     data: jbyteArray,
 ) -> jbyteArray {
-    unsafe {
-        call(
-            env, object, action, handle, id, sequence, limit, response, data,
-        )
-    }
+    unsafe { call(env, object, action, handle, id, sequence, limit, data) }
 }

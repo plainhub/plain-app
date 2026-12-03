@@ -30,6 +30,13 @@ import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.features.chat.sendPickedAttachments
 import com.ismartcoding.plain.platform.network.ble.server.HttpServiceHandler
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.lib.JsonHelper
+import com.ismartcoding.plain.rust.native.RustNativeBindings
+import com.ismartcoding.plain.rust.native.nativeCall
+import kotlinx.serialization.Serializable
+
+@Serializable
+private data class BleFileReference(val clientId: String, val path: String)
 
 @RunWith(AndroidJUnit4::class)
 class ChatServiceRustHttpTest {
@@ -87,11 +94,16 @@ class ChatServiceRustHttpTest {
             assertEquals(source.length(), attachment.size)
             val forward = ChatClient.forward(picked.first().id, listOf(local), note = null).single().also { ids += it.id }
             assertEquals(ChatStatus.SENT, forward.status)
-            val encoded = ResourceCrypto.encrypt(attachment.uri)
-            val request = BleBinaryFixture.file("local", encoded, 0, 8192)
+            val session = GraphqlApi.execute(GraphqlRequest<JsonObject>("query { app { clientId urlToken } }", field = "app"))
+            val clientId = session.getValue("clientId").jsonPrimitive.content
+            val token = session.getValue("urlToken").jsonPrimitive.content
+            val encoded = nativeCall<String> {
+                RustNativeBindings.encryptResourceReference(token, JsonHelper.jsonEncode(BleFileReference(clientId, attachment.uri)))
+            }
+            val request = BleBinaryFixture.file(clientId, encoded, 0, 8192)
             val rawReply = HttpServiceHandler().handleRequest(request, "synthetic BLE MAC")
             val (status, body) = BleBinaryFixture.response(rawReply)
-            assertEquals(200, status)
+            assertEquals(206, status)
             assertArrayEquals(source.readBytes(), body)
             ChatClient.deleteOne(picked.first().id)
             val page = GraphqlApi.execute(GraphqlRequest<JsonObject>("query { " + """chatItems(sortBy: NEWEST_FIRST, offset: 0, limit: 20, query: "peer:local text:$marker") { id }""" + " }"))["chatItems"]!!.jsonArray
