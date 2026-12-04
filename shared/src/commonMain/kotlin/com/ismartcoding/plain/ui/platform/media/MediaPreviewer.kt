@@ -26,11 +26,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ismartcoding.plain.models.Tag
 import com.ismartcoding.plain.models.TagRelation
@@ -42,7 +46,6 @@ import com.ismartcoding.plain.ui.media.viewer.ViewMediaBottomSheet
 import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformContentView
 import com.ismartcoding.plain.ui.media.viewer.previewer.ViewerContainerState
-import com.ismartcoding.plain.ui.media.viewer.previewer.rememberTransformContentState
 import com.ismartcoding.plain.ui.media.viewer.rememberViewerState
 import com.ismartcoding.plain.ui.media.viewer.video.VideoPreviewActions
 import com.ismartcoding.plain.ui.casting.CastViewModel
@@ -51,8 +54,6 @@ import com.ismartcoding.plain.ui.tags.TagsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// Grace period before showing a loading icon: media that becomes ready within
-// this window switches without any visible loading state (Douyin-like).
 internal const val LOADING_GRACE_MILLIS = 1000L
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -69,9 +70,6 @@ fun MediaPreviewer(
     preloadAdjacentVideos: Boolean = false,
 ) {
     val items = MediaPreviewData.items
-    LaunchedEffect(key1 = state.animateContainerVisibleState, key2 = state.animateContainerVisibleState.currentState) {
-        state.onAnimateContainerStateChanged()
-    }
     if (state.visible) {
         // System bar policy (see docs/media-viewer-system-bars.md):
         //  - Bottom system bar (gesture / 3-button) is ALWAYS hidden.
@@ -93,7 +91,6 @@ fun MediaPreviewer(
             }
         }
     }
-    val scope = rememberCoroutineScope()
 
     AnimatedVisibility(
         modifier = Modifier.fillMaxSize(),
@@ -124,99 +121,25 @@ fun MediaPreviewer(
                 val item = items.getOrNull(page)
                 key(item?.id) {
                     val viewerContainerState = rememberSaveable(saver = ViewerContainerState.Saver) { ViewerContainerState() }
-                    viewerContainerState.scope = scope
+                    viewerContainerState.scope = rememberCoroutineScope()
                     val video = item?.isVideo() == true
                     val settledPage = state.pagerState.settledPage
                     val selectedVideo = video && settledPage == page
                     val prepareVideo = selectedVideo || (video && preloadAdjacentVideos && state.videoState.isPreviewerOpen &&
                         kotlin.math.abs(page - settledPage) == 1 && !item.requiresResourceDownload)
                     viewerContainerState.viewerState = key(prepareVideo) { rememberViewerState() }
-                    viewerContainerState.transformState = rememberTransformContentState()
                     LaunchedEffect(selectedVideo) {
                         if (prepareVideo && !selectedVideo) viewerContainerState.viewerState.resetImmediately()
                     }
-                    LaunchedEffect(key1 = state.pagerState.currentPage) {
-                        if (state.pagerState.currentPage == page) {
-                            state.viewerContainerState = viewerContainerState
+                    val current = state.pagerState.currentPage == page
+                    DisposableEffect(current, viewerContainerState) {
+                        if (current) state.viewerContainerState = viewerContainerState
+                        onDispose {
+                            if (state.viewerContainerState === viewerContainerState) state.viewerContainerState = null
                         }
                     }
 
-                    viewerContainerState.apply {
-                        Box(
-                            modifier = Modifier
-                                .alpha(state.viewerAlpha.value)
-                                .fillMaxSize()
-                                .onGloballyPositioned { containerSize = it.size }
-                                .graphicsLayer {
-                                    scaleX = scale.value
-                                    scaleY = scale.value
-                                    translationX = offsetX.value
-                                    translationY = offsetY.value
-                                },
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .alpha(transformContentAlpha.value),
-                            ) {
-                                TransformContentView(transformState)
-                            }
-                            val viewerMounted by viewerState.mountedFlow.collectAsState(initial = false)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .alpha(viewerContainerAlpha.value),
-                            ) {
-                                if (video && !viewerMounted) {
-                                    state.findTransformItem(item.id)?.let { cover ->
-                                        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            val side = minOf(maxWidth, maxHeight, 360.dp)
-                                            Box(Modifier.size(side)) { cover.blockCompose(cover.key) }
-                                        }
-                                    }
-                                }
-                                if (item != null && (!video || prepareVideo)) {
-                                    MediaViewer(
-                                        modifier = Modifier.fillMaxSize(),
-                                        pagerState = state.pagerState,
-                                        videoState = state.videoState,
-                                        page = page,
-                                        model = item,
-                                        state = viewerState,
-                                        boundClip = false,
-                                        gesture = GestureScope(
-                                            onTap = { state.showActions = !state.showActions },
-                                            onDoubleTap = {
-                                                scope.launch { viewerState.toggleScale(it) }
-                                                false
-                                            },
-                                            onLongPress = {},
-                                        ),
-                                    )
-                                }
-                            }
-                            if (showLoading && (!video || selectedVideo)) {
-                                val placeholder = PreviewerPlaceholder()
-                                // Show the loading icon only after the grace period:
-                                // quick switches never flash a loading state, only
-                                // genuinely slow loads reveal it (Douyin-like).
-                                var showLoadingIcon by remember { mutableStateOf(false) }
-                                LaunchedEffect(viewerMounted) {
-                                    if (!viewerMounted) {
-                                        delay(LOADING_GRACE_MILLIS)
-                                        showLoadingIcon = true
-                                    } else {
-                                        showLoadingIcon = false
-                                    }
-                                }
-                                AnimatedVisibility(
-                                    visible = showLoadingIcon,
-                                    enter = placeholder.enterTransition,
-                                    exit = placeholder.exitTransition,
-                                ) { placeholder.content() }
-                            }
-                        }
-                    }
+                    viewerContainerState.PreviewerPage(state, item, page, prepareVideo, selectedVideo)
                 }
             }
             val m = items.getOrNull(state.pagerState.currentPage)
@@ -249,5 +172,88 @@ fun MediaPreviewer(
             state.showMediaInfo = false
         }
     }
-    state.ticket.Next()
+}
+
+@Composable
+private fun ViewerContainerState.PreviewerPage(
+    state: MediaPreviewerState,
+    item: PreviewItem?,
+    page: Int,
+    prepareVideo: Boolean,
+    selectedVideo: Boolean,
+) {
+    val video = item?.isVideo() == true
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coordinates ->
+                val size = coordinates.size.toSize()
+                val position = coordinates.positionInRoot()
+                transformState.containerBounds =
+                    if (size.width > 0f && size.height > 0f && position.isSpecified) Rect(position, size) else null
+            },
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = if (state.showPage) 1F else 0F
+                scaleX = scale.value
+                scaleY = scale.value
+                translationX = offsetX.value
+                translationY = offsetY.value
+            },
+        ) {
+            TransformContentView(transformState, Modifier.graphicsLayer { alpha = if (showViewer) 0F else 1F })
+            val viewerMounted by viewerState.mountedFlow.collectAsState(initial = false)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = if (showViewer) 1F else 0F },
+            ) {
+                if (video && !viewerMounted) {
+                    state.findTransformItem(item.id)?.let { cover ->
+                        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            val side = minOf(maxWidth, maxHeight, 360.dp)
+                            Box(Modifier.size(side)) { cover.content() }
+                        }
+                    }
+                }
+                if (item != null && (!video || prepareVideo)) {
+                    MediaViewer(
+                        modifier = Modifier.fillMaxSize(),
+                        pagerState = state.pagerState,
+                        videoState = state.videoState,
+                        page = page,
+                        model = item,
+                        state = viewerState,
+                        boundClip = false,
+                        gesture = GestureScope(
+                            onTap = { state.showActions = !state.showActions },
+                            onDoubleTap = {
+                                scope.launch { viewerState.toggleScale(it) }
+                                false
+                            },
+                            onLongPress = {},
+                        ),
+                    )
+                }
+            }
+            if (showLoading && (!video || selectedVideo)) {
+                val placeholder = PreviewerPlaceholder()
+                var showLoadingIcon by remember { mutableStateOf(false) }
+                LaunchedEffect(viewerMounted) {
+                    if (!viewerMounted) {
+                        delay(LOADING_GRACE_MILLIS)
+                        showLoadingIcon = true
+                    } else {
+                        showLoadingIcon = false
+                    }
+                }
+                AnimatedVisibility(
+                    visible = showLoadingIcon,
+                    enter = placeholder.enterTransition,
+                    exit = placeholder.exitTransition,
+                ) { placeholder.content() }
+            }
+        }
+    }
 }

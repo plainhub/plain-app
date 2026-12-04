@@ -7,7 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
 import com.ismartcoding.plain.ui.media.viewer.DEFAULT_SOFT_ANIMATION_SPEC
 import com.ismartcoding.plain.ui.media.viewer.MediaViewerState
 import kotlinx.coroutines.CoroutineScope
@@ -16,19 +19,18 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 internal class ViewerContainerState(
     var scope: CoroutineScope = MainScope(),
-    var transformState: TransformContentState = TransformContentState(),
     var viewerState: MediaViewerState = MediaViewerState(),
 ) {
-    internal var transformContentAlpha = Animatable(0F)
-    internal var viewerContainerAlpha = Animatable(1F)
+    val transformState = TransformContentState()
+    var showViewer by mutableStateOf(true)
     internal var showLoading by mutableStateOf(true)
-    internal var openTransformJob: Deferred<Unit>? = null
-    var containerSize: IntSize by mutableStateOf(IntSize.Zero)
+    private var openTransformJob: Deferred<Unit>? = null
     var offsetX = Animatable(0F)
     var offsetY = Animatable(0F)
     var scale = Animatable(1F)
@@ -38,22 +40,10 @@ internal class ViewerContainerState(
         openTransformJob = null
     }
 
-    internal suspend fun transformSnapToViewer(isViewer: Boolean) {
-        if (isViewer) {
-            transformContentAlpha.snapTo(0F)
-            viewerContainerAlpha.snapTo(1F)
-        } else {
-            transformContentAlpha.snapTo(1F)
-            viewerContainerAlpha.snapTo(0F)
-        }
-    }
-
-    suspend fun reset(animationSpec: AnimationSpec<Float> = DEFAULT_SOFT_ANIMATION_SPEC) {
-        scope.apply {
-            listOf(
-                async { offsetX.animateTo(0F, animationSpec) }, async { offsetY.animateTo(0F, animationSpec) },
-                async { scale.animateTo(1F, animationSpec) }).awaitAll()
-        }
+    suspend fun reset(animationSpec: AnimationSpec<Float> = DEFAULT_SOFT_ANIMATION_SPEC): Unit = coroutineScope {
+        launch { offsetX.animateTo(0F, animationSpec) }
+        launch { offsetY.animateTo(0F, animationSpec) }
+        launch { scale.animateTo(1F, animationSpec) }
     }
 
     suspend fun resetImmediately() {
@@ -67,7 +57,7 @@ internal class ViewerContainerState(
         val opening = scope.async(start = CoroutineStart.UNDISPATCHED) {
             ensureActive()
             viewerState.mountedFlow.first { it }
-            transformSnapToViewer(true)
+            showViewer = true
         }
         openTransformJob = opening
         try {
@@ -78,39 +68,29 @@ internal class ViewerContainerState(
         }
     }
 
-    suspend fun copyViewerContainerStateToTransformState() {
-        transformState.apply {
-            val targetScale = scale.value * fitScale
-            graphicScaleX.snapTo(targetScale)
-            graphicScaleY.snapTo(targetScale)
-            val centerOffsetY = (containerSize.height - realSize.height).div(2)
-            val centerOffsetX = (containerSize.width - realSize.width).div(2)
-            offsetY.snapTo(centerOffsetY + offsetY.value)
-            offsetX.snapTo(centerOffsetX + offsetX.value)
+    suspend fun prepareExit(item: TransformItemState): Rect? {
+        val thumbnail = item.bounds ?: return null
+        val container = transformState.containerBounds ?: return null
+        val center = Offset(container.width / 2, container.height / 2)
+        val image = if (showViewer) {
+            if (!viewerState.mountedFlow.value || viewerState.defaultSize == IntSize.Zero) return null
+            val size = viewerState.defaultSize.toSize() * viewerState.scale.value
+            val pan = Offset(viewerState.offsetX.value, viewerState.offsetY.value)
+            Rect(center + pan - Offset(size.width / 2, size.height / 2), size)
+        } else {
+            if (!transformState.onAction) return null
+            transformState.bounds
         }
-    }
 
-    suspend fun copyViewerPosToContent(itemState: TransformItemState) {
-        transformState.apply {
-            this@apply.itemState = itemState
-            containerSize = viewerState.containerSize
-            val scale = viewerState.scale
-            val offsetX = viewerState.offsetX
-            val offsetY = viewerState.offsetY
-            val rw = fitSize.width * scale.value
-            val rh = fitSize.height * scale.value
-            val goOffsetX = (containerSize.width - rw).div(2) + offsetX.value
-            val goOffsetY = (containerSize.height - rh).div(2) + offsetY.value
-            val fixScale = fitScale * scale.value
-            graphicScaleX.snapTo(fixScale)
-            graphicScaleY.snapTo(fixScale)
-            displayWidth.snapTo(displayRatioSize.width)
-            displayHeight.snapTo(displayRatioSize.height)
-            this@apply.offsetX.snapTo(goOffsetX)
-            this@apply.offsetY.snapTo(goOffsetY)
-        }
+        val drag = Offset(offsetX.value, offsetY.value)
+        val position = center + (image.topLeft - center) * scale.value + drag
+        val bounds = Rect(position, image.size * scale.value)
+        if (bounds.isEmpty) return null
+        transformState.prepareExit(item, bounds, thumbnail.width)
+        resetImmediately()
+        showViewer = false
+        return thumbnail.translate(-container.topLeft)
     }
-
 
     companion object {
         val Saver: Saver<ViewerContainerState, *> = mapSaver(

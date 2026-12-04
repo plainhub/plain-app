@@ -77,7 +77,7 @@ internal fun NotePageEffects(
     }
 
     DisposableEffect(Unit) { onDispose { showNavigationBar() } }
-    PBackHandler(previewerState.visible) { scope.launch { previewerState.close() } }
+    PBackHandler(previewerState.visible) { previewerState.close() }
 
     LaunchedEffect(noteVM.editMode.value) {
         if (noteVM.editMode.value) keyboardController?.show()

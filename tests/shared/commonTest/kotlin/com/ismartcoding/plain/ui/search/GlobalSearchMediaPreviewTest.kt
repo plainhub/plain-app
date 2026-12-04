@@ -22,7 +22,7 @@ class GlobalSearchMediaPreviewTest {
         val hit = GlobalSearchHit("photo", "Photo", source = GlobalSearchSource.Image(photo),
             action = GlobalSearchAction.Navigate("unused"))
         val item = checkNotNull(hit.previewItem())
-        val transform = TransformItemState(scope = this)
+        val transform = TransformItemState()
         MediaPreviewData.setDataAsync(transform, listOf(item), item)
         assertEquals(Size(4000f, 3000f), transform.intrinsicSize)
     }
@@ -32,7 +32,7 @@ class GlobalSearchMediaPreviewTest {
         val hit = GlobalSearchHit("video", "Video", source = GlobalSearchSource.Video(video),
             action = GlobalSearchAction.Navigate("unused"))
         val item = checkNotNull(hit.previewItem())
-        val transform = TransformItemState(scope = this)
+        val transform = TransformItemState()
         MediaPreviewData.setDataAsync(transform, listOf(item), item)
         assertEquals(Size(1080f, 1920f), transform.intrinsicSize)
     }

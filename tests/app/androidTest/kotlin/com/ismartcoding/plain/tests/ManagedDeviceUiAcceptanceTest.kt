@@ -3007,8 +3007,9 @@ class ManagedDeviceUiAcceptanceTest {
                         scenario.onActivity {
                             val state = item
                             val size = state?.intrinsicSize
-                            if (state != null && size != null && state.blockSize.width > 0 && state.blockSize.height > 0) {
-                                assertEquals(state.blockSize.width, state.blockSize.height)
+                            val bounds = state?.bounds
+                            if (bounds != null && size != null) {
+                                assertEquals(bounds.width, bounds.height, 0f)
                                 assertEquals(width.toFloat() / height, size.width / size.height, 0.03f)
                                 ready = true
                             }

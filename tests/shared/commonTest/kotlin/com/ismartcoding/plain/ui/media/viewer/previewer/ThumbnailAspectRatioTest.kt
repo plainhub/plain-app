@@ -1,12 +1,10 @@
 package com.ismartcoding.plain.ui.media.viewer.previewer
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.unit.IntSize
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -19,7 +17,7 @@ import kotlin.test.assertTrue
 class ThumbnailAspectRatioTest {
     @Test
     fun unknownMetadataDoesNotReplaceTheKnownThumbnailAspectRatio() = runTest {
-        val item = TransformItemState(scope = backgroundScope)
+        val item = TransformItemState()
         item.updateIntrinsicSize(Size(900f, 300f))
         item.updateIntrinsicSize(Size.Zero)
         assertEquals(Size(900f, 300f), item.intrinsicSize)
@@ -27,30 +25,27 @@ class ThumbnailAspectRatioTest {
 
     @Test
     fun squareCellFitsLandscapeAndPortraitImagesWithoutStretching() = runTest {
-        val item = TransformItemState(scope = backgroundScope, blockSize = IntSize(300, 300))
-        val transform = TransformContentState(scope = backgroundScope)
-        transform.itemState = item
-        transform.containerSize = IntSize(1080, 2400)
+        val item = TransformItemState()
+        val thumbnail = Rect(Offset.Zero, Size(300f, 300f))
+        val transform = TransformContentState().apply { containerBounds = Rect(0f, 0f, 1080f, 2400f) }
         item.updateIntrinsicSize(Size(900f, 300f))
-        assertEquals(Size(300f, 100f), transform.displayRatioSize)
-        assertEquals(Size(1080f, 360f), transform.fitSize)
+        assertEquals(Size(1080f, 360f), transform.prepareEnter(item, thumbnail).size)
         item.updateIntrinsicSize(Size(300f, 900f))
-        assertEquals(Size(300f, 900f), transform.displayRatioSize)
-        assertEquals(Size(800f, 2400f), transform.fitSize)
+        assertEquals(Size(800f, 2400f), transform.prepareEnter(item, thumbnail).size)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun squareThumbnailRevealsAndRestoresTheCropAtAUniformScale() = runTest {
-        val animation = tween<Float>(durationMillis = 100, easing = LinearEasing)
-        val origin = Offset(24f, 72f)
-        val square = IntSize(40, 40)
+        val thumbnail = Rect(Offset(24f, 72f), Size(40f, 40f))
+        val progress = FastOutSlowInEasing.transform(0.5f)
         for (imageSize in listOf(Size(80f, 40f), Size(40f, 80f))) {
             val clock = BroadcastFrameClock()
-            val scope = CoroutineScope(backgroundScope.coroutineContext + clock)
-            val item = TransformItemState(scope = scope, blockPosition = origin, blockSize = square, intrinsicSize = imageSize)
-            val transform = TransformContentState(scope = scope).apply { containerSize = IntSize(240, 400) }
-            val revealedHeight = square.width * imageSize.height / imageSize.width
+            val item = TransformItemState().apply { updateIntrinsicSize(imageSize) }
+            val transform = TransformContentState().apply { containerBounds = Rect(0f, 0f, 240f, 400f) }
+            val fit = transform.prepareEnter(item, thumbnail)
+            val revealedHeight = thumbnail.width * imageSize.height / imageSize.width
+            val fitScale = fit.width / thumbnail.width
 
             fun frameAt(millis: Long) {
                 assertTrue(clock.hasAwaiters)
@@ -58,34 +53,28 @@ class ThumbnailAspectRatioTest {
                 runCurrent()
             }
 
-            val opening = launch { transform.enterTransform(item, animation) }
+            val opening = launch(clock) { transform.enter(fit, thumbnail.width) }
             runCurrent()
-            assertEquals(Size(40f, 40f), transform.realSize)
-            assertEquals(origin, Offset(transform.offsetX.value, transform.offsetY.value))
+            assertEquals(thumbnail, transform.bounds)
             frameAt(1_000)
-            frameAt(1_050)
-            val halfwayScale = (1f + transform.fitScale) / 2
-            assertEquals((40f + revealedHeight) / 2, transform.displayHeight.value)
-            assertEquals(halfwayScale, transform.graphicScaleX.value)
-            assertEquals(halfwayScale, transform.graphicScaleY.value)
-            frameAt(1_100)
+            frameAt(1_160)
+            assertEquals(40f + (revealedHeight - 40f) * progress, transform.displayHeight.value, 0.001f)
+            assertEquals(1f + (fitScale - 1f) * progress, transform.graphicScale.value, 0.001f)
+            frameAt(1_320)
             assertTrue(opening.isCompleted)
-            val openedSize = transform.realSize
-            assertEquals(imageSize.width / imageSize.height, openedSize.width / openedSize.height)
+            assertEquals(fit, transform.bounds)
 
-            val closing = launch { transform.exitTransform(animation) }
+            val closing = launch(clock) { transform.exit(thumbnail) }
             runCurrent()
-            assertEquals(openedSize, transform.realSize)
-            frameAt(1_200)
-            frameAt(1_250)
-            assertEquals((40f + revealedHeight) / 2, transform.displayHeight.value)
-            assertEquals(halfwayScale, transform.graphicScaleX.value)
-            assertEquals(halfwayScale, transform.graphicScaleY.value)
-            frameAt(1_300)
+            assertEquals(fit, transform.bounds)
+            frameAt(1_400)
+            frameAt(1_560)
+            assertEquals(revealedHeight + (40f - revealedHeight) * progress, transform.displayHeight.value, 0.001f)
+            assertEquals(fitScale + (1f - fitScale) * progress, transform.graphicScale.value, 0.001f)
+            frameAt(1_720)
             assertTrue(closing.isCompleted)
             assertFalse(transform.onAction)
-            assertEquals(Size(40f, 40f), transform.realSize)
-            assertEquals(origin, Offset(transform.offsetX.value, transform.offsetY.value))
+            assertEquals(thumbnail, transform.bounds)
         }
     }
 }

@@ -14,24 +14,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
-import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.rememberConstraintsSizeResolver
 import coil3.request.ImageRequest
 import coil3.size.Size
 import com.ismartcoding.plain.lib.extensions.isUrl
@@ -44,7 +42,6 @@ import com.ismartcoding.plain.ui.media.viewer.PreviewItem
 import com.ismartcoding.plain.ui.media.viewer.RawGesture
 import com.ismartcoding.plain.ui.media.viewer.SizeChangeContent
 import com.ismartcoding.plain.ui.media.viewer.detectTransformGestures
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,91 +57,55 @@ fun MediaNormalImage(
     onSizeChange: suspend (SizeChangeContent) -> Unit = {},
     boundClip: Boolean = true,
 ) {
-    val scope = rememberCoroutineScope()
-    var bSize by remember { mutableStateOf(IntSize(0, 0)) }
-    val bRatio by remember { derivedStateOf { if (bSize.height == 0) 1f else bSize.width.toFloat() / bSize.height.toFloat() } }
-    var oSize by remember { mutableStateOf(IntSize(0, 0)) }
-    val oRatio by remember { derivedStateOf { if (oSize.height == 0) 1f else oSize.width.toFloat() / oSize.height.toFloat() } }
-    var widthFixed by remember { mutableStateOf(false) }
-    val superSize by remember { derivedStateOf { oSize.height > bSize.height && oSize.width > bSize.width } }
-    val uSize by remember {
-        derivedStateOf {
-            if (bSize == IntSize.Zero || oSize == IntSize.Zero) {
-                IntSize.Zero
-            } else if (oRatio > bRatio) {
-                val uW = bSize.width; widthFixed = true
-                IntSize(uW, (uW / oRatio).toInt())
-            } else {
-                val uH = bSize.height; widthFixed = false
-                IntSize((uH * oRatio).toInt(), uH)
-            }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    val useDecodedSize = model.resourcePath.isUrl() || model.pickedMediaType != null
+    var sourceSize by remember(model) { mutableStateOf(model.intrinsicSize) }
+    LaunchedEffect(model.resourcePath) {
+        if (!useDecodedSize && sourceSize == IntSize.Zero) {
+            model.initImageAsync()
+            sourceSize = model.intrinsicSize
         }
     }
-    val rSize by remember { derivedStateOf { IntSize((uSize.width * scale).toInt(), (uSize.height * scale).toInt()) } }
 
-    LaunchedEffect(key1 = oSize, key2 = bSize, key3 = rSize) {
-        if (uSize != IntSize.Zero) {
-            val maxScale = when {
-                superSize -> oSize.width.toFloat() / uSize.width.toFloat()
-                widthFixed -> bSize.height.toFloat() / uSize.height.toFloat()
-                else -> bSize.width.toFloat() / uSize.width.toFloat()
-            }
-            onSizeChange(SizeChangeContent(defaultSize = uSize, containerSize = bSize, maxScale = maxScale))
-        }
+    val context = LocalPlatformContext.current
+    val imageModel = model.imageModel
+    val sizeResolver = rememberConstraintsSizeResolver()
+    val request = remember(context, imageModel, useDecodedSize, sizeResolver) {
+        ImageRequest.Builder(context).data(imageModel).apply {
+            if (useDecodedSize) size(Size.ORIGINAL) else size(sizeResolver)
+        }.build()
+    }
+    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Fit)
+    val painterState by painter.state.collectAsState()
+    val decoded = (painterState as? AsyncImagePainter.State.Success)?.result?.image
+    val decodedSize = decoded?.let { IntSize(it.width, it.height) } ?: IntSize.Zero
+    val imageSize = if (useDecodedSize || sourceSize == IntSize.Zero) decodedSize else sourceSize
+    val layout = remember(imageSize, containerSize) { imageLayout(imageSize, containerSize) }
+    LaunchedEffect(decodedSize) {
+        if (useDecodedSize && decodedSize != IntSize.Zero) model.intrinsicSize = decodedSize
+    }
+    LaunchedEffect(layout) {
+        if (layout != null) onSizeChange(layout)
     }
 
     val viewerAlpha = remember { Animatable(0F) }
-    fun goMounted() {
-        scope.launch { viewerAlpha.animateTo(1F, DEFAULT_CROSS_FADE_ANIMATE_SPEC); onMounted() }
-    }
-
-    val usePainterSize = model.resourcePath.isUrl() || model.pickedMediaType != null
-    val painter: Painter = rememberAsyncImagePainter(
-        model = if (usePainterSize) {
-            ImageRequest.Builder(LocalPlatformContext.current)
-                .data(model.imageModel)
-                .size(Size.ORIGINAL)
-                .build()
-        } else {
-            null
-        }
-    )
-
-    var imageSpecified by remember { mutableStateOf(false) }
-    var isMounted by remember { mutableStateOf(false) }
-
-    if (usePainterSize) {
-        imageSpecified = painter.intrinsicSize.isSpecified
-        LaunchedEffect(painter.intrinsicSize) {
-            if (imageSpecified) {
-                oSize = IntSize(painter.intrinsicSize.width.toInt(), painter.intrinsicSize.height.toInt())
-                model.intrinsicSize = oSize
-                if (!isMounted) { isMounted = true; goMounted() }
-            }
-        }
-    } else {
-        imageSpecified = true
-        LaunchedEffect(model.resourcePath) {
-            if (model.intrinsicSize == IntSize.Zero) model.initImageAsync()
-            oSize = model.intrinsicSize
-            if (oSize != IntSize.Zero) goMounted()
-        }
-        oSize = model.intrinsicSize
-        LaunchedEffect(model.intrinsicSize) {
-            if (model.intrinsicSize != IntSize.Zero) {
-                oSize = model.intrinsicSize
-                goMounted()
-            }
+    val gestureEnabled = !useDecodedSize || decoded != null
+    val ready = decoded != null && layout != null
+    LaunchedEffect(ready) {
+        if (ready) {
+            viewerAlpha.animateTo(1F, DEFAULT_CROSS_FADE_ANIMATE_SPEC)
+            onMounted()
         }
     }
 
     Box(
         modifier = modifier.fillMaxSize()
+            .then(sizeResolver)
             .graphicsLayer { clip = boundClip; alpha = viewerAlpha.value }
-            .onSizeChanged { bSize = it }
+            .onSizeChanged { containerSize = it }
             .pointerInput(Unit) { detectTapGestures(onLongPress = gesture.onLongPress) }
-            .pointerInput(key1 = imageSpecified) {
-                if (imageSpecified) detectTransformGestures(
+            .pointerInput(gestureEnabled) {
+                if (gestureEnabled) detectTransformGestures(
                     onTap = gesture.onTap,
                     onDoubleTap = gesture.onDoubleTap,
                     gestureStart = gesture.gestureStart,
@@ -154,36 +115,45 @@ fun MediaNormalImage(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val imageModifier = Modifier.graphicsLayer {
-            if (imageSpecified && uSize != IntSize.Zero) {
-                scaleX = scale; scaleY = scale
-                translationX = offsetX; translationY = offsetY
-                rotationZ = rotation
-            }
-        }
-        if (usePainterSize && painter.intrinsicSize.isSpecified && uSize != IntSize.Zero) {
+        if (ready) {
+            val density = LocalDensity.current
+            val displaySize = layout.defaultSize
+            val svg = !useDecodedSize && model.resourcePath.endsWith(".svg", true)
             Image(
                 painter = painter,
-                contentDescription = null,
+                contentDescription = if (useDecodedSize) null else model.resourcePath,
                 contentScale = ContentScale.Fit,
-                modifier = imageModifier.size(
-                    LocalDensity.current.run { uSize.width.toDp() },
-                    LocalDensity.current.run { uSize.height.toDp() },
-                ),
-            )
-        } else if (uSize != IntSize.Zero) {
-            val isSvg = model.resourcePath.endsWith(".svg", true)
-            AsyncImage(
-                model = model.imageModel,
-                contentDescription = model.resourcePath,
-                contentScale = ContentScale.Fit,
-                modifier = imageModifier
-                    .let { if (isSvg) it.background(Color.White) else it }
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offsetX
+                        translationY = offsetY
+                        rotationZ = rotation
+                    }
+                    .let { if (svg) it.background(Color.White) else it }
                     .size(
-                        LocalDensity.current.run { uSize.width.toDp() },
-                        LocalDensity.current.run { uSize.height.toDp() },
+                        with(density) { displaySize.width.toDp() },
+                        with(density) { displaySize.height.toDp() },
                     ),
             )
         }
     }
+}
+
+private fun imageLayout(image: IntSize, container: IntSize): SizeChangeContent? {
+    if (image.width <= 0 || image.height <= 0 || container.width <= 0 || container.height <= 0) return null
+    val widthScale = container.width.toFloat() / image.width
+    val heightScale = container.height.toFloat() / image.height
+    val displaySize = if (widthScale < heightScale) {
+        IntSize(container.width, (image.height * widthScale).toInt().coerceAtLeast(1))
+    } else {
+        IntSize((image.width * heightScale).toInt().coerceAtLeast(1), container.height)
+    }
+    val maxScale = if (image.width > container.width && image.height > container.height) {
+        image.width.toFloat() / displaySize.width
+    } else {
+        maxOf(container.width.toFloat() / displaySize.width, container.height.toFloat() / displaySize.height)
+    }
+    return SizeChangeContent(defaultSize = displaySize, containerSize = container, maxScale = maxScale)
 }

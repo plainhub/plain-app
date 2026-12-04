@@ -105,7 +105,7 @@ fun FeedEntryPage(
     }
 
     if (feedEntryVM.showSelectTagsDialog.value) { feedEntryVM.item.value?.let { m -> SelectTagsDialog(tagsVM, tagsState, tagsMapState, data = m) { feedEntryVM.showSelectTagsDialog.value = false } } }
-    PBackHandler(previewerState.visible) { scope.launch { previewerState.close() } }
+    PBackHandler(previewerState.visible) { previewerState.close() }
 
     PScaffold(topBar = { FeedEntryTopBar(navController, feedEntryVM, scrollBehavior, scope) { scope.launch { scrollStates[pagerState.currentPage].scrollToItem(0) } } }, modifier = Modifier.imePadding(),
         content = { paddingValues ->
