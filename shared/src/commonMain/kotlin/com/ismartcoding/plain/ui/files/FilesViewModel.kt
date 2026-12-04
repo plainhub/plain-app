@@ -29,7 +29,7 @@ import com.ismartcoding.plain.platform.system.hasPermission
 import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.features.files.ZipBrowserHelper
 import com.ismartcoding.plain.lib.withIO
-import com.ismartcoding.plain.models.StorageMount
+import com.ismartcoding.plain.models.Volume
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.platform.files.getInternalStorageName
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
@@ -68,7 +68,7 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     var cutFiles = mutableListOf<FileEntry>()
     var copyFiles = mutableListOf<FileEntry>()
     var type by mutableStateOf(FilesType.INTERNAL_STORAGE)
-    internal var mounts by mutableStateOf<List<StorageMount>>(emptyList())
+    internal var volumes by mutableStateOf<List<Volume>>(emptyList())
         private set
     val hasPermission = mutableStateOf(when (source) {
         ContentSource.Local -> AppFeatureType.FILES.hasPermission()
@@ -158,10 +158,10 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
         if (path.startsWith(appData)) appData else source.rootPath
     }
 
-    internal suspend fun observeMounts() {
-        source.mountsChanged().collect { snapshot ->
+    internal suspend fun observeVolumes() {
+        source.volumeChanged().collect { snapshot ->
             currentCoroutineContext().ensureActive()
-            mounts = snapshot
+            volumes = snapshot.filter { it.isAvailable }
             if (type != FilesType.RECENTS) {
                 type = inferFileTypeFromRoot(rootPath)
                 updateRootBreadcrumb()
@@ -171,7 +171,7 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
 
     private fun inferFileTypeFromRoot(rootPath: String): FilesType = when {
         rootPath == source.appPath -> FilesType.APP
-        source is ContentSource.Local -> mounts.firstOrNull { it.path == rootPath }?.filesType ?: FilesType.INTERNAL_STORAGE
+        source is ContentSource.Local -> volumes.firstOrNull { it.path == rootPath }?.filesType ?: FilesType.INTERNAL_STORAGE
         else -> FilesType.INTERNAL_STORAGE
     }
 
@@ -234,7 +234,7 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     private fun getRootDisplayName(): String = when (type) {
         FilesType.APP -> LocaleHelper.getString(Res.string.app_data)
         FilesType.RECENTS -> LocaleHelper.getString(Res.string.recents)
-        else -> mounts.firstOrNull { it.path == rootPath }?.name ?: when (type) {
+        else -> volumes.firstOrNull { it.path == rootPath }?.name ?: when (type) {
             FilesType.SDCARD -> LocaleHelper.getString(Res.string.sdcard)
             FilesType.USB_STORAGE -> LocaleHelper.getString(Res.string.usb_storage)
             else -> if (source.usesSystemDirectoryPicker) LocaleHelper.getString(Res.string.internal_storage) else getInternalStorageName()

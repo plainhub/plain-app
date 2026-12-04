@@ -6,11 +6,11 @@ import com.ismartcoding.plain.features.files.FolderOption
 import com.ismartcoding.plain.lib.extensions.formatBytes
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.models.FavoriteFolder
-import com.ismartcoding.plain.models.StorageMount
+import com.ismartcoding.plain.models.Volume
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
 
 internal fun buildFolderOptions(
-    mounts: List<StorageMount>,
+    volumes: List<Volume>,
     appPath: String,
     favoriteFolders: List<FavoriteFolder>,
     selectedPath: String,
@@ -21,33 +21,33 @@ internal fun buildFolderOptions(
     appDataText: String,
     calculatingText: String,
 ): List<FolderOption> = buildList {
-    fun StorageMount.subtitle() = if (totalBytes == null) usedBytes?.formatBytes() ?: calculatingText else null
+    fun Volume.subtitle() = if (totalBytes == null) usedBytes?.formatBytes() ?: calculatingText else null
 
-    val storageMounts = mounts.filter { it.driveType != DriveType.APP }
-    val allPaths = storageMounts.map { it.path } + appPath + favoriteFolders.map { it.fullPath }
+    val storageVolumes = volumes.filter { it.driveType != DriveType.APP }
+    val allPaths = storageVolumes.map { it.path } + appPath + favoriteFolders.map { it.fullPath }
     val selected = allPaths.filter { selectedPath.isInStorageDirectory(it) }.maxByOrNull { it.length }
 
     add(FolderOption(rootPath = "", fullPath = "", type = FilesType.RECENTS, isChecked = filesType == FilesType.RECENTS, title = recentsText))
-    for (mount in storageMounts) {
+    for (volume in storageVolumes) {
         add(FolderOption(
-            rootPath = mount.path,
-            fullPath = mount.path,
-            type = if (isLocal) mount.filesType else FilesType.INTERNAL_STORAGE,
-            isChecked = selected == mount.path,
-            title = mount.name,
-            subtitle = mount.subtitle(),
-            grantedMountId = mount.id.takeIf { usesSystemDirectoryPicker },
+            rootPath = volume.path,
+            fullPath = volume.path,
+            type = if (isLocal) volume.filesType else FilesType.INTERNAL_STORAGE,
+            isChecked = selected == volume.path,
+            title = volume.name,
+            subtitle = volume.subtitle(),
+            grantedVolumeId = volume.id.takeIf { usesSystemDirectoryPicker },
         ))
     }
     add(FolderOption(
         rootPath = appPath, fullPath = appPath, type = FilesType.APP, isChecked = selected == appPath,
-        title = appDataText, subtitle = mounts.firstOrNull { it.driveType == DriveType.APP }?.subtitle(),
+        title = appDataText, subtitle = volumes.firstOrNull { it.driveType == DriveType.APP }?.subtitle(),
     ))
 
     for (favorite in favoriteFolders) {
         val title = favorite.alias ?: if (isLocal) {
             val rootTitle = if (favorite.rootPath == appPath) appDataText else
-                mounts.firstOrNull { it.path == favorite.rootPath }?.name ?: favorite.rootPath
+                volumes.firstOrNull { it.path == favorite.rootPath }?.name ?: favorite.rootPath
             val relativePath = if (favorite.fullPath.isInStorageDirectory(favorite.rootPath)) {
                 favorite.fullPath.removePrefix(favorite.rootPath).trimStart('/')
             } else {

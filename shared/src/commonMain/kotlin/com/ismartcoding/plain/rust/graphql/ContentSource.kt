@@ -13,7 +13,7 @@ import com.ismartcoding.plain.features.shares.SharesApi
 import com.ismartcoding.plain.features.shares.SharesClient
 import com.ismartcoding.plain.graphql.Subscription
 import com.ismartcoding.plain.models.ManagedDeviceInfo
-import com.ismartcoding.plain.models.StorageMount
+import com.ismartcoding.plain.models.Volume
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStoragePath
 import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
@@ -68,8 +68,8 @@ sealed class ContentSource(val api: GraphqlClient) {
         is Remote -> FilesApi(api, client::writeChunks, client::absoluteResourceUrl)
     } }
 
-    internal fun mountsChanged(): Flow<List<StorageMount>> {
-        val request = Subscription.mountsChanged()
+    internal fun volumeChanged(): Flow<List<Volume>> {
+        val request = Subscription.volumeChanged()
         return when (this) {
             Local -> AppSubscriptions.subscription(request).transform { update ->
                 when (update) {

@@ -34,9 +34,9 @@ final class DirectoryAccess {
     }
 
     func restore() throws {
+        let saved = try store.list()
         lock.lock()
         defer { lock.unlock() }
-        let saved = try store.list()
         let restored = saved.map { entry in
             do {
                 var stale = false

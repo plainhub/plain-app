@@ -16,18 +16,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class StorageMountsTest {
+class StorageVolumesTest {
     @Test
     fun mountsReturnCapacityForEachMountedPath() = runBlocking {
         val snapshot = GraphqlApi.execute(GraphqlRequest<List<JsonObject>>(
-            "query { mounts { path totalBytes usedBytes driveType } }", field = "mounts",
+            "query { volumes { path totalBytes usedBytes driveType } }", field = "volumes",
         ))
         val app = snapshot.single { it.getValue("driveType").jsonPrimitive.content == "APP" }
         assertEquals(JsonNull, app.getValue("totalBytes"))
         val appBytes = app.getValue("usedBytes")
         assertTrue(appBytes == JsonNull || appBytes.jsonPrimitive.long >= 0)
-        val mounts = snapshot.filter { it !== app }
-        val paths = mounts.map { it.getValue("path").jsonPrimitive.content }
+        val volumes = snapshot.filter { it !== app }
+        val paths = volumes.map { it.getValue("path").jsonPrimitive.content }
         assertEquals(paths.distinct(), paths)
         assertTrue(Environment.getExternalStorageDirectory().absolutePath in paths)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -37,11 +37,11 @@ class StorageMountsTest {
                 .mapNotNull { it.directory?.absolutePath }.toSet()
             assertEquals(expected, paths.toSet())
         }
-        for (mount in mounts) {
-            val path = mount.getValue("path").jsonPrimitive.content
-            val total = mount.getValue("totalBytes").jsonPrimitive.long
+        for (volume in volumes) {
+            val path = volume.getValue("path").jsonPrimitive.content
+            val total = volume.getValue("totalBytes").jsonPrimitive.long
             assertEquals(StatFs(path).totalBytes, total)
-            assertTrue(mount.getValue("usedBytes").jsonPrimitive.long in 0..total)
+            assertTrue(volume.getValue("usedBytes").jsonPrimitive.long in 0..total)
         }
     }
 }

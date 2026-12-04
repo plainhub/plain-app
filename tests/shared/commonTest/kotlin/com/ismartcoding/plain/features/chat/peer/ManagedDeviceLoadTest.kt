@@ -76,11 +76,11 @@ class ManagedDeviceLoadTest {
         val source = ContentSource.Remote(client)
         val received = mutableListOf<String>()
         fun observe() = launch(start = CoroutineStart.UNDISPATCHED) {
-            source.mountsChanged().collect { received.add(it.single().name) }
+            source.volumeChanged().collect { received.add(it.single().name) }
         }
         suspend fun sendMount(name: String) {
             val response = GraphqlResponse(data = JsonHelper.jsonDecode(
-                """{"mountsChanged":[{"id":"mount-id","name":"$name","path":"/documents","driveType":"INTERNAL_STORAGE"}]}""",
+                """{"volumeChanged":[{"id":"mount-id","name":"$name","path":"/documents","driveType":"INTERNAL_STORAGE","isAvailable":true}]}""",
             ))
             updates.emit(SubscriptionUpdate.Data(response))
         }
@@ -96,7 +96,7 @@ class ManagedDeviceLoadTest {
         sendMount("Latest documents")
         assertEquals(listOf("Documents", "Updated documents", "Latest documents"), received)
         assertEquals(2, subscribed.size)
-        assertTrue(subscribed.all { it.query.startsWith("subscription { mountsChanged") })
+        assertTrue(subscribed.all { it.query.startsWith("subscription { volumeChanged") })
         assertEquals(1, queries)
         reopened.cancelAndJoin()
     }

@@ -17,15 +17,16 @@ open class FilesApi internal constructor(
     private val upload: suspend (String, Iterator<ByteArray>) -> Boolean,
     private val resourceUrl: suspend (String) -> String = { it },
 ) {
-    suspend fun roots(): List<ManagedStorageRoot> = api.execute(Query.mounts())
+    suspend fun roots(): List<ManagedStorageRoot> = api.execute(Query.volumes())
+        .filter { it.isAvailable }
         .map { ManagedStorageRoot(it.name, it.path) }
 
-    internal suspend fun refreshMountSizes() {
-        check(api.execute(Mutation.refreshMountSizes()))
+    internal suspend fun refreshVolumeSizes() {
+        check(api.execute(Mutation.refreshVolumeSizes()))
     }
 
-    internal suspend fun setMountAlias(id: String, alias: String) {
-        check(api.execute(Mutation.setMountAlias(id, alias)))
+    internal suspend fun setVolumeName(id: String, name: String) {
+        check(api.execute(Mutation.setVolumeName(id, name)))
     }
 
     suspend fun size(path: String): Long =

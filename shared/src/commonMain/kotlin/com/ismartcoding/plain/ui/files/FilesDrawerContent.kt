@@ -102,7 +102,7 @@ fun FilesDrawerContent(
         visibleFavorites = if (isLocal) withIO { favoriteFolders.filter { fileExists(it.fullPath) } } else favoriteFolders
     }
     val options = buildFolderOptions(
-        mounts = filesVM.mounts,
+        volumes = filesVM.volumes,
         appPath = filesVM.source.appPath,
         favoriteFolders = visibleFavorites,
         selectedPath = filesVM.selectedPath,
@@ -268,9 +268,9 @@ fun FilesDrawerContent(
             onDismissRequest = { renameFolder = null },
             onConfirm = { name ->
                 scope.launchSafe {
-                    val mountId = folder.grantedMountId
-                    if (mountId != null) {
-                        filesVM.source.files.setMountAlias(mountId, name)
+                    val volumeId = folder.grantedVolumeId
+                    if (volumeId != null) {
+                        filesVM.source.files.setVolumeName(volumeId, name)
                     } else {
                         filesVM.source.favorites.rename(folder.fullPath, name)
                     }

@@ -21,7 +21,7 @@ class FilesClientTest {
             assertTrue("name" in operation.query)
             assertFalse("displayName" in operation.query)
             GraphqlResponse(data = JsonHelper.jsonDecode(
-                """{"mounts":[{"id":"bookmark-id","name":"Renamed documents","path":"$path","driveType":"INTERNAL_STORAGE"}]}""",
+                """{"volumes":[{"id":"bookmark-id","name":"Renamed documents","path":"$path","driveType":"INTERNAL_STORAGE","isAvailable":true}]}""",
             ))
         }
         val client = FilesApi(api, upload = { _, _ -> error("Unexpected upload") })
@@ -30,16 +30,16 @@ class FilesClientTest {
     }
 
     @Test
-    fun renamesByCanonicalMountId() = runTest {
+    fun renamesByVolumeId() = runTest {
         val id = "bookmark:5f0c"
         val api = GraphqlClient { operation ->
-            assertTrue("setMountAlias" in operation.query)
+            assertTrue("setVolumeName" in operation.query)
             assertEquals(JsonPrimitive(id), operation.variables["id"])
-            assertEquals(JsonPrimitive("My documents"), operation.variables["alias"])
-            GraphqlResponse(data = JsonHelper.jsonDecode("""{"setMountAlias":true}"""))
+            assertEquals(JsonPrimitive("My documents"), operation.variables["name"])
+            GraphqlResponse(data = JsonHelper.jsonDecode("""{"setVolumeName":true}"""))
         }
 
-        FilesApi(api, upload = { _, _ -> error("Unexpected upload") }).setMountAlias(id, "My documents")
+        FilesApi(api, upload = { _, _ -> error("Unexpected upload") }).setVolumeName(id, "My documents")
     }
 
     @Test

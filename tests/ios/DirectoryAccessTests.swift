@@ -36,6 +36,7 @@ struct DirectoryAccessTests {
         try retainsInsertionOrder()
         try restoresGrantsAndRemovesAccess()
         try refreshesMovedGrantById()
+        try restoreCanReadLiveVolumesWhileLoadingSavedGrants()
         print("Directory access tests passed")
     }
 
@@ -47,6 +48,18 @@ struct DirectoryAccessTests {
         let access = DirectoryAccess(store: store)
         try access.restore()
         return access
+    }
+
+    private static func restoreCanReadLiveVolumesWhileLoadingSavedGrants() throws {
+        let store = TestBookmarkStore()
+        let access = DirectoryAccess(store: store)
+        var readLiveVolumes = false
+        store.onList = { [weak access] in
+            precondition(access?.directories().isEmpty == true)
+            readLiveVolumes = true
+        }
+        try access.restore()
+        precondition(readLiveVolumes)
     }
 
     private static func retainsInsertionOrder() throws {
@@ -128,8 +141,12 @@ struct DirectoryAccessTests {
 
 private final class TestBookmarkStore: DirectoryBookmarkStore {
     private var entries: [DirectoryBookmark] = []
+    var onList: (() -> Void)?
 
-    func list() -> [DirectoryBookmark] { entries }
+    func list() -> [DirectoryBookmark] {
+        onList?()
+        return entries
+    }
 
     func save(id: String?, path: String, bookmark: Data) -> DirectoryBookmark {
         if let index = entries.firstIndex(where: { id == nil ? $0.path == path : $0.id == id }) {

@@ -240,7 +240,7 @@ class ManagedDeviceUiAcceptanceTest {
             awaitNode("second target volume selected") { it.text == "Target secondary" }
             click(text(Res.string.choose_this_folder), "confirm the second volume root")
             awaitValue("target volume root destination") { destination.get()?.takeIf { it == "/target-secondary" } }
-            assertTrue(synchronized(requests) { requests.any { it.query.contains("mounts {") } })
+            assertTrue(synchronized(requests) { requests.any { it.query.contains("volumes {") } })
             assertTrue(synchronized(requests) { requests.filter { it.query.contains("files(") }.all { it.variables["root"].toString().contains("/target-") } })
         }
     }
@@ -720,7 +720,7 @@ class ManagedDeviceUiAcceptanceTest {
                         downloads.set(emptyList())
                         """{"data":{"removeDownload":true}}"""
                     }
-                    operation.query.contains("mounts {") -> """{"data":{"mounts":[{"name":"Target storage","path":"/target-public"},{"name":"Target secondary","path":"/target-secondary"}]}}"""
+                    operation.query.contains("volumes {") -> """{"data":{"volumes":[{"name":"Target storage","path":"/target-public"},{"name":"Target secondary","path":"/target-secondary"}]}}"""
                     operation.query.contains("files(") -> when (operation.variables["root"]) {
                         kotlinx.serialization.json.JsonPrimitive(card.browserUrl()) -> JsonHelper.jsonEncode(mapOf("data" to mapOf("files" to JsonHelper.jsonEncodeToElement(browsed))))
                         kotlinx.serialization.json.JsonPrimitive("/target-share-root") -> """{"data":{"files":[{"name":"target-only-share-item.txt","path":"/target-share-root/target-only-share-item.txt","createdAt":null,"updatedAt":"2026-01-01T00:00:00Z","size":8,"isDir":false,"childCount":0}]}}"""
@@ -3500,7 +3500,7 @@ class ManagedDeviceUiAcceptanceTest {
                         JsonHelper.jsonDecode<JsonObject>("""{"fileInfo":{"data":{"__typename":"ImageFileInfo","width":240,"height":120,"location":null}}}""")
                     }
                     "keyValue(" in operation.query -> JsonObject(mapOf("keyValue" to JsonNull))
-                    "mounts {" in operation.query -> JsonHelper.jsonDecode<JsonObject>("""{"mounts":[]}""")
+                    "volumes {" in operation.query -> JsonHelper.jsonDecode<JsonObject>("""{"volumes":[]}""")
                     "favoriteFolders {" in operation.query -> JsonHelper.jsonDecode<JsonObject>("""{"favoriteFolders":[]}""")
                     "audioPlayback {" in operation.query -> JsonHelper.jsonDecode<JsonObject>(
                         """{"audioPlayback":{"mediaId":null,"path":null},"prefs":{},"count":0,"items":[],"queuedIds":[]}""",

@@ -5,13 +5,15 @@ import com.ismartcoding.plain.features.files.FilesType
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class StorageMount(
+internal data class Volume(
     val id: String,
     val name: String,
     val path: String,
     val driveType: DriveType,
     val totalBytes: Long? = null,
     val usedBytes: Long? = null,
+    val isAvailable: Boolean,
+    val bookmark: String? = null,
 ) {
     val filesType: FilesType get() = when (driveType) {
         DriveType.INTERNAL_STORAGE -> FilesType.INTERNAL_STORAGE

@@ -47,14 +47,14 @@ object Mutation {
         field = "saveVolumeBookmark",
     )
 
-    internal fun refreshMountSizes(): GraphqlRequest<Boolean> = GraphqlRequest(
-        "mutation { refreshMountSizes }", field = "refreshMountSizes",
+    internal fun refreshVolumeSizes(): GraphqlRequest<Boolean> = GraphqlRequest(
+        "mutation { refreshVolumeSizes }", field = "refreshVolumeSizes",
     )
 
-    internal fun setMountAlias(id: String, alias: String): GraphqlRequest<Boolean> = GraphqlRequest(
-        $$"mutation($id: ID!, $alias: String!) { setMountAlias(id: $id, alias: $alias) }",
-        mapOf(variable("id", id), variable("alias", alias)),
-        field = "setMountAlias",
+    internal fun setVolumeName(id: String, name: String): GraphqlRequest<Boolean> = GraphqlRequest(
+        $$"mutation($id: ID!, $name: String!) { setVolumeName(id: $id, name: $name) }",
+        mapOf(variable("id", id), variable("name", name)),
+        field = "setVolumeName",
     )
 
     internal fun deleteVolumeBookmark(id: String): GraphqlRequest<Boolean> = GraphqlRequest(

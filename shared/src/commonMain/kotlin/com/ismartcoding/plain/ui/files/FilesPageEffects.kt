@@ -48,7 +48,7 @@ internal fun FilesPageEffects(
         if (!canObserveMounts) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             try {
-                filesVM.observeMounts()
+                filesVM.observeVolumes()
             } catch (canceled: CancellationException) {
                 throw canceled
             } catch (error: Exception) {

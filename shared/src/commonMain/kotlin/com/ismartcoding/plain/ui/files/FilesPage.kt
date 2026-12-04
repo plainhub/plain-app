@@ -293,7 +293,7 @@ fun FilesPage(
                     loading = if (showTrash) trash?.files == null else filesVM.isLoading.value,
                     onRefresh = trash?.let { it::refresh } ?: {
                         filesVM.loadAsync()
-                        filesVM.source.files.refreshMountSizes()
+                        filesVM.source.files.refreshVolumeSizes()
                     },
                 )
             }
