@@ -27,6 +27,7 @@ object Language {
             Locale("ko", ""),
             Locale("tr", ""),
             Locale("vi", ""),
+            Locale("ar", ""),
         )
 
     fun applyLocale() {

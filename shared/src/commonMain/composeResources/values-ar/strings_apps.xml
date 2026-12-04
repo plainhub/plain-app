@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps">التطبيقات</string>
+    <string name="launch">تشغيل</string>
+    <string name="uninstall">إلغاء التثبيت</string>
+    <string name="view_in_settings">عرض في الإعدادات</string>
+    <string name="source_directory">مجلد المصدر</string>
+    <string name="data_directory">مجلد البيانات</string>
+    <string name="more_info">مزيد من المعلومات</string>
+    <string name="sdk">الهدف: %1$s، الحد الأدنى: %2$s</string>
+    <string name="installed_at">تاريخ التثبيت</string>
+    <string name="app_size">حجم التطبيق</string>
+    <string name="user_app">تطبيق مستخدم</string>
+    <string name="system_app">تطبيق النظام</string>
+    <string name="large_heap">مساحة أكبر لذاكرة التطبيق (Heap)</string>
+    <string name="app_type_user">المستخدم</string>
+    <string name="app_type_system">النظام</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="description">الوصف</string>
+    <string name="duration">المدة</string>
+    <string name="bitrate">معدل البت</string>
+    <string name="device_make">الشركة المصنّعة للجهاز</string>
+    <string name="device_model">طراز الجهاز</string>
+    <string name="color_space">مساحة الألوان</string>
+    <string name="color_profile">ملف الألوان</string>
+    <string name="aperture_value">قيمة فتحة العدسة</string>
+    <string name="exposure_time">زمن التعريض</string>
+    <string name="focal_length">البعد البؤري</string>
+    <string name="iso_speed">سرعة ISO</string>
+    <string name="flash">الفلاش</string>
+    <string name="f_number">رقم F</string>
+    <string name="white_balance">توازن اللون الأبيض</string>
+    <string name="metering_mode">نمط القياس</string>
+    <string name="exposure_program">برنامج التعريض</string>
+    <string name="creator">المنشئ</string>
+    <string name="exposure_program_manual">يدوي</string>
+    <string name="exposure_program_normal">عادي</string>
+    <string name="exposure_program_aperture_priority">أولوية الفتحة</string>
+    <string name="exposure_program_shutter_priority">أولوية سرعة الغالق</string>
+    <string name="exposure_program_creative">إبداعي</string>
+    <string name="exposure_program_action">حركة</string>
+    <string name="exposure_program_portrait">بورتريه</string>
+    <string name="exposure_program_landscape">منظر طبيعي</string>
+    <string name="metering_mode_average">متوسط</string>
+    <string name="metering_mode_center_weight_average">متوسط مرجّح بالمركز</string>
+    <string name="metering_mode_spot">نقطي</string>
+    <string name="metering_mode_multi_spot">نقاط متعددة</string>
+    <string name="metering_mode_partial">جزئي</string>
+    <string name="metering_mode_pattern">نمط</string>
+    <string name="metering_mode_other">أخرى</string>
+    <string name="white_balance_auto">تلقائي</string>
+    <string name="white_balance_manual">يدوي</string>
+    <string name="resolution">الدقة</string>
+    <string name="dimensions">الأبعاد</string>
+    <string name="taken_at">وقت الالتقاط</string>
+</resources>
