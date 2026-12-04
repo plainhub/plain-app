@@ -93,6 +93,9 @@ import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.graphql.GraphqlResponse
 import com.ismartcoding.plain.rust.graphql.PeerHttpClient
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
+import com.ismartcoding.plain.ui.chat.ChannelViewModel
+import com.ismartcoding.plain.ui.chat.ChatListPage
+import com.ismartcoding.plain.ui.chat.PeerViewModel
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.files.FilesPage
 import com.ismartcoding.plain.ui.files.stored.AppFilesPage
@@ -1282,6 +1285,36 @@ class ManagedDeviceUiAcceptanceTest {
             image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
         image.recycle()
+    }
+
+    @Test
+    fun chatListShowsTheFullControlBadgeOnlyForManagedPeers() {
+        val pairedAt = kotlin.time.Instant.fromEpochMilliseconds(0)
+        val managed = Peer(
+            id = "fixture-managed", name = "Managed fixture", ip = "device.test",
+            status = com.ismartcoding.plain.features.nearby.PeerStatus.PAIRED,
+            port = null, deviceType = com.ismartcoding.plain.platform.system.DeviceType.PHONE,
+            createdAt = pairedAt, updatedAt = pairedAt, managed = true,
+        )
+        val chatOnly = managed.copy(id = "fixture-chat", name = "Chat-only fixture", managed = false, online = true)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val peers = PeerViewModel(readPeers = { listOf(managed, chatOnly) }, readLatestChats = { emptyMap() }, sourceChanges = emptyFlow())
+                val channels = ChannelViewModel(readChannels = { emptyList() }, sourceChanges = emptyFlow())
+                activity.setContent {
+                    AppTheme(useDarkTheme = false) {
+                        ChatListPage(rememberNavController(), peers, channels)
+                    }
+                }
+            }
+            awaitNode("chat-only peer") { it.text == chatOnly.name }
+            val badgeLabel = text(Res.string.pair_full_control)
+            val badge = awaitNode("full control badge") { it.contentDescription == badgeLabel }
+            assertEquals(1, uiNodes().count { it.isVisible && it.contentDescription == badgeLabel })
+            assertTrue(generateSequence(badge.parent) { it.parent }.any { row ->
+                row.isClickable && nodes(row).any { it.text == managed.name }
+            })
+        }
     }
 
     @Test

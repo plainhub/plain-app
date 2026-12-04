@@ -56,7 +56,7 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
                 if (device != null) DiscoveryIcons(device.discoveryMethods)
             }
         } } else null,
-        start = { PeerIconWithStatus(peer.deviceType.getIcon(), peer.online) },
+        start = { PeerIconWithStatus(peer.deviceType.getIcon(), peer.online, fullControl = peer.managed) },
         action = {
             if (actions == PairedDeviceActions.CANCEL) {
                 POutlinedButton(

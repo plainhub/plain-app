@@ -113,6 +113,7 @@ fun ChatListPage(
                             desc = peer.ip,
                             icon = peer.deviceType.getIcon(),
                             online = peer.online,
+                            fullControl = peer.managed,
                             latestChat = latestChats[peer.id],
                             peerId = peer.id,
                             onDelete = { peerVM.removePeer(it) },

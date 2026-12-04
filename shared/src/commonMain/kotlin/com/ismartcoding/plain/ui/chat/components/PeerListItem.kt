@@ -35,6 +35,7 @@ fun PeerListItem(
     desc: String,
     icon: DrawableResource,
     online: Boolean? = null,
+    fullControl: Boolean = false,
     latestChat: ChatItem? = null,
     peerId: String? = null,
     onDelete: ((String) -> Unit)? = null,
@@ -78,7 +79,7 @@ fun PeerListItem(
                 }
             },
             subtitle = if (subtitle.isEmpty()) null else { { Text(subtitle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) } },
-            start = { PeerIconWithStatus(icon = icon, online = online) },
+            start = { PeerIconWithStatus(icon = icon, online = online, fullControl = fullControl) },
         )
 
         if (peerId != null && onDelete != null) {
