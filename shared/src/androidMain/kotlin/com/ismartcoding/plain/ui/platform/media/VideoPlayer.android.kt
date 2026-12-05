@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.platform.media
 
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.platform.system.enterPipMode
 import com.ismartcoding.plain.ui.platform.system.keepScreenOn
 import com.ismartcoding.plain.ui.platform.system.setImmersiveFullscreen
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -262,7 +262,7 @@ actual fun VideoPlayerSurface(
             Box(modifier = Modifier.fillMaxSize().background(Color.Black))
         }
         if (showBuffering && sizeKnown) {
-            CircularProgressIndicator(
+            PCircularProgressIndicator(
                 modifier = Modifier.size(48.dp),
                 color = Color.White,
             )

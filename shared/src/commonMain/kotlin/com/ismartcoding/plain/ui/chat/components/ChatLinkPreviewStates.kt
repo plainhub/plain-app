@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.chat.components
 
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.i18n.*
 
 import androidx.compose.foundation.border
@@ -25,7 +26,7 @@ fun ChatLinkPreviewLoading(url: String, modifier: Modifier = Modifier) {
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
+            PCircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = stringResource(Res.string.loading_link_preview), style = MaterialTheme.typography.bodyMedium,

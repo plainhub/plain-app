@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import com.ismartcoding.plain.lib.extensions.getFilenameWithoutExtensionFromPath
 import com.ismartcoding.plain.lib.extensions.isAudioFast
 import com.ismartcoding.plain.lib.extensions.isImageFast
 import com.ismartcoding.plain.lib.extensions.isVideoFast
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PlayerSlider
 import com.ismartcoding.plain.ui.base.PlayerSliderDefaults
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -127,7 +127,7 @@ fun CastNowPlayingSection(
                 }
             }
             if (isLoading) {
-                CircularProgressIndicator(
+                PCircularProgressIndicator(
                     modifier = Modifier.size(36.dp),
                     strokeWidth = 3.dp,
                     color = Color.White,

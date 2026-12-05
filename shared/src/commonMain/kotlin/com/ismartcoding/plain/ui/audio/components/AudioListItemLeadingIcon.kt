@@ -4,7 +4,6 @@ import com.ismartcoding.plain.models.Audio as AudioTrack
 import com.ismartcoding.plain.i18n.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.dragselect.DragSelectState
 import com.ismartcoding.plain.ui.components.CheckCircle
 import com.ismartcoding.plain.ui.components.PulsatingWave
@@ -42,7 +42,7 @@ fun AudioListItemLeadingIcon(
                 contentAlignment = Alignment.Center
             ) {
                 if (isCurrentItemLoading) {
-                    CircularProgressIndicator(
+                    PCircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 2.dp

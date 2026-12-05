@@ -3,7 +3,6 @@ package com.ismartcoding.plain.ui.base
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -30,7 +29,7 @@ internal fun ButtonContent(text: String, icon: Painter?, size: ButtonSize, loadi
             Text(text, style = size.textStyle(), fontWeight = size.fontWeight())
         }
         if (loading) {
-            CircularProgressIndicator(
+            PCircularProgressIndicator(
                 modifier = Modifier.size(if (size == ButtonSize.SMALL) 18.dp else 24.dp).clearAndSetSemantics {},
                 strokeWidth = 2.dp,
                 color = LocalContentColor.current,

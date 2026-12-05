@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.ui.components.NavigationBackIcon
 import com.ismartcoding.plain.ui.components.NavigationCloseIcon
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PScaffold
 import com.ismartcoding.plain.ui.base.PTopAppBar
 import com.ismartcoding.plain.ui.components.codeeditor.CodeEditor
@@ -130,7 +130,7 @@ fun TextFilePage(
                             text = markdown,
                             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                         )
-                        else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                        else -> PCircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                     }
                 } else if (loadState is EditorLoadState.Error) {
                     Text(
@@ -145,7 +145,7 @@ fun TextFilePage(
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                            PCircularProgressIndicator()
                         }
                     }
                 }

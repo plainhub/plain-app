@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.features.dlna.DlnaRendererState
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.platform.system.exitImmersiveFullscreen
@@ -86,7 +86,7 @@ fun DlnaReceiverImageViewerContent(onExit: () -> Unit) {
         )
 
         if (isLoading) {
-            CircularProgressIndicator(
+            PCircularProgressIndicator(
                 color = Color.White,
                 modifier = Modifier.size(48.dp),
             )

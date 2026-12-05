@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.lib.extensions.getFilenameExtension
 import com.ismartcoding.plain.ui.media.viewer.previewer.TransformImageViewWithUri
 import com.ismartcoding.plain.ui.media.fileIconData
@@ -79,7 +79,7 @@ private fun RemoteThumbImage(
         failed -> FileTypeIcon(name, isDir)
 
         else -> Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.fillMaxSize(), strokeWidth = 2.dp)
+            PCircularProgressIndicator(modifier = Modifier.fillMaxSize(), strokeWidth = 2.dp)
         }
     }
 }

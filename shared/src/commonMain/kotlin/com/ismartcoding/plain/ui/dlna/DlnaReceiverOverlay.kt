@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +41,7 @@ import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.components.CheckCircle
 import com.ismartcoding.plain.ui.components.SaveToSheet
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.base.HorizontalSpace
@@ -179,7 +179,7 @@ fun DlnaDownloadIconButton(
         modifier = modifier,
     ) {
         when (downloadState) {
-            DlnaDownloadState.DOWNLOADING -> CircularProgressIndicator(
+            DlnaDownloadState.DOWNLOADING -> PCircularProgressIndicator(
                 color = iconTint,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(24.dp),

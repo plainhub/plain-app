@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.features.chat.data.ChatTargetType
 import com.ismartcoding.plain.ui.resources.send as ui_drawable_send
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.CheckCircle
 import org.jetbrains.compose.resources.painterResource
@@ -142,7 +142,7 @@ private fun SendButton(count: Int, enabled: Boolean, sending: Boolean, onClick: 
             contentAlignment = Alignment.Center,
         ) {
             if (sending) {
-                CircularProgressIndicator(
+                PCircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
                     strokeWidth = 2.5.dp,
                     color = MaterialTheme.colorScheme.onPrimary,

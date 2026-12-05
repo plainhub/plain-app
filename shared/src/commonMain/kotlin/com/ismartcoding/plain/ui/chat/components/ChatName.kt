@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +19,7 @@ import com.ismartcoding.plain.features.chat.models.MessageStatusData
 import com.ismartcoding.plain.features.chat.ChatStatus
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.platform.system.formatTime
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.HorizontalSpace
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.ui.chat.VChat
@@ -63,7 +63,7 @@ fun ChatName(
             when {
                 m.status == ChatStatus.PENDING -> {
                     HorizontalSpace(4.dp)
-                    CircularProgressIndicator(
+                    PCircularProgressIndicator(
                         modifier = Modifier.size(12.dp),
                         strokeWidth = 1.5.dp,
                         color = MaterialTheme.colorScheme.primary

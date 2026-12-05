@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.chat.components
 
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.i18n.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -110,7 +111,7 @@ fun DownloadProgressOverlay(
                 size = size,
             )
         } else if (status == DownloadStatus.PENDING) {
-            CircularProgressIndicator(
+            PCircularProgressIndicator(
                 modifier = Modifier.size(size),
                 color = Color.White,
                 strokeWidth = 3.dp,

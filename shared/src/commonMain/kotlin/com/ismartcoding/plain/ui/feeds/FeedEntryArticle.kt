@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +50,7 @@ import com.ismartcoding.plain.ui.markdown.compose.MarkdownElement
 import com.ismartcoding.plain.ui.markdown.model.State
 import com.ismartcoding.plain.ui.markdown.model.rememberMarkdownState
 import com.ismartcoding.plain.ui.state.launchSafe
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.POutlinedButton
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -138,7 +138,7 @@ internal fun FeedEntryArticle(
                         // Use the base density so article text scaling does not truncate the button label.
                         CompositionLocalProvider(LocalDensity provides density) {
                             VerticalSpace(dp = 32.dp)
-                            if (feedEntryVM.fetchingContent.value) { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) { CircularProgressIndicator(modifier = Modifier.size(32.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 3.dp) } }
+                            if (feedEntryVM.fetchingContent.value) { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) { PCircularProgressIndicator(modifier = Modifier.size(32.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 3.dp) } }
                             else {
                                 POutlinedButton(
                                     text = stringResource(Res.string.load_full_content),

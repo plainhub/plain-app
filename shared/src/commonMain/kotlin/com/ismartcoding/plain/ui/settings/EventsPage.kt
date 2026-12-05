@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.models.*
 import com.ismartcoding.plain.platform.system.formatDate
 import com.ismartcoding.plain.platform.system.formatTime
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PScaffold
 import com.ismartcoding.plain.ui.base.PTextButton
@@ -150,7 +150,7 @@ fun EventsPage(navController: NavHostController, model: EventsViewModel) {
                     }
                     if (model.loading && refreshState.getRefreshContentState().value != RefreshContentState.Refreshing) item {
                         Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                            PCircularProgressIndicator()
                         }
                     }
                     if (model.hasMore) item {

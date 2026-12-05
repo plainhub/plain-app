@@ -3,7 +3,6 @@ package com.ismartcoding.plain.ui.chat.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
@@ -22,6 +21,7 @@ import com.ismartcoding.plain.models.NearbyDevice
 import com.ismartcoding.plain.models.Peer
 import com.ismartcoding.plain.ui.app.DeviceIdentity
 import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PDropdownMenu
 import com.ismartcoding.plain.ui.base.PDropdownMenuItem
 import com.ismartcoding.plain.ui.base.PListItem
@@ -83,7 +83,7 @@ fun NearbyPairedDeviceItem(peer: Peer, device: NearbyDevice?, onPair: (NearbyDev
                 if (isUnpairing) {
                     val loading = stringResource(Res.string.loading)
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
+                        PCircularProgressIndicator(
                             modifier = Modifier.size(20.dp).semantics { contentDescription = loading },
                             strokeWidth = 2.dp,
                         )

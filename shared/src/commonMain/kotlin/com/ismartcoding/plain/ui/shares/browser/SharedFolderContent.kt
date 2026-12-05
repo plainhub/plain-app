@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import com.ismartcoding.plain.platform.system.formatDateTime
 import com.ismartcoding.plain.models.Download
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
+import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.downloads.components.DownloadMiniBar
 import com.ismartcoding.plain.features.files.BreadcrumbItem
@@ -100,7 +100,7 @@ internal fun SharedFolderContent(
                 state.currentInfo == null && state.pathLoading -> Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { PCircularProgressIndicator() }
                 state.currentInfo == null && state.pathError -> CenteredHint(stringResource(Res.string.cannot_load_share))
                 state.entries.isEmpty() && state.currentInfo != null -> CenteredHint(stringResource(Res.string.shared_folder_empty))
                 state.entries.isNotEmpty() -> EntryList(
