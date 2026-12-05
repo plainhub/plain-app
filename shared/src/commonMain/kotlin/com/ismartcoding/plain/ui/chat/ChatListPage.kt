@@ -21,8 +21,9 @@ import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.local_chat
 import com.ismartcoding.plain.i18n.local_chat_desc
 import com.ismartcoding.plain.platform.network.localNetworkPermission
+import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.ui.nearby.NearbyLocalNetworkNotice
-import com.ismartcoding.plain.ui.permissions.rememberNetworkPermission
+import com.ismartcoding.plain.ui.permissions.rememberLocalNetworkPermission
 import com.ismartcoding.plain.ui.base.BottomSpace
 import com.ismartcoding.plain.ui.base.TopSpace
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -50,8 +51,7 @@ fun ChatListPage(
 ) {
     val local = com.ismartcoding.plain.ui.navigation.LocalContentSource.current is com.ismartcoding.plain.rust.graphql.ContentSource.Local
     val allPeers = peerVM.peerList.collectAsStateValue()
-    val lanPermission = remember { localNetworkPermission() }
-    val missingLanPermission = lanPermission?.takeIf { local && !rememberNetworkPermission(it).value }
+    val missingLanPermission = chatLanPermissionNotice(local)
     val latestChats by peerVM.latestChats.collectAsState()
     LaunchedEffect(peerVM, observeUpdates) { if (observeUpdates) peerVM.observe() }
     LaunchedEffect(channelVM) { channelVM.observe() }
@@ -132,4 +132,11 @@ fun ChatListPage(
                 channelVM.createChannel(it)
             })
     }
+}
+
+@Composable
+internal fun chatLanPermissionNotice(local: Boolean): Permission? {
+    if (!local) return null
+    val permission = remember { localNetworkPermission() } ?: return null
+    return permission.takeIf { rememberLocalNetworkPermission(it).value == false }
 }

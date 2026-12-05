@@ -13,6 +13,9 @@ import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
 
 @Composable
+internal expect fun rememberLocalNetworkPermission(permission: Permission): State<Boolean?>
+
+@Composable
 internal fun rememberNetworkPermission(permission: Permission): State<Boolean> {
     val granted = remember(permission) { mutableStateOf(permission.isGranted()) }
     LaunchedEffect(permission) {
