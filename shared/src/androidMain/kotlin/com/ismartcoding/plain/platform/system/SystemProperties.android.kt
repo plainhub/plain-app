@@ -15,13 +15,16 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.Locale as JavaLocale
 
+internal actual fun roomDatabaseDirectory(): String =
+    appContext.getDatabasePath("plain.db").parentFile!!.absolutePath
+
 internal actual fun createRustStartupConfig(): RustStartupConfig {
     val packageInfo = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
     return RustStartupConfig(
         debug = isDebugBuild(),
         cacheDir = cacheDirPath(),
         legacyStorage = LegacyStorage(
-            databaseDirectory = appContext.getDatabasePath("plain.db").parentFile!!.absolutePath,
+            databaseDirectory = roomDatabaseDirectory(),
             preferencesDirectory = appContext.filesDir.absolutePath,
             filesDirectory = (appContext.getExternalFilesDir(null) ?: appContext.filesDir).absolutePath,
         ),

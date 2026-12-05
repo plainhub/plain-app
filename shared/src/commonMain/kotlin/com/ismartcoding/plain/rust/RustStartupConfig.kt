@@ -43,6 +43,26 @@ internal data class RustStartupConfig(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val legacyStorage: LegacyStorage? = null,
+    val starterData: StarterData? = null,
+)
+
+@Serializable
+internal data class StarterData(
+    val welcomeMessage: String,
+    val samples: StarterSamples,
+)
+
+@Serializable
+internal data class StarterSamples(
+    val roomDatabaseDirectory: String,
+    val sampleNote: String,
+    val lightMusic: String,
+    val movie: String,
+    val family: String,
+    val important: String,
+    val todo: String,
+    val personal: String,
+    val work: String,
 )
 
 @Serializable

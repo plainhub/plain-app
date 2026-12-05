@@ -7,6 +7,8 @@ internal expect fun readSystemProperties(names: List<String>): Map<String, JsonE
 
 internal expect fun createRustStartupConfig(): RustStartupConfig
 
+internal expect fun roomDatabaseDirectory(): String
+
 internal val rustStartupConfig: RustStartupConfig by lazy(::createRustStartupConfig)
 
 fun getAppVersion(): String {

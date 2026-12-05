@@ -11,11 +11,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import platform.CoreGraphics.CGRectGetHeight
 import platform.CoreGraphics.CGRectGetWidth
 import platform.Foundation.NSBundle
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSLocale
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
 import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
 import platform.UIKit.UIScreen
 import platform.UIKit.UIDevice
+
+internal actual fun roomDatabaseDirectory(): String =
+    NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true)[0] as String
 
 internal actual fun createRustStartupConfig(): RustStartupConfig = RustStartupConfig(
     debug = isDebugBuild(),
