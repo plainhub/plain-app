@@ -24,7 +24,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.models.VideoSortBy
 import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.ui.navigation.PBackHandler
@@ -34,7 +33,6 @@ import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.dragselect.gridDragSelect
 import com.ismartcoding.plain.ui.base.dragselect.rememberDragSelectState
@@ -62,8 +60,6 @@ import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import kotlinx.coroutines.Dispatchers
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.launch
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.video as ui_drawable_video
 
 @OptIn(ExperimentalFoundationApi::class)
 internal val remoteVideosCacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.25f, behindFraction = 0f)
@@ -162,7 +158,7 @@ fun VideosPage(
         videosVM.enterPage(scope, tagsVM, mediaFoldersVM::loadAsync)
     }
 
-    MediaPermissionEffects(videosVM.hasPermission, initialLoadGate, reloadAfterGrant, videosVM.source, feature = videosVM.accessFeature)
+    MediaPermissionEffects(videosVM, initialLoadGate, reloadAfterGrant)
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) scrollBehavior.reset()
     }
@@ -214,10 +210,6 @@ fun VideosPage(
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-            if (!videosVM.hasPermission.value) {
-                NeedPermissionColumn(UiRes.drawable.ui_drawable_video, AppFeatureType.FILES.getPermission()!!, feature = videosVM.accessFeature); return@Column
-            }
-
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
                     NoDataColumn(loading = videosVM.showLoading.value)

@@ -15,6 +15,8 @@ import com.ismartcoding.plain.rust.graphql.GraphqlHttpException
 import com.ismartcoding.plain.rust.graphql.GraphqlOperation
 import com.ismartcoding.plain.rust.graphql.PeerHttpClient
 import com.ismartcoding.plain.ui.images.ImagesViewModel
+import com.ismartcoding.plain.ui.media.canOpenMediaDrawer
+import com.ismartcoding.plain.ui.media.mediaPermission
 import com.ismartcoding.plain.ui.audio.AudioViewModel
 import com.ismartcoding.plain.ui.videos.VideosViewModel
 import com.ismartcoding.plain.ui.videos.remoteVideosCacheWindow
@@ -291,6 +293,7 @@ class ManagedDeviceLoadTest {
         })
         val source = ContentSource.Remote(client)
         assertTrue(ImagesViewModel(source).hasPermission.value)
+        assertTrue(ImagesViewModel(source).canOpenMediaDrawer)
         assertTrue(AudioViewModel(source).hasPermission.value)
         assertTrue(VideosViewModel(source).hasPermission.value)
         assertTrue(AppsViewModel(source).hasPermission.value)
@@ -311,6 +314,8 @@ class ManagedDeviceLoadTest {
         client.refreshAccess()
         assertTrue(client.currentInfo.access.isEmpty())
         assertFalse(ImagesViewModel(source).hasPermission.value)
+        assertFalse(ImagesViewModel(source).canOpenMediaDrawer)
+        assertTrue(AudioViewModel(source).mediaPermission != null)
         assertFalse(AudioViewModel(source).hasPermission.value)
         assertFalse(VideosViewModel(source).hasPermission.value)
         assertFalse(AppsViewModel(source).hasPermission.value)

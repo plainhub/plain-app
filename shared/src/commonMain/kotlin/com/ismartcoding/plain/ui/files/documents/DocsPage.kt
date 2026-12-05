@@ -12,12 +12,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.pullrefresh.RefreshContentState
 import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
 import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
@@ -29,8 +27,6 @@ import com.ismartcoding.plain.ui.navigation.NavLoadGate
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.file_text as ui_drawable_file_text
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -103,11 +99,6 @@ fun DocsPage(
         },
     ) { paddingValues ->
         Column(modifier = Modifier.padding(top = paddingValues.calculateTopPadding())) {
-            if (!docsVM.hasPermission.value) {
-                NeedPermissionColumn(UiRes.drawable.ui_drawable_file_text, AppFeatureType.FILES.getPermission()!!)
-                return@Column
-            }
-
             DocsPageContent(
                 navController = navController,
                 docsVM = docsVM,

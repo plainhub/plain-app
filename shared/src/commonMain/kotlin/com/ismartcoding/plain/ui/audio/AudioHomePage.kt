@@ -21,14 +21,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
-import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.platform.media.audioIsPlayingFlow
 import com.ismartcoding.plain.preferences.*
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.PSheetActionRow
 import com.ismartcoding.plain.ui.base.pullrefresh.RefreshContentState
 import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
@@ -48,7 +46,6 @@ import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.casting.CastQueueFab
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.music as ui_drawable_music
 import com.ismartcoding.plain.ui.resources.shuffle as ui_drawable_shuffle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -164,10 +161,6 @@ fun AudioHomePage(
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                if (!audioVM.hasPermission.value) {
-                    NeedPermissionColumn(UiRes.drawable.ui_drawable_music, AppFeatureType.FILES.getPermission()!!, feature = com.ismartcoding.plain.features.web.AccessFeature.AUDIO); return@Column
-                }
-
                 AudioPageList(
                     scrollBehavior = scrollBehavior,
                     scrollState = scrollState,

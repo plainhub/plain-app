@@ -39,8 +39,6 @@ import androidx.navigation.NavHostController
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.features.files.FilesType
-import com.ismartcoding.plain.platform.permissions.pickStorageDirectory
-import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.components.ActionButtonSearch
 import com.ismartcoding.plain.ui.base.HorizontalSpace
 import com.ismartcoding.plain.ui.components.NavigationCloseIcon
@@ -109,22 +107,9 @@ fun FilesPage(
         filesVM.initSelectedPath(rootPath, type, path, path)
         scope.launch(Dispatchers.Default) { filesVM.loadAsync() }
     }
-    var choosingFolder by remember(source) { mutableStateOf(false) }
-    val chooseFolder: () -> Unit = {
-        if (!choosingFolder) {
-            choosingFolder = true
-            scope.launchSafe {
-                try {
-                    val path = pickStorageDirectory()
-                    if (path != null) {
-                        openFolder(path, path, FilesType.INTERNAL_STORAGE)
-                        drawerState.close()
-                    }
-                } finally {
-                    choosingFolder = false
-                }
-            }
-        }
+    val folderPicker = rememberFolderPicker(source) { path ->
+        openFolder(path, path, FilesType.INTERNAL_STORAGE)
+        drawerState.close()
     }
     LaunchedEffect(canBrowse) {
         if (!canBrowse) {
@@ -181,7 +166,7 @@ fun FilesPage(
                     drawerState = drawerState,
                     navController = navController,
                     showingTrash = showTrash,
-                    onChooseFolder = chooseFolder.takeIf { canChooseFolder },
+                    onChooseFolder = folderPicker.choose.takeIf { canChooseFolder },
                     onDirectoryRemoved = { path ->
                         if (filesVM.rootPath == path) {
                             filesVM.exitSearchMode()
@@ -270,7 +255,7 @@ fun FilesPage(
                 return@Column
             }
             if (needsFolderSelection) {
-                FilesFolderAccessPrompt(choosingFolder, chooseFolder)
+                FilesFolderAccessPrompt(folderPicker)
                 return@Column
             }
             if (!showTrash && filesVM.type != FilesType.RECENTS) {

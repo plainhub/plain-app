@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -93,6 +94,7 @@ fun <T : IData> MediaTopBar(
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val canBrowse = mediaVM.hasPermission.value
+    val hasDrawer = showSidebar && mediaVM.canOpenMediaDrawer
     LaunchedEffect(canBrowse) {
         if (!canBrowse) {
             mediaVM.showSortAndBrowseDialog.value = false
@@ -139,7 +141,7 @@ fun <T : IData> MediaTopBar(
         Box(Modifier.fillMaxSize()) {
             PScaffold(
                 topBar = toolbar@ {
-                    if (!canBrowse) {
+                    if (!canBrowse && !hasDrawer) {
                         PTopAppBar(onNavigateBack = { navController.navigateUp() }, title = title)
                         return@toolbar
                     }
@@ -149,11 +151,11 @@ fun <T : IData> MediaTopBar(
                         containerColor = containerColor,
                         onDoubleClick = scrollToTop,
                         navigationIcon = navigationIcon ?: @Composable {
-                            if (dragSelectState.selectMode) {
+                            if (canBrowse && dragSelectState.selectMode) {
                                 NavigationCloseIcon {
                                     dragSelectState.exitSelectMode()
                                 }
-                            } else if (castVM.castMode.value) {
+                            } else if (canBrowse && castVM.castMode.value) {
                                 NavigationCloseIcon {
                                     castVM.exitCastMode()
                                 }
@@ -170,6 +172,10 @@ fun <T : IData> MediaTopBar(
                             }
                         },
                         actions = actions@ {
+                            if (!canBrowse) {
+                                NavigationCloseIcon { navController.navigateUp() }
+                                return@actions
+                            }
                             if (castVM.castMode.value) {
                                 return@actions
                             }
@@ -211,15 +217,21 @@ fun <T : IData> MediaTopBar(
                 },
                 bottomBar = { if (canBrowse) bottomBar?.invoke() },
             ) { paddingValues ->
-                CompositionLocalProvider(LocalDrawerState provides drawerState) {
-                    content(paddingValues)
+                if (showSidebar && !canBrowse) {
+                    Box(Modifier.padding(top = paddingValues.calculateTopPadding())) {
+                        MediaAccessPrompt(mediaVM)
+                    }
+                } else {
+                    CompositionLocalProvider(LocalDrawerState provides drawerState) {
+                        content(paddingValues)
+                    }
                 }
             }
-            if (canBrowse) DrawerEdgeSwipeStrip(drawerState)
+            if (hasDrawer) DrawerEdgeSwipeStrip(drawerState)
         }
     }
 
-    if (showSidebar && canBrowse) {
+    if (hasDrawer) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
@@ -247,3 +259,6 @@ fun <T : IData> MediaTopBar(
         ) { mediaVM.showSortAndBrowseDialog.value = false }
     }
 }
+
+internal val BaseMediaViewModel<*>.canOpenMediaDrawer: Boolean
+    get() = source is ContentSource.Local || hasPermission.value

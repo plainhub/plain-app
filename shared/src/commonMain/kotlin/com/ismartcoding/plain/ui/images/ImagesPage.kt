@@ -1,8 +1,6 @@
 package com.ismartcoding.plain.ui.images
 
 import com.ismartcoding.plain.preferences.PrefKeys
-import com.ismartcoding.plain.platform.permissions.imageLibraryPermission
-import com.ismartcoding.plain.rust.graphql.ContentSource
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,13 +20,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.models.ImageSortBy
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.dragselect.gridDragSelect
 import com.ismartcoding.plain.ui.base.dragselect.rememberDragSelectState
@@ -55,8 +51,6 @@ import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.launch
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.image as ui_drawable_image
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,7 +106,7 @@ fun ImagesPage(
         imagesVM.loadFromPage(scope, tagsVM, mediaFoldersVM::loadAsync)
     }
 
-    MediaPermissionEffects(imagesVM.hasPermission, initialLoadGate, reloadAfterGrant, imagesVM.source, imagesVM.accessFeature, imageLibraryPermission())
+    MediaPermissionEffects(imagesVM, initialLoadGate, reloadAfterGrant)
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) {
             scrollBehavior.reset()
@@ -170,10 +164,6 @@ fun ImagesPage(
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-            if (!imagesVM.hasPermission.value) {
-                NeedPermissionColumn(UiRes.drawable.ui_drawable_image, if (source is ContentSource.Remote) AppFeatureType.FILES.getPermission()!! else imageLibraryPermission(), feature = imagesVM.accessFeature); return@Column
-            }
-
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
                     NoDataColumn(loading = imagesVM.showLoading.value)

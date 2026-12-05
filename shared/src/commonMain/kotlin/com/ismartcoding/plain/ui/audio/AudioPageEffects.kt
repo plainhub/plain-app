@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
+import com.ismartcoding.plain.ui.media.MediaPermissionEffects
 import com.ismartcoding.plain.ui.media.extensions.reset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.ismartcoding.plain.Prefs
@@ -30,7 +31,7 @@ internal fun AudioPageEffects(
         }
     }
 
-    com.ismartcoding.plain.ui.media.MediaPermissionEffects(audioVM.hasPermission, null, reloadAfterGrant, audioVM.source, feature = audioVM.accessFeature)
+    MediaPermissionEffects(audioVM, null, reloadAfterGrant)
 
     LaunchedEffect(audioState.dragSelectState.selectMode, !isGestureInteractionMode()) {
         if (audioState.dragSelectState.selectMode || !isGestureInteractionMode()) {

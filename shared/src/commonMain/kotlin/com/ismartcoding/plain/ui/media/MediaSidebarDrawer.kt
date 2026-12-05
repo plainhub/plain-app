@@ -67,16 +67,17 @@ fun <T : IData> MediaSidebarDrawer(
     // land mid enter-transition and recompose its rows while the page is
     // still animating up. Pages still preload folders/tags via their own
     // post-transition reload, so this is only a fallback.
-    val openLoader = remember { OnceOnOpenLoader() }
-    LaunchedEffect(drawerState.targetValue) {
-        if (openLoader.shouldLoad(drawerState.targetValue == DrawerValue.Open)) {
+    val canBrowse = mediaVM.hasPermission.value
+    val openLoader = remember(canBrowse) { OnceOnOpenLoader() }
+    LaunchedEffect(drawerState.targetValue, canBrowse) {
+        if (canBrowse && openLoader.shouldLoad(drawerState.targetValue == DrawerValue.Open)) {
             scope.launchSafe {
                 if (mediaFoldersVM.coverRevision == 0) mediaFoldersVM.loadAsync()
                 tagsVM.loadAsync()
             }
         }
     }
-    DisposableEffect(mediaVM, mediaFoldersVM) {
+    if (canBrowse) DisposableEffect(mediaVM, mediaFoldersVM) {
         val refreshFolders: suspend () -> Unit = { mediaFoldersVM.loadAsync() }
         mediaVM.onMediaChanged = refreshFolders
         onDispose {
@@ -85,6 +86,7 @@ fun <T : IData> MediaSidebarDrawer(
     }
 
     fun loadMedia() {
+        if (!canBrowse) return
         scope.launchSafe(onDone = { mediaVM.showLoading.value = false }) {
             mediaVM.loadAsync(tagsVM)
         }
@@ -105,7 +107,7 @@ fun <T : IData> MediaSidebarDrawer(
                     loadMedia()
                     scope.launch { drawerState.close() }
                 },
-                badge = mediaFoldersVM.totalBucket.value?.itemCount?.toString() ?: "0"
+                badge = if (canBrowse) mediaFoldersVM.totalBucket.value?.itemCount?.toString() ?: "0" else null
             )
         }
         item {
@@ -121,9 +123,10 @@ fun <T : IData> MediaSidebarDrawer(
                     loadMedia()
                     scope.launch { drawerState.close() }
                 },
-                badge = mediaFoldersVM.trashCount.intValue.toString()
+                badge = if (canBrowse) mediaFoldersVM.trashCount.intValue.toString() else null
             )
         }
+        if (!canBrowse) return@LazyColumn
         item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
         if (mediaVM is DocsViewModel) {
@@ -234,7 +237,7 @@ fun <T : IData> MediaSidebarDrawer(
         item { BottomSpace() }
     }
 
-    TagNameDialog(tagsVM) {
+    if (canBrowse) TagNameDialog(tagsVM) {
         tagsVM.loadAsync()
     }
 }
