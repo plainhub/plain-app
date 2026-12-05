@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="relative_time_now">الآن</string>
+    <string name="relative_time_minutes_short">د</string>
+    <string name="relative_time_hours_short">س</string>
+    <string name="relative_time_days_short">ي</string>
+    <string name="relative_time_weeks_short">أ</string>
+    <string name="relative_time_months_short">ش</string>
+    <string name="relative_time_years_short">ع</string>
+    <string name="relative_time_minutes_long">منذ %1$s د</string>
+    <string name="relative_time_hours_long">منذ %1$s س</string>
+    <string name="relative_time_days_long">منذ %1$s ي</string>
+    <string name="relative_time_weeks_long">منذ %1$s أ</string>
+    <string name="relative_time_months_long">منذ %1$s ش</string>
+    <string name="relative_time_years_long">منذ %1$s ع</string>
+</resources>

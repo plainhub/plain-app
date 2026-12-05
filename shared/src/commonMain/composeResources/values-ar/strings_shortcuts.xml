@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_shortcuts">اختصارات المشغّل</string>
+    <string name="launcher_shortcuts_hint">اختر حتى 4 أدوات لتظهر عند الضغط المطوّل على أيقونة التطبيق</string>
+    <string name="launcher_shortcuts_limit">يمكنك اختيار حتى 4 أدوات</string>
+</resources>
