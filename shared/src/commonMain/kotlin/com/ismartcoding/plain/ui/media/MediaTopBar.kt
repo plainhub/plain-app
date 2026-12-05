@@ -1,7 +1,6 @@
 package com.ismartcoding.plain.ui.media
 
 import com.ismartcoding.plain.rust.graphql.ContentSource
-import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.platform.permissions.requestSystemAccess
 import com.ismartcoding.plain.ui.resources.folder_plus as ui_drawable_folder_plus
@@ -51,6 +50,7 @@ import com.ismartcoding.plain.ui.tags.TagsViewModel
 import kotlinx.coroutines.launch
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.cast as ui_drawable_cast
+import com.ismartcoding.plain.ui.resources.image as ui_drawable_image
 import com.ismartcoding.plain.ui.resources.left_panel_open as ui_drawable_left_panel_open
 import com.ismartcoding.plain.ui.resources.sort as ui_drawable_sort
 import com.ismartcoding.plain.i18n.sort
@@ -86,6 +86,7 @@ fun <T : IData> MediaTopBar(
     /** Folder/tag sidebar only makes sense on unfiltered library pages; sub-pages (artist, playlist) pass false. */
     showSidebar: Boolean = true,
     showMediaTitle: Boolean = true,
+    managePhotoAccess: (() -> Unit)? = null,
     /** Extra items appended to the default more-sheet, below sort/cast. */
     moreMenu: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -127,10 +128,16 @@ fun <T : IData> MediaTopBar(
                     castVM.showCastDialog.value = true
                 }
             }
-            if (mediaVM.source == ContentSource.Local && supportsDirectorySelection) {
+            if (mediaVM.canAddMediaFolder) {
                 PSheetActionRow(UiRes.drawable.ui_drawable_folder_plus, stringResource(Res.string.add_folder)) {
                     dismiss()
                     scope.launch { setOf(AccessFeature.FILES).requestSystemAccess() }
+                }
+            }
+            if (managePhotoAccess != null) {
+                PSheetActionRow(UiRes.drawable.ui_drawable_image, stringResource(Res.string.manage_photo_access)) {
+                    dismiss()
+                    managePhotoAccess()
                 }
             }
             moreMenu(dismiss)
@@ -262,3 +269,6 @@ fun <T : IData> MediaTopBar(
 
 internal val BaseMediaViewModel<*>.canOpenMediaDrawer: Boolean
     get() = source is ContentSource.Local || hasPermission.value
+
+internal val BaseMediaViewModel<*>.canAddMediaFolder: Boolean
+    get() = source.usesSystemDirectoryPicker && (dataType == DataType.DOC || dataType == DataType.AUDIO)

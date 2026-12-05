@@ -7,6 +7,9 @@
     <string name="access_photos_settings_help">请在系统设置中允许 PlainApp 访问照片和视频。</string>
     <string name="access_photos_restricted_help">屏幕使用时间或设备管理限制了相册访问。请联系设备管理员解除限制。</string>
     <string name="access_photos_limited_help">当前权限设置仅允许显示部分照片和视频。如需显示更多，请在系统设置中允许访问。</string>
+    <string name="manage_photo_access">管理照片访问</string>
+    <string name="no_accessible_photos">当前可访问的照片中，没有可显示的照片。</string>
+    <string name="no_accessible_videos">当前可访问的视频中，没有可显示的视频。</string>
     <string name="access_add_folder_help">选择文件夹后，其中的音乐、视频和文档会显示在列表中，无需复制文件。</string>
     <string name="access_folder_unavailable_help">文件夹可能已移动或访问已失效，请从“文件”中重新选择。</string>
     <string name="access_files_help">请在系统设置中允许 PlainApp 管理文件，以显示图片、视频、音乐和文档。</string>

@@ -2,7 +2,6 @@ package com.ismartcoding.plain.ui.audio
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
 import com.ismartcoding.plain.ui.media.MediaPermissionEffects
 import com.ismartcoding.plain.ui.media.extensions.reset
@@ -11,6 +10,7 @@ import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 import com.ismartcoding.plain.ui.state.launchSafe
+import kotlinx.coroutines.CoroutineScope
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,9 +21,8 @@ internal fun AudioPageEffects(
     tagsVM: TagsViewModel,
     mediaFoldersVM: MediaFoldersViewModel,
 ) {
-    val scope = rememberCoroutineScope()
-    val reloadAfterGrant: () -> Unit = {
-        scope.launchSafe {
+    val reloadAfterGrant: CoroutineScope.() -> Unit = {
+        launchSafe {
             audioVM.sortBy.value = Prefs.audioSortBy.value
             audioVM.loadAsync(tagsVM)
             audioQueueVM.loadAsync()

@@ -84,4 +84,12 @@ class MediaPageAccessTest {
             assertTrue(page.canOpenMediaDrawer)
         }
     }
+
+    @Test
+    fun onlyFolderBasedMediaPagesOfferAddingFolders() {
+        assertFalse(ImagesViewModel().canAddMediaFolder)
+        assertFalse(VideosViewModel().canAddMediaFolder)
+        assertTrue(AudioViewModel().canAddMediaFolder)
+        assertTrue(DocsViewModel().canAddMediaFolder)
+    }
 }

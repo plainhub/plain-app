@@ -25,7 +25,6 @@ import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.dragselect.gridDragSelect
 import com.ismartcoding.plain.ui.base.dragselect.rememberDragSelectState
 import com.ismartcoding.plain.ui.components.pinchZoomGrid
@@ -35,6 +34,7 @@ import com.ismartcoding.plain.ui.base.pullrefresh.RefreshContentState
 import com.ismartcoding.plain.ui.base.pullrefresh.rememberRefreshLayoutState
 import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
 import com.ismartcoding.plain.ui.media.MediaPermissionEffects
+import com.ismartcoding.plain.ui.media.MediaEmptyState
 import com.ismartcoding.plain.ui.media.ImageGridItem
 import com.ismartcoding.plain.ui.media.MediaGrid
 import com.ismartcoding.plain.ui.components.MediaFilesSelectModeBottomActions
@@ -43,6 +43,7 @@ import com.ismartcoding.plain.ui.media.viewer.previewer.rememberPreviewerState
 import com.ismartcoding.plain.ui.media.extensions.collectAsStateValue
 import com.ismartcoding.plain.ui.media.extensions.reset
 import com.ismartcoding.plain.ui.media.groupMediaByDate
+import com.ismartcoding.plain.ui.media.rememberPhotoLibraryPicker
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
@@ -50,6 +51,7 @@ import com.ismartcoding.plain.ui.navigation.NavLoadGate
 import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
 import com.ismartcoding.plain.ui.state.launchSafe
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,13 +102,14 @@ fun ImagesPage(
         }
     }
 
-    val reloadAfterGrant: () -> Unit = {
+    val reloadAfterGrant: CoroutineScope.() -> Unit = {
         cellsPerRow.value = Prefs.imageGridCellsPerRow.value
         imagesVM.sortBy.value = Prefs.imageSortBy.value
-        imagesVM.loadFromPage(scope, tagsVM, mediaFoldersVM::loadAsync)
+        imagesVM.loadFromPage(this, tagsVM, mediaFoldersVM::loadAsync)
     }
 
-    MediaPermissionEffects(imagesVM, initialLoadGate, reloadAfterGrant)
+    val limitedPhotos = MediaPermissionEffects(imagesVM, initialLoadGate, reloadAfterGrant)
+    val managePhotoAccess = if (limitedPhotos) rememberPhotoLibraryPicker() else null
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) {
             scrollBehavior.reset()
@@ -138,6 +141,7 @@ fun ImagesPage(
         scrollBehavior = scrollBehavior,
         bucketsMap = bucketsMap,
         itemsState = itemsState,
+        managePhotoAccess = managePhotoAccess,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
         onSortSelected = { sortBy ->
             scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
@@ -166,7 +170,7 @@ fun ImagesPage(
         ) {
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    NoDataColumn(loading = imagesVM.showLoading.value)
+                    MediaEmptyState(imagesVM.dataType, imagesVM.showLoading.value, managePhotoAccess)
                     return@PullToRefresh
                 }
 

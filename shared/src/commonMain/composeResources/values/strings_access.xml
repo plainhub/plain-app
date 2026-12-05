@@ -7,6 +7,9 @@
     <string name="access_photos_settings_help">Allow PlainApp to access photos and videos in system settings.</string>
     <string name="access_photos_restricted_help">Screen Time or device management restricts photo access. Ask the device administrator to allow it.</string>
     <string name="access_photos_limited_help">PlainApp can only show some of your photos and videos. To show more, allow access in Settings.</string>
+    <string name="manage_photo_access">Manage Photo Access</string>
+    <string name="no_accessible_photos">No photos to show with your current access.</string>
+    <string name="no_accessible_videos">No videos to show with your current access.</string>
     <string name="access_add_folder_help">Choose a folder to show its music, videos and documents without copying the files.</string>
     <string name="access_folder_unavailable_help">The folder may have moved or its access may have expired. Choose it again in Files.</string>
     <string name="access_files_help">Allow PlainApp to manage files in system settings to show images, videos, music and documents.</string>

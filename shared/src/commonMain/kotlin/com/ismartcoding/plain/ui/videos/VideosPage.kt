@@ -33,7 +33,6 @@ import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.base.AnimatedBottomAction
-import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.dragselect.gridDragSelect
 import com.ismartcoding.plain.ui.base.dragselect.rememberDragSelectState
 import com.ismartcoding.plain.ui.components.pinchZoomGrid
@@ -45,18 +44,21 @@ import com.ismartcoding.plain.ui.base.pullrefresh.setRefreshState
 import com.ismartcoding.plain.ui.components.MediaFilesSelectModeBottomActions
 import com.ismartcoding.plain.ui.media.MediaTopBar
 import com.ismartcoding.plain.ui.media.MediaPermissionEffects
+import com.ismartcoding.plain.ui.media.MediaEmptyState
 import com.ismartcoding.plain.ui.media.VideoGridItem
 import com.ismartcoding.plain.ui.media.MediaGrid
 import com.ismartcoding.plain.ui.media.viewer.previewer.rememberPreviewerState
 import com.ismartcoding.plain.ui.media.extensions.collectAsStateValue
 import com.ismartcoding.plain.ui.media.extensions.reset
 import com.ismartcoding.plain.ui.media.groupMediaByDate
+import com.ismartcoding.plain.ui.media.rememberPhotoLibraryPicker
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 import com.ismartcoding.plain.ui.navigation.NavLoadGate
 import com.ismartcoding.plain.ui.casting.CastDialog
 import com.ismartcoding.plain.ui.tags.TagsBottomSheet
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.launch
@@ -152,13 +154,14 @@ fun VideosPage(
         }
     }
 
-    val reloadAfterGrant: () -> Unit = {
+    val reloadAfterGrant: CoroutineScope.() -> Unit = {
         cellsPerRow.value = Prefs.videoGridCellsPerRow.value
         videosVM.sortBy.value = Prefs.videoSortBy.value
-        videosVM.enterPage(scope, tagsVM, mediaFoldersVM::loadAsync)
+        videosVM.enterPage(this, tagsVM, mediaFoldersVM::loadAsync)
     }
 
-    MediaPermissionEffects(videosVM, initialLoadGate, reloadAfterGrant)
+    val limitedPhotos = MediaPermissionEffects(videosVM, initialLoadGate, reloadAfterGrant)
+    val managePhotoAccess = if (limitedPhotos) rememberPhotoLibraryPicker() else null
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) scrollBehavior.reset()
     }
@@ -184,6 +187,7 @@ fun VideosPage(
         scrollBehavior = scrollBehavior,
         bucketsMap = bucketsMap,
         itemsState = itemsState,
+        managePhotoAccess = managePhotoAccess,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
         onSortSelected = { sortBy ->
             scope.launchSafe(onDone = { videosVM.showLoading.value = false }) {
@@ -212,7 +216,7 @@ fun VideosPage(
         ) {
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    NoDataColumn(loading = videosVM.showLoading.value)
+                    MediaEmptyState(videosVM.dataType, videosVM.showLoading.value, managePhotoAccess)
                     return@PullToRefresh
                 }
 
