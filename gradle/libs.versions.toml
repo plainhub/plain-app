@@ -2,11 +2,10 @@
 appcompatVersion="1.8.0"
 coil="3.6.3"
 coreKtxVersion="1.19.1"
-foundationVersion="1.12.2"
 gradle= "9.5.1"
 cameraCoreVersion = "1.6.2"
-compose = "1.12.1"
-composeMultiplatform = "1.12.2"
+compose = "1.13.0"
+composeMultiplatform = "1.13.0"
 activityComposeVersion = "1.13.0"
 composeBom = "2026.09.00"
 coreSplashscreenVersion = "1.2.0"
@@ -31,8 +30,6 @@ navigationComposeVersion = "2.10.2"
 material3Version = "1.4.0"
 okhttpVersion="5.5.0"
 shizukuVersion = "13.1.5"
-runtimeVersion="1.12.2"
-uiVersion="1.12.2"
 tinkAndroidVersion = "1.24.0"
 playPublisherVersion = "4.1.1"
 pdfiumAndroidVersion = "1.9.5-beta01"
@@ -45,7 +42,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtxVersion" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleViewmodelKtxVersion" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycleViewmodelKtxVersion" }
-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "foundationVersion" }
+foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 jetbrains-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "jetbrainsLifecycleViewmodel" }
 androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycleViewmodelKtxVersion" }
 
@@ -82,8 +79,8 @@ media3-dash = { module = "androidx.media3:media3-exoplayer-dash", version.ref = 
 media3-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
 
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "runtimeVersion" }
-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "uiVersion" }
+runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "coreVersion" }
 
 

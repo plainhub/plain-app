@@ -26,7 +26,9 @@ rootProject.file("keystore.properties").let {
 }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = plainApplicationId
         minSdk = 28

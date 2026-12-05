@@ -17,7 +17,9 @@ kotlin {
 
     android {
         namespace = "com.ismartcoding.plain.common"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 28
 
         androidResources {

@@ -32,7 +32,9 @@ kotlin {
 
     android {
         namespace = "com.ismartcoding.plain.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 28
 
         // Required so that Compose Multiplatform resources (drawable/strings/etc.)
@@ -118,7 +120,7 @@ kotlin {
             implementation(libs.foundation)
             implementation(libs.material3)
             implementation(libs.ui)
-            api("org.jetbrains.compose.components:components-resources:1.11.1")
+            api(libs.compose.components.resources)
             implementation(libs.navigation.compose)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.compose.lifecycle.runtime)
