@@ -58,6 +58,11 @@
     "id": "tech_en",
     "feeds": [
       {
+        "name": "PlainApp Blog",
+        "url": "https://plainapp.app/rss.xml",
+        "site": "plainapp.app"
+      },
+      {
         "name": "The Verge",
         "url": "https://www.theverge.com/rss/index.xml",
         "site": "theverge.com"

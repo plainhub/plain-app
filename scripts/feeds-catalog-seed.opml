@@ -25,6 +25,7 @@
       <outline type="rss" text="V2EX" title="V2EX" xmlUrl="https://www.v2ex.com/index.xml" htmlUrl="https://www.v2ex.com"/>
     </outline>
     <outline text="科技 · 英文" title="科技 · 英文">
+      <outline type="rss" text="PlainApp Blog" title="PlainApp Blog" xmlUrl="https://plainapp.app/rss.xml" htmlUrl="https://plainapp.app/blog"/>
       <outline type="rss" text="The Verge" title="The Verge" xmlUrl="https://www.theverge.com/rss/index.xml" htmlUrl="https://www.theverge.com"/>
       <outline type="rss" text="Ars Technica" title="Ars Technica" xmlUrl="https://feeds.arstechnica.com/arstechnica/index" htmlUrl="https://arstechnica.com"/>
       <outline type="rss" text="TechCrunch" title="TechCrunch" xmlUrl="https://techcrunch.com/feed/" htmlUrl="https://techcrunch.com"/>
