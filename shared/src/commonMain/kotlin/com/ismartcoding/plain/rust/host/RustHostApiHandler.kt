@@ -220,7 +220,7 @@ internal suspend fun executeHostRequest(
             if (isWifiAwareSupported) add(PeerTransportType.AWARE)
             if (isBleReady()) add(PeerTransportType.BLE)
         })
-        "peerTransportBleExchange" -> hostResult(PeerBleExchange.exchange(params))
+        "bleHttpExchange" -> hostResult(PeerBleExchange.exchange(params))
         "systemPhoneLocaleFacts" -> hostResult(phoneLocaleFacts())
         "systemImageModelsObserve" -> {
             observeImageCatalog(JsonHelper.jsonDecodeFromElement<ObserveImageCatalogRequest>(params).enabled)
