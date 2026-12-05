@@ -114,8 +114,8 @@ class MediaPreviewerState(
         phase = PreviewerPhase.Opening
         uiAlpha.snapTo(0F)
         showPage = false
+        pagerState.requestScrollToPage(index.coerceIn(0, (pagerState.pageCount - 1).coerceAtLeast(0)))
         animateContainerVisibleState = MutableTransitionState(true)
-        pagerState.scrollToPage(index)
 
         val container = snapshotFlow { viewerContainerState }.filterNotNull().first()
         val fit = container.transformState.prepareEnter(itemState, thumbnail)

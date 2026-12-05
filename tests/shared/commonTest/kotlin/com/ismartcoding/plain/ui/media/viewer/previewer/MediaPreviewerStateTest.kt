@@ -32,6 +32,23 @@ class MediaPreviewerStateTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun openingStartsOnTheTappedPageBeforeThePagerIsLaidOut() = runTest {
+        val state = MediaPreviewerState(scope = this, pagerState = PagerState { 3 })
+        val thumbnail = TransformItemState()
+        state.updateTransformItem("fixture", thumbnail, Rect(140f, 120f, 260f, 240f))
+
+        val opening = launch { state.openTransform(index = 1, itemState = thumbnail) }
+        try {
+            runCurrent()
+
+            assertTrue(state.animateContainerVisibleState.targetState)
+            assertEquals(1, state.pagerState.currentPage, "The first layout must attach the tapped page's viewer")
+        } finally {
+            opening.cancel()
+        }
+    }
+
+    @Test
     fun closeDoesNotAnimateTowardAnUnpositionedThumbnail() = runTest {
         val originalItems = MediaPreviewData.items
         MediaPreviewData.items = listOf(PreviewItem("fixture"))
