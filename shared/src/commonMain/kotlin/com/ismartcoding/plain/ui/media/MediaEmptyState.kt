@@ -12,22 +12,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.i18n.Res
-import com.ismartcoding.plain.i18n.manage_photo_access
-import com.ismartcoding.plain.i18n.no_accessible_photos
-import com.ismartcoding.plain.i18n.no_accessible_videos
-import com.ismartcoding.plain.platform.system.DataType
+import com.ismartcoding.plain.i18n.photo_access_settings
+import com.ismartcoding.plain.i18n.photo_full_access_hint
+import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PFilledButton
 import org.jetbrains.compose.resources.stringResource
 
 internal expect fun hasLimitedPhotoLibraryAccess(): Boolean
+internal expect fun photoLibrarySettingsAction(feature: AppFeatureType): (() -> Unit)?
 
 @Composable
-internal expect fun rememberPhotoLibraryPicker(): (() -> Unit)?
-
-@Composable
-internal fun MediaEmptyState(dataType: DataType, loading: Boolean, managePhotoAccess: (() -> Unit)?) {
-    if (loading || managePhotoAccess == null) {
+internal fun MediaEmptyState(loading: Boolean, openPhotoSettings: (() -> Unit)?) {
+    if (loading || openPhotoSettings == null) {
         NoDataColumn(loading = loading)
         return
     }
@@ -37,11 +34,11 @@ internal fun MediaEmptyState(dataType: DataType, loading: Boolean, managePhotoAc
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(
-            text = stringResource(if (dataType == DataType.IMAGE) Res.string.no_accessible_photos else Res.string.no_accessible_videos),
+            text = stringResource(Res.string.photo_full_access_hint),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        PFilledButton(text = stringResource(Res.string.manage_photo_access), onClick = managePhotoAccess)
+        PFilledButton(text = stringResource(Res.string.photo_access_settings), onClick = openPhotoSettings)
     }
 }

@@ -1,8 +1,7 @@
 package com.ismartcoding.plain.ui.media
 
-import androidx.compose.runtime.Composable
+import com.ismartcoding.plain.platform.system.AppFeatureType
 
 internal actual fun hasLimitedPhotoLibraryAccess(): Boolean = false
 
-@Composable
-internal actual fun rememberPhotoLibraryPicker(): (() -> Unit)? = null
+internal actual fun photoLibrarySettingsAction(feature: AppFeatureType): (() -> Unit)? = null

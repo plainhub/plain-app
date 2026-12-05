@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.models.VideoSortBy
+import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
@@ -51,7 +52,7 @@ import com.ismartcoding.plain.ui.media.viewer.previewer.rememberPreviewerState
 import com.ismartcoding.plain.ui.media.extensions.collectAsStateValue
 import com.ismartcoding.plain.ui.media.extensions.reset
 import com.ismartcoding.plain.ui.media.groupMediaByDate
-import com.ismartcoding.plain.ui.media.rememberPhotoLibraryPicker
+import com.ismartcoding.plain.ui.media.photoLibrarySettingsAction
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
@@ -161,7 +162,7 @@ fun VideosPage(
     }
 
     val limitedPhotos = MediaPermissionEffects(videosVM, initialLoadGate, reloadAfterGrant)
-    val managePhotoAccess = if (limitedPhotos) rememberPhotoLibraryPicker() else null
+    val openPhotoSettings = if (limitedPhotos) photoLibrarySettingsAction(AppFeatureType.VIDEOS) else null
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) scrollBehavior.reset()
     }
@@ -187,7 +188,7 @@ fun VideosPage(
         scrollBehavior = scrollBehavior,
         bucketsMap = bucketsMap,
         itemsState = itemsState,
-        managePhotoAccess = managePhotoAccess,
+        openPhotoSettings = openPhotoSettings,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
         onSortSelected = { sortBy ->
             scope.launchSafe(onDone = { videosVM.showLoading.value = false }) {
@@ -216,7 +217,7 @@ fun VideosPage(
         ) {
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    MediaEmptyState(videosVM.dataType, videosVM.showLoading.value, managePhotoAccess)
+                    MediaEmptyState(videosVM.showLoading.value, openPhotoSettings)
                     return@PullToRefresh
                 }
 

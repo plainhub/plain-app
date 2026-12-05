@@ -86,7 +86,7 @@ fun <T : IData> MediaTopBar(
     /** Folder/tag sidebar only makes sense on unfiltered library pages; sub-pages (artist, playlist) pass false. */
     showSidebar: Boolean = true,
     showMediaTitle: Boolean = true,
-    managePhotoAccess: (() -> Unit)? = null,
+    openPhotoSettings: (() -> Unit)? = null,
     /** Extra items appended to the default more-sheet, below sort/cast. */
     moreMenu: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -134,10 +134,10 @@ fun <T : IData> MediaTopBar(
                     scope.launch { setOf(AccessFeature.FILES).requestSystemAccess() }
                 }
             }
-            if (managePhotoAccess != null) {
-                PSheetActionRow(UiRes.drawable.ui_drawable_image, stringResource(Res.string.manage_photo_access)) {
+            if (openPhotoSettings != null) {
+                PSheetActionRow(UiRes.drawable.ui_drawable_image, stringResource(Res.string.photo_access_settings)) {
                     dismiss()
-                    managePhotoAccess()
+                    openPhotoSettings()
                 }
             }
             moreMenu(dismiss)

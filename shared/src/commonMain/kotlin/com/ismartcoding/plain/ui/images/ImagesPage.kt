@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.models.ImageSortBy
+import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.ui.navigation.PBackHandler
 import com.ismartcoding.plain.ui.platform.system.isGestureInteractionMode
 import com.ismartcoding.plain.Prefs
@@ -43,7 +44,7 @@ import com.ismartcoding.plain.ui.media.viewer.previewer.rememberPreviewerState
 import com.ismartcoding.plain.ui.media.extensions.collectAsStateValue
 import com.ismartcoding.plain.ui.media.extensions.reset
 import com.ismartcoding.plain.ui.media.groupMediaByDate
-import com.ismartcoding.plain.ui.media.rememberPhotoLibraryPicker
+import com.ismartcoding.plain.ui.media.photoLibrarySettingsAction
 import com.ismartcoding.plain.ui.casting.CastViewModel
 import com.ismartcoding.plain.ui.files.MediaFoldersViewModel
 import com.ismartcoding.plain.ui.tags.TagsViewModel
@@ -109,7 +110,7 @@ fun ImagesPage(
     }
 
     val limitedPhotos = MediaPermissionEffects(imagesVM, initialLoadGate, reloadAfterGrant)
-    val managePhotoAccess = if (limitedPhotos) rememberPhotoLibraryPicker() else null
+    val openPhotoSettings = if (limitedPhotos) photoLibrarySettingsAction(AppFeatureType.IMAGES) else null
     LaunchedEffect(dragSelectState.selectMode, (previewerState.visible && !isGestureInteractionMode())) {
         if (dragSelectState.selectMode || (previewerState.visible && !isGestureInteractionMode())) {
             scrollBehavior.reset()
@@ -141,7 +142,7 @@ fun ImagesPage(
         scrollBehavior = scrollBehavior,
         bucketsMap = bucketsMap,
         itemsState = itemsState,
-        managePhotoAccess = managePhotoAccess,
+        openPhotoSettings = openPhotoSettings,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
         onSortSelected = { sortBy ->
             scope.launchSafe(onDone = { imagesVM.showLoading.value = false }) {
@@ -170,7 +171,7 @@ fun ImagesPage(
         ) {
             PullToRefresh(refreshLayoutState = topRefreshLayoutState) {
                 if (itemsState.isEmpty()) {
-                    MediaEmptyState(imagesVM.dataType, imagesVM.showLoading.value, managePhotoAccess)
+                    MediaEmptyState(imagesVM.showLoading.value, openPhotoSettings)
                     return@PullToRefresh
                 }
 

@@ -3,6 +3,7 @@ package com.ismartcoding.plain.platform.system
 
 import com.ismartcoding.plain.events.WindowFocusChangedEvent
 import com.ismartcoding.plain.lib.sendEvent
+import com.ismartcoding.plain.ui.media.clearPhotoSettingsPage
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationWillResignActiveNotification
@@ -33,6 +34,7 @@ object IosWindowFocusEvents {
             `object` = null,
             queue = null,
         ) { _ ->
+            clearPhotoSettingsPage()
             sendEvent(WindowFocusChangedEvent(hasFocus = true))
         }
 
