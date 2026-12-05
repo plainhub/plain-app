@@ -15,6 +15,7 @@
 		DD0000020000000000000001 /* ShareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000010000000000000001 /* ShareController.swift */; };
 		FF0000010000000000000001 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF0000050000000000000001 /* LaunchScreen.storyboard */; };
 		FF0001020000000000000001 /* SoundMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0001010000000000000001 /* SoundMeter.swift */; };
+		AA0000030000000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000040000000000000002 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 		DD0000010000000000000001 /* ShareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareController.swift; sourceTree = "<group>"; };
 		FF0000050000000000000001 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		FF0001010000000000000001 /* SoundMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundMeter.swift; sourceTree = "<group>"; };
+		AA0000040000000000000002 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +63,7 @@
 				DD0000010000000000000001 /* ShareController.swift */,
 				FF0001010000000000000001 /* SoundMeter.swift */,
 				AA0000040000000000000001 /* Assets.xcassets */,
+				AA0000040000000000000002 /* AppIcon.icon */,
 				FF0000050000000000000001 /* LaunchScreen.storyboard */,
 				AA0000050000000000000001 /* Info.plist */,
 				AA0000060000000000000001 /* iosApp.entitlements */,
@@ -137,6 +140,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000030000000000000001 /* Assets.xcassets in Resources */,
+				AA0000030000000000000002 /* AppIcon.icon in Resources */,
 				FF0000010000000000000001 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
