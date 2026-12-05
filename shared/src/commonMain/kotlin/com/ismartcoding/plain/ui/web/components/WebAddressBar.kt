@@ -3,7 +3,10 @@ package com.ismartcoding.plain.ui.web.components
 import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.preferences.PrefKeys
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -16,19 +19,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.lib.UrlHelper
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.collapse_backup_addresses
 import com.ismartcoding.plain.i18n.collapsed
+import com.ismartcoding.plain.i18n.copied
 import com.ismartcoding.plain.i18n.expanded
 import com.ismartcoding.plain.i18n.home_try_other_addresses
 import com.ismartcoding.plain.i18n.change_port
@@ -38,9 +49,12 @@ import com.ismartcoding.plain.platform.setClipboardText
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.base.PExpandableSection
+import com.ismartcoding.plain.ui.base.PIcon
 import com.ismartcoding.plain.ui.base.VerticalSpace
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.check as ui_drawable_check
 import com.ismartcoding.plain.ui.resources.pen as ui_drawable_pen
 import com.ismartcoding.plain.ui.resources.qr_code as ui_drawable_qr_code
 
@@ -168,24 +182,62 @@ private fun AddressRow(
     onEdit: () -> Unit,
     onQr: () -> Unit,
 ) {
+    var copiedTick by remember(url) { mutableIntStateOf(0) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(url, copiedTick) {
+        if (copiedTick > 0) {
+            delay(1500)
+            copiedTick = 0
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SelectionContainer(Modifier.weight(1f)) {
-            Text(
-                text = url,
-                modifier = Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .clickable {
-                        setClipboardText("url", url)
-                    }
-                    .padding(vertical = 8.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                softWrap = false,
-            )
+        Crossfade(
+            targetState = copiedTick > 0,
+            modifier = Modifier.weight(1f)
+                .clip(MaterialTheme.shapes.small)
+                .clickable {
+                    setClipboardText("url", url)
+                    copiedTick++
+                }
+                .padding(vertical = 8.dp),
+            animationSpec = tween(150),
+            label = "webAddressCopied",
+        ) { copied ->
+            if (copied) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PIcon(
+                        modifier = Modifier.size(16.dp),
+                        icon = painterResource(UiRes.drawable.ui_drawable_check),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(Res.string.copied),
+                        modifier = Modifier.padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                SelectionContainer {
+                    Text(
+                        text = url,
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
         }
         PIconButton(
             icon = UiRes.drawable.ui_drawable_pen,
