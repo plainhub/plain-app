@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="posts">
+        <item quantity="zero">لا توجد منشورات</item>
+        <item quantity="one">منشور واحد</item>
+        <item quantity="two">منشوران</item>
+        <item quantity="few">%1$d منشورات</item>
+        <item quantity="many">%1$d منشورًا</item>
+        <item quantity="other">%1$d منشور</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="zero">لا توجد عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="x_folders">
+        <item quantity="zero">لا توجد مجلدات</item>
+        <item quantity="one">مجلد واحد</item>
+        <item quantity="two">مجلدان</item>
+        <item quantity="few">%1$d مجلدات</item>
+        <item quantity="many">%1$d مجلدًا</item>
+        <item quantity="other">%1$d مجلد</item>
+    </plurals>
+    <plurals name="x_files">
+        <item quantity="zero">لا توجد ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <plurals name="copying_items">
+        <item quantity="zero">لا توجد عناصر لنسخها</item>
+        <item quantity="one">جارٍ نسخ عنصر واحد</item>
+        <item quantity="two">جارٍ نسخ عنصرين</item>
+        <item quantity="few">جارٍ نسخ %1$d عناصر</item>
+        <item quantity="many">جارٍ نسخ %1$d عنصرًا</item>
+        <item quantity="other">جارٍ نسخ %1$d عنصر</item>
+    </plurals>
+    <plurals name="moving_items">
+        <item quantity="zero">لا توجد عناصر لنقلها</item>
+        <item quantity="one">جارٍ نقل عنصر واحد</item>
+        <item quantity="two">جارٍ نقل عنصرين</item>
+        <item quantity="few">جارٍ نقل %1$d عناصر</item>
+        <item quantity="many">جارٍ نقل %1$d عنصرًا</item>
+        <item quantity="other">جارٍ نقل %1$d عنصر</item>
+    </plurals>
+    <plurals name="n_hours">
+        <item quantity="zero">%1$d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعةً</item>
+        <item quantity="other">%1$d ساعة</item>
+    </plurals>
+    <plurals name="n_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقةً</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="n_seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">%1$d ثوان</item>
+        <item quantity="many">%1$d ثانيةً</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
+    <plurals name="n_pomodoros">
+        <item quantity="zero">لا توجد جلسات بومودورو</item>
+        <item quantity="one">جلسة بومودورو واحدة</item>
+        <item quantity="two">جلستا بومودورو</item>
+        <item quantity="few">%1$d جلسات بومودورو</item>
+        <item quantity="many">%1$d جلسةَ بومودورو</item>
+        <item quantity="other">%1$d جلسة بومودورو</item>
+    </plurals>
+    <plurals name="today_stats_pomodoros">
+        <item quantity="zero">اليوم: لا توجد جلسات بومودورو</item>
+        <item quantity="one">اليوم: جلسة بومودورو واحدة</item>
+        <item quantity="two">اليوم: جلستا بومودورو</item>
+        <item quantity="few">اليوم: %1$d جلسات بومودورو</item>
+        <item quantity="many">اليوم: %1$d جلسةَ بومودورو</item>
+        <item quantity="other">اليوم: %1$d جلسة بومودورو</item>
+    </plurals>
+    <plurals name="total_stats_pomodoros">
+        <item quantity="zero">الإجمالي: لا توجد جلسات بومودورو</item>
+        <item quantity="one">الإجمالي: جلسة بومودورو واحدة</item>
+        <item quantity="two">الإجمالي: جلستا بومودورو</item>
+        <item quantity="few">الإجمالي: %1$d جلسات بومودورو</item>
+        <item quantity="many">الإجمالي: %1$d جلسةَ بومودورو</item>
+        <item quantity="other">الإجمالي: %1$d جلسة بومودورو</item>
+    </plurals>
+    <plurals name="added_n_items">
+        <item quantity="zero">لم يُضَف أي عنصر</item>
+        <item quantity="one">أُضيف عنصر واحد</item>
+        <item quantity="two">أُضيف عنصران</item>
+        <item quantity="few">أُضيفت %1$d عناصر</item>
+        <item quantity="many">أُضيف %1$d عنصرًا</item>
+        <item quantity="other">أُضيف %1$d عنصر</item>
+    </plurals>
+    <plurals name="sent_to_n_targets">
+        <item quantity="zero">لم يتم الإرسال إلى أي دردشة</item>
+        <item quantity="one">تم الإرسال إلى دردشة واحدة</item>
+        <item quantity="two">تم الإرسال إلى دردشتين</item>
+        <item quantity="few">تم الإرسال إلى %1$d دردشات</item>
+        <item quantity="many">تم الإرسال إلى %1$d دردشةً</item>
+        <item quantity="other">تم الإرسال إلى %1$d دردشة</item>
+    </plurals>
+    <plurals name="saved_n_items">
+        <item quantity="zero">لم يتم حفظ أي عناصر</item>
+        <item quantity="one">تم حفظ عنصر واحد</item>
+        <item quantity="two">تم حفظ عنصرين</item>
+        <item quantity="few">تم حفظ %1$d عناصر</item>
+        <item quantity="many">تم حفظ %1$d عنصرًا</item>
+        <item quantity="other">تم حفظ %1$d عنصر</item>
+    </plurals>
+    <plurals name="kept_n_files">
+        <item quantity="zero">لم يتم الاحتفاظ بأي ملف</item>
+        <item quantity="one">تم الاحتفاظ بملف واحد</item>
+        <item quantity="two">تم الاحتفاظ بملفين</item>
+        <item quantity="few">تم الاحتفاظ بـ %1$d ملفات</item>
+        <item quantity="many">تم الاحتفاظ بـ %1$d ملفًا</item>
+        <item quantity="other">تم الاحتفاظ بـ %1$d ملف</item>
+    </plurals>
+</resources>

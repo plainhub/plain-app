@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_link">مشاركة الرابط</string>
+    <string name="share_links">الروابط المشتركة</string>
+    <string name="share_links_desc">الروابط التي أنشأتها للملفات والمجلدات</string>
+    <string name="create_share_link">إنشاء رابط مشاركة</string>
+    <string name="edit_share_link">تعديل رابط المشاركة</string>
+    <string name="share_name_placeholder">الاسم</string>
+    <string name="share_expiry">انتهاء الصلاحية</string>
+    <string name="share_expiry_never">بلا تاريخ انتهاء</string>
+    <string name="share_expiry_1h">ساعة واحدة</string>
+    <string name="share_expiry_1d">يوم واحد</string>
+    <string name="share_expiry_7d">7 أيام</string>
+    <string name="share_expiry_30d">30 يومًا</string>
+    <string name="share_read_only">للقراءة فقط</string>
+    <string name="share_link_desc">يمكن لأي شخص يملك هذا الرابط الوصول إلى الملفات المشتركة حتى انتهاء صلاحيته</string>
+    <string name="share_created">تم إنشاء الرابط</string>
+    <string name="share_expires_on">تنتهي صلاحيته في %1$s</string>
+    <string name="share_expired">انتهت الصلاحية</string>
+    <string name="share_no_links">لا توجد روابط مشتركة</string>
+    <string name="share_delete_desc">يؤدي حذف هذه المشاركة إلى إبطال الرابط فورًا</string>
+    <string name="send_to_chat">إرسال إلى الدردشة</string>
+    <string name="open">فتح</string>
+    <string name="open_as_text">فتح كنص</string>
+    <string name="save_to_files">حفظ في الملفات</string>
+    <string name="save_as_note">حفظ كملاحظة</string>
+    <string name="send_count">إرسال (%1$d)</string>
+    <string name="send_failed">تعذّر الإرسال إلى بعض الدردشات</string>
+    <string name="saved_to_downloads">تم الحفظ في التنزيلات</string>
+    <string name="cannot_get_content">تعذّر الوصول إلى المحتوى المشترك</string>
+    <string name="files_with_size">الملفات: %1$d · %2$s</string>
+</resources>

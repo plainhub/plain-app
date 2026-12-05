@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="loading">جارٍ التحميل…</string>
+<string name="srl_header_pulling">اسحب للأسفل للتحديث</string>
+<string name="srl_header_release">أفلت للتحديث</string>
+<string name="srl_header_refreshing">جارٍ التحديث…</string>
+<string name="srl_header_finish">تم التحديث</string>
+<string name="srl_header_failed">تعذّر التحديث</string>
+
+<string name="srl_header_last_refresh_just_now">آخر تحديث الآن</string>
+<string name="srl_header_last_refresh_minutes">آخر تحديث قبل %1$d د</string>
+<string name="srl_header_last_refresh_hours">آخر تحديث قبل %1$d س</string>
+<string name="srl_header_last_refresh_days">آخر تحديث قبل %1$d ي</string>
+<string name="back">رجوع</string>
+
+<string name="no_data">لا توجد بيانات</string>
+<string name="no_results_found">لم يُعثر على نتائج</string>
+<string name="searching">جارٍ البحث…</string>
+<string name="delete">حذف</string>
+<string name="paste">لصق</string>
+<string name="password">كلمة المرور</string>
+<string name="clear">مسح</string>
+<string name="copy_text">نسخ النص</string>
+    <string name="show_password">إظهار كلمة المرور</string>
+    <string name="hide_password">إخفاء كلمة المرور</string>
+</resources>

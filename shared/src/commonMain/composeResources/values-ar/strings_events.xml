@@ -1,0 +1,27 @@
+<resources>
+    <string name="events">الأحداث</string>
+    <string name="event_client">العميل</string>
+    <string name="events_empty">لا توجد أحداث</string>
+    <string name="events_load_more">تحميل المزيد</string>
+    <string name="event_login">تم تسجيل الدخول</string>
+    <string name="event_login_failed">تعذّر تسجيل الدخول</string>
+    <string name="event_logout">تم تسجيل الخروج</string>
+    <string name="event_revoke">تم إبطال الجلسة</string>
+    <string name="event_update_device_name">تم تغيير اسم الجهاز</string>
+    <string name="event_mount">تم تركيب القرص</string>
+    <string name="event_mount_failed">تعذّر تركيب القرص</string>
+    <string name="event_unmount">تم إلغاء تركيب القرص</string>
+    <string name="event_format_disk">تم تهيئة القرص</string>
+    <string name="event_format_disk_failed">تعذّر تهيئة القرص</string>
+    <string name="event_reason_invalid_password">كلمة المرور غير صحيحة</string>
+    <string name="event_reason_invalid_login_request">طلب تسجيل الدخول غير صالح</string>
+    <string name="event_reason_remote_access_disabled">الوصول عن بُعد معطّل</string>
+    <string name="event_reason_login_expired">انتهت صلاحية طلب تسجيل الدخول</string>
+    <string name="event_reason_too_many_login_attempts">محاولات كثيرة لتسجيل الدخول</string>
+    <string name="event_reason_rejected">تم رفض طلب تسجيل الدخول</string>
+    <string name="event_reason_canceled">تم إلغاء طلب تسجيل الدخول</string>
+    <string name="event_reason_peer_identity_changed">تغيّرت هوية العميل</string>
+    <string name="event_reason_password_setup_required">لم يتم إعداد كلمة مرور تسجيل الدخول</string>
+    <string name="event_reason_internal_error">خطأ داخلي في الخادم</string>
+    <string name="event_view_raw">عرض البيانات الخام</string>
+</resources>

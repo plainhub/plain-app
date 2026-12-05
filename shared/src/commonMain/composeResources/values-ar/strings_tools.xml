@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_meter">مقياس الصوت</string>
+    <string name="sound_meter_chart_hint">ابدأ القياس لعرض مستويات الصوت</string>
+    <string name="pomodoro_timer">مؤقت بومودورو</string>
+    <string name="dlna_receiver">مستقبِل البث</string>
+    <string name="dlna_receiver_desc">شغّل مقاطع الفيديو والموسيقى واعرض الصور من جهاز آخر.</string>
+    <string name="dlna_receiver_waiting_title">في انتظار البث</string>
+    <string name="dlna_receiver_waiting_desc">الجهاز الظاهر على الشبكة: %1$s</string>
+    <string name="dlna_receiver_step1_title">اتصل بشبكة Wi-Fi نفسها</string>
+    <string name="dlna_receiver_step1_desc">تأكد من اتصال الجهازين بشبكة Wi-Fi نفسها</string>
+    <string name="dlna_receiver_step2_title">افتح PlainApp</string>
+    <string name="dlna_receiver_step2_desc">افتح PlainApp على الجهاز الآخر، وابحث عن الفيديو أو الموسيقى التي تريد تشغيلها</string>
+    <string name="dlna_receiver_step3_title">اضغط للبث</string>
+    <string name="dlna_receiver_step3_desc">اضغط على أيقونة البث، واختر %1$s من القائمة، وسيبدأ التشغيل</string>
+    <string name="dlna_receiver_protocol_note">يدعم بروتوكولات DLNA و UPnP، ويتوافق مع VLC و Kodi وغيرها من تطبيقات البث الشائعة</string>
+    <string name="dlna_receiver_exit_player">الخروج من المشغّل</string>
+    <string name="dlna_receiver_turn_on">تشغيل</string>
+    <string name="download">تنزيل</string>
+    <string name="dlna_download_success">تم الحفظ في التنزيلات: %1$s</string>
+    <string name="dlna_download_failed">تعذّر التنزيل</string>
+    <string name="feature_disabled_title">%1$s متوقف</string>
+    <string name="dlna_cast_request_title">طلب بث</string>
+    <string name="dlna_cast_request_desc">الجهاز %1$s يريد البث إلى هذا الجهاز</string>
+    <string name="dlna_cast_accept">قبول</string>
+    <string name="dlna_cast_reject">رفض</string>
+    <string name="dlna_cast_remember_choice">تذكّر الاختيار، ولا تسأل مرة أخرى</string>
+    <string name="dlna_cast_history">قواعد البث</string>
+    <string name="dlna_cast_accepted">المقبولة</string>
+    <string name="dlna_cast_rejected">المرفوضة</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="short_break">استراحة قصيرة</string>
+    <string name="long_break">استراحة طويلة</string>
+    <string name="tomatoes_today">جلسات اليوم</string>
+    <string name="current_round">الجولة</string>
+    <string name="work_duration">مدة العمل (بالدقائق)</string>
+    <string name="short_break_duration">مدة الاستراحة القصيرة (بالدقائق)</string>
+    <string name="long_break_duration">مدة الاستراحة الطويلة (بالدقائق)</string>
+    <string name="pomodoros_before_long_break">عدد جلسات بومودورو قبل الاستراحة الطويلة</string>
+    <string name="total_pomodoros">إجمالي جلسات بومودورو</string>
+    <string name="session_complete">اكتملت الجلسة!</string>
+    <string name="time_for_break">حان وقت الاستراحة!</string>
+    <string name="back_to_work">العودة إلى العمل!</string>
+    <string name="pomodoro_stats">إحصائيات بومودورو</string>
+    <string name="work_time">وقت العمل</string>
+    <string name="round_counter">الجولة %1$d من %2$d</string>
+    <string name="drag_to_adjust_progress">اسحب لضبط التقدّم</string>
+    <string name="today_completed">المكتملة اليوم</string>
+    <string name="pomodoro_notification_prompt">لعرض إشعارات بومودورو وتنبيهات المؤقت عند اكتمال الجلسات، يرجى منح الإذن لاستقبال الإشعارات من التطبيق.</string>
+    <string name="work_session_complete">اكتملت جلسة العمل!</string>
+    <string name="great_job_short_break">أحسنت! حان وقت استراحة قصيرة 😊</string>
+    <string name="great_job_long_break">أحسنت! حان وقت استراحة طويلة 😊</string>
+    <string name="break_complete">اكتملت الاستراحة!</string>
+    <string name="time_to_work">حان وقت العودة إلى العمل 💪</string>
+    <string name="long_break_complete">اكتملت الاستراحة الطويلة!</string>
+    <string name="ready_for_work">هل أنت مستعد لجلسة عمل أخرى؟ 🚀</string>
+    <string name="grant_permission_button">منح الإذن</string>
+    <string name="sleep_timer_permission_message">يحتاج مؤقت النوم إلى إذن جدولة المنبهات الدقيقة ليعمل بشكل صحيح في الخلفية. يضمن ذلك عمل المؤقت حتى عندما لا يكون التطبيق نشطًا.</string>
+    <string name="play_sound_on_complete">تشغيل الصوت عند الاكتمال</string>
+    <string name="custom_sound">صوت مخصّص</string>
+    <string name="select_sound">تحديد الصوت</string>
+    <string name="checked">محدَّد</string>
+    <string name="min">الأدنى</string>
+    <string name="avg">المتوسط</string>
+    <string name="max">الأعلى</string>
+    <string name="decibel_values">مرجع قيم الديسيبل</string>
+    <string-array name="decibel_values">
+        <item>10 dB: التنفس، شبه صامت</item>
+        <item>20 dB: البعوض، حفيف الأوراق</item>
+        <item>30 dB: مكتبة هادئة، موسيقى خلفية خافتة</item>
+        <item>40 dB: حديث هادئ، طنين الثلاجة</item>
+        <item>50 dB: مطر معتدل، ضجيج مرور خفيف</item>
+        <item>60 dB: حديث عادي، بيئة مكتبية</item>
+        <item>70 dB: المكنسة الكهربائية، حركة مرور في شارع مزدحم</item>
+        <item>80 dB: بوق السيارة، جهاز طحن النفايات</item>
+        <item>90 dB: الدراجة النارية، قطار المترو</item>
+        <item>100 dB: المنشار الآلي، موسيقى الحفلات</item>
+        <item>110 dB: حفلة روك، صوت الرعد</item>
+        <item>120 dB: محرك طائرة نفاثة عند الإقلاع، صفارة الإسعاف</item>
+        <item>130 dB: طلقة بندقية، مطرقة هوائية</item>
+        <item>140 dB: طائرة حربية نفاثة، ألعاب نارية</item>
+    </string-array>
+</resources>

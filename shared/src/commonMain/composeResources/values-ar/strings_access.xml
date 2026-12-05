@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_allow">السماح بالوصول</string>
+    <string name="access_go_to_settings">فتح إعدادات النظام</string>
+    <string name="access_choose_folder">اختيار المجلد مرة أخرى</string>
+    <string name="access_photos_request_help">اسمح بالوصول لعرض صور الجهاز ومقاطع الفيديو هنا.</string>
+    <string name="access_photos_settings_help">اسمح لـ PlainApp بالوصول إلى الصور ومقاطع الفيديو من إعدادات النظام.</string>
+    <string name="access_photos_restricted_help">يقيّد وقت الشاشة أو إدارة الجهاز الوصول إلى الصور. اطلب من مسؤول الجهاز السماح بذلك.</string>
+    <string name="access_photos_limited_help">لا يمكن لـ PlainApp عرض سوى بعض صورك ومقاطع الفيديو. لعرض المزيد، اسمح بالوصول من الإعدادات.</string>
+    <string name="access_add_folder_help">اختر المجلد لعرض موسيقاه ومقاطع الفيديو والمستندات الموجودة فيه دون نسخ الملفات.</string>
+    <string name="access_folder_unavailable_help">ربما تم نقل المجلد أو انتهت صلاحية الوصول إليه. اختره مرة أخرى من الملفات.</string>
+    <string name="access_files_help">اسمح لـ PlainApp بإدارة الملفات من إعدادات النظام لعرض الصور ومقاطع الفيديو والموسيقى والمستندات.</string>
+    <string name="access_feature_help">يلزم إذن النظام. فعّل مفتاح التبديل لمنحه.</string>
+    <string name="access_settings_title">إعدادات الوصول عن بُعد</string>
+    <string name="access_settings_description">اختر بيانات الهاتف والميزات التي يمكن للعملاء عن بُعد الوصول إليها.</string>
+    <string name="access_remote_permissions">السماح بالوصول عن بُعد</string>
+    <string name="access_files_description">استعراض ملفات الهاتف وإدارتها</string>
+    <string name="access_contacts_description">عرض جهات الاتصال وتعديلها</string>
+    <string name="access_sms_description">عرض رسائل SMS وإرسالها وحذفها</string>
+    <string name="access_call_logs_description">عرض سجل المكالمات وإدارته</string>
+    <string name="access_call_phone_description">إجراء المكالمات عبر هذا الهاتف</string>
+    <string name="access_phone_number_description">قراءة أرقام هذا الهاتف</string>
+    <string name="access_apps_description">عرض التطبيقات وتثبيتها وإلغاء تثبيتها</string>
+    <string name="access_notifications_description">عرض إشعارات الهاتف والرد عليها واستبعادها</string>
+    <string name="access_clipboard_description">مزامنة النص المنسوخ بين هذا الهاتف والعملاء عن بُعد</string>
+    <string name="access_permission_denied">لم يُمنح إذن النظام. لم يتم تفعيل الوصول عن بُعد.</string>
+    <string name="access_permission_unavailable">إذن النظام مفقود. الوصول عن بُعد غير متاح.</string>
+    <string name="access_contacts">جهات الاتصال</string>
+    <string name="access_sms">SMS</string>
+    <string name="access_call_logs">سجل المكالمات</string>
+    <string name="access_phone_number">أرقام الهاتف</string>
+    <string name="files_choose_folder">اختيار المجلد</string>
+    <string name="files_choose_folder_help">اختر مجلدًا من «على iPhone الخاص بي» أو من iCloud Drive.</string>
+    <string name="files_local_storage">الملفات المحلية</string>
+</resources>
