@@ -183,6 +183,8 @@
     <string name="nearby_current_device">Geçerli cihaz</string>
     <string name="nearby_switch_device">Değiştir</string>
     <string name="pair_full_control">Tam kontrol</string>
+    <string name="nearby_bluetooth_full_control_title">Bluetooth üzerinden tam kontrol kullanılamaz</string>
+    <string name="nearby_bluetooth_full_control_message">İki cihazı da aynı yerel ağa bağlayıp tekrar deneyin. Bluetooth üzerinden eşleştirmek için “%1$s” seçeneğini seçin.</string>
     <string name="nearby_full_control_unavailable">Tam kontrol kullanılamıyor</string>
     <string name="nearby_full_control_offline">Diğer cihaz çevrimdışı. Ağa bağlı olduğundan emin olun, ardından o cihazda PlainApp’i açıp tekrar deneyin.</string>
     <string name="nearby_full_control_remote_access_disabled">Diğer cihazda uzaktan erişim kapalı. O cihazda PlainApp üzerinden uzaktan erişimi açıp tekrar deneyin.</string>

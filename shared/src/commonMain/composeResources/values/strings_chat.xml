@@ -200,6 +200,8 @@
     <string name="nearby_current_device">Current device</string>
     <string name="nearby_switch_device">Switch</string>
     <string name="pair_full_control">Full control</string>
+    <string name="nearby_bluetooth_full_control_title">Full control isn’t available over Bluetooth</string>
+    <string name="nearby_bluetooth_full_control_message">Connect both devices to the same local network and try again. To pair over Bluetooth, select “%1$s”.</string>
     <string name="nearby_full_control_unavailable">Full control unavailable</string>
     <string name="nearby_full_control_offline">The other device is offline. Make sure it’s connected, then open PlainApp on it and try again.</string>
     <string name="nearby_full_control_remote_access_disabled">Remote access is turned off on the other device. Turn it on in PlainApp on that device, then try again.</string>

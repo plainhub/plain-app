@@ -183,6 +183,8 @@
     <string name="nearby_current_device">Appareil actuel</string>
     <string name="nearby_switch_device">Changer</string>
     <string name="pair_full_control">Contrôle total</string>
+    <string name="nearby_bluetooth_full_control_title">Contrôle total indisponible via Bluetooth</string>
+    <string name="nearby_bluetooth_full_control_message">Connectez les deux appareils au même réseau local et réessayez. Pour les associer via Bluetooth, sélectionnez « %1$s ».</string>
     <string name="nearby_full_control_unavailable">Contrôle total indisponible</string>
     <string name="nearby_full_control_offline">L’autre appareil est hors ligne. Vérifiez qu’il est connecté au réseau, ouvrez PlainApp sur cet appareil et réessayez.</string>
     <string name="nearby_full_control_remote_access_disabled">L’accès à distance est désactivé sur l’autre appareil. Activez-le dans PlainApp sur cet appareil, puis réessayez.</string>

@@ -183,6 +183,8 @@
     <string name="nearby_current_device">वर्तमान डिवाइस</string>
     <string name="nearby_switch_device">बदलें</string>
     <string name="pair_full_control">पूर्ण नियंत्रण</string>
+    <string name="nearby_bluetooth_full_control_title">ब्लूटूथ पर पूर्ण नियंत्रण उपलब्ध नहीं है</string>
+    <string name="nearby_bluetooth_full_control_message">दोनों डिवाइस एक ही स्थानीय नेटवर्क से कनेक्ट करके फिर कोशिश करें। ब्लूटूथ से पेयर करने के लिए “%1$s” चुनें।</string>
     <string name="nearby_full_control_unavailable">पूर्ण नियंत्रण उपलब्ध नहीं है</string>
     <string name="nearby_full_control_offline">दूसरा डिवाइस ऑफ़लाइन है। देखें कि वह नेटवर्क से जुड़ा है, फिर उस पर PlainApp खोलकर दोबारा कोशिश करें।</string>
     <string name="nearby_full_control_remote_access_disabled">दूसरे डिवाइस पर रिमोट एक्सेस बंद है। उस डिवाइस पर PlainApp में इसे चालू करें, फिर दोबारा कोशिश करें।</string>

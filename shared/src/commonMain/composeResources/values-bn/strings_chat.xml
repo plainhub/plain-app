@@ -183,6 +183,8 @@
     <string name="nearby_current_device">বর্তমান ডিভাইস</string>
     <string name="nearby_switch_device">পরিবর্তন</string>
     <string name="pair_full_control">সম্পূর্ণ নিয়ন্ত্রণ</string>
+    <string name="nearby_bluetooth_full_control_title">ব্লুটুথের মাধ্যমে পূর্ণ নিয়ন্ত্রণ সম্ভব নয়</string>
+    <string name="nearby_bluetooth_full_control_message">দুটি ডিভাইস একই স্থানীয় নেটওয়ার্কে সংযুক্ত করে আবার চেষ্টা করুন। ব্লুটুথের মাধ্যমে পেয়ার করতে “%1$s” বেছে নিন।</string>
     <string name="nearby_full_control_unavailable">সম্পূর্ণ নিয়ন্ত্রণ ব্যবহার করা যাচ্ছে না</string>
     <string name="nearby_full_control_offline">অন্য ডিভাইসটি অফলাইনে আছে। সেটি নেটওয়ার্কে সংযুক্ত আছে কি না দেখুন, তারপর সেখানে PlainApp খুলে আবার চেষ্টা করুন।</string>
     <string name="nearby_full_control_remote_access_disabled">অন্য ডিভাইসে রিমোট অ্যাক্সেস বন্ধ আছে। সেই ডিভাইসে PlainApp থেকে এটি চালু করে আবার চেষ্টা করুন।</string>

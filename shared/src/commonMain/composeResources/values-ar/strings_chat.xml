@@ -200,6 +200,8 @@
     <string name="nearby_current_device">الجهاز الحالي</string>
     <string name="nearby_switch_device">تبديل</string>
     <string name="pair_full_control">التحكم الكامل</string>
+    <string name="nearby_bluetooth_full_control_title">التحكم الكامل غير متاح عبر البلوتوث</string>
+    <string name="nearby_bluetooth_full_control_message">وصّل الجهازين بالشبكة المحلية نفسها ثم حاول مرة أخرى. للاقتران عبر البلوتوث، اختر «%1$s».</string>
     <string name="nearby_full_control_unavailable">التحكم الكامل غير متاح</string>
     <string name="nearby_full_control_offline">الجهاز الآخر غير متصل. تأكد من اتصاله، ثم افتح PlainApp عليه وأعد المحاولة.</string>
     <string name="nearby_full_control_remote_access_disabled">الوصول عن بُعد معطّل على الجهاز الآخر. فعّله من PlainApp على ذلك الجهاز، ثم أعد المحاولة.</string>

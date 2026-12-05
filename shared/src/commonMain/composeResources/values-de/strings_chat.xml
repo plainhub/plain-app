@@ -183,6 +183,8 @@
     <string name="nearby_current_device">Aktuelles Gerät</string>
     <string name="nearby_switch_device">Wechseln</string>
     <string name="pair_full_control">Vollzugriff</string>
+    <string name="nearby_bluetooth_full_control_title">Kein Vollzugriff über Bluetooth</string>
+    <string name="nearby_bluetooth_full_control_message">Verbinde beide Geräte mit demselben lokalen Netzwerk und versuche es erneut. Wähle zum Koppeln über Bluetooth „%1$s“.</string>
     <string name="nearby_full_control_unavailable">Vollzugriff nicht verfügbar</string>
     <string name="nearby_full_control_offline">Das andere Gerät ist offline. Prüfe, ob es mit dem Netzwerk verbunden ist, öffne dort PlainApp und versuche es erneut.</string>
     <string name="nearby_full_control_remote_access_disabled">Der Fernzugriff ist auf dem anderen Gerät deaktiviert. Aktiviere ihn dort in PlainApp und versuche es erneut.</string>

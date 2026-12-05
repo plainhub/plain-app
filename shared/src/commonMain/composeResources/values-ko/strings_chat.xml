@@ -183,6 +183,8 @@
     <string name="nearby_current_device">현재 기기</string>
     <string name="nearby_switch_device">전환</string>
     <string name="pair_full_control">전체 제어</string>
+    <string name="nearby_bluetooth_full_control_title">블루투스에서는 전체 제어를 사용할 수 없습니다</string>
+    <string name="nearby_bluetooth_full_control_message">두 기기를 같은 로컬 네트워크에 연결한 후 다시 시도하세요. 블루투스로 페어링하려면 ‘%1$s’을 선택하세요.</string>
     <string name="nearby_full_control_unavailable">전체 제어를 사용할 수 없음</string>
     <string name="nearby_full_control_offline">상대 기기가 오프라인 상태입니다. 네트워크 연결을 확인한 뒤 그 기기에서 PlainApp을 열고 다시 시도하세요.</string>
     <string name="nearby_full_control_remote_access_disabled">상대 기기의 원격 액세스가 꺼져 있습니다. 그 기기의 PlainApp에서 원격 액세스를 켠 뒤 다시 시도하세요.</string>

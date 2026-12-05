@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.nearby
 
+import com.ismartcoding.plain.features.nearby.DiscoveryMethod
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.models.NearbyDevice
@@ -19,8 +20,9 @@ class NearbyPairingTest {
     fun pendingChatOnlyRequestAllowsPairingAnotherDevice() = runBlocking {
         val chat = NearbyDevice("chat-phone", "Chat phone", "", port = 0, remoteAccess = false,
             deviceType = DeviceType.PHONE, version = "", platform = "", lastSeen = Instant.fromEpochMilliseconds(0),
-            status = PeerStatus.UNPAIRED)
-        val manage = chat.copy(id = "manage-phone", name = "Manage phone", remoteAccess = true)
+            discoveryMethods = listOf(DiscoveryMethod.BLE), status = PeerStatus.UNPAIRED)
+        val manage = chat.copy(id = "manage-phone", name = "Manage phone", remoteAccess = true,
+            discoveryMethods = listOf(DiscoveryMethod.BLE, DiscoveryMethod.LAN))
         val requests = Channel<Pair<String, PairingMode>>(Channel.UNLIMITED)
         val canceled = CompletableDeferred<String>()
         val finishChatStart = CompletableDeferred<Unit>()

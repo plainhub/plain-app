@@ -183,6 +183,8 @@
     <string name="nearby_current_device">Текущее устройство</string>
     <string name="nearby_switch_device">Переключить</string>
     <string name="pair_full_control">Полный контроль</string>
+    <string name="nearby_bluetooth_full_control_title">Полный контроль недоступен по Bluetooth</string>
+    <string name="nearby_bluetooth_full_control_message">Подключите оба устройства к одной локальной сети и повторите попытку. Для сопряжения по Bluetooth выберите «%1$s».</string>
     <string name="nearby_full_control_unavailable">Полный контроль недоступен</string>
     <string name="nearby_full_control_offline">Другое устройство не в сети. Проверьте его подключение к сети, откройте на нём PlainApp и повторите попытку.</string>
     <string name="nearby_full_control_remote_access_disabled">На другом устройстве отключён удалённый доступ. Включите его в PlainApp на этом устройстве и повторите попытку.</string>

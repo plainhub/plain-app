@@ -102,6 +102,10 @@ import com.ismartcoding.plain.i18n.images
 import com.ismartcoding.plain.i18n.pair
 import com.ismartcoding.plain.i18n.pair_another_device
 import com.ismartcoding.plain.i18n.pair_chat_only
+import com.ismartcoding.plain.i18n.pair_continue
+import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_title
+import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_message
+import com.ismartcoding.plain.i18n.ok
 import com.ismartcoding.plain.i18n.pairing_expired
 import com.ismartcoding.plain.i18n.pairing_failed
 import com.ismartcoding.plain.i18n.pairing_rejected
@@ -117,6 +121,9 @@ import com.ismartcoding.plain.ui.chat.components.NearbyDeviceItem
 import com.ismartcoding.plain.ui.home.DlnaReceiverSection
 import com.ismartcoding.plain.ui.home.PlainAppServiceSection
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
+import com.ismartcoding.plain.ui.components.DialogHelper
+import com.ismartcoding.plain.ui.navigation.MainDialogs
+import com.ismartcoding.plain.ui.nearby.NearbyPairModeDialog
 import com.ismartcoding.plain.ui.nearby.NearbyViewModel
 import com.ismartcoding.plain.ui.nearby.PairPeerDialog
 import com.ismartcoding.plain.ui.nearby.PairingProjection
@@ -204,10 +211,6 @@ class SharedComponentSpacingTest {
         val selected = mutableStateOf<NearbyDevice?>(first)
         val canceled = mutableListOf<String>()
         val code = "01234567"
-        fun clickLabel(value: String) {
-            val button = generateSequence(text(value)) { it.parent }.first { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
-            instrumentation.runOnMainSync { button.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!.invoke() }
-        }
         try {
             render({
                 selected.value?.let { device ->
@@ -236,6 +239,42 @@ class SharedComponentSpacingTest {
                     NearbyViewModel.pairingViews.remove(device.id)
                     NearbyViewModel.itemStatus.remove(device.id)
                 }
+            }
+        }
+    }
+
+    @Test
+    fun bluetoothFullControlShowsAnExplanationWithoutStartingPairing() {
+        val device = NearbyDevice("ble-phone", "Test phone", "", port = 0, remoteAccess = true,
+            deviceType = DeviceType.PHONE, version = "", platform = "", lastSeen = Instant.fromEpochMilliseconds(0),
+            discoveryMethods = listOf(DiscoveryMethod.BLE), status = PeerStatus.UNPAIRED)
+        val choosing = mutableStateOf(true)
+        val sent = CompletableFuture<PairingMode>()
+        try {
+            render({
+                if (choosing.value) NearbyPairModeDialog(device.name, onDismiss = {}) { mode ->
+                    choosing.value = false
+                    NearbyViewModel.startPairing(device, mode) { _, selected -> sent.complete(selected) }
+                }
+                MainDialogs()
+            }) {
+                await { nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "nearby-pair-dialog" } }
+                clickLabel(LocaleHelper.getString(Res.string.pair_continue))
+                assertEquals(null, NearbyViewModel.pairingViews[device.id])
+                assertEquals(null, NearbyViewModel.itemStatus[device.id])
+                assertTrue(!sent.isDone)
+                val title = LocaleHelper.getString(Res.string.nearby_bluetooth_full_control_title)
+                val chat = LocaleHelper.getString(Res.string.pair_chat_only)
+                await { nodes().any { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == title } == true } }
+                text(LocaleHelper.getStringF(Res.string.nearby_bluetooth_full_control_message, chat))
+                clickLabel(LocaleHelper.getString(Res.string.ok))
+                await { DialogHelper.confirmation.value == null }
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                DialogHelper.confirmation.value = null
+                NearbyViewModel.pairingViews.remove(device.id)
+                NearbyViewModel.itemStatus.remove(device.id)
             }
         }
     }
@@ -739,6 +778,11 @@ class SharedComponentSpacingTest {
             }
             verify(host)
         }
+    }
+
+    private fun clickLabel(value: String) {
+        val button = generateSequence(text(value)) { it.parent }.first { it.config.contains(SemanticsActions.OnClick) }
+        instrumentation.runOnMainSync { button.config[SemanticsActions.OnClick].action!!.invoke() }
     }
 
     private fun tagged(tag: String): SemanticsNode = nodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }

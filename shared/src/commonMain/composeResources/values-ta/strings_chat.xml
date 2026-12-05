@@ -183,6 +183,8 @@
     <string name="nearby_current_device">தற்போதைய சாதனம்</string>
     <string name="nearby_switch_device">மாற்று</string>
     <string name="pair_full_control">முழுக் கட்டுப்பாடு</string>
+    <string name="nearby_bluetooth_full_control_title">புளூடூத் வழியாக முழுக் கட்டுப்பாட்டைப் பயன்படுத்த முடியாது</string>
+    <string name="nearby_bluetooth_full_control_message">இரு சாதனங்களையும் ஒரே உள்ளூர் நெட்வொர்க்குடன் இணைத்து மீண்டும் முயலவும். புளூடூத் வழியாக இணைக்க “%1$s” என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="nearby_full_control_unavailable">முழுக் கட்டுப்பாடு கிடைக்கவில்லை</string>
     <string name="nearby_full_control_offline">மற்ற சாதனம் ஆஃப்லைனில் உள்ளது. அது பிணையத்துடன் இணைந்துள்ளதா எனச் சரிபார்த்து, அதில் PlainApp-ஐத் திறந்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="nearby_full_control_remote_access_disabled">மற்ற சாதனத்தில் தொலைநிலை அணுகல் முடக்கப்பட்டுள்ளது. அந்தச் சாதனத்தில் PlainApp-இல் அதை இயக்கி மீண்டும் முயற்சிக்கவும்.</string>

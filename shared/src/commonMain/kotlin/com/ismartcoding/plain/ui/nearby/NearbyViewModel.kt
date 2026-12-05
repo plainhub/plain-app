@@ -3,13 +3,20 @@ package com.ismartcoding.plain.ui.nearby
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.chat.peer.PeerManager
+import com.ismartcoding.plain.features.nearby.DiscoveryMethod
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.features.nearby.RustPairingRuntime
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_title
+import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_message
+import com.ismartcoding.plain.i18n.ok
+import com.ismartcoding.plain.i18n.pair_chat_only
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.models.NearbyDevice
 import com.ismartcoding.plain.models.PairingProgressNotice
 import com.ismartcoding.plain.platform.network.ensureBlePermissionAsync
 import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 object NearbyViewModel {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -46,6 +54,19 @@ object NearbyViewModel {
         start: suspend (NearbyDevice, PairingMode) -> Boolean = RustPairingRuntime::start,
     ) {
         if (pairingViews[device.id]?.active == true) return
+        if (mode == PairingMode.MANAGE) {
+            val current = nearbyDevices.value.firstOrNull { it.id == device.id } ?: device
+            if (current.discoveryMethods.singleOrNull() == DiscoveryMethod.BLE) {
+                scope.launchSafe {
+                    DialogHelper.showConfirmDialog(
+                        title = getString(Res.string.nearby_bluetooth_full_control_title),
+                        message = getString(Res.string.nearby_bluetooth_full_control_message, getString(Res.string.pair_chat_only)),
+                        confirmButton = getString(Res.string.ok) to {},
+                    )
+                }
+                return
+            }
+        }
         val attempt = NearbyPairingAttempt(device, mode)
         PairingProjection.starting(device.id, attempt)
         submitPairing(attempt) { start(device, mode) }

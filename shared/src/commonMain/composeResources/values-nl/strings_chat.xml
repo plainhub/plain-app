@@ -183,6 +183,8 @@
     <string name="nearby_current_device">Huidig apparaat</string>
     <string name="nearby_switch_device">Wisselen</string>
     <string name="pair_full_control">Volledige controle</string>
+    <string name="nearby_bluetooth_full_control_title">Volledige controle is niet beschikbaar via Bluetooth</string>
+    <string name="nearby_bluetooth_full_control_message">Verbind beide apparaten met hetzelfde lokale netwerk en probeer het opnieuw. Kies ‘%1$s’ om via Bluetooth te koppelen.</string>
     <string name="nearby_full_control_unavailable">Volledige controle niet beschikbaar</string>
     <string name="nearby_full_control_offline">Het andere apparaat is offline. Controleer of het met het netwerk is verbonden, open PlainApp op dat apparaat en probeer het opnieuw.</string>
     <string name="nearby_full_control_remote_access_disabled">Externe toegang is uitgeschakeld op het andere apparaat. Schakel die daar in PlainApp in en probeer het opnieuw.</string>

@@ -199,6 +199,8 @@
     <string name="nearby_current_device">当前设备</string>
     <string name="nearby_switch_device">切换</string>
     <string name="pair_full_control">完全控制</string>
+    <string name="nearby_bluetooth_full_control_title">蓝牙不支持完全控制</string>
+    <string name="nearby_bluetooth_full_control_message">请将两台设备连接到同一局域网后重试。通过蓝牙配对时，请选择“%1$s”。</string>
     <string name="nearby_full_control_unavailable">无法使用完整控制</string>
     <string name="nearby_full_control_offline">对方设备当前离线。请确认它已联网，并在对方设备上打开 PlainApp，再试一次。</string>
     <string name="nearby_full_control_remote_access_disabled">对方设备没有开启远程访问。请在对方设备的 PlainApp 中开启后再试。</string>
