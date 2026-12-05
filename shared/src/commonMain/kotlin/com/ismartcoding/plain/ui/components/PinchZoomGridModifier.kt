@@ -1,11 +1,8 @@
 package com.ismartcoding.plain.ui.components
 
-import androidx.compose.animation.core.AnimationState
-import androidx.compose.animation.core.DecayAnimationSpec
-import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
@@ -85,32 +82,13 @@ fun Modifier.pinchZoomGrid(
     }
 }
 
-/**
- * A fling behavior that multiplies the initial velocity by [velocityMultiplier]
- * before handing off to the spline-based decay, giving a smoother / faster
- * iOS-like fling when the grid has many small cells.
- */
 @Composable
 fun rememberBoostFlingBehavior(velocityMultiplier: Float): FlingBehavior {
-    val decaySpec: DecayAnimationSpec<Float> = rememberSplineBasedDecay()
-    return remember(decaySpec, velocityMultiplier) {
+    val platformFling = ScrollableDefaults.flingBehavior()
+    return remember(platformFling, velocityMultiplier) {
         object : FlingBehavior {
-            override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                if (abs(initialVelocity) <= 1f) return initialVelocity
-                var lastValue = 0f
-                var remainingVelocity = initialVelocity
-                AnimationState(
-                    initialValue = 0f,
-                    initialVelocity = initialVelocity * velocityMultiplier,
-                ).animateDecay(decaySpec) {
-                    val delta = value - lastValue
-                    val consumed = scrollBy(delta)
-                    lastValue = value
-                    remainingVelocity = velocity
-                    if (abs(delta - consumed) > 0.5f) cancelAnimation()
-                }
-                return remainingVelocity
-            }
+            override suspend fun ScrollScope.performFling(initialVelocity: Float): Float =
+                with(platformFling) { performFling(initialVelocity * velocityMultiplier) }
         }
     }
 }
