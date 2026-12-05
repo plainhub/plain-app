@@ -28,10 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.ismartcoding.plain.ui.platform.system.exitImmersiveFullscreen
 import com.ismartcoding.plain.ui.platform.system.keepScreenOn
 import com.ismartcoding.plain.ui.platform.system.setImmersiveFullscreen
+import com.ismartcoding.plain.ui.platform.system.stayOnlineDialogProperties
 import com.ismartcoding.plain.ui.base.POutlinedButton
 
 @Composable
@@ -49,11 +49,7 @@ fun StayOnlineModeOverlay(onExit: () -> Unit) {
 
     Dialog(
         onDismissRequest = onExit,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false,
-        ),
+        properties = stayOnlineDialogProperties,
     ) {
         setImmersiveFullscreen()
 

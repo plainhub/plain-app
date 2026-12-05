@@ -5,7 +5,10 @@ import com.ismartcoding.plain.platform.system.has
 import com.ismartcoding.plain.platform.files.restore
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.window.DialogProperties
 import com.ismartcoding.plain.ui.media.viewer.video.VideoState
+
+internal expect val stayOnlineDialogProperties: DialogProperties
 
 /**
  * Whether the device uses gesture navigation (as opposed to 3-button nav).

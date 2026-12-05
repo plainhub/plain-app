@@ -16,6 +16,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -23,6 +24,11 @@ import com.ismartcoding.plain.lib.extensions.isGestureInteractionMode
 import com.ismartcoding.plain.ui.media.viewer.video.VideoState
 import com.ismartcoding.plain.appContextValue
 import com.ismartcoding.plain.mainActivity
+
+internal actual val stayOnlineDialogProperties = DialogProperties(
+    usePlatformDefaultWidth = false,
+    dismissOnClickOutside = false,
+)
 
 actual fun isGestureInteractionMode(): Boolean {
     val context = appContextValue ?: return false
