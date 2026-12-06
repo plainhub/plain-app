@@ -23,7 +23,19 @@ jobs:
             release=$(curl --fail --silent --show-error --max-time 30 \
               "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")
           fi
-          jq -ce '{
+          jq -ce '
+            def discord_notes:
+              gsub("\r"; "") | split("\n")
+              | reduce .[] as $line ({skip: null, lines: []};
+                  ([$line | capture("^(?<marks>#{1,6})[[:blank:]]+(?<title>.*)$")][0]) as $heading
+                  | if $heading == null then
+                      if .skip == null then .lines += [$line] else . end
+                    elif .skip != null and ($heading.marks | length) > .skip then .
+                    elif ($heading.title | test("^(Security|VirusTotal Scan|Build provenance|SHA-256 Checksums)[[:blank:]#]*$"; "i")) then
+                      .skip = ($heading.marks | length)
+                    else .skip = null | .lines += [$line] end)
+              | .lines | join("\n") | sub("[[:space:]]+$"; "");
+            {
             username: "Release",
             avatar_url: "https://cdn.discordapp.com/icons/1109007781337505823/39f69a2c514e3d448db625017213698d.webp?size=160",
             content: "||@everyone||",
@@ -31,7 +43,7 @@ jobs:
             embeds: [{
               title: (("📦 New Release: " + (.name // .tag_name))[:256]),
               url: .html_url,
-              description: ((.body // "No changelog provided." | gsub("\r"; ""))[:4000]),
+              description: ((.body // "No changelog provided." | discord_notes)[:4000]),
               color: 2105893,
               footer: {text: "Changelog", icon_url: "https://cdn.discordapp.com/icons/1109007781337505823/39f69a2c514e3d448db625017213698d.webp?size=160"},
               timestamp: .published_at
