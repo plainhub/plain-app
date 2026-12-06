@@ -2,7 +2,7 @@
 appcompatVersion="1.8.0"
 coil="3.6.3"
 coreKtxVersion="1.19.1"
-gradle= "9.5.1"
+gradle= "9.5.3"
 cameraCoreVersion = "1.6.2"
 compose = "1.13.0"
 composeMultiplatform = "1.13.0"
