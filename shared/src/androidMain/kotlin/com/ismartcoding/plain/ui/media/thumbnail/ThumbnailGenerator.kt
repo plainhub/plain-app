@@ -23,6 +23,7 @@ import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.lib.extensions.pathToMediaStoreUri
 import com.ismartcoding.plain.platform.isQPlus
 import com.ismartcoding.plain.lib.logcat.LogCat
+import com.ismartcoding.plain.ui.platform.media.decodeAudioArtwork
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -60,6 +61,10 @@ object ThumbnailGenerator {
         fileName: String = "",
     ): Bitmap? {
         val effectiveName = fileName.ifEmpty { file.name }
+        if (mediaId.isEmpty() && effectiveName.isAudioFast()) {
+            return decodeAudioArtwork(file.path, maxOf(width, height))
+        }
+
         if (centerCrop && effectiveName.endsWith(".svg", true)) {
             return try {
                 val svg = SvgParser.parse(file.readText())
@@ -73,16 +78,14 @@ object ThumbnailGenerator {
 
         var bitmap: Bitmap? = null
 
-        // MediaStore thumbnail via ContentResolver.loadThumbnail (API 29+).
-        // Covers images, videos, and audio. For images/audio we only attempt this when
-        // mediaId is known (path lookup would require a full content-resolver scan).
+        // MediaStore thumbnails use the known ID, with path lookup for videos.
         if (isQPlus() && !effectiveName.endsWith(".png", true)) {
             val isMedia = effectiveName.isVideoFast() || effectiveName.isImageFast() || effectiveName.isAudioFast()
             if (isMedia && (centerCrop || !effectiveName.isImageFast())) {
                 val contentUri = when {
                     mediaId.isNotEmpty() -> file.path.pathToMediaStoreUri(mediaId)
                     effectiveName.isVideoFast() -> context.contentResolver.getMediaContentUri(file.path)
-                    else -> null  // images/audio without mediaId: skip to BitmapFactory
+                    else -> null
                 }
                 if (contentUri != null) {
                     try {
@@ -130,7 +133,7 @@ object ThumbnailGenerator {
             LogCat.e(ex.toString())
         }
 
-        // Coil fallback for formats BitmapFactory cannot decode (AVIF, HEIC, embedded audio art…)
+        // Coil fallback for formats BitmapFactory cannot decode (AVIF, HEIC).
         if (bitmap == null) {
             try {
                 val imageLoader = SingletonImageLoader.get(context)
