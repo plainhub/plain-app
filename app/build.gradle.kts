@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+import org.gradle.process.CommandLineArgumentProvider
 import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
@@ -289,6 +291,28 @@ androidComponents.onVariants { variant ->
     }
     val nativePackage = rustPackages.getValue(requireNotNull(variant.buildType))
     variant.sources.jniLibs?.addGeneratedSourceDirectory(nativePackage, PackageNativeFiles::outputDirectory)
+
+    val suffix = variant.name.replaceFirstChar { it.uppercase() }
+    val apkDirectory = variant.artifacts.get(SingleArtifact.APK)
+    val verifier = rootProject.file("scripts/VerifyAndroidApk.java")
+    val verifyApk = tasks.register<Exec>("verify${suffix}Apk") {
+        inputs.file(verifier)
+        inputs.dir(apkDirectory)
+        executable = File(System.getProperty("java.home"), "bin/java").absolutePath
+        argumentProviders.add(CommandLineArgumentProvider { listOf(verifier.absolutePath, apkDirectory.get().asFile.absolutePath, rustAbi) })
+    }
+    tasks.matching { it.name == "assemble$suffix" || it.name == "install$suffix" }.configureEach {
+        dependsOn(verifyApk)
+    }
+
+    val bundle = variant.artifacts.get(SingleArtifact.BUNDLE)
+    val verifyBundle = tasks.register<Exec>("verify${suffix}Bundle") {
+        inputs.file(verifier)
+        inputs.file(bundle)
+        executable = File(System.getProperty("java.home"), "bin/java").absolutePath
+        argumentProviders.add(CommandLineArgumentProvider { listOf(verifier.absolutePath, bundle.get().asFile.absolutePath, rustAbi) })
+    }
+    tasks.matching { it.name == "bundle$suffix" }.configureEach { dependsOn(verifyBundle) }
 }
 
 tasks.withType<KotlinCompile>().configureEach {
