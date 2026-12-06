@@ -3,6 +3,12 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: Android release version (MAJOR.MINOR.PATCH); blank uses the version in Gradle
+        type: string
+      prepared_sha:
+        description: Version commit SHA, set by the release workflow
+        type: string
       verify_only:
         description: Build and verify APKs without uploading to R2, scanning, drafting a release, or publishing to Play
         type: boolean
@@ -15,8 +21,94 @@ on:
 permissions:
   contents: read   # jobs that need more declare it at job level
 
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ !inputs.verify_only }}
+        with:
+          fetch-depth: 0
+
+      - name: Prepare Android release version
+        id: version
+        if: ${{ !inputs.verify_only }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          PREPARED_SHA: ${{ inputs.prepared_sha }}
+          DRAFT_ONLY: ${{ inputs.draft_only }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          if [[ -n "$PREPARED_SHA" && "$PREPARED_SHA" != "$GITHUB_SHA" ]]; then
+            echo "main no longer points to the prepared release commit." >&2
+            exit 1
+          fi
+
+          version=$(python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          path = Path("app/build.gradle.kts")
+          text = path.read_text()
+          dotted = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+          name_line = rf'(?m)^        versionName = "({dotted})"$'
+          code_line = r"(?m)^        val vCode = ([0-9]+)$"
+
+          def number(version):
+              return tuple(map(int, version.split(".")))
+
+          name, = re.findall(name_line, text)
+          code, = map(int, re.findall(code_line, text))
+          target = os.environ["RELEASE_VERSION"] or name
+          tags = subprocess.check_output(["git", "tag", "--merged", "HEAD"], text=True).splitlines()
+          previous = max((tag[1:] for tag in tags if re.fullmatch("v" + dotted, tag)), key=number)
+          if not re.fullmatch(dotted, target) or number(target) <= number(previous) or number(target) < number(name):
+              raise SystemExit(f"Choose a release version newer than v{previous} without lowering {name}.")
+          old_text = subprocess.check_output(["git", "show", f"v{previous}:{path}"], text=True)
+          old_code, = map(int, re.findall(code_line, old_text))
+          next_code = old_code + 3
+          if code not in (old_code, next_code):
+              raise SystemExit(f"Unexpected versionCode {code}; expected {old_code} or {next_code}.")
+          updated = re.sub(name_line, f'        versionName = "{target}"', text)
+          updated = re.sub(code_line, f"        val vCode = {next_code}", updated)
+          if updated != text:
+              if os.environ["PREPARED_SHA"]:
+                  raise SystemExit("The prepared release commit does not contain the expected version.")
+              path.write_text(updated)
+          print(target)
+          PY
+          )
+
+          if git diff --quiet -- app/build.gradle.kts; then
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- app/build.gradle.kts
+            git commit -m "build: prepare Android $version release"
+            git push origin HEAD:refs/heads/main
+            # Build from the committed version so provenance identifies the actual source.
+            gh workflow run release.yml --ref main -f "version=$version" \
+              -f "draft_only=$DRAFT_ONLY" -f "prepared_sha=$(git rev-parse HEAD)"
+          fi
+
   apk:
+    needs: prepare
+    if: ${{ inputs.verify_only || needs.prepare.outputs.build == 'true' }}
     uses: ./.github/workflows/build-apk-release.yml
     permissions:
       contents: read
@@ -32,7 +124,8 @@ jobs:
   # internal track. The AAB is Play-Store-only: it never becomes a GitHub
   # release asset. Runs in parallel with the apk job on a separate runner.
   play:
-    if: ${{ !inputs.verify_only && !inputs.draft_only }}
+    needs: prepare
+    if: ${{ needs.prepare.outputs.build == 'true' && !inputs.verify_only && !inputs.draft_only }}
     name: Build AAB and publish to Play Store
     runs-on: ubuntu-latest
     permissions:
