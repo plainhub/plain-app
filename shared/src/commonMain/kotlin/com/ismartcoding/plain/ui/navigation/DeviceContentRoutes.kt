@@ -6,7 +6,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.toRoute
 import com.ismartcoding.plain.features.tags.TagsApi
 import com.ismartcoding.plain.rust.graphql.ContentSource
@@ -16,9 +15,6 @@ import com.ismartcoding.plain.ui.search.GlobalSearchViewModel
 import com.ismartcoding.plain.ui.search.SearchPage
 import com.ismartcoding.plain.ui.search.SearchScope
 import com.ismartcoding.plain.ui.tags.TagsViewModel
-import kotlin.reflect.KType
-
-internal expect val searchRouteTypeMap: Map<KType, NavType<*>>
 
 internal fun NavGraphBuilder.addDeviceContentRoutes(
     navController: NavHostController,

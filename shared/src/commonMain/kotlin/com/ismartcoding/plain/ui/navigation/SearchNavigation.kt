@@ -6,7 +6,7 @@ import com.ismartcoding.plain.ui.search.GlobalSearchDomain
 import kotlin.reflect.KType
 import kotlin.reflect.typeOf
 
-internal actual val searchRouteTypeMap: Map<KType, NavType<*>> =
+internal val searchRouteTypeMap: Map<KType, NavType<*>> =
     mapOf(typeOf<GlobalSearchDomain>() to object : NavType<GlobalSearchDomain>(isNullableAllowed = false) {
         override val name = "GlobalSearchDomain"
 
