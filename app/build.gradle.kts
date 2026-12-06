@@ -46,7 +46,7 @@ android {
                 else -> 0
             }
 
-        val vCode = 718
+        val vCode = 721
         versionCode = vCode - singleAbiNum
         versionName = "4.0.4"
 
