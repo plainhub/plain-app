@@ -5,9 +5,6 @@ import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.platform.system.IosBluetoothMonitor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +31,8 @@ object IosBleScanner : BleScanner {
 
     private val allDevices = mutableMapOf<String, IosBleGattClient>()
     private val pendingConnections = mutableMapOf<String, CompletableDeferred<Boolean>>()
-    private var scanCallback: ((CBPeripheral, NSNumber, Map<Any?, *>) -> Unit)? = null
+    private class Scan(val clientId: String?, val emit: (IosBleGattClient) -> Unit)
+    private val scans = mutableSetOf<Scan>()
     private var stateChangeCallback: (() -> Unit)? = null
 
     // Scan lifecycle state, guarded by [scanLock]. The lock serializes the
@@ -42,8 +40,7 @@ object IosBleScanner : BleScanner {
     // from GATT users on other coroutines, so a resume can never restart the
     // radio after the flow has closed (and vice versa).
     private val scanLock = NSLock()
-    private var scanServiceUuid: String? = null
-    private var scanFlowActive = false
+    private var activeFilter: Set<String>? = null
     private var pauseCount = 0
 
     private inline fun <T> withScanLock(block: () -> T): T {
@@ -85,69 +82,46 @@ object IosBleScanner : BleScanner {
         return withTimeoutOrNull(60_000L.milliseconds) { deferred.await() } ?: false
     }
 
-    override fun scan(clientId: String?): Flow<BleGattClient> = callbackFlow<Triple<CBPeripheral, Int, List<String>>> {
-        val manager = ensureCentralManager()
-        if (manager.state != CBManagerStatePoweredOn) {
-            LogCat.e("BLE scanner not ready, state=${manager.state}")
+    override fun scan(clientId: String?): Flow<BleGattClient> = callbackFlow<BleGattClient> {
+        if (!isReadyToUse()) {
             close()
             return@callbackFlow
         }
-
-        beginScan(clientId) { peripheral, rssi, advertisementData ->
-            trySend(Triple(peripheral, rssi.intValue, serviceUuids(advertisementData)))
+        val scan = Scan(clientId) { trySend(it) }
+        withScanLock {
+            scans.add(scan)
+            updateRadio()
         }
-        LogCat.d("BLE scan started for $clientId")
-
         awaitClose {
-            endScan()
-            LogCat.d("BLE scan stopped")
+            withScanLock {
+                scans.remove(scan)
+                updateRadio()
+            }
         }
-    }.mapNotNull { (peripheral, rssi, uuids) ->
-        val id = RustBleAdvertisement.decode(uuids) ?: return@mapNotNull null
-        currentCoroutineContext().ensureActive()
-        val existing = allDevices[id]
-        val client = if (existing?.peripheral === peripheral) existing else {
-            IosBleGattClient(peripheral = peripheral, rssi = rssi, id = id).also { allDevices[id] = it }
-        }
-        client.rssi = rssi
-        client
     }.flowOn(Dispatchers.Main)
 
-    private fun beginScan(
-        clientId: String?,
-        onResult: (CBPeripheral, NSNumber, Map<Any?, *>) -> Unit,
-    ) = withScanLock {
-        scanCallback = onResult
-        scanServiceUuid = clientId
-        scanFlowActive = true
-        pauseCount = 0
-        startRadio()
-    }
-
-    private fun endScan() = withScanLock {
-        scanFlowActive = false
-        ensureCentralManager().stopScan()
-        isScanning = false
-        scanCallback = null
-    }
-
-    private fun startRadio() {
-        val services = scanServiceUuid?.let { listOf(CBUUID.UUIDWithString(it)) }
-        ensureCentralManager().scanForPeripheralsWithServices(services, null)
+    private fun updateRadio() {
+        if (scans.isEmpty() || pauseCount > 0) {
+            if (isScanning) ensureCentralManager().stopScan()
+            isScanning = false
+            activeFilter = null
+            return
+        }
+        val filter = if (scans.any { it.clientId == null }) null else scans.mapNotNull { it.clientId }.toSet()
+        if (isScanning && filter == activeFilter) return
+        ensureCentralManager().scanForPeripheralsWithServices(filter?.map { CBUUID.UUIDWithString(it) }, null)
+        activeFilter = filter
         isScanning = true
     }
 
     override fun pauseScan() = withScanLock {
-        if (pauseCount++ == 0) {
-            ensureCentralManager().stopScan()
-            isScanning = false
-        }
+        pauseCount++
+        updateRadio()
     }
 
     override fun resumeScan() = withScanLock {
-        if (pauseCount > 0 && --pauseCount == 0 && scanFlowActive) {
-            startRadio()
-        }
+        if (pauseCount > 0) pauseCount--
+        updateRadio()
     }
 
     override fun isScanPaused(): Boolean = withScanLock { pauseCount > 0 }
@@ -157,7 +131,7 @@ object IosBleScanner : BleScanner {
             .flatMap { (advertisementData[it] as? List<*>).orEmpty() }
             .mapNotNull { (it as? CBUUID)?.UUIDString }
 
-    override fun createClient(clientId: String): BleGattClient? = allDevices[clientId]
+    override fun createClient(clientId: String): BleGattClient? = withScanLock { allDevices[clientId] }
 
     suspend fun connectPeripheral(client: IosBleGattClient): Boolean {
         if (client.isConnected()) return true
@@ -188,7 +162,19 @@ object IosBleScanner : BleScanner {
         rssi: NSNumber,
         advertisementData: Map<Any?, *>,
     ) {
-        scanCallback?.invoke(peripheral, rssi, advertisementData)
+        val id = RustBleAdvertisement.decode(serviceUuids(advertisementData)) ?: return
+        val (client, subscribers) = withScanLock {
+            if (pauseCount > 0) return
+            val interested = scans.filter { it.clientId == null || it.clientId == id }
+            if (interested.isEmpty()) return
+            val existing = allDevices[id]
+            val client = if (existing?.peripheral === peripheral) existing else {
+                IosBleGattClient(peripheral = peripheral, rssi = rssi.intValue, id = id).also { allDevices[id] = it }
+            }
+            client.rssi = rssi.intValue
+            client to interested
+        }
+        subscribers.forEach { it.emit(client) }
     }
 
     internal fun onPeripheralConnected(peripheral: CBPeripheral) {
@@ -199,7 +185,8 @@ object IosBleScanner : BleScanner {
     internal fun onPeripheralDisconnected(peripheral: CBPeripheral) {
         val id = peripheral.identifier.UUIDString
         pendingConnections[id]?.complete(false)
-        allDevices.values.filter { it.peripheral.identifier.UUIDString == id }.forEach { it.onDisconnected() }
+        val disconnected = withScanLock { allDevices.values.filter { it.peripheral.identifier.UUIDString == id } }
+        disconnected.forEach { it.onDisconnected() }
     }
 }
 
