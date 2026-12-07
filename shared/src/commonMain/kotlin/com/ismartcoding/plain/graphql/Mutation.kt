@@ -409,8 +409,8 @@ object Mutation {
     )
 
     fun createFileTask(type: FileTaskType, ops: List<FileTaskOp>): GraphqlRequest<FileTask> = GraphqlRequest(
-        $$"mutation($type:FileTaskType!,$title:String!,$ops:[FileTaskOpInput!]!){createFileTask(type:$type,title:$title,ops:$ops,waitForCompletion:true){ $${Fragments.FILE_TASK} }}",
-        mapOf(variable("type", type.name), variable("title", type.name), variable("ops", ops)),
+        $$"mutation($type:FileTaskType!,$ops:[FileTaskOpInput!]!){createFileTask(type:$type,ops:$ops,waitForCompletion:true){ $${Fragments.FILE_TASK} }}",
+        mapOf(variable("type", type.name), variable("ops", ops)),
         field = "createFileTask",
     )
 

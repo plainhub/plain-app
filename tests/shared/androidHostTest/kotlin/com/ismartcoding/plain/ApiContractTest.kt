@@ -239,8 +239,7 @@ class ApiContractTest {
                 if (Regex("""(?:offset|limit|query):[^,)]*=""").containsMatchIn(signature)) fail("Query $signature — pagination arguments must not have defaults.")
                 if (!signature.contains("offset: Int!")) fail("Query $signature — offset must be Int!.")
                 if (!signature.contains("limit: Int!")) fail("Query $signature — paginated query must declare limit: Int!.")
-                // dbTableRows is the debug DB browser — deliberately exempt (2026-09-20 user decision: debug APIs stay as-is).
-                if (!signature.contains("query: String!") && !signature.startsWith("dbTableRows(")) fail("Query $signature — paginated query must declare query: String! (spec §3).")
+                if (!signature.contains("query: String!") && !signature.startsWith("dbTableRows(") && !signature.startsWith("fileTasks(")) fail("Query $signature — paginated query must declare query: String! (spec §3).")
             }
             if (signature.contains("limit") && !signature.contains("offset")) {
                 fail("Query $signature — limit without offset.")

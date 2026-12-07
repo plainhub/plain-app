@@ -22,7 +22,7 @@ import com.ismartcoding.plain.platform.files.scanFileTaskPaths
 class FileTaskRustHttpTest {
     private suspend fun awaitTask(id: String): FileTask {
         while (true) {
-            val task = checkNotNull(TestFileTaskClient.list(0, Int.MAX_VALUE, "").find { it.id == id })
+            val task = checkNotNull(TestFileTaskClient.list(0, Int.MAX_VALUE).find { it.id == id })
             if (task.status == FileTaskStatus.DONE || task.status == FileTaskStatus.ERROR) return task
             delay(100)
         }
@@ -45,9 +45,9 @@ class FileTaskRustHttpTest {
             assertEquals("existing",target.readText())
             assertEquals("synthetic",File(root,"target (1).txt").readText())
             assertEquals(File(root,"target (1).txt").path,done.completedOps[0].dst)
-            assertEquals(done.completedOps,TestFileTaskClient.list(0, Int.MAX_VALUE, "").find { it.id == done.id }!!.completedOps)
+            assertEquals(done.completedOps,TestFileTaskClient.list(0, Int.MAX_VALUE).find { it.id == done.id }!!.completedOps)
             assertFalse(File(root,"target (2).txt").exists())
-            assertTrue(TestFileTaskClient.list(0,0,"").isEmpty())
+            assertTrue(TestFileTaskClient.list(0,0).isEmpty())
             val movedRoot = File(root,"moved")
             val moved = TestFileTaskClient.create(FileTaskType.MOVE,listOf(FileTaskOp(File(root,"target (1).txt").path,movedRoot.path)))
             assertEquals(FileTaskStatus.DONE,withTimeout(20_000) { awaitTask(moved.id) }.status)
@@ -73,13 +73,13 @@ class FileTaskRustHttpTest {
             try { TestFileTaskClient.create(FileTaskType.COPY,listOf(FileTaskOp("/system/test",File(root,"forbidden").path))) }
             catch (_: Exception) { rejected = true }
             assertTrue(rejected)
-            val spoofedCaller = runCatching { GraphqlApi.execute(GraphqlRequest<JsonObject>("query { " + "fileTasks(clientId: ${JsonPrimitive("foreign-${UUID.randomUUID()}")}, query: \"\", offset: 0, limit: 1) { id }" + " }")) }
+            val spoofedCaller = runCatching { GraphqlApi.execute(GraphqlRequest<JsonObject>("query { " + "fileTasks(clientId: ${JsonPrimitive("foreign-${UUID.randomUUID()}")}, offset: 0, limit: 1) { id }" + " }")) }
             assertTrue(spoofedCaller.isFailure)
             Prefs.setApiAccessFeatures(originalPermissions + com.ismartcoding.plain.features.web.AccessFeature.FILES)
-            assertEquals("DONE", GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """createFileTask(type: COPY, title: "COPY", ops: [{src: "${source.path}", dst: "${File(root,"public-copy.txt").path}", overwrite: false}], waitForCompletion: true) {status error}""" + " }")).getValue("createFileTask").jsonObject.getValue("status").jsonPrimitive.content)
+            assertEquals("DONE", GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """createFileTask(type: COPY, ops: [{src: "${source.path}", dst: "${File(root,"public-copy.txt").path}", overwrite: false}], waitForCompletion: true) {status error}""" + " }")).getValue("createFileTask").jsonObject.getValue("status").jsonPrimitive.content)
             assertEquals("synthetic",File(root,"public-copy.txt").readText())
             var publicFailed = false
-            try { GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """createFileTask(type: COPY, title: "COPY", ops: [{src: "/system/test", dst: "${File(root,"public-never").path}", overwrite: false}], waitForCompletion: true) {status error}""" + " }")) }
+            try { GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """createFileTask(type: COPY, ops: [{src: "/system/test", dst: "${File(root,"public-never").path}", overwrite: false}], waitForCompletion: true) {status error}""" + " }")) }
             catch (_: Exception) { publicFailed = true }
             assertTrue(publicFailed)
         } finally {

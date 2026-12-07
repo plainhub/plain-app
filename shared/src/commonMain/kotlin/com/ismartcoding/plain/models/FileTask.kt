@@ -10,7 +10,6 @@ data class FileTask(
     var id: String,
     var clientId: String,
     var type: FileTaskType,
-    var title: String,
     var status: FileTaskStatus,
     var error: String,
     var totalBytes: Long,

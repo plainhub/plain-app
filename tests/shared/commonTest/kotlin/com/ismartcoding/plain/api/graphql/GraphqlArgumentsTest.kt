@@ -246,7 +246,7 @@ class GraphqlArgumentsTest {
         assertEquals(mapOf("path" to JsonPrimitive(path)), Query.audioDuration(path).operation.variables)
         val request = Mutation.createFileTask(FileTaskType.COPY, listOf(FileTaskOp("a", "b")))
         assertEquals(JsonPrimitive(false), request.operation.variables.getValue("ops").jsonArray.single().jsonObject["overwrite"])
-        assertEquals(setOf("type", "title", "ops"), request.operation.variables.keys)
+        assertEquals(setOf("type", "ops"), request.operation.variables.keys)
     }
 
     @Test
