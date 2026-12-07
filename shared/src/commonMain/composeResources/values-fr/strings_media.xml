@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">Original</string>
     <string name="pause">Pause</string>
     <string name="play">Lecture</string>
     <string name="change_playback_speed">Modifier la vitesse de lecture</string>

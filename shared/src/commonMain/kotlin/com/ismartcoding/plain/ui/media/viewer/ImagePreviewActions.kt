@@ -27,12 +27,14 @@ import com.ismartcoding.plain.models.Image
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.image
 import com.ismartcoding.plain.i18n.more_info
+import com.ismartcoding.plain.i18n.original_photo
 import com.ismartcoding.plain.i18n.rotate
 import com.ismartcoding.plain.i18n.save
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.platform.media.savePreviewMedia
 import com.ismartcoding.plain.ui.components.ControlChipIconButton
 import com.ismartcoding.plain.ui.base.HorizontalSpace
+import com.ismartcoding.plain.ui.base.PTextButton
 import com.ismartcoding.plain.ui.components.SaveToSheet
 import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
 import com.ismartcoding.plain.ui.casting.CastViewModel
@@ -45,10 +47,13 @@ import com.ismartcoding.plain.ui.state.launchSafe
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ImagePreviewActions(
+internal fun ImagePreviewActions(
     castViewModel: CastViewModel,
     m: PreviewItem,
     state: MediaPreviewerState,
+    originalRequested: Boolean,
+    originalReady: Boolean,
+    onLoadOriginal: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var showSaveSheet by remember { mutableStateOf(false) }
@@ -60,9 +65,20 @@ fun ImagePreviewActions(
     ) {
         if (!state.showActions) return
         Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(horizontal = 24.dp, vertical = 8.dp),
         ) {
+            if (m.canShowOriginal) {
+                PTextButton(
+                    text = stringResource(Res.string.original_photo),
+                    contentColor = PreviewerSoftWhite,
+                    enabled = !originalReady,
+                    isLoading = originalRequested && !originalReady,
+                    onClick = onLoadOriginal,
+                )
+                HorizontalSpace(dp = 8.dp)
+            }
             ControlChipIconButton(icon = UiRes.drawable.ui_drawable_rotate_cw_square, contentDescription = stringResource(Res.string.rotate)) {
                 scope.launch {
                     state.viewerContainerState?.viewerState?.let { viewer ->

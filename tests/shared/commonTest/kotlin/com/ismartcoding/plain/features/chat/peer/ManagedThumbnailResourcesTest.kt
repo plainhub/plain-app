@@ -100,6 +100,34 @@ class ManagedThumbnailResourcesTest {
         }
     }
 
+    @Test
+    fun remote_album_original_is_opt_in_and_leaves_both_previews_unchanged() = runTest {
+        val source = ContentSource.Remote(Fixture().client())
+        val photos = (0..1).map { index ->
+            Image("photo-$index", "Photo $index", "/fixtures/photo-$index.jpg", 100_000, "photos",
+                version, version, null, width = 4000, height = 3000)
+        }
+        val previous = MediaPreviewData.items
+        try {
+            MediaPreviewData.setDataAsync(TransformItemState(), photos, photos.first(), source)
+            val (first, next) = MediaPreviewData.items
+            first.prepareResource()
+            next.prepareResource()
+            val previews = listOf(first.resourcePath, next.resourcePath)
+            val original = assertNotNull(first.originalForViewer())
+            assertEquals("", original.resourcePath)
+            original.prepareResource()
+            assertEquals("https://media.test:8443/fs?id=reference-1&action=PREVIEW", original.resourcePath)
+            assertEquals("fixture-certificate", original.tlsCertificateSha256)
+            assertEquals(previews, listOf(first.resourcePath, next.resourcePath))
+            assertNull(first.copy(source = ContentSource.Local).originalForViewer())
+            assertNull(first.copy(path = "https://example.test/photo.jpg").originalForViewer())
+            assertNull(original.originalForViewer())
+        } finally {
+            MediaPreviewData.items = previous
+        }
+    }
+
     private class Fixture {
         var peer = Peer(
             id = "folder-cover-peer", name = "Media", ip = "media.test", port = 8443, status = PeerStatus.PAIRED,

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">அசல் படம்</string>
     <string name="pause">நிறுத்து</string>
     <string name="play">இயக்கு</string>
     <string name="change_playback_speed">இயக்குதல் வேகத்தை மாற்று</string>

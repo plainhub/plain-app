@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">原图</string>
     <string name="pause">暂停</string>
     <string name="play">播放</string>
     <string name="change_playback_speed">更改播放速度</string>

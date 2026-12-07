@@ -56,6 +56,7 @@ fun MediaNormalImage(
     onMounted: () -> Unit = {},
     onSizeChange: suspend (SizeChangeContent) -> Unit = {},
     boundClip: Boolean = true,
+    onError: (() -> Unit)? = null,
 ) {
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     val useDecodedSize = model.resourcePath.isUrl() || model.pickedMediaType != null
@@ -77,6 +78,9 @@ fun MediaNormalImage(
     }
     val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Fit)
     val painterState by painter.state.collectAsState()
+    LaunchedEffect(painterState) {
+        if (painterState is AsyncImagePainter.State.Error) onError?.invoke()
+    }
     val decoded = (painterState as? AsyncImagePainter.State.Success)?.result?.image
     val decodedSize = decoded?.let { IntSize(it.width, it.height) } ?: IntSize.Zero
     val imageSize = if (useDecodedSize || sourceSize == IntSize.Zero) decodedSize else sourceSize

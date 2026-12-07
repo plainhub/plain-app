@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">Orijinal</string>
     <string name="pause">Duraklat</string>
     <string name="play">Oynat</string>
     <string name="change_playback_speed">Oynatma hızını değiştir</string>

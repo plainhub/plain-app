@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">元の画像</string>
     <string name="pause">一時停止</string>
     <string name="play">再生</string>
     <string name="change_playback_speed">再生速度を変更</string>

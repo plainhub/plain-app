@@ -20,5 +20,6 @@ internal interface ImageRenderer {
         onSizeChange: suspend (SizeChangeContent) -> Unit,
         onMounted: () -> Unit,
         boundClip: Boolean,
+        onError: (() -> Unit)?,
     )
 }

@@ -35,6 +35,28 @@ class ResourceDownloadClientTest {
     }
 
     @Test
+    fun original_preview_transfer_never_enters_blocking_download_progress() = runTest {
+        val complete = CompletableDeferred<Unit>()
+        val client = ResourceDownloadClient { url, name, pin, progress ->
+            assertEquals("https://fixture/fs?id=photo&action=PREVIEW", url)
+            assertEquals("photo.jpg", name)
+            assertEquals("fingerprint", pin)
+            progress(256, 8_000_000)
+            complete.await()
+            "/fixture/photo.jpg"
+        }
+        val download = async {
+            client.download("https://fixture/fs?id=photo&action=PREVIEW", "photo.jpg", "fingerprint", reportProgress = false)
+        }
+        runCurrent()
+        assertTrue(client.progress.value.isEmpty())
+        assertTrue(!download.isCompleted)
+        complete.complete(Unit)
+        assertEquals("/fixture/photo.jpg", download.await())
+        assertTrue(client.progress.value.isEmpty())
+    }
+
+    @Test
     fun cancellationStopsOnlyTheSelectedTransfer() = runTest {
         val gates = mapOf("one" to CompletableDeferred<Unit>(), "two" to CompletableDeferred<Unit>())
         val canceled = mutableListOf<String>()

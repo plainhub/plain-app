@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">মূল ছবি</string>
     <string name="pause">বিরতি</string>
     <string name="play">চলার সুযোগ</string>
     <string name="change_playback_speed">প্লেব্যাক গতি পরিবর্তন করুন</string>

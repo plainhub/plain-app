@@ -20,7 +20,13 @@ open class ResourceDownloadClient internal constructor(
     internal val progress = downloads.asStateFlow()
 
     @OptIn(ExperimentalUuidApi::class)
-    suspend fun download(url: String, name: String = "", tlsCertificateSha256: String? = null): String {
+    suspend fun download(
+        url: String,
+        name: String = "",
+        tlsCertificateSha256: String? = null,
+        reportProgress: Boolean = true,
+    ): String {
+        if (!reportProgress) return transfer(url, name, tlsCertificateSha256) { _, _ -> }
         val id = Uuid.random().toString()
         val job = currentCoroutineContext()[Job]
         downloads.update { it + ResourceDownload(id, name, 0, null) { job?.cancel() } }

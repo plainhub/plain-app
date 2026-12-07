@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">Ảnh gốc</string>
     <string name="pause">Tạm dừng</string>
     <string name="play">Phát</string>
     <string name="change_playback_speed">Thay đổi tốc độ phát lại</string>

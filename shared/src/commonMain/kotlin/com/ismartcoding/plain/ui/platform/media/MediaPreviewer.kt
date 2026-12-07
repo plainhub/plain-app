@@ -36,7 +36,10 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.load_failed
 import com.ismartcoding.plain.models.Tag
+import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.models.TagRelation
 import com.ismartcoding.plain.ui.media.viewer.GestureScope
 import com.ismartcoding.plain.ui.media.viewer.ImagePreviewActions
@@ -53,6 +56,7 @@ import com.ismartcoding.plain.ui.media.MediaPreviewData
 import com.ismartcoding.plain.ui.tags.TagsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 internal const val LOADING_GRACE_MILLIS = 1000L
 
@@ -111,6 +115,10 @@ fun MediaPreviewer(
                     .alpha(state.uiAlpha.value)
                     .background(Color.Black),
             )
+            val currentItem = items.getOrNull(state.pagerState.currentPage)
+            var original by remember(currentItem) { mutableStateOf<PreviewItem?>(null) }
+            var originalReady by remember(currentItem) { mutableStateOf(false) }
+            val loadFailed = stringResource(Res.string.load_failed)
             HorizontalPager(
                 state = state.pagerState,
                 modifier = Modifier.fillMaxSize(),
@@ -139,15 +147,31 @@ fun MediaPreviewer(
                         }
                     }
 
-                    viewerContainerState.PreviewerPage(state, item, page, prepareVideo, selectedVideo)
+                    viewerContainerState.PreviewerPage(
+                        state, item, page, prepareVideo, selectedVideo,
+                        original = original.takeIf { current },
+                        originalReady = current && originalReady,
+                        onOriginalReady = { originalReady = true },
+                        onOriginalError = {
+                            original = null
+                            originalReady = false
+                            ToastManager.showErrorToast(loadFailed)
+                        },
+                    )
                 }
             }
-            val m = items.getOrNull(state.pagerState.currentPage)
-            if (m != null) {
-                if (m.isVideo()) {
-                    VideoPreviewActions(m = m, state = state)
-                } else if (m.pickedMediaType == null) {
-                    ImagePreviewActions(castViewModel = castVM, m = m, state = state)
+            if (currentItem != null) {
+                if (currentItem.isVideo()) {
+                    VideoPreviewActions(m = currentItem, state = state)
+                } else if (currentItem.pickedMediaType == null) {
+                    ImagePreviewActions(
+                        castViewModel = castVM,
+                        m = currentItem,
+                        state = state,
+                        originalRequested = original != null,
+                        originalReady = originalReady,
+                        onLoadOriginal = { original = currentItem.originalForViewer() },
+                    )
                 }
             }
             PreviewerCloseButton(state)
@@ -181,6 +205,10 @@ private fun ViewerContainerState.PreviewerPage(
     page: Int,
     prepareVideo: Boolean,
     selectedVideo: Boolean,
+    original: PreviewItem?,
+    originalReady: Boolean,
+    onOriginalReady: () -> Unit,
+    onOriginalError: () -> Unit,
 ) {
     val video = item?.isVideo() == true
     Box(
@@ -226,6 +254,10 @@ private fun ViewerContainerState.PreviewerPage(
                         model = item,
                         state = viewerState,
                         boundClip = false,
+                        original = original,
+                        originalReady = originalReady,
+                        onOriginalReady = onOriginalReady,
+                        onOriginalError = onOriginalError,
                         gesture = GestureScope(
                             onTap = { state.showActions = !state.showActions },
                             onDoubleTap = {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">원본</string>
     <string name="pause">일시 정지</string>
     <string name="play">재생</string>
     <string name="change_playback_speed">재생 속도 변경</string>

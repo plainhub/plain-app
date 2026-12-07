@@ -34,6 +34,7 @@ data class PreviewItem(
     val data: IData? = null, // MessageFile, MediaVideo, MediaImage
     val pickedMediaType: MediaType? = null,
     private val useRemoteThumbnail: Boolean = false,
+    private val reportDownloadProgress: Boolean = true,
 ) {
     private var remoteResource by mutableStateOf<ViewerResource?>(null)
     val resourcePath: String get() = if (source is ContentSource.Local) path else remoteResource?.path.orEmpty()
@@ -46,6 +47,12 @@ data class PreviewItem(
     internal val requiresResourceDownload: Boolean
         get() = source is ContentSource.Remote && !isDirectResource && !useRemoteThumbnail && viewerResourceRequiresDownload(isVideo(), size)
 
+    internal val canShowOriginal: Boolean
+        get() = source is ContentSource.Remote && useRemoteThumbnail && !isDirectResource
+
+    internal fun originalForViewer(): PreviewItem? =
+        if (canShowOriginal) copy(useRemoteThumbnail = false, reportDownloadProgress = false) else null
+
     suspend fun prepareResource() {
         if (source !is ContentSource.Remote) return
         remoteResource = when {
@@ -54,7 +61,9 @@ data class PreviewItem(
                 val preview = source.client.resource(path, ResourceSize.LG, version = (data as? MediaImage)?.updatedAt)
                 ViewerResource(preview.url, preview.tlsCertificateSha256, preview.thumbnail)
             }
-            else -> prepareViewerResource(source.client.resource(path), path.substringAfterLast('/'), isVideo(), size)
+            else -> prepareViewerResource(
+                source.client.resource(path), path.substringAfterLast('/'), isVideo(), size, reportDownloadProgress,
+            )
         }
     }
 

@@ -99,6 +99,7 @@ internal object AndroidImageRenderer : ImageRenderer {
         onSizeChange: suspend (SizeChangeContent) -> Unit,
         onMounted: () -> Unit,
         boundClip: Boolean,
+        onError: (() -> Unit)?,
     ) {
         val decoder = rememberTiledImageDecoder(model)
         if (decoder != null) {
@@ -111,7 +112,7 @@ internal object AndroidImageRenderer : ImageRenderer {
             MediaNormalImage(
                 model = model, scale = scale, offsetX = offsetX, offsetY = offsetY,
                 rotation = rotation, gesture = gesture, onSizeChange = onSizeChange,
-                onMounted = onMounted, boundClip = boundClip,
+                onMounted = onMounted, boundClip = boundClip, onError = onError,
             )
         }
     }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="original_photo">मूल फ़ोटो</string>
     <string name="pause">रोक</string>
     <string name="play">चलाएं</string>
     <string name="change_playback_speed">प्लेबैक की गति बदलें</string>
