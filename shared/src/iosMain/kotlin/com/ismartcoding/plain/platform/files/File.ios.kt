@@ -2,10 +2,6 @@
 
 package com.ismartcoding.plain.platform.files
 
-import com.ismartcoding.plain.features.files.FileTaskClient
-import com.ismartcoding.plain.features.files.FileTaskOp
-import com.ismartcoding.plain.features.files.FileTaskStatus
-import com.ismartcoding.plain.features.files.FileTaskType
 
 import com.ismartcoding.plain.platform.getContentTypeForPath
 
@@ -86,9 +82,9 @@ actual suspend fun copyFileToUri(path: String, uriStr: String): Boolean = withIO
     val accessed = destination.startAccessingSecurityScopedResource()
     try {
         val destinationPath = destination.path ?: return@withIO false
-        val task = FileTaskClient.execute(FileTaskType.COPY, listOf(FileTaskOp(path, destinationPath)))
-        check(task.status == FileTaskStatus.DONE) { task.error }
-        true
+        com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(
+            path, destinationPath.substringBeforeLast('/', "/").ifEmpty { "/" }, destinationPath.substringAfterLast('/'),
+        ).isNotEmpty()
     } catch (canceled: CancellationException) {
         throw canceled
     } catch (_: Exception) {

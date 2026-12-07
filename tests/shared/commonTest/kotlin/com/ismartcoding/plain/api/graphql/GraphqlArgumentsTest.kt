@@ -4,7 +4,6 @@ import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.features.dlna.sender.CastCommand
 import com.ismartcoding.plain.features.dlna.sender.CastItem
 import com.ismartcoding.plain.models.DlnaCastType
-import com.ismartcoding.plain.features.files.FileTaskOp
 import com.ismartcoding.plain.features.files.FileTaskType
 import com.ismartcoding.plain.features.media.actions.MediaAction
 import com.ismartcoding.plain.graphql.Mutation
@@ -244,9 +243,13 @@ class GraphqlArgumentsTest {
     fun variableRequestsOwnNamesAndPreserveDefaultInputFields() {
         val path = "a\"b\\c\n"
         assertEquals(mapOf("path" to JsonPrimitive(path)), Query.audioDuration(path).operation.variables)
-        val request = Mutation.createFileTask(FileTaskType.COPY, listOf(FileTaskOp("a", "b")))
-        assertEquals(JsonPrimitive(false), request.operation.variables.getValue("ops").jsonArray.single().jsonObject["overwrite"])
-        assertEquals(setOf("type", "ops"), request.operation.variables.keys)
+        for ((type, field) in listOf(FileTaskType.COPY to "copyFiles", FileTaskType.MOVE to "moveFiles")) {
+            val request = Mutation.transferFiles(type, listOf(path), "b")
+            assertTrue(request.operation.query.contains(field))
+            assertEquals(JsonPrimitive(path), request.operation.variables.getValue("src").jsonArray.single())
+            assertEquals(JsonPrimitive("b"), request.operation.variables.getValue("dst"))
+            assertEquals(setOf("src", "dst"), request.operation.variables.keys)
+        }
     }
 
     @Test

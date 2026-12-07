@@ -11,7 +11,6 @@ import com.ismartcoding.plain.models.DownloadInput
 import com.ismartcoding.plain.features.chat.models.MessageShare
 import com.ismartcoding.plain.features.dlna.sender.CastCommand
 import com.ismartcoding.plain.features.dlna.sender.CastSnapshot
-import com.ismartcoding.plain.features.files.FileTaskOp
 import com.ismartcoding.plain.features.files.FileTaskType
 import com.ismartcoding.plain.features.files.FileWriteAction
 import com.ismartcoding.plain.features.media.actions.MediaAction
@@ -348,10 +347,10 @@ object Mutation {
         field = "copyFileToDirectory",
     )
 
-    fun extractZipArchive(path: String, target: String): GraphqlRequest<String> = GraphqlRequest(
-        $$"mutation($path: String!, $target: String!) { extractZipArchive(path: $path, target: $target) }",
+    fun extractZip(path: String, target: String): GraphqlRequest<FileTask> = GraphqlRequest(
+        $$"mutation($path: String!, $target: String!) { extractZip(path: $path, target: $target) { $${Fragments.FILE_TASK} } }",
         mapOf(variable("path", path), variable("target", target)),
-        field = "extractZipArchive",
+        field = "extractZip",
     )
 
     fun cacheZipEntry(path: String): GraphqlRequest<String?> = GraphqlRequest(
@@ -366,28 +365,14 @@ object Mutation {
         field = "renameFile",
     )
 
-    fun trashFiles(paths: Collection<String>): GraphqlRequest<ActionResult> = GraphqlRequest(
-        $$"mutation($paths: [String!]!) { trashFiles(paths: $paths) { affectedCount } }",
-        mapOf(variable("paths", paths)),
-        field = "trashFiles",
-    )
+    fun trashFiles(paths: Collection<String>) = fileSelection("trashFiles", paths)
+    fun restoreFiles(paths: Collection<String>) = fileSelection("restoreFiles", paths)
+    fun deleteFiles(paths: Collection<String>) = fileSelection("deleteFiles", paths)
 
-    fun restoreFiles(paths: Collection<String>): GraphqlRequest<ActionResult> = GraphqlRequest(
-        $$"mutation($paths: [String!]!) { restoreFiles(paths: $paths) { affectedCount } }",
+    private fun fileSelection(field: String, paths: Collection<String>): GraphqlRequest<FileTask> = GraphqlRequest(
+        $$"mutation($paths: [String!]!) { $$field(paths: $paths) { $${Fragments.FILE_TASK} } }",
         mapOf(variable("paths", paths)),
-        field = "restoreFiles",
-    )
-
-    fun deleteTrashedFiles(paths: Collection<String>): GraphqlRequest<ActionResult> = GraphqlRequest(
-        $$"mutation($paths: [String!]!) { deleteTrashedFiles(paths: $paths) { affectedCount } }",
-        mapOf(variable("paths", paths)),
-        field = "deleteTrashedFiles",
-    )
-
-    fun deleteFiles(paths: Collection<String>): GraphqlRequest<ActionResult> = GraphqlRequest(
-        $$"mutation($paths: [String!]!) { deleteFiles(paths: $paths) { affectedCount } }",
-        mapOf(variable("paths", paths)),
-        field = "deleteFiles",
+        field = field,
     )
 
     fun addFavoriteFolder(rootPath: String, fullPath: String): GraphqlRequest<List<FavoriteFolder>> = GraphqlRequest(
@@ -408,11 +393,14 @@ object Mutation {
         field = "setFavoriteFolderAlias",
     )
 
-    fun createFileTask(type: FileTaskType, ops: List<FileTaskOp>): GraphqlRequest<FileTask> = GraphqlRequest(
-        $$"mutation($type:FileTaskType!,$ops:[FileTaskOpInput!]!){createFileTask(type:$type,ops:$ops,waitForCompletion:true){ $${Fragments.FILE_TASK} }}",
-        mapOf(variable("type", type.name), variable("ops", ops)),
-        field = "createFileTask",
-    )
+    fun transferFiles(type: FileTaskType, src: List<String>, dst: String): GraphqlRequest<FileTask> {
+        val field = if (type == FileTaskType.MOVE) "moveFiles" else "copyFiles"
+        return GraphqlRequest(
+            $$"mutation($src: [String!]!, $dst: String!) { $$field(src: $src, dst: $dst) { $${Fragments.FILE_TASK} } }",
+            mapOf(variable("src", src), variable("dst", dst)),
+            field = field,
+        )
+    }
 
     fun deleteShare(id: String): GraphqlRequest<Unit> = GraphqlRequest(
         $$"mutation($id: ID!) { deleteShare(id: $id) }",
@@ -604,10 +592,10 @@ object Mutation {
         }
     }
 
-    fun createZipArchive(paths: Collection<String>, target: String): GraphqlRequest<String> = GraphqlRequest(
-        $$"mutation($paths: [String!]!, $target: String!) { createZipArchive(paths: $paths, target: $target) }",
+    fun createZip(paths: Collection<String>, target: String): GraphqlRequest<FileTask> = GraphqlRequest(
+        $$"mutation($paths: [String!]!, $target: String!) { createZip(paths: $paths, target: $target) { $${Fragments.FILE_TASK} } }",
         mapOf(variable("paths", paths), variable("target", target)),
-        field = "createZipArchive",
+        field = "createZip",
     )
 
     fun fileWrite(

@@ -10,6 +10,6 @@ object FileTaskClient : FileTaskApi()
 open class FileTaskApi internal constructor(
     protected val api: GraphqlClient = GraphqlApi,
 ) {
-    suspend fun execute(type: FileTaskType, ops: List<FileTaskOp>): FileTask =
-        api.execute(Mutation.createFileTask(type, ops))
+    suspend fun execute(type: FileTaskType, src: List<String>, dst: String): FileTask =
+        api.execute(Mutation.transferFiles(type, src, dst))
 }

@@ -37,12 +37,12 @@ open class FilesApi internal constructor(
     suspend fun copyToDirectory(srcPath: String, dirPath: String, fileName: String): String =
         api.execute(Mutation.copyFileToDirectory(srcPath, dirPath, fileName))
 
-    suspend fun createZipArchive(paths: List<String>, target: String): Boolean = archiveOperation {
-        api.execute(Mutation.createZipArchive(paths, target))
+    suspend fun createZip(paths: List<String>, target: String): Boolean = archiveOperation {
+        api.execute(Mutation.createZip(paths, target))
     }
 
-    suspend fun extractZipArchive(path: String, target: String): Boolean = archiveOperation {
-        api.execute(Mutation.extractZipArchive(path, target))
+    suspend fun extractZip(path: String, target: String): Boolean = archiveOperation {
+        api.execute(Mutation.extractZip(path, target))
     }
 
     suspend fun cacheZipEntry(path: String): String? = try {
@@ -87,9 +87,8 @@ open class FilesApi internal constructor(
     suspend fun indexedCount(query: String): Int =
         api.execute(Query.indexedFileCount(query))
 
-    private suspend fun archiveOperation(operation: suspend () -> String): Boolean = try {
-        operation()
-        true
+    private suspend fun archiveOperation(operation: suspend () -> com.ismartcoding.plain.models.FileTask): Boolean = try {
+        operation().status == FileTaskStatus.DONE
     } catch (canceled: CancellationException) {
         throw canceled
     } catch (_: Exception) {
@@ -101,7 +100,7 @@ open class FilesApi internal constructor(
 
     suspend fun delete(path: String): Boolean = deleteMany(listOf(path)) > 0
 
-    suspend fun trash(paths: Collection<String>): Int = api.execute(Mutation.trashFiles(paths)).affectedCount
+    suspend fun trash(paths: Collection<String>): Int = completed(api.execute(Mutation.trashFiles(paths)))
 
     suspend fun trashed(): List<FileEntry> = buildList {
         do {
@@ -110,12 +109,15 @@ open class FilesApi internal constructor(
         } while (page.size == 200)
     }
 
-    suspend fun restore(paths: Collection<String>): Int = api.execute(Mutation.restoreFiles(paths)).affectedCount
-
-    suspend fun deleteTrashed(paths: Collection<String>): Int = api.execute(Mutation.deleteTrashedFiles(paths)).affectedCount
+    suspend fun restore(paths: Collection<String>): Int = completed(api.execute(Mutation.restoreFiles(paths)))
 
     suspend fun deleteMany(paths: List<String>): Int =
-        api.execute(Mutation.deleteFiles(paths)).affectedCount
+        completed(api.execute(Mutation.deleteFiles(paths)))
+
+    private fun completed(task: com.ismartcoding.plain.models.FileTask): Int {
+        check(task.status == FileTaskStatus.DONE) { task.error }
+        return task.completedPaths.size
+    }
 
     private suspend fun read(
         root: String,

@@ -1,6 +1,5 @@
 package com.ismartcoding.plain.api.graphql
 
-import com.ismartcoding.plain.features.files.FileTaskOp
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.graphql.Query
@@ -29,7 +28,7 @@ class GraphqlVariableContractTest {
             }.toMap() }
         var checked = 0
         for (owner in listOf(Query, Mutation)) {
-            for (method in owner.javaClass.declaredMethods.filter { it.returnType == GraphqlRequest::class.java && !it.isSynthetic }) {
+            for (method in owner.javaClass.declaredMethods.filter { it.returnType == GraphqlRequest::class.java && java.lang.reflect.Modifier.isPublic(it.modifiers) && !it.isSynthetic }) {
                 if (!method.parameterTypes.all(::supported)) continue
                 val arguments = method.parameterTypes.mapIndexed { index, type -> argument(method, index, type) }.toTypedArray()
                 val request = method.invoke(owner, *arguments) as GraphqlRequest<*>
@@ -75,7 +74,6 @@ class GraphqlVariableContractTest {
         type == PairPeerInput::class.java -> PairPeerInput(PairingMode.CHAT)
         type == DataType::class.java -> DataType.IMAGE
         type.isEnum -> type.enumConstants.first()
-        method.name == "createFileTask" -> listOf(FileTaskOp("source", "target"))
         else -> listOf("fixture")
     }
 

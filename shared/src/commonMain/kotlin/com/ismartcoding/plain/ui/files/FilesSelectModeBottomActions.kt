@@ -92,7 +92,7 @@ fun FilesSelectModeBottomActions(
                         val file = selectedFiles[0]
                         val destPath = file.path.removeSuffix(".zip")
                         val success = withIO {
-                            filesVM.source.files.extractZipArchive(file.path, destPath)
+                            filesVM.source.files.extractZip(file.path, destPath)
                         }
                         if (success) {
                             withIO {

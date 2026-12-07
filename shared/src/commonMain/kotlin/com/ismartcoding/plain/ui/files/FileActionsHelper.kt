@@ -48,7 +48,7 @@ internal fun performZipFiles(
         val destPath = firstFile.path + ".zip"
         val success = withIO {
             try {
-                filesVM.source.files.createZipArchive(files.map { it.path }, destPath)
+                filesVM.source.files.createZip(files.map { it.path }, destPath)
             } catch (e: Exception) {
                 DialogHelper.showErrorMessage(e.message ?: e.toString())
                 false

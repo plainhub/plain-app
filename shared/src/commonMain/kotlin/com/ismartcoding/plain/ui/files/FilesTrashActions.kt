@@ -21,7 +21,7 @@ internal fun FilesTrashActions(source: ContentSource, selected: Set<String>) {
         if (busy) return
         busy = true
         scope.launchSafe(onDone = { busy = false }) {
-            if (purge) source.files.deleteTrashed(paths)
+            if (purge) source.files.deleteMany(paths.toList())
             else source.files.restore(paths)
         }
     }

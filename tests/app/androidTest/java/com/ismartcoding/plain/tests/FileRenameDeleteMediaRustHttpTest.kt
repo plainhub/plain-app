@@ -84,7 +84,7 @@ class FileRenameDeleteMediaRustHttpTest {
             assertNull(FilesClient.rename(sourcePath, collision.name))
             assertEquals("existing", collision.readText())
             assertEquals(destinationPath, FilesClient.rename(sourcePath, "renamed.png"))
-            val renameTask = TestFileTaskClient.list(0, 1000).single { task -> task.completedOps.any { it.src == sourcePath && it.dst == destinationPath } }
+            val renameTask = TestFileTaskClient.list(0, 1000).single { task -> sourcePath in task.completedPaths }
             assertEquals(FileTaskType.MOVE, renameTask.type)
             assertEquals(FileTaskStatus.DONE, renameTask.status)
             assertEquals(FileTaskStatus.DONE, TestFileTaskClient.list(0, Int.MAX_VALUE).find { it.id == renameTask.id }!!.status)

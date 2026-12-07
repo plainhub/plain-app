@@ -21,7 +21,7 @@ internal object Fragments {
     const val FAVORITE_FOLDER = "rootPath fullPath alias"
     const val VOLUME_BOOKMARK = "id path bookmark"
     const val VOLUME = "id name path driveType totalBytes usedBytes isAvailable"
-    const val FILE_TASK = "id clientId type status error totalBytes doneBytes totalItems doneItems createdAt updatedAt completedOps { src dst }"
+    const val FILE_TASK = "id type status error completedPaths"
     const val SHARE = "id name password readOnly expiresAt data { virtualPath realPath isDir } url"
     const val MEDIA_COMMON = "id title path size bucketId createdAt updatedAt"
     const val CLIPBOARD_ITEM = "id text source label sensitive createdAt"
