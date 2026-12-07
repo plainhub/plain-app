@@ -92,9 +92,6 @@ internal class ManagedDeviceClient private constructor(
             checkNotNull(com.ismartcoding.plain.platform.files.streamContentUri(uri, sink)) { "Unable to read selected file" }
         }
 
-    suspend fun absoluteResourceUrl(url: String): String =
-        if (url.startsWith("/")) http.current().getBaseUrl().trimEnd('/') + url else url
-
     suspend fun resource(
         path: String,
         size: ResourceSize? = null,

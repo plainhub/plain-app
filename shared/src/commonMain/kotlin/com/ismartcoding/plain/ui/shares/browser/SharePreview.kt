@@ -6,7 +6,9 @@ import com.ismartcoding.plain.platform.system.cacheDirPath
 
 internal object SharePreview {
     suspend fun copy(entry: File, thumbnail: Boolean = false, directory: String = cacheDirPath(), files: com.ismartcoding.plain.features.files.FilesApi = ContentSource.Local.files): String {
-        val url = if (thumbnail) entry.url.replace("&action=DOWNLOAD", "&action=PREVIEW&size=SM&v=${entry.updatedAt.toEpochMilliseconds()}") else entry.url
-        return files.copyToDirectory(url, directory, if (thumbnail) "thumbnail" else entry.name).also { check(it.isNotEmpty()) { "Share preview unavailable" } }
+        val reference = if (thumbnail) {
+            entry.path.replaceFirst("#", "?action=PREVIEW&size=SM&v=${entry.updatedAt.toEpochMilliseconds()}#")
+        } else entry.path
+        return files.copyToDirectory(reference, directory, if (thumbnail) "thumbnail" else entry.name).also { check(it.isNotEmpty()) { "Share preview unavailable" } }
     }
 }

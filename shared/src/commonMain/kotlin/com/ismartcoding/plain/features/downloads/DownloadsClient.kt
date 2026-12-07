@@ -30,7 +30,7 @@ open class DownloadsClient internal constructor(
             for (request in requests) {
                 try {
                     when (request) {
-                        is Request.Create -> api.execute(Mutation.createDownload(request.input))
+                        is Request.Create -> api.execute(Mutation.createDownload(request.input)).also { request.created(it.id) }
                         is Request.Control -> api.execute(Mutation.downloadControl(request.id, request.command))
                     }
                     refresh()
@@ -43,7 +43,7 @@ open class DownloadsClient internal constructor(
         }.invokeOnCompletion { requests.close() }
     }
 
-    fun create(input: DownloadInput): Boolean = submit(Request.Create(input))
+    fun create(input: DownloadInput, created: (String) -> Unit = {}): Boolean = submit(Request.Create(input, created))
     fun control(id: String, command: DownloadCommand): Boolean = submit(Request.Control(id, command))
     fun cancel(id: String): Boolean = control(id, DownloadCommand.CANCEL)
     fun remove(id: String): Boolean = control(id, DownloadCommand.REMOVE)
@@ -61,7 +61,7 @@ open class DownloadsClient internal constructor(
     }
 
     private sealed interface Request {
-        data class Create(val input: DownloadInput) : Request
+        data class Create(val input: DownloadInput, val created: (String) -> Unit) : Request
         data class Control(val id: String, val command: DownloadCommand) : Request
     }
 }

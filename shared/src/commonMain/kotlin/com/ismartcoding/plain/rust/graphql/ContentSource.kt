@@ -65,7 +65,7 @@ sealed class ContentSource(val api: GraphqlClient) {
     val history by lazy { com.ismartcoding.plain.features.media.MediaPlayHistoryApi(api) }
     val files: FilesApi by lazy { when (this) {
         Local -> FilesClient
-        is Remote -> FilesApi(api, client::writeChunks, client::absoluteResourceUrl)
+        is Remote -> FilesApi(api, client::writeChunks)
     } }
 
     internal fun volumeChanged(): Flow<List<Volume>> {

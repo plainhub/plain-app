@@ -148,11 +148,13 @@ internal class SharedFolderState(
 
     fun isPreviewLoading(entry: ShareFile): Boolean = previewLoading.contains(entry.path)
 
+    private fun ShareFile.downloadKey(): String = path.substringAfter("/s/").substringBefore('#')
+
+    private val downloadIds = mutableStateMapOf<String, String>()
+
     /** True while a batch covering [entry] is queued or downloading. */
-    fun isEntryBusy(entry: ShareFile): Boolean = downloads.progress.value.values.any {
-        !it.status.isTerminalDownloadStatus() &&
-            (it.source as? com.ismartcoding.plain.models.ResourceDownloadSource)?.urls?.contains(entry.url) == true
-    }
+    fun isEntryBusy(entry: ShareFile): Boolean =
+        downloadIds[entry.downloadKey()]?.let { downloads.progress.value[it]?.status?.isTerminalDownloadStatus() == false } == true
 
     fun withBrowserUrl(action: (String) -> Unit) {
         val msg = shareMsg ?: return
@@ -214,7 +216,9 @@ internal class SharedFolderState(
     }
 
     private fun download(entries: List<ShareFile>, targetDir: String, zipName: String? = null): Boolean =
-        downloads.create(com.ismartcoding.plain.models.DownloadInput(resources = com.ismartcoding.plain.models.ResourceDownloadInput(entries.map { it.url }, targetDir, zipName)))
+        downloads.create(com.ismartcoding.plain.models.DownloadInput(resources = com.ismartcoding.plain.models.ResourceDownloadInput(entries.map { it.path }, targetDir, zipName))) { id ->
+            scope.launch { entries.forEach { downloadIds[it.downloadKey()] = id } }
+        }
 
     fun clearPreviewHandles() {
         previewHandles.forEach { deleteFileAt(it) }

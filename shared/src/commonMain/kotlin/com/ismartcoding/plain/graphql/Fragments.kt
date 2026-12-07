@@ -17,7 +17,7 @@ internal object Fragments {
     const val NOTE_FIELDS = "id title content deletedAt createdAt updatedAt"
     const val BOOKMARK = "id url title faviconPath groupId pinned clickCount lastClickedAt sortOrder createdAt updatedAt"
     const val POMODORO = "date completedCount currentRound timeLeftSec totalTimeSec isRunning isPaused state"
-    const val FILE = "name path url permission createdAt updatedAt size isDir childCount mediaId isSystem"
+    const val FILE = "name path permission createdAt updatedAt size isDir childCount mediaId isSystem"
     const val FAVORITE_FOLDER = "rootPath fullPath alias"
     const val VOLUME_BOOKMARK = "id path bookmark"
     const val VOLUME = "id name path driveType totalBytes usedBytes isAvailable"

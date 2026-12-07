@@ -407,7 +407,7 @@ class ManagedDeviceUiAcceptanceTest {
                 assertNull(GraphqlApi.execute(Query.chatItem(message.id)))
                 val card = checkNotNull(message.messageContent?.value as? com.ismartcoding.plain.features.chat.models.MessageShare)
                 val entry = source.files.list(card.browserUrl(), false, FileSortBy.NAME_ASC).single { it.name == fileName }
-                val path = com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(entry.url, instrumentation.targetContext.cacheDir.absolutePath, fileName)
+                val path = com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(entry.path, instrumentation.targetContext.cacheDir.absolutePath, fileName)
                 cachedPath = path
                 assertTrue("Shared preview is cached on the current App", java.io.File(path).exists())
                 val cached = GraphqlApi.execute(Query.files(path.substringBeforeLast('/'), "", FileSortBy.NAME_ASC, 0, 1000)).single { it.path == path }
@@ -524,7 +524,7 @@ class ManagedDeviceUiAcceptanceTest {
             }
             val input = JsonHelper.jsonDecodeFromElement<com.ismartcoding.plain.models.DownloadInput>(enqueued.variables.getValue("input"))
             assertNull(input.chat)
-            assertEquals(listOf("https://device.test:8443/fs?id=s.fixture.AA&action=DOWNLOAD"), checkNotNull(input.resources).urls)
+            assertEquals(listOf("https://device.test:8443/s/fixture-shared-link/root/target-card-file.txt#fixture-link-key"), checkNotNull(input.resources).urls)
             click("Target shared download", "target download summary")
             click(text(Res.string.cancel), "cancel target download")
             awaitValue("target shared download cancel") {
@@ -618,12 +618,13 @@ class ManagedDeviceUiAcceptanceTest {
                 shareId = share.id
                 val entries = com.ismartcoding.plain.features.files.FilesClient.list(share.url, false, FileSortBy.NAME_ASC)
                 val entry = entries.single { it.name == file.name }
-                val path = com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(entry.url, root.absolutePath, file.name)
+                val path = com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(entry.path, root.absolutePath, file.name)
                 val preview = java.io.File(path).canonicalFile
                 assertTrue(preview.path.startsWith(instrumentation.targetContext.cacheDir.canonicalPath + "/"))
                 cached = preview
                 assertEquals(file.readText(), preview.readText())
-                val thumbnailUrl = entries.single { it.name == image.name }.url.replace("&action=DOWNLOAD", "&action=PREVIEW&size=SM")
+                val imageEntry = entries.single { it.name == image.name }
+                val thumbnailUrl = imageEntry.path.replaceFirst("#", "?action=PREVIEW&size=SM&v=${imageEntry.updatedAt.toEpochMilliseconds()}#")
                 val thumbnailPath = com.ismartcoding.plain.features.files.FilesClient.copyToDirectory(thumbnailUrl, root.absolutePath, "thumbnail")
                 val thumbnailFile = java.io.File(thumbnailPath).canonicalFile
                 assertTrue(thumbnailFile.path.startsWith(instrumentation.targetContext.cacheDir.canonicalPath + "/"))
@@ -667,7 +668,7 @@ class ManagedDeviceUiAcceptanceTest {
         val chat = com.ismartcoding.plain.models.ChatItem(
             id = "share-card-ui-fixture", content = com.ismartcoding.plain.models.ChatContent.Share(card.shareId, card.urlToken, card.peerInfo, card.name, card.itemCount, card.totalSize, card.expiresAt),
         )
-        val browsed = listOf(com.ismartcoding.plain.models.File(name="target-card-file.txt",path="https://device.test:8443/s/fixture-shared-link/root/target-card-file.txt#fixture-link-key",url="https://device.test:8443/fs?id=s.fixture.AA&action=DOWNLOAD",createdAt=null,updatedAt=kotlin.time.Instant.fromEpochMilliseconds(0),size=8,isDir=false,childCount=0))
+        val browsed = listOf(com.ismartcoding.plain.models.File(name="target-card-file.txt",path="https://device.test:8443/s/fixture-shared-link/root/target-card-file.txt#fixture-link-key",createdAt=null,updatedAt=kotlin.time.Instant.fromEpochMilliseconds(0),size=8,isDir=false,childCount=0))
         val downloads = java.util.concurrent.atomic.AtomicReference<List<com.ismartcoding.plain.models.Download>>(emptyList())
         val http = com.ismartcoding.plain.rust.graphql.PeerHttpClient(
             peer, peers = { listOf(peer) }, clientId = { "706c6169-b9ef-8b64-b37d-1162ef232835" },
