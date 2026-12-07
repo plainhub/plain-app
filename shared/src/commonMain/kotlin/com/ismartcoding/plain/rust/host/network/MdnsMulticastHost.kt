@@ -10,6 +10,17 @@ object MdnsMulticastHost {
     private val lock = PlatformLock()
     private val active = linkedSetOf<String>()
     private val closed = linkedSetOf<String>()
+    private var receiverActive = false
+
+    internal fun setDlnaReceiverActive(enabled: Boolean): Boolean = lock.withLock {
+        if (receiverActive == enabled) return@withLock true
+        if ((!enabled && active.isNotEmpty()) || setMdnsMulticastPermission(enabled)) {
+            receiverActive = enabled
+            true
+        } else {
+            false
+        }
+    }
 
     internal fun handle(params: JsonObject): HostResult = lock.withLock {
         val request = JsonHelper.jsonDecodeFromElement<MulticastPermissionRequest>(params)
@@ -24,14 +35,14 @@ object MdnsMulticastHost {
         } else {
             closed.add(lease)
             while (closed.size > 128) closed.remove(closed.first())
-            if (!active.remove(lease) || active.isNotEmpty()) return@withLock hostResult(true)
+            if (!active.remove(lease) || active.isNotEmpty() || receiverActive) return@withLock hostResult(true)
             val released = setMdnsMulticastPermission(false)
             if (!released) active.add(lease)
             hostResult(released)
         }
     }
     fun disconnect() = lock.withLock {
-        setMdnsMulticastPermission(false)
+        if (!receiverActive) setMdnsMulticastPermission(false)
         active.clear()
     }
 }

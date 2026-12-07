@@ -9,10 +9,16 @@ import com.ismartcoding.plain.rust.RustHttpStatus
 import com.ismartcoding.plain.rust.native.RustNativeApi
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 object HttpServerManager {
     val httpServerState = MutableStateFlow(ServiceState.STOPPED)
+    // A listener can restart and still report STARTED.
+    private val statusUpdates = MutableSharedFlow<ServiceState>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    internal val httpStatusUpdates = statusUpdates.asSharedFlow()
     val httpServerError = MutableStateFlow("")
     val httpServerResourcesError = MutableStateFlow("")
     val foregroundServiceError = MutableStateFlow("")
@@ -24,6 +30,7 @@ object HttpServerManager {
 
     internal suspend fun applyHttpServerStatus(status: RustHttpStatus) {
         httpServerState.value = status.state
+        statusUpdates.tryEmit(status.state)
         if (status.state == ServiceState.ERROR || status.message.isNotEmpty()) setHttpServerError(status.message)
         else httpServerError.value = ""
     }

@@ -2,8 +2,10 @@ package com.ismartcoding.plain.features.dlna
 
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.lib.coIO
+import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.dlna.DlnaMediaType
 import com.ismartcoding.plain.lib.dlna.PendingCastRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.*
 import com.ismartcoding.plain.platform.system.PlatformLock
@@ -32,7 +34,20 @@ object DlnaRendererState {
         apply(RustDlnaReceiver.call(command))
     }
     suspend fun refresh() = command(ReceiverCommand.Snapshot)
-    fun retry() { coIO { command(ReceiverCommand.Retry) } }
+    fun retry() = coIO {
+        try {
+            command(ReceiverCommand.Retry)
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (error: Exception) {
+            reportStartError(error)
+        }
+    }
+
+    internal fun reportStartError(error: Exception) {
+        LogCat.e("DLNA receiver", error)
+        startError.value = error.message.orEmpty()
+    }
     fun acceptCastRequest(rememberChoice: Boolean) { coIO { command(ReceiverCommand.Accept(rememberChoice)) } }
     fun rejectCastRequest(rememberChoice: Boolean) { coIO { command(ReceiverCommand.Reject(rememberChoice)) } }
 

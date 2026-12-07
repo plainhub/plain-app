@@ -14,6 +14,7 @@ pub extern "C" fn plain_dlna_receiver() -> *mut c_char {
     c_string(dlna_receiver())
 }
 
+#[cfg(not(target_os = "android"))]
 fn retry_dlna_receiver() -> String {
     reply!((|| {
         let (runtime, management) = parts()?;
@@ -21,6 +22,7 @@ fn retry_dlna_receiver() -> String {
     })())
 }
 
+#[cfg(not(target_os = "android"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn plain_retry_dlna_receiver() -> *mut c_char {
     c_string(retry_dlna_receiver())
@@ -81,11 +83,16 @@ mod android {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_retryDlnaReceiver(
+    pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_reconcileDlnaReceiver(
         mut env: EnvUnowned<'_>,
         _: JObject<'_>,
+        enabled: jboolean,
     ) -> jstring {
-        env.with_env(|env| -> jni::errors::Result<_> { env.new_string(retry_dlna_receiver()) })
+        let result = reply!((|| {
+            let (runtime, management) = parts()?;
+            runtime.block_on(management.reconcile_dlna_receiver(enabled))
+        })());
+        env.with_env(|env| -> jni::errors::Result<_> { env.new_string(result) })
             .resolve::<ThrowRuntimeExAndDefault>()
             .into_raw()
     }

@@ -39,4 +39,5 @@ internal actual fun initializePlatformApp() {
     NetworkEvents.changed()
     setDarkMode(Prefs.darkTheme.value)
     HttpServerResources.observe()
+    DlnaReceiverHost.observe()
 }

@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.rust.native
 
+import com.ismartcoding.plain.platform.system.DlnaReceiverHost
+
 internal actual object RustNativeBindings {
     init { System.loadLibrary("plain_rust") }
 
@@ -80,7 +82,8 @@ internal actual object RustNativeBindings {
     actual external fun importNoteImage(source: String, fileName: String): String
     actual external fun importPomodoroSound(source: String): String
     actual external fun dlnaReceiver(): String
-    actual external fun retryDlnaReceiver(): String
+    actual fun retryDlnaReceiver(): String = DlnaReceiverHost.reconcile()
+    external fun reconcileDlnaReceiver(enabled: Boolean): String
     actual external fun removeDlnaRule(ip: String, allowed: Boolean): String
     actual external fun acceptDlnaCast(remember: Boolean): String
     actual external fun rejectDlnaCast(remember: Boolean): String
