@@ -3,14 +3,19 @@ package com.ismartcoding.plain.features.chat.peer
 import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.models.Peer
+import com.ismartcoding.plain.models.Image
 import com.ismartcoding.plain.models.MediaBucketCover
 import com.ismartcoding.plain.platform.system.DeviceType
 import com.ismartcoding.plain.platform.system.imageCacheKey
 import com.ismartcoding.plain.platform.system.thumbnailDiskCacheKey
 import com.ismartcoding.plain.rust.graphql.PeerHttpClient
+import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.ui.media.MediaPreviewData
+import com.ismartcoding.plain.ui.media.viewer.previewer.TransformItemState
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -67,6 +72,32 @@ class ManagedThumbnailResourcesTest {
         fixture.urlToken = "rotated-resource-token"
         originalClient.info()
         assertNotEquals(firstKey, originalClient.folderThumbnailResources(covers(photo), ResourceSize.XS).getValue(photo).thumbnailDiskCacheKey())
+    }
+
+    @Test
+    fun remote_album_opens_and_swipes_using_large_previews_without_downloading_originals() = runTest {
+        val source = ContentSource.Remote(Fixture().client())
+        val photos = listOf(100_000L, 8_000_000L).mapIndexed { index, bytes ->
+            Image("photo-$index", "Photo $index", "/fixtures/photo-$index.jpg", bytes, "photos",
+                version, version, null, width = 4000, height = 3000)
+        }
+        val previous = MediaPreviewData.items
+        try {
+            MediaPreviewData.setDataAsync(TransformItemState(), photos, photos.first(), source)
+            assertEquals(photos.map { it.id }, MediaPreviewData.items.map { it.id })
+            MediaPreviewData.items.forEachIndexed { index, photo ->
+                assertFalse(photo.requiresResourceDownload)
+                photo.prepareResource()
+                assertEquals(
+                    "https://media.test:8443/fs?id=reference-${index + 1}&action=PREVIEW&size=LG&v=1970-01-01T00%3A00%3A00.010Z",
+                    photo.resourcePath,
+                )
+                assertEquals("fixture-certificate", photo.tlsCertificateSha256)
+                assertEquals(photos[index].path, photo.path)
+            }
+        } finally {
+            MediaPreviewData.items = previous
+        }
     }
 
     private class Fixture {

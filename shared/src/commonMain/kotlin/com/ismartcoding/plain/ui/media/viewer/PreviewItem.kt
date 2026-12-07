@@ -10,6 +10,8 @@ import com.ismartcoding.plain.models.Video as MediaVideo
 import com.ismartcoding.plain.models.Image as MediaImage
 import androidx.compose.ui.unit.IntSize
 import com.ismartcoding.plain.features.chat.models.MessageFile
+import com.ismartcoding.plain.features.chat.peer.ResourceSize
+import com.ismartcoding.plain.models.ManagedResource
 import com.ismartcoding.plain.features.media.MediaType
 import com.ismartcoding.plain.features.media.fileMimeType
 import com.ismartcoding.plain.models.MediaItem
@@ -18,6 +20,8 @@ import com.ismartcoding.plain.lib.extensions.getMimeType
 import com.ismartcoding.plain.lib.extensions.isImageFast
 import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.lib.extensions.isUrl
+import com.ismartcoding.plain.platform.media.ViewerResource
+import com.ismartcoding.plain.platform.media.prepareViewerResource
 import com.ismartcoding.plain.platform.media.viewerResourceRequiresDownload
 import kotlin.text.ifEmpty
 
@@ -29,22 +33,28 @@ data class PreviewItem(
     val source: ContentSource = ContentSource.Local,
     val data: IData? = null, // MessageFile, MediaVideo, MediaImage
     val pickedMediaType: MediaType? = null,
+    private val useRemoteThumbnail: Boolean = false,
 ) {
-    private var remoteResource by mutableStateOf<com.ismartcoding.plain.platform.media.ViewerResource?>(null)
+    private var remoteResource by mutableStateOf<ViewerResource?>(null)
     val resourcePath: String get() = if (source is ContentSource.Local) path else remoteResource?.path.orEmpty()
 
     val imageModel: Any? get() = if (source is ContentSource.Local) path else remoteResource?.let { value ->
-        value.tlsCertificateSha256?.let { com.ismartcoding.plain.models.ManagedResource(value.path, it) } ?: value.path
+        value.tlsCertificateSha256?.let { ManagedResource(value.path, it, value.thumbnail) } ?: value.path
     }
     val tlsCertificateSha256: String? get() = remoteResource?.tlsCertificateSha256
     private val isDirectResource: Boolean get() = path.isUrl() || path.startsWith("data:", true)
     internal val requiresResourceDownload: Boolean
-        get() = source is ContentSource.Remote && !isDirectResource && viewerResourceRequiresDownload(isVideo(), size)
+        get() = source is ContentSource.Remote && !isDirectResource && !useRemoteThumbnail && viewerResourceRequiresDownload(isVideo(), size)
 
     suspend fun prepareResource() {
-        if (source is ContentSource.Remote) {
-            remoteResource = if (isDirectResource) com.ismartcoding.plain.platform.media.ViewerResource(path, null)
-                else com.ismartcoding.plain.platform.media.prepareViewerResource(source.client.resource(path), path.substringAfterLast('/'), isVideo(), size)
+        if (source !is ContentSource.Remote) return
+        remoteResource = when {
+            isDirectResource -> ViewerResource(path, null)
+            useRemoteThumbnail -> {
+                val preview = source.client.resource(path, ResourceSize.LG, version = (data as? MediaImage)?.updatedAt)
+                ViewerResource(preview.url, preview.tlsCertificateSha256, preview.thumbnail)
+            }
+            else -> prepareViewerResource(source.client.resource(path), path.substringAfterLast('/'), isVideo(), size)
         }
     }
 

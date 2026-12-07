@@ -48,7 +48,7 @@ object MediaPreviewData {
         source: com.ismartcoding.plain.rust.graphql.ContentSource = com.ismartcoding.plain.rust.graphql.ContentSource.Local,
     ) {
         MediaPreviewData.items = items.map { f ->
-            PreviewItem(f.id, f.path, f.size, mediaId = f.id, data = f, source = source)
+            PreviewItem(f.id, f.path, f.size, mediaId = f.id, data = f, source = source, useRemoteThumbnail = true)
         }
         MediaPreviewData.items.find { it.id == m.id }?.let {
             it.initAsync(m)
