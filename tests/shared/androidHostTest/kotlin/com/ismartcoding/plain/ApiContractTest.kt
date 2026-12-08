@@ -78,7 +78,7 @@ class ApiContractTest {
 
     // Bulk destructive/modify mutations that must return ActionResult.
     private val actionResultMutations = setOf(
-        "deleteNotifications", "deleteClipboardItems", "deleteFiles",
+        "deleteNotifications", "deleteClipboardItems",
         "deleteSms", "trashSms", "restoreSms", "deleteCalls", "deleteContacts",
         "deleteChatItems", "trashNotes", "restoreNotes", "deleteNotes",
         "deleteFeedEntries", "markFeedEntriesRead", "trashMediaItems",
@@ -89,7 +89,7 @@ class ApiContractTest {
         "deleteMediaItems", "trashMediaItems", "restoreMediaItems", "moveMediaItems",
         "trashNotes", "restoreNotes", "deleteNotes", "saveFeedEntriesToNotes",
         "deleteFeedEntries", "markFeedEntriesRead", "trashSms", "restoreSms", "deleteSms",
-        "deleteCalls", "deleteContacts", "deleteChatItems", "deleteClipboardItems",
+        "deleteCalls", "deleteContacts", "deleteChatItems", "deleteClipboardItems", "deleteFileTasks",
     )
 
     @Test
@@ -97,10 +97,10 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 124 || mutations.size != 182 || subscriptions.size != 39) {
+        if (queries.size != 124 || mutations.size != 183 || subscriptions.size != 39) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 124 / 182 / 39. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 124 / 183 / 39. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
@@ -153,7 +153,7 @@ class ApiContractTest {
         }
         assertEquals("ID!", fields["App"])
         assertEquals("ID!", fields["Session"])
-        assertEquals("ID!", fields["FileTask"])
+        assertFalse("FileTask" in fields, "File task ownership must stay internal")
         assertEquals("ID", fields["Event"])
 
         val arguments = mutableMapOf<String, String>()
@@ -213,6 +213,14 @@ class ApiContractTest {
     }
 
     @Test
+    fun fileTaskOperationsKeepTheirOwnContracts() {
+        val mutations = operationFieldDeclarationsIn("Mutation")
+        assertTrue("deleteFiles(paths: [String!]!): FileTask!" in mutations)
+        assertTrue("deleteFileTasks(query: String!): Boolean" in mutations)
+        assertTrue("fileTasks(query: String!, offset: Int!, limit: Int!): [FileTask!]!" in operationFieldDeclarationsIn("Query"))
+    }
+
+    @Test
     fun bulkQueryMutationsKeepQueryRequired() {
         val signatures = operationSignaturesIn("Mutation")
         bulkQueryMutations.forEach { op ->
@@ -227,7 +235,7 @@ class ApiContractTest {
             .map { it.substringBefore("(").trim() }
             .filter { it in actionResultMutations }
             .toSet()
-        val expected = queryShaped + setOf("deleteMediaItems", "saveFeedEntriesToNotes")
+        val expected = queryShaped + setOf("deleteMediaItems", "saveFeedEntriesToNotes", "deleteFileTasks")
         assertEquals(expected, bulkQueryMutations,
             "Query-shaped bulk mutations drifted — update bulkQueryMutations and guard the new entry (spec §5).")
     }
@@ -239,7 +247,7 @@ class ApiContractTest {
                 if (Regex("""(?:offset|limit|query):[^,)]*=""").containsMatchIn(signature)) fail("Query $signature — pagination arguments must not have defaults.")
                 if (!signature.contains("offset: Int!")) fail("Query $signature — offset must be Int!.")
                 if (!signature.contains("limit: Int!")) fail("Query $signature — paginated query must declare limit: Int!.")
-                if (!signature.contains("query: String!") && !signature.startsWith("dbTableRows(") && !signature.startsWith("fileTasks(")) fail("Query $signature — paginated query must declare query: String! (spec §3).")
+                if (!signature.contains("query: String!") && !signature.startsWith("dbTableRows(")) fail("Query $signature — paginated query must declare query: String! (spec §3).")
             }
             if (signature.contains("limit") && !signature.contains("offset")) {
                 fail("Query $signature — limit without offset.")
