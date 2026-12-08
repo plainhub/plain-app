@@ -8,6 +8,15 @@ import com.ismartcoding.plain.preferences.*
 
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.features.upgrade.LegacyDataUpgradeClient
+import com.ismartcoding.plain.features.upgrade.hasLegacyRoomDatabase
+import com.ismartcoding.plain.lib.withIO
+import com.ismartcoding.plain.platform.system.roomDatabaseDirectory
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import okio.Path.Companion.toPath
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
@@ -31,6 +40,14 @@ import com.ismartcoding.plain.ui.resources.sun_moon as ui_drawable_sun_moon
 internal fun SettingsCardItems(navController: NavHostController) {
     val darkTheme = Prefs.darkTheme.collectAsStateValue()
     val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val hasOldDatabase by produceState(false, lifecycle) {
+        if (LegacyDataUpgradeClient.supported) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                value = withIO { hasLegacyRoomDatabase(roomDatabaseDirectory().toPath()) }
+            }
+        }
+    }
 
     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
         PListItem(
@@ -75,7 +92,7 @@ internal fun SettingsCardItems(navController: NavHostController) {
             icon = UiRes.drawable.ui_drawable_database_backup,
             showMore = true,
         )
-        if (LegacyDataUpgradeClient.supported) {
+        if (hasOldDatabase) {
             PListItem(
                 modifier = Modifier.clickable { navController.navigate(Routing.LegacyDataUpgrade) },
                 title = stringResource(Res.string.legacy_data_upgrade),

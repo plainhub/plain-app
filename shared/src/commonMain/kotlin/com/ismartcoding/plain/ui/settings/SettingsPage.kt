@@ -152,7 +152,7 @@ fun SettingsPage(navController: NavHostController, updateViewModel: UpdateViewMo
                         if (AppFeatureType.CHECK_UPDATES.has()) {
                             PListItem(modifier = Modifier.clickable {
                                 navController.navigate(Routing.AutoCheckUpdate)
-                            }, title = stringResource(Res.string.auto_check_update), separatedActions = true, showMore = true, action = {
+                            }, title = stringResource(Res.string.auto_check_update), separatedActions = true, action = {
                                 PFilledButton(text = stringResource(Res.string.check_update), buttonSize = ButtonSize.SMALL, onClick = {
                                     scope.launch {
                                         DialogHelper.showMessage(Res.string.checking_updates)

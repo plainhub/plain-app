@@ -5,6 +5,7 @@ import com.ismartcoding.plain.activityManager
 import com.ismartcoding.plain.platform.network.wifiAwareAttached
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.buildChannel
+import com.ismartcoding.plain.features.upgrade.LEGACY_ROOM_DATABASE_NAME
 import com.ismartcoding.plain.platform.media.getDownloadsDirPath
 import com.ismartcoding.plain.platform.network.isWifiAwareSupported
 import com.ismartcoding.plain.rust.RustStartupConfig
@@ -16,7 +17,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.Locale as JavaLocale
 
 internal actual fun roomDatabaseDirectory(): String =
-    appContext.getDatabasePath("plain.db").parentFile!!.absolutePath
+    appContext.getDatabasePath(LEGACY_ROOM_DATABASE_NAME).parentFile!!.absolutePath
 
 internal actual fun createRustStartupConfig(): RustStartupConfig {
     val packageInfo = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
