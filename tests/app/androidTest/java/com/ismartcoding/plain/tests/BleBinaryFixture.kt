@@ -1,36 +1,40 @@
 package com.ismartcoding.plain.tests
 
 import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import java.net.URLEncoder
 
 internal object BleBinaryFixture {
-    fun peer(clientId: String, body: ByteArray): ByteArray = message(metadata(1, clientId, ""), body)
-    fun file(clientId: String, fileId: String, offset: Long, length: Int): ByteArray {
-        val prefix = metadata(2, clientId, fileId)
-        return message(ByteBuffer.allocate(prefix.size + 12).order(ByteOrder.LITTLE_ENDIAN).put(prefix).putLong(offset).putInt(length).array(), ByteArray(0))
+    fun peer(clientId: String, body: ByteArray): ByteArray =
+        request(1, "/peer_graphql", mapOf("c-id" to clientId), body)
+
+    fun file(clientId: String, fileId: String): ByteArray {
+        val id = URLEncoder.encode(fileId, "UTF-8")
+        return request(0, "/fs?id=$id&action=DOWNLOAD", mapOf("c-id" to clientId, "range" to "bytes=0-8191"))
     }
-    fun response(bytes: ByteArray): Pair<Int, ByteArray> {
-        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        check(buffer.readLength() == 2)
-        val length = buffer.readLength()
-        val status = buffer.short.toInt() and 0xffff
-        check(buffer.remaining() == length)
-        return status to ByteArray(length).also { buffer.get(it) }
+
+    fun status(bytes: ByteArray): Int = (bytes[0].toInt() and 0xff) or ((bytes[1].toInt() and 0xff) shl 8)
+
+    private fun request(
+        method: Int,
+        path: String,
+        headers: Map<String, String>,
+        body: ByteArray = ByteArray(0),
+    ): ByteArray = ByteArrayOutputStream().apply {
+        write(method)
+        field(path)
+        writeLength(headers.size)
+        headers.forEach { (name, value) ->
+            field(name)
+            field(value)
+        }
+        write(body)
+    }.toByteArray()
+
+    private fun ByteArrayOutputStream.field(value: String) {
+        val bytes = value.encodeToByteArray()
+        writeLength(bytes.size)
+        write(bytes)
     }
-    private fun metadata(operation: Int, first: String, second: String): ByteArray {
-        val a = first.encodeToByteArray()
-        val b = second.encodeToByteArray()
-        return ByteBuffer.allocate(5 + a.size + b.size).order(ByteOrder.LITTLE_ENDIAN)
-            .put(operation.toByte()).putShort(a.size.toShort()).put(a).putShort(b.size.toShort()).put(b).array()
-    }
-    private fun message(metadata: ByteArray, body: ByteArray): ByteArray =
-        ByteArrayOutputStream().apply {
-            writeLength(metadata.size)
-            writeLength(body.size)
-            write(metadata)
-            write(body)
-        }.toByteArray()
 
     private fun ByteArrayOutputStream.writeLength(length: Int) {
         var remaining = length
@@ -39,15 +43,5 @@ internal object BleBinaryFixture {
             remaining = remaining ushr 7
         }
         write(remaining)
-    }
-
-    private fun ByteBuffer.readLength(): Int {
-        var length = 0
-        for (shift in 0..28 step 7) {
-            val byte = get().toInt() and 0xff
-            length = length or ((byte and 0x7f) shl shift)
-            if (byte and 0x80 == 0) return length
-        }
-        error("Invalid BLE fixture length")
     }
 }

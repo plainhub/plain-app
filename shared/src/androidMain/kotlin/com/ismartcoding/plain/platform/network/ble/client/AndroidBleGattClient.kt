@@ -2,21 +2,31 @@ package com.ismartcoding.plain.platform.network.ble.client
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
-import android.content.Context
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothGatt.GATT_SUCCESS
+import android.bluetooth.BluetoothSocket
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import com.ismartcoding.plain.platform.network.ble.BleService
+import androidx.annotation.RequiresApi
+import android.content.Context
+import com.ismartcoding.plain.platform.network.ble.BleFragmentIo
+import com.ismartcoding.plain.platform.network.ble.BleFragmentLink
+import com.ismartcoding.plain.platform.network.ble.BleTransportLink
+import com.ismartcoding.plain.platform.network.ble.BleUuids
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
-import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.resume
 
 @SuppressLint("MissingPermission")
 class AndroidBleGattClient(
@@ -55,16 +65,14 @@ class AndroidBleGattClient(
         private set
 
     @Volatile private var negotiatedMtu = 23
-    override val maximumWriteValueLength: Int get() = minOf(negotiatedMtu - 3, 512)
     private val notifications = ConcurrentHashMap<UUID, Channel<ByteArray>>()
+    private var transport: BluetoothSocket? = null
     private val channels = mutableMapOf<ActionType, Channel<ActionResult>>()
 
     // Per-connection operation queue. This MUST be an instance member (not
     // static): Android allows concurrent operations across independent GATT
-    // connections, so a slow connect on one device must never block writes on
-    // another (previously a global queue let a stuck Connect starve pairing
-    // descriptor writes into a timeout). All access is serialized by the
-    // @Synchronized queue methods below.
+    // connections, so a slow connect on one device must never block reads on
+    // another. All access is serialized by the @Synchronized queue methods below.
     private val operationQueue = ArrayDeque<Operation>()
     private var pendingOperation: Operation? = null
 
@@ -79,9 +87,7 @@ class AndroidBleGattClient(
         ) {
             val uuid = characteristic.uuid
             when (status) {
-                GATT_SUCCESS -> {
-                    publish(ActionType.READ, ActionResult(uuid, value.copyOf(), true))
-                }
+                GATT_SUCCESS -> publish(ActionType.READ, ActionResult(uuid, value.copyOf(), true))
                 else -> {
                     error("Characteristic read failed for $uuid, error: $status")
                     publish(ActionType.READ, ActionResult(uuid, null, false))
@@ -90,57 +96,32 @@ class AndroidBleGattClient(
             signalEndOfOperation()
         }
 
-        @Suppress("DEPRECATION")
-        override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
-            onCharacteristicRead(gatt, characteristic, characteristic.value ?: ByteArray(0), status)
-        }
-        @Suppress("DEPRECATION")
         override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
             onCharacteristicChanged(gatt, characteristic, characteristic.value ?: ByteArray(0))
         }
 
         @Suppress("DEPRECATION")
-        override fun onCharacteristicWrite(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            status: Int,
-        ) {
+        override fun onCharacteristicWrite(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
             val uuid = characteristic.uuid
-            if (status == GATT_SUCCESS) {
-                publish(ActionType.WRITE, ActionResult(uuid, null, true))
-            } else {
-                error("Characteristic write failed for $uuid, error: $status")
-                publish(ActionType.WRITE, ActionResult(uuid, null, false))
-            }
+            publish(ActionType.WRITE, ActionResult(uuid, null, status == GATT_SUCCESS))
             signalEndOfOperation()
         }
 
         @Suppress("DEPRECATION")
-        override fun onDescriptorWrite(
-            gatt: BluetoothGatt,
-            descriptor: BluetoothGattDescriptor,
-            status: Int,
-        ) {
+        override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             val uuid = descriptor.characteristic.uuid
-            if (status == GATT_SUCCESS) {
-                publish(ActionType.NOTIFY, ActionResult(uuid, null, true))
-            } else {
-                error("Descriptor write failed for ${descriptor.characteristic.uuid}, error: $status")
-                publish(ActionType.NOTIFY, ActionResult(uuid, null, false))
-            }
+            publish(ActionType.NOTIFY, ActionResult(uuid, null, status == GATT_SUCCESS))
             signalEndOfOperation()
         }
 
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
-        ) {
+        override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
             if (gatt !== bluetoothGatt) return
-            val uuid = characteristic.uuid
-            notifications[uuid]?.let { queue ->
-                if (queue.trySend(value.copyOf()).isFailure) queue.close(IllegalStateException("BLE notification queue overflow"))
-            }
+            notifications[characteristic.uuid]?.trySend(value.copyOf())
+        }
+
+        @Suppress("DEPRECATION")
+        override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
+            onCharacteristicRead(gatt, characteristic, characteristic.value ?: ByteArray(0), status)
         }
 
         override fun onConnectionStateChange(
@@ -184,10 +165,7 @@ class AndroidBleGattClient(
         ) {
             if (status == GATT_SUCCESS) {
                 val serviceCount = gatt.services?.size ?: 0
-                val charUuids = gatt.services?.flatMap { s ->
-                    (s.characteristics ?: emptyList()).map { it.uuid.toString().takeLast(4) }
-                } ?: emptyList()
-                debug("[BLE] onServicesDiscovered ${mac}: $serviceCount services, chars=$charUuids")
+                debug("[BLE] onServicesDiscovered ${mac}: $serviceCount services")
                 gatt.requestMtu(517)
             } else {
                 error("[BLE] onServicesDiscovered ${mac}: FAILED status=$status")
@@ -202,16 +180,16 @@ class AndroidBleGattClient(
             status: Int,
         ) {
             debug("[BLE] onMtuChanged ${mac} mtu=$mtu status=$status")
-            if (status != GATT_SUCCESS) {
-                warning("[BLE] onMtuChanged ${mac}: MTU negotiation failed status=$status, using default MTU")
-            }
-            if (gatt === bluetoothGatt && status == GATT_SUCCESS) negotiatedMtu = mtu
+            if (status == GATT_SUCCESS && gatt === bluetoothGatt) negotiatedMtu = mtu
+            else warning("[BLE] onMtuChanged ${mac}: MTU negotiation failed status=$status")
             publish(ActionType.MTU, ActionResult(null, null, true))
             signalEndOfOperation()
         }
     }
 
     override fun disconnect() {
+        transport?.close()
+        transport = null
         notifications.values.forEach { it.close() }
         notifications.clear()
         negotiatedMtu = 23
@@ -240,9 +218,6 @@ class AndroidBleGattClient(
             if (result?.success == true && result.value == BluetoothProfile.STATE_CONNECTED.toString()) {
                 val mtuResult = waitForResult(ActionType.MTU, timeoutMs = 5_000L)
                 debug("ensureConnected ${mac}: attempt $attempt mtu result=$mtuResult")
-                // Only report connected once the GATT is actually bound.
-                // A stale MTU result left in the channel from a previous
-                // connection must not make us skip the real connection.
                 if (mtuResult?.success == true && bluetoothGatt != null) return true
             }
         }
@@ -250,75 +225,89 @@ class AndroidBleGattClient(
         return false
     }
 
-    override suspend fun writeCharacteristic(service: BleService, value: ByteArray): Boolean {
-        val gatt = bluetoothGatt ?: run {
-            error("[BLE] writeCharacteristic ${service.name} ${mac}: FAIL bluetoothGatt is null")
-            return false
+    override suspend fun openTransport(): BleTransportLink {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val value = readCharacteristic(BleUuids.PSM_CHAR_UUID)
+            val psm = value?.takeIf { it.size >= 2 }?.let {
+                (it[0].toInt() and 0xff) or ((it[1].toInt() and 0xff) shl 8)
+            } ?: 0
+            if (psm != 0) {
+                val socket = withTimeoutOrNull(5_000L) { openChannel(psm) }
+                if (socket != null) {
+                    transport?.close()
+                    transport = socket
+                    return AndroidL2capLink(socket)
+                }
+                warning("[BLE] L2CAP connect failed for $mac, using GATT fragments")
+            }
         }
-        val charUuid = UUID.fromString(service.charUuid)
-        val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(charUuid) ?: run {
-            error("[BLE] writeCharacteristic ${service.name} ${mac}: FAIL characteristic not found, services=${gatt.services?.size ?: 0}")
-            return false
-        }
-        enqueueOperation(Operation.Write(this, char, value))
-        val result = waitForResult(ActionType.WRITE, charUuid, 5_000L)
-        val ok = result?.success == true
-        if (!ok) {
-            error("[BLE] writeCharacteristic ${service.name} ${mac}: FAIL result=$result")
-        }
-        return ok
+        return BleFragmentLink(FragmentIo())
     }
 
-    override suspend fun readCharacteristic(service: BleService): ByteArray? {
+    private inner class FragmentIo : BleFragmentIo {
+        override val writeLimit: Int get() = minOf(negotiatedMtu - 3, 512)
+
+        override suspend fun setNotify(channel: Int, enable: Boolean): Boolean {
+            val gatt = bluetoothGatt ?: return false
+            val uuid = UUID.fromString(BleUuids.charUuid(channel))
+            val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(uuid) ?: return false
+            if (enable) notifications.put(uuid, Channel(64))?.close() else notifications.remove(uuid)?.close()
+            if (!gatt.setCharacteristicNotification(char, enable)) return false
+            val descriptor = char.descriptors.firstOrNull() ?: return false
+            enqueueOperation(Operation.Notify(this@AndroidBleGattClient, descriptor, enable))
+            return waitForResult(ActionType.NOTIFY, uuid, 5_000L)?.success == true
+        }
+
+        override suspend fun write(channel: Int, frame: ByteArray): Boolean {
+            val gatt = bluetoothGatt ?: return false
+            val uuid = UUID.fromString(BleUuids.charUuid(channel))
+            val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(uuid) ?: return false
+            enqueueOperation(Operation.Write(this@AndroidBleGattClient, char, frame))
+            return waitForResult(ActionType.WRITE, uuid, 5_000L)?.success == true
+        }
+
+        override suspend fun wait(channel: Int, timeoutMs: Long): ByteArray? {
+            val queue = notifications[UUID.fromString(BleUuids.charUuid(channel))] ?: return null
+            return withTimeoutOrNull(timeoutMs) { queue.receive() }
+        }
+    }
+
+    @RequiresApi(29)
+    private suspend fun openChannel(psm: Int): BluetoothSocket? = suspendCancellableCoroutine { result ->
+        val socket = try {
+            device.createInsecureL2capChannel(psm)
+        } catch (_: Exception) {
+            result.resume(null)
+            return@suspendCancellableCoroutine
+        }
+        result.invokeOnCancellation { runCatching { socket.close() } }
+        Dispatchers.IO.dispatch(EmptyCoroutineContext, Runnable {
+            try {
+                socket.connect()
+                result.resume(socket)
+            } catch (_: Exception) {
+                runCatching { socket.close() }
+                result.resume(null)
+            }
+        })
+    }
+
+    private suspend fun readCharacteristic(charUuid: String): ByteArray? {
         val gatt = bluetoothGatt ?: run {
-            error("[BLE] readCharacteristic ${service.name} ${mac}: FAIL bluetoothGatt is null")
+            error("[BLE] readCharacteristic ${mac}: FAIL bluetoothGatt is null")
             return null
         }
-        val charUuid = UUID.fromString(service.charUuid)
-        val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(charUuid) ?: run {
-            error("[BLE] readCharacteristic ${service.name} ${mac}: FAIL characteristic not found, services=${gatt.services?.size ?: 0}")
+        val uuid = UUID.fromString(charUuid)
+        val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(uuid) ?: run {
+            error("[BLE] readCharacteristic ${mac}: FAIL characteristic not found, services=${gatt.services?.size ?: 0}")
             return null
         }
         enqueueOperation(Operation.Read(this, char))
-        val result = waitForResult(ActionType.READ, charUuid, 10_000L)
+        val result = waitForResult(ActionType.READ, uuid, 10_000L)
         if (result?.success != true) {
-            error("[BLE] readCharacteristic ${service.name} ${mac}: FAIL result=$result")
+            error("[BLE] readCharacteristic ${mac}: FAIL result=$result")
         }
         return if (result?.success == true) result.value as? ByteArray else null
-    }
-
-    override suspend fun setNotification(service: BleService, enable: Boolean): Boolean {
-        val gatt = bluetoothGatt ?: run {
-            error("[BLE] setNotification ${service.name} ${mac}: FAIL bluetoothGatt is null")
-            return false
-        }
-        val charUuid = UUID.fromString(service.charUuid)
-        val char = gatt.getService(UUID.fromString(id))?.getCharacteristic(charUuid) ?: run {
-            error("[BLE] setNotification ${service.name} ${mac}: FAIL characteristic not found, services=${gatt.services?.size ?: 0}")
-            return false
-        }
-        if (enable) notifications.put(charUuid, Channel(64))?.close()
-        else notifications.remove(charUuid)?.close()
-        if (!gatt.setCharacteristicNotification(char, enable)) {
-            error("[BLE] setNotification ${service.name} ${mac}: FAIL setCharacteristicNotification returned false")
-            return false
-        }
-        val descriptor = char.descriptors.firstOrNull() ?: run {
-            error("[BLE] setNotification ${service.name} ${mac}: FAIL no CCCD descriptor")
-            return false
-        }
-        enqueueOperation(Operation.Notify(this, descriptor, enable))
-        val result = waitForResult(ActionType.NOTIFY, charUuid, 5_000L)
-        val ok = result?.success == true
-        if (!ok) {
-            error("[BLE] setNotification ${service.name} ${mac}: FAIL result=$result")
-        }
-        return ok
-    }
-
-    override suspend fun waitForNotification(service: BleService, timeoutMs: Long): ByteArray? {
-        val queue = notifications[UUID.fromString(service.charUuid)] ?: return null
-        return withTimeoutOrNull(timeoutMs) { queue.receive() }
     }
 
     private fun getChannel(type: ActionType): Channel<ActionResult> {
@@ -382,7 +371,7 @@ class AndroidBleGattClient(
         operation.run()
     }
 
-    enum class ActionType { READ, WRITE, NOTIFY, NOTIFY_VALUE, CONNECTION, MTU }
+    enum class ActionType { READ, WRITE, NOTIFY, CONNECTION, MTU }
 
     data class ActionResult(
         val uuid: UUID?,
@@ -408,11 +397,26 @@ class AndroidBleGattClient(
             override fun run() {
                 char.setValue(value)
                 char.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-                val ok = client.bluetoothGatt?.writeCharacteristic(char) ?: false
-                client.debug("[BLE] Write op ${client.mac} charUuid=${char.uuid} valueLen=${value.size} writeCharacteristic=$ok")
-                if (!ok) {
-                    client.error("[BLE] Write op ${client.mac}: writeCharacteristic returned false, failing operation")
+                if (client.bluetoothGatt?.writeCharacteristic(char) != true) {
                     client.failOperation(ActionType.WRITE, char.uuid)
+                }
+            }
+        }
+
+        class Notify(
+            override val client: AndroidBleGattClient,
+            val descriptor: BluetoothGattDescriptor,
+            val enable: Boolean,
+        ) : Operation() {
+            @Suppress("DEPRECATION")
+            override fun run() {
+                descriptor.value = if (enable) {
+                    BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                } else {
+                    BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE
+                }
+                if (client.bluetoothGatt?.writeDescriptor(descriptor) != true) {
+                    client.failOperation(ActionType.NOTIFY, descriptor.characteristic.uuid)
                 }
             }
         }
@@ -427,23 +431,6 @@ class AndroidBleGattClient(
                 if (!ok) {
                     client.error("[BLE] Read op ${client.mac}: readCharacteristic returned false, failing operation")
                     client.failOperation(ActionType.READ, char.uuid)
-                }
-            }
-        }
-
-        class Notify(
-            override val client: AndroidBleGattClient,
-            val descriptor: BluetoothGattDescriptor,
-            val enable: Boolean,
-        ) : Operation() {
-            @Suppress("DEPRECATION")
-            override fun run() {
-                descriptor.value = if (enable) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE else BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE
-                val ok = client.bluetoothGatt?.writeDescriptor(descriptor) ?: false
-                client.debug("[BLE] Notify op ${client.mac} charUuid=${descriptor.characteristic.uuid} enable=$enable writeDescriptor=$ok")
-                if (!ok) {
-                    client.error("[BLE] Notify op ${client.mac}: writeDescriptor returned false, failing operation")
-                    client.failOperation(ActionType.NOTIFY, descriptor.characteristic.uuid)
                 }
             }
         }

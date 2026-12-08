@@ -27,8 +27,8 @@ object PairingTransport {
 
     fun isAdvertising(): Boolean = lock.withLock { current?.server != null }
 
-    fun sendNotification(mac: String, charUuid: String, value: String): Boolean = lock.withLock {
-        current?.server?.sendNotification(mac, charUuid, value.encodeToByteArray()) ?: false
+    fun sendNearby(mac: String, body: String): Boolean = lock.withLock {
+        current?.server?.sendNearby(mac, body.encodeToByteArray()) ?: false
     }
 
     class Connection internal constructor(private val createServer: () -> BleGattServer) {

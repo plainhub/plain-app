@@ -10,7 +10,7 @@ internal class RustBleAssembler : BleAssembler {
     override val requestId: Int get() = lock.withLock { RustBleBridge.info(handle).toInt() }
     override fun push(frame: ByteArray): ByteArray? = lock.withLock {
         check(handle != 0L) { "BLE assembler closed" }
-        RustBleBridge.call(3, handle, 0, 0, 0, frame)
+        RustBleBridge.fragment(3, handle, frame)
     }
     override fun close() = lock.withLock { if (handle != 0L) { RustBleBridge.free(handle); handle = 0 } }
 }

@@ -12,14 +12,12 @@ import kotlinx.serialization.Serializable
 
 internal class BlePairConnection(private val device: BleGattClient) {
     private val scanner = bleTransport().createScanner()
-    private val api = BleDeviceApi(device, RustBleWire)
+    private val api = BleDeviceApi(device)
     private val mutex = Mutex()
     private var job: Job? = null
     private var paused = false
-    private var notifications = false
     private var closed = false
-    private val assembly = RustBleWire.assembler()
-    private var requestId = 0
+    private var link: BleTransportLink? = null
 
     suspend fun connect(): Boolean {
         mutex.withLock {
@@ -28,17 +26,30 @@ internal class BlePairConnection(private val device: BleGattClient) {
             scanner.pauseScan()
             paused = true
         }
-        return api.ensureConnected() && api.isConnected()
+        if (!api.ensureConnected() || !api.isConnected()) return false
+        return try {
+            link = device.openTransport()
+            true
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (_: Exception) {
+            false
+        }
     }
 
     suspend fun send(packet: ByteArray): Boolean {
         mutex.withLock {
             check(!closed) { "BLE handle closed" }
             job = currentCoroutineContext()[Job]
-            notifications = true
         }
-        if (requestId == 0) requestId = RustBleWire.nextRequestId()
-        return api.sendRequest(BleServices.nearby, packet, requestId)
+        return try {
+            checkNotNull(link).send(BleUuids.NEARBY, packet)
+            true
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (_: Exception) {
+            false
+        }
     }
 
     suspend fun wait(timeoutMs: Long): JsonObject {
@@ -46,15 +57,14 @@ internal class BlePairConnection(private val device: BleGattClient) {
             check(!closed) { "BLE handle closed" }
             job = currentCoroutineContext()[Job]
         }
-        val notification = withTimeoutOrNull(timeoutMs) {
-            var body: String? = null
-            while (body == null) {
-                val frame = device.waitForNotification(BleServices.nearby, timeoutMs) ?: break
-                val message = assembly.push(frame)
-                check(assembly.requestId == requestId) { "Unexpected Nearby response" }
-                if (message != null) body = RustBleWire.nearbyBody(message).decodeToString(throwOnInvalidSequence = true)
+        val notification = try {
+            checkNotNull(link).receive(BleUuids.NEARBY, timeoutMs)?.let { payload ->
+                RustBleWire.nearbyBody(payload).decodeToString(throwOnInvalidSequence = true)
             }
-            body
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (_: Exception) {
+            null
         }
         return JsonHelper.jsonEncodeToElement(PollFacts(api.isConnected(), notification)).jsonObject
     }
@@ -65,14 +75,14 @@ internal class BlePairConnection(private val device: BleGattClient) {
         val state = mutex.withLock {
             if (closed) return
             closed = true
-            assembly.close()
-            Triple(job, paused, notifications)
+            link?.close()
+            link = null
+            job to paused
         }
         if (state.first != currentCoroutineContext()[Job]) state.first?.cancel()
         withContext(NonCancellable) {
             try {
                 if (state.first != currentCoroutineContext()[Job]) withTimeout(5_000) { state.first?.cancelAndJoin() }
-                if (state.third) withTimeout(5_000) { device.setNotification(BleServices.nearby, false) }
             } catch (_: Exception) {
             } finally {
                 if (state.second) {

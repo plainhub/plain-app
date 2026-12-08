@@ -100,11 +100,11 @@ class ChatServiceRustHttpTest {
             val encoded = nativeCall<String> {
                 RustNativeBindings.encryptResourceReference(token, JsonHelper.jsonEncode(BleFileReference(clientId, attachment.uri)))
             }
-            val request = BleBinaryFixture.file(clientId, encoded, 0, 8192)
-            val rawReply = HttpServiceHandler().handleRequest(request, "synthetic BLE MAC")
-            val (status, body) = BleBinaryFixture.response(rawReply)
-            assertEquals(206, status)
-            assertArrayEquals(source.readBytes(), body)
+            val request = BleBinaryFixture.file("fixture-unpaired-${UUID.randomUUID()}", encoded)
+            val failure = runCatching {
+                HttpServiceHandler().handleRequest(request, "synthetic BLE MAC")
+            }.exceptionOrNull()
+            assertTrue("BLE file reads require a paired peer", failure?.message?.contains("Unknown peer") == true)
             ChatClient.deleteOne(picked.first().id)
             val page = GraphqlApi.execute(GraphqlRequest<JsonObject>("query { " + """chatItems(sortBy: NEWEST_FIRST, offset: 0, limit: 20, query: "peer:local text:$marker") { id }""" + " }"))["chatItems"]!!.jsonArray
             assertTrue("the sent message must appear in the contract page, got $page", page.any { it.jsonObject["id"]!!.jsonPrimitive.content == forward.id })

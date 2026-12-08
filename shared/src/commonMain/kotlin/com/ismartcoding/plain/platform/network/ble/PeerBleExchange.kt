@@ -31,11 +31,11 @@ object PeerBleExchange {
             ?: error("BLE device not found")
         val mutex = lock.withLock { mutexes.getOrPut(clientId) { Mutex() } }
         return mutex.withLock {
-            val api = BleDeviceApi(client, RustBleWire)
+            val api = BleDeviceApi(client)
             scanner.pauseScan()
             try {
                 check(api.ensureConnected()) { "BLE connect failed" }
-                val response = api.requestAsync(BleServices.http, request)
+                val response = api.exchange(BleUuids.HTTP, request)
                 JsonHelper.jsonEncodeToElement(Reply(Base64Lenient.encode(response)))
             } finally { scanner.resumeScan() }
         }

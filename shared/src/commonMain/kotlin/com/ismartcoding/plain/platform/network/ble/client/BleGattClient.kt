@@ -1,7 +1,6 @@
 package com.ismartcoding.plain.platform.network.ble.client
 
-import com.ismartcoding.plain.platform.network.ble.BleService
-import com.ismartcoding.plain.models.Peer
+import com.ismartcoding.plain.platform.network.ble.BleTransportLink
 import kotlinx.coroutines.flow.Flow
 
 interface BleGattClient {
@@ -15,15 +14,7 @@ interface BleGattClient {
 
     fun disconnect()
 
-    val maximumWriteValueLength: Int
-
-    suspend fun writeCharacteristic(service: BleService, value: ByteArray): Boolean
-
-    suspend fun readCharacteristic(service: BleService): ByteArray?
-
-    suspend fun setNotification(service: BleService, enable: Boolean): Boolean
-
-    suspend fun waitForNotification(service: BleService, timeoutMs: Long): ByteArray?
+    suspend fun openTransport(): BleTransportLink
 }
 
 interface BleScanner {

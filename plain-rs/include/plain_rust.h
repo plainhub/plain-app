@@ -4,11 +4,12 @@
 #include <stddef.h>
 #include <stdbool.h>
 typedef struct { uint8_t *data; size_t len; int32_t status; } PlainBleBuffer;
-uint64_t plain_ble_new(void);
-uint64_t plain_ble_encoder(uint32_t id, uint32_t limit, const uint8_t *data, size_t len);
+PlainBleBuffer plain_ble_call(int32_t action, const uint8_t *data, size_t len);
+PlainBleBuffer plain_ble_fragment(int32_t action, uint64_t handle, const uint8_t *data, size_t len);
+uint64_t plain_ble_new(bool stream);
 void plain_ble_free(uint64_t handle);
 uint64_t plain_ble_info(uint64_t handle);
-PlainBleBuffer plain_ble_call(int32_t action, uint64_t handle, uint32_t id, uint32_t sequence, uint32_t limit, const uint8_t *data, size_t len);
+uint64_t plain_ble_encoder(uint32_t id, uint32_t limit, const uint8_t *data, size_t len);
 void plain_ble_buffer_free(PlainBleBuffer buffer);
 
 void plain_prefs_string_free(char *pointer);

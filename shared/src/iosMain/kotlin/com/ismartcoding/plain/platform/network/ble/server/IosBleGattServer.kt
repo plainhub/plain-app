@@ -2,30 +2,33 @@
 
 package com.ismartcoding.plain.platform.network.ble.server
 
-import com.ismartcoding.plain.platform.network.ble.BleMessage
-import com.ismartcoding.plain.platform.network.ble.RustBleWire
 import com.ismartcoding.plain.platform.network.ble.BleUuids
+import com.ismartcoding.plain.platform.network.ble.IosL2capLink
 import com.ismartcoding.plain.lib.toByteArray
 import com.ismartcoding.plain.lib.toNSData
 import com.ismartcoding.plain.lib.logcat.LogCat
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import platform.CoreBluetooth.CBCentral
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreBluetooth.CBATTErrorSuccess
 import platform.CoreBluetooth.CBATTRequest
+import platform.CoreBluetooth.CBCentral
+import platform.CoreBluetooth.CBCharacteristic
 import platform.CoreBluetooth.CBAttributePermissionsReadable
 import platform.CoreBluetooth.CBAttributePermissionsWriteable
 import platform.CoreBluetooth.CBCharacteristicPropertyNotify
 import platform.CoreBluetooth.CBCharacteristicPropertyRead
 import platform.CoreBluetooth.CBCharacteristicPropertyWrite
+import platform.CoreBluetooth.CBL2CAPChannel
 import platform.CoreBluetooth.CBMutableCharacteristic
 import platform.CoreBluetooth.CBMutableService
 import platform.CoreBluetooth.CBPeripheralManager
@@ -35,33 +38,34 @@ import platform.CoreBluetooth.CBUUID
 import platform.CoreBluetooth.CBService
 import platform.Foundation.NSError
 import platform.darwin.NSObject
-import kotlin.time.Duration.Companion.milliseconds
 import com.ismartcoding.plain.platform.system.PlatformLock
-import kotlinx.coroutines.sync.Mutex
 import platform.CoreBluetooth.CBAdvertisementDataServiceUUIDsKey
-import platform.CoreBluetooth.CBCharacteristic
 
 class IosBleGattServer : BleGattServer {
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val protocol = BleServerProtocol()
-
     private var peripheralManager: CBPeripheralManager? = null
     private var delegate: PeripheralManagerDelegate? = null
-    private val characteristics = mutableMapOf<String, CBMutableCharacteristic>()
     private var serviceAdded = false
     private var advertising = false
     private var servicePending = false
+    private var publishing = false
+    private var publishFailed = false
     private var pendingService: CBMutableService? = null
+    private var publishedPsm: UShort? = null
+    private var nearbyCharacteristic: CBMutableCharacteristic? = null
+    private var httpCharacteristic: CBMutableCharacteristic? = null
+    private class FragmentPeer(val central: CBCentral, val session: BleFragmentSession) {
+        val sending = Mutex()
+    }
+    private val fragments = mutableMapOf<String, FragmentPeer>()
+    private val notifying = Mutex()
+    private var pendingReady: CompletableDeferred<Unit>? = null
     private data class Advertising(val revision: Long = 0, val serviceUuid: String? = null, val closed: Boolean = false)
     private val desired = MutableStateFlow(Advertising())
-
-    private val centralLock = PlatformLock()
-    private class Connection(val central: CBCentral)
-    private val centrals = mutableMapOf<String, Connection>()
-    private val sending = Mutex()
-
-    private val notifyAckTimeoutMs = 10_000L
+    private val linkLock = PlatformLock()
+    private class Holder(val session: BleServerSession, val link: IosL2capLink)
+    private val links = mutableMapOf<String, Holder>()
 
     override fun start(serviceUuid: String, revision: Long) {
         var next: Advertising
@@ -76,13 +80,11 @@ class IosBleGattServer : BleGattServer {
             if (desired.value !== command) return@launch
             val manager = peripheralManager
             if (manager == null) {
-                val del = PeripheralManagerDelegate(this@IosBleGattServer)
-                delegate = del
-                peripheralManager = CBPeripheralManager(del, null)
-            } else if (serviceAdded && manager.state == CBManagerStatePoweredOn) {
-                manager.stopAdvertising()
-                advertising = false
-                startAdvertising(manager)
+                val created = PeripheralManagerDelegate(this@IosBleGattServer)
+                delegate = created
+                peripheralManager = CBPeripheralManager(created, null)
+            } else if (manager.state == CBManagerStatePoweredOn) {
+                onManagerReady(manager)
             }
         }
     }
@@ -92,96 +94,64 @@ class IosBleGattServer : BleGattServer {
             val previous = desired.value
             if (previous.closed || desired.compareAndSet(previous, previous.copy(serviceUuid = null, closed = true))) break
         }
-        protocol.clear()
-        centralLock.withLock { centrals.clear() }
-        pendingReadyDeferred.value?.complete(Unit)
+        closeLinks()
         scope.launch(Dispatchers.Main.immediate) {
+            pendingReady?.complete(Unit)
             val manager = peripheralManager
             peripheralManager = null
             delegate = null
             advertising = false
             serviceAdded = false
             servicePending = false
+            publishing = false
+            publishFailed = false
             pendingService = null
-            characteristics.clear()
+            nearbyCharacteristic = null
+            httpCharacteristic = null
+            val psm = publishedPsm
+            publishedPsm = null
             manager?.stopAdvertising()
+            if (psm != null) manager?.unpublishL2CAPChannel(psm)
             manager?.removeAllServices()
         }
     }
 
-    override fun sendNotification(mac: String, charUuid: String, value: ByteArray): Boolean {
+    override fun sendNearby(mac: String, body: ByteArray): Boolean {
         if (desired.value.closed) return false
-        val requestId = protocol.nearbyRequestId(mac) ?: return false
-        val connection = centralLock.withLock { centrals[mac] } ?: return false
-        scope.launch(Dispatchers.Main.immediate) {
-            sendChunkedResponse(mac, connection, charUuid, BleMessage(requestId, RustBleWire.nearby(value)))
+        linkLock.withLock { links[mac] }?.let { holder ->
+            holder.session.nearbyNotification(body)?.let { return holder.link.sendRaw(it) }
         }
+        val peer = linkLock.withLock { fragments[mac] } ?: return false
+        val message = peer.session.nearbyNotification(body) ?: return false
+        sendFragments(mac, peer, message)
         return true
     }
 
-    override suspend fun sendNotificationBlocking(mac: String, charUuid: String, value: ByteArray): Boolean {
-        val connection = centralLock.withLock { centrals[mac] } ?: return false
-        return notifyConnection(mac, connection, charUuid, value)
-    }
-
-    private suspend fun notifyConnection(mac: String, connection: Connection, charUuid: String, value: ByteArray): Boolean {
-        if (desired.value.closed) return false
-        val manager = peripheralManager ?: return false
-        val char = characteristics[charUuid] ?: return false
-        val data = value.toNSData()
-
-        // iOS `updateValue` returns false when the internal queue is full.
-        // Wait for `peripheralManagerIsReadyToUpdateSubscribers` and retry.
-        var attempts = 0
-        while (attempts < 10) {
-            if (desired.value.closed || peripheralManager !== manager || centralLock.withLock { centrals[mac] } !== connection) return false
-            val deferred = CompletableDeferred<Unit>()
-            // Stash the deferred so the delegate can complete it.
-            pendingReadyDeferred.value = deferred
-            val sent = manager.updateValue(data, forCharacteristic = char, onSubscribedCentrals = listOf(connection.central))
-            if (sent) {
-                pendingReadyDeferred.value = null
-                return true
-            }
-            // Wait for ready signal or timeout.
-            val ready = withTimeoutOrNull(notifyAckTimeoutMs.milliseconds) { deferred.await() }
-            pendingReadyDeferred.value = null
-            if (ready == null) {
-                LogCat.e("[BLE] sendNotificationBlocking: timed out waiting for readyToUpdate")
-                return false
-            }
-            attempts++
-        }
-        LogCat.e("[BLE] sendNotificationBlocking: exhausted retries")
-        return false
-    }
-
-    // @Volatile is JVM-only; use MutableStateFlow for thread-safe single-slot
-    // state on Kotlin/Native (kotlin.native.concurrent.AtomicReference is
-    // hard-deprecated in Kotlin 2.4).
-    private val pendingReadyDeferred = MutableStateFlow<CompletableDeferred<Unit>?>(null)
-
-    internal fun onReadyToUpdateSubscribers() {
-        pendingReadyDeferred.value?.complete(Unit)
-    }
+    private fun dataCharacteristic(uuid: String): CBMutableCharacteristic =
+        CBMutableCharacteristic(
+            CBUUID.UUIDWithString(uuid),
+            CBCharacteristicPropertyWrite or CBCharacteristicPropertyNotify,
+            null,
+            CBAttributePermissionsWriteable,
+        )
 
     private fun setupService(manager: CBPeripheralManager) {
         val service = CBMutableService(CBUUID.UUIDWithString(checkNotNull(desired.value.serviceUuid)), true)
-
-        val charList = mutableListOf<CBMutableCharacteristic>()
-        for (handler in protocol.handlers) {
-            val charUuid = CBUUID.UUIDWithString(handler.charUuid)
-            val char = CBMutableCharacteristic(
-                charUuid,
-                CBCharacteristicPropertyRead or CBCharacteristicPropertyWrite or CBCharacteristicPropertyNotify,
-                null,
-                CBAttributePermissionsReadable or CBAttributePermissionsWriteable,
+        val characteristics = mutableListOf<CBMutableCharacteristic>()
+        publishedPsm?.let { psm ->
+            val value = byteArrayOf((psm.toInt() and 0xff).toByte(), ((psm.toInt() shr 8) and 0xff).toByte())
+            characteristics += CBMutableCharacteristic(
+                CBUUID.UUIDWithString(BleUuids.PSM_CHAR_UUID),
+                CBCharacteristicPropertyRead,
+                value.toNSData(),
+                CBAttributePermissionsReadable,
             )
-            characteristics[handler.charUuid] = char
-            charList.add(char)
         }
-
-        service.setCharacteristics(charList)
+        nearbyCharacteristic = dataCharacteristic(BleUuids.NEARBY_CHAR_UUID)
+        httpCharacteristic = dataCharacteristic(BleUuids.HTTP_CHAR_UUID)
+        characteristics += nearbyCharacteristic!!
+        characteristics += httpCharacteristic!!
+        service.setCharacteristics(characteristics)
         pendingService = service
         manager.addService(service)
     }
@@ -190,9 +160,8 @@ class IosBleGattServer : BleGattServer {
         val command = desired.value
         if (command.closed || peripheralManager !== manager) return
         val serviceUuid = command.serviceUuid ?: return
-        val uuid = CBUUID.UUIDWithString(serviceUuid)
         manager.startAdvertising(mapOf<Any?, Any?>(
-            CBAdvertisementDataServiceUUIDsKey to listOf(uuid),
+            CBAdvertisementDataServiceUUIDsKey to listOf(CBUUID.UUIDWithString(serviceUuid)),
         ))
         advertising = true
     }
@@ -203,10 +172,47 @@ class IosBleGattServer : BleGattServer {
             serviceAdded = false
             servicePending = false
             advertising = false
+            publishing = false
+            publishFailed = false
             pendingService = null
-            characteristics.clear()
+            nearbyCharacteristic = null
+            httpCharacteristic = null
+            val psm = publishedPsm
+            publishedPsm = null
+            if (psm != null) manager.unpublishL2CAPChannel(psm)
+            pendingReady?.complete(Unit)
+            closeLinks()
             return
         }
+        when {
+            publishedPsm == null && !publishing && !publishFailed -> {
+                publishing = true
+                manager.publishL2CAPChannelWithEncryption(false)
+            }
+            (publishedPsm != null || publishFailed) && !serviceAdded && !servicePending -> {
+                servicePending = true
+                setupService(manager)
+            }
+            serviceAdded && !advertising -> startAdvertising(manager)
+        }
+    }
+
+    internal fun onPublished(manager: CBPeripheralManager, psm: UShort, error: NSError?) {
+        publishing = false
+        if (desired.value.closed || peripheralManager !== manager) {
+            if (error == null) manager.unpublishL2CAPChannel(psm)
+            return
+        }
+        if (error != null) {
+            LogCat.e("BLE L2CAP publish failed: ${error.localizedDescription}")
+            publishFailed = true
+            if (!serviceAdded && !servicePending) {
+                servicePending = true
+                setupService(manager)
+            }
+            return
+        }
+        publishedPsm = psm
         if (!serviceAdded && !servicePending) {
             servicePending = true
             setupService(manager)
@@ -234,62 +240,148 @@ class IosBleGattServer : BleGattServer {
         else LogCat.d("BLE advertising started successfully")
     }
 
-    internal fun onReadRequest(manager: CBPeripheralManager, request: CBATTRequest) {
-        if (desired.value.closed || peripheralManager !== manager) return
-        // Responses are now delivered via chunked notifications. Reply with
-        // an empty value so legacy Read Requests still get a success status.
-        request.value = ByteArray(0).toNSData()
-        manager.respondToRequest(request, CBATTErrorSuccess)
+    internal fun onChannelOpened(channel: CBL2CAPChannel?, error: NSError?) {
+        if (desired.value.closed || error != null || channel == null) {
+            LogCat.e("BLE L2CAP open failed: ${error?.localizedDescription}")
+            return
+        }
+        val address = channel.peer?.identifier?.UUIDString
+        if (address.isNullOrEmpty()) {
+            LogCat.e("BLE L2CAP channel has no peer")
+            return
+        }
+        val input = channel.inputStream
+        val output = channel.outputStream
+        if (input == null || output == null) {
+            LogCat.e("BLE L2CAP channel has no streams")
+            return
+        }
+        val session = BleServerSession(protocol, address)
+        val link = IosL2capLink.open(input, output)
+        val holder = Holder(session, link)
+        linkLock.withLock { links.put(address, holder)?.link?.close() }
+        scope.launch {
+            try {
+                while (true) {
+                    val chunk = link.readChunk() ?: break
+                    val replies = try {
+                        session.push(chunk)
+                    } catch (canceled: CancellationException) {
+                        throw canceled
+                    } catch (failure: Exception) {
+                        LogCat.e("BLE exchange failed: ${failure.message}")
+                        break
+                    }
+                    for (reply in replies) {
+                        if (!link.sendRaw(reply)) break
+                    }
+                }
+            } finally {
+                link.close()
+                session.close()
+                linkLock.withLock { if (links[address] === holder) links.remove(address) }
+            }
+        }
     }
 
     internal fun onWriteRequests(manager: CBPeripheralManager, requests: List<CBATTRequest>) {
         if (desired.value.closed || peripheralManager !== manager) return
         for (request in requests) {
+            val channel = BleUuids.channelName(request.characteristic.UUID.UUIDString)
+            val central = request.central
+            val address = central.identifier.UUIDString
+            val value = request.value?.toByteArray()
+            if (channel == null || value == null || request.offset.toInt() != 0) {
+                manager.respondToRequest(request, 6L)
+                continue
+            }
+            val peer = linkLock.withLock {
+                fragments.getOrPut(address) { FragmentPeer(central, BleFragmentSession(protocol, address)) }
+            }
+            val message = try {
+                peer.session.assemble(channel, value)
+            } catch (error: Exception) {
+                manager.respondToRequest(request, 6L)
+                LogCat.e("BLE GATT fragment failed: ${error.message}")
+                continue
+            }
             manager.respondToRequest(request, CBATTErrorSuccess)
-            val charUuid = request.characteristic.UUID.UUIDString
-            val centralId = request.central.identifier.UUIDString
-            val connection = centralLock.withLock { centrals.getOrPut(centralId) { Connection(request.central) } }
-            val value = request.value?.toByteArray() ?: continue
-            scope.launch(Dispatchers.Main.immediate) {
-                try {
-                    if (centralLock.withLock { centrals[centralId] } !== connection) return@launch
-                    val response = protocol.handleWrite(centralId, charUuid, value)
-                    if (response != null) sendChunkedResponse(centralId, connection, charUuid, response)
-                } catch (canceled: CancellationException) { throw canceled }
-                catch (error: Exception) {
-                    if (centralLock.withLock { centrals[centralId] } === connection) protocol.clearClient(centralId)
-                    LogCat.e("BLE exchange failed: ${error.message}")
+            if (message != null) sendFragments(address, peer, message, respond = true)
+        }
+    }
+
+    private fun sendFragments(
+        address: String,
+        peer: FragmentPeer,
+        message: BleFragmentSession.Message,
+        respond: Boolean = false,
+    ) {
+        scope.launch(Dispatchers.Main.immediate) {
+            try {
+                peer.sending.withLock {
+                    val manager = peripheralManager ?: return@withLock
+                    val characteristic = if (message.channel == "nearby") nearbyCharacteristic else httpCharacteristic
+                    if (characteristic == null || !isCurrent(address, peer, manager)) return@withLock
+                    val reply = if (respond) peer.session.respond(message) else message
+                    val limit = peer.central.maximumUpdateValueLength.toInt()
+                    notifying.withLock {
+                        check(BleFragmentSession.send(reply, limit) { frame ->
+                            notify(address, peer, manager, characteristic, frame)
+                        }) { "BLE GATT notification failed" }
+                    }
                 }
+            } catch (canceled: CancellationException) {
+                throw canceled
+            } catch (error: Exception) {
+                LogCat.e("BLE GATT exchange failed: ${error.message}")
             }
         }
     }
-    private suspend fun sendChunkedResponse(
-        centralId: String,
-        connection: Connection,
-        charUuid: String,
-        response: BleMessage,
-    ) = sending.withLock {
-        if (centralLock.withLock { centrals[centralId] } !== connection) return@withLock
-        val limit = minOf(512, connection.central.maximumUpdateValueLength.toInt())
-        val encoder = RustBleWire.encoder(response.bytes, response.requestId, limit)
-        try {
-            while (centralLock.withLock { centrals[centralId] } === connection) {
-                val frame = encoder.next() ?: break
-                check(notifyConnection(centralId, connection, charUuid, frame)) { "BLE response notification failed" }
+
+    private fun isCurrent(address: String, peer: FragmentPeer, manager: CBPeripheralManager): Boolean =
+        !desired.value.closed && peripheralManager === manager && linkLock.withLock { fragments[address] === peer }
+
+    private suspend fun notify(
+        address: String,
+        peer: FragmentPeer,
+        manager: CBPeripheralManager,
+        characteristic: CBMutableCharacteristic,
+        frame: ByteArray,
+    ): Boolean = withTimeoutOrNull(10_000L) {
+        val data = frame.toNSData()
+        while (isCurrent(address, peer, manager)) {
+            val ready = CompletableDeferred<Unit>()
+            pendingReady = ready
+            try {
+                if (manager.updateValue(data, characteristic, listOf(peer.central))) return@withTimeoutOrNull true
+                ready.await()
+            } finally {
+                pendingReady = null
             }
-        } finally { encoder.close() }
+        }
+        false
+    } ?: false
+
+    internal fun onReadyToUpdateSubscribers(manager: CBPeripheralManager) {
+        if (peripheralManager === manager) pendingReady?.complete(Unit)
     }
-    internal fun onUnsubscribe(central: CBCentral) {
-        val id = central.identifier.UUIDString
-        centralLock.withLock { centrals.remove(id) }
-        protocol.clearClient(id)
+
+    internal fun onUnsubscribe(manager: CBPeripheralManager, central: CBCentral) {
+        if (peripheralManager !== manager) return
+        linkLock.withLock { fragments.remove(central.identifier.UUIDString) }?.session?.close()
+        pendingReady?.complete(Unit)
+    }
+
+    private fun closeLinks() {
+        val open = linkLock.withLock { links.values.toList().also { links.clear() } }
+        open.forEach { it.link.close() }
+        linkLock.withLock { fragments.values.toList().also { fragments.clear() } }.forEach { it.session.close() }
     }
 }
 
 private class PeripheralManagerDelegate(
     private val server: IosBleGattServer,
 ) : NSObject(), CBPeripheralManagerDelegateProtocol {
-
     override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
         LogCat.d("BLE peripheral manager state: ${peripheral.state}")
         server.onManagerReady(peripheral)
@@ -297,10 +389,6 @@ private class PeripheralManagerDelegate(
 
     override fun peripheralManagerDidStartAdvertising(peripheral: CBPeripheralManager, error: NSError?) {
         server.onAdvertisingStarted(peripheral, error)
-    }
-
-    override fun peripheralManager(peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFromCharacteristic: CBCharacteristic) {
-        server.onUnsubscribe(central)
     }
 
     override fun peripheralManager(
@@ -311,11 +399,34 @@ private class PeripheralManagerDelegate(
         server.onServiceAdded(peripheral, didAddService, error)
     }
 
+    @ObjCSignatureOverride
     override fun peripheralManager(
         peripheral: CBPeripheralManager,
-        didReceiveReadRequest: CBATTRequest,
+        didPublishL2CAPChannel: UShort,
+        error: NSError?,
     ) {
-        server.onReadRequest(peripheral, didReceiveReadRequest)
+        server.onPublished(peripheral, didPublishL2CAPChannel, error)
+    }
+
+    @ObjCSignatureOverride
+    override fun peripheralManager(
+        peripheral: CBPeripheralManager,
+        didOpenL2CAPChannel: CBL2CAPChannel?,
+        error: NSError?,
+    ) {
+        server.onChannelOpened(didOpenL2CAPChannel, error)
+    }
+
+    override fun peripheralManager(
+        peripheral: CBPeripheralManager,
+        central: CBCentral,
+        didUnsubscribeFromCharacteristic: CBCharacteristic,
+    ) {
+        server.onUnsubscribe(peripheral, central)
+    }
+
+    override fun peripheralManagerIsReadyToUpdateSubscribers(peripheral: CBPeripheralManager) {
+        server.onReadyToUpdateSubscribers(peripheral)
     }
 
     override fun peripheralManager(
@@ -324,9 +435,5 @@ private class PeripheralManagerDelegate(
     ) {
         @Suppress("UNCHECKED_CAST")
         server.onWriteRequests(peripheral, didReceiveWriteRequests as List<CBATTRequest>)
-    }
-
-    override fun peripheralManagerIsReadyToUpdateSubscribers(peripheral: CBPeripheralManager) {
-        server.onReadyToUpdateSubscribers()
     }
 }

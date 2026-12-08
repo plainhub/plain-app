@@ -3,8 +3,8 @@ package com.ismartcoding.plain.features.nearby
 import com.ismartcoding.plain.lib.JsonHelper
 import kotlinx.serialization.Serializable
 
+import com.ismartcoding.plain.platform.network.ble.BleUuids
 import com.ismartcoding.plain.platform.network.ble.RustBleWire
-import com.ismartcoding.plain.platform.network.ble.BleServices
 import com.ismartcoding.plain.platform.network.ble.client.BleDeviceApi
 import com.ismartcoding.plain.platform.network.ble.client.BleGattClient
 import com.ismartcoding.plain.platform.network.ble.client.BleScanner
@@ -62,10 +62,10 @@ object BleScanDriver {
     private suspend fun readReply(scanner: BleScanner, device: BleGattClient, request: ByteArray): String? {
         return try {
             scanner.pauseScan()
-            val api = BleDeviceApi(device, RustBleWire)
+            val api = BleDeviceApi(device)
             api.ensureConnected()
             if (!api.isConnected()) return null
-            val result = api.requestAsync(BleServices.nearby, request)
+            val result = api.exchange(BleUuids.NEARBY, request)
             api.disconnect()
             RustBleWire.nearbyBody(result).decodeToString(throwOnInvalidSequence = true).takeIf { it.isNotEmpty() }
         } catch (canceled: CancellationException) {

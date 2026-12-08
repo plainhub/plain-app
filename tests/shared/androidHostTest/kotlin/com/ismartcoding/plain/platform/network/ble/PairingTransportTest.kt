@@ -28,8 +28,7 @@ class PairingTransportTest {
             if (failStart) error("SDK rejected advertising")
         }
         override fun stop() { stops++ }
-        override fun sendNotification(mac: String, charUuid: String, value: ByteArray): Boolean = true
-        override suspend fun sendNotificationBlocking(mac: String, charUuid: String, value: ByteArray): Boolean = true
+        override fun sendNearby(mac: String, body: ByteArray): Boolean = true
     }
 
     @kotlinx.serialization.Serializable

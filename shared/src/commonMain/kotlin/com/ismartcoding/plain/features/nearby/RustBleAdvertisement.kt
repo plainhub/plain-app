@@ -6,7 +6,7 @@ import com.ismartcoding.plain.rust.native.RustBleBridge
 object RustBleAdvertisement {
     fun decode(serviceUuids: List<String>): String? {
         val input = JsonHelper.jsonEncode(serviceUuids).encodeToByteArray()
-        val result = checkNotNull(RustBleBridge.call(9, 0, 0, 0, 0, input))
+        val result = checkNotNull(RustBleBridge.call(9, input))
         return JsonHelper.jsonDecode<String?>(result.decodeToString())
     }
 }
