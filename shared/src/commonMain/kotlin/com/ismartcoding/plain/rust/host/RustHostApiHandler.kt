@@ -41,6 +41,8 @@ import com.ismartcoding.plain.rust.host.network.NearbyScanHost
 import com.ismartcoding.plain.rust.host.network.PairingNotificationHost
 import com.ismartcoding.plain.rust.host.network.PeerTransportPrewarmHost
 import com.ismartcoding.plain.rust.host.provider.SystemAppHost
+import com.ismartcoding.plain.rust.host.terminal.disconnectTerminalHost
+import com.ismartcoding.plain.rust.host.terminal.terminalHost
 import com.ismartcoding.plain.rust.native.RustNativeBindings
 import com.ismartcoding.plain.rust.native.readRustStream
 import kotlinx.coroutines.*
@@ -119,6 +121,7 @@ internal object RustHostApiHandler {
         cleanup("Multicast permission") { MdnsMulticastHost.disconnect() }
         cleanup("BLE handle") { BlePairingHost.disconnect() }
         cleanup("Image index") { observeImageCatalog(false) }
+        cleanup("Terminal") { disconnectTerminalHost() }
     }
 
     private suspend fun cleanup(name: String, block: suspend () -> Unit) {
@@ -136,6 +139,7 @@ internal suspend fun executeHostRequest(
     val method = request.method
     val params = request.params
     return when (method) {
+        "terminalStart", "terminalRead", "terminalInput", "terminalResize", "terminalStop" -> terminalHost(method, params)
         "systemWebLoginRequested", "systemWebLoginClosed",
         "systemWebLoginCompleted", "systemWebLoginSnapshot" -> SessionHost.handle(method, params)
         "httpServerStatusChanged" -> {

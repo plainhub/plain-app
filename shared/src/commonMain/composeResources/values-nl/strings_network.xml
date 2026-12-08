@@ -131,4 +131,16 @@
     <string name="enable_desktop_access">Computertoegang inschakelen</string>
     <string name="disable_desktop_access">Computertoegang uitschakelen</string>
     <string name="services">Diensten</string>
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_switch_description">Sta toe dat shellopdrachten op afstand op deze telefoon worden uitgevoerd.</string>
+    <string name="root_access_not_granted">Gebruik je Magisk? Open Superuser en geef PlainApp toegang. Ga terug en tik op Roottoegang toestaan.</string>
+    <string name="root_terminal_switch_description">Toestaan dat opdrachten op afstand als root worden uitgevoerd op deze telefoon.</string>
+    <string name="debugging_and_terminal">Debuggen en terminal</string>
+    <string name="remote_terminal_section">Terminal op afstand</string>
+    <string name="shizuku_features_section">Scherm bedienen en sms wissen</string>
+    <string name="authorize_shizuku">Shizuku toestaan</string>
+    <string name="authorize_shizuku_hint">Kies Toestaan in Shizuku. PlainApp krijgt hierdoor geen rootrechten.</string>
+    <string name="check_root_access">Roottoegang toestaan</string>
+    <string name="root_terminal_access_hint">Alleen voor de terminal op afstand. Shizuku is niet nodig.</string>
+    <string name="terminal_setup_shizuku_hint">Stel hieronder Shizuku in om de terminal te gebruiken.</string>
 </resources>

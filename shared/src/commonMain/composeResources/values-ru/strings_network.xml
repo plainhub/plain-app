@@ -131,4 +131,16 @@
     <string name="enable_desktop_access">Включить доступ с компьютера</string>
     <string name="disable_desktop_access">Выключить доступ с компьютера</string>
     <string name="services">Службы</string>
+    <string name="terminal_title">Терминал</string>
+    <string name="terminal_switch_description">Разрешить удалённый запуск команд оболочки на этом телефоне.</string>
+    <string name="root_access_not_granted">Если вы используете Magisk, откройте «Суперпользователь» и разрешите доступ для PlainApp. Вернитесь и нажмите «Разрешить доступ root».</string>
+    <string name="root_terminal_switch_description">Разрешить удалённое выполнение команд с правами Root на этом телефоне.</string>
+    <string name="debugging_and_terminal">Отладка и терминал</string>
+    <string name="remote_terminal_section">Удалённый терминал</string>
+    <string name="shizuku_features_section">Управление экраном и удаление SMS</string>
+    <string name="authorize_shizuku">Разрешить доступ к Shizuku</string>
+    <string name="authorize_shizuku_hint">Нажмите «Разрешить» в Shizuku. Это не даёт PlainApp права root.</string>
+    <string name="check_root_access">Разрешить доступ root</string>
+    <string name="root_terminal_access_hint">Только для удалённого терминала. Shizuku не нужен.</string>
+    <string name="terminal_setup_shizuku_hint">Настройте Shizuku ниже, чтобы пользоваться терминалом.</string>
 </resources>

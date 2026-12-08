@@ -14,7 +14,9 @@ internal fun MainRequestNavigation(navController: NavHostController) {
     val loginRequest by MainViewModel.pendingLoginRequest
     val pairingRequest by MainViewModel.pendingPairingRequest
     val channelInvite by MainViewModel.pendingChannelInvite
-    com.ismartcoding.plain.ui.web.WebAccessRequestDialog()
+    com.ismartcoding.plain.ui.web.WebAccessRequestDialog {
+        navController.navigate(Routing.ShizukuSetup) { launchSingleTop = true }
+    }
 
     LaunchedEffect(navController, launcherShortcut) {
         val type = launcherShortcut ?: return@LaunchedEffect

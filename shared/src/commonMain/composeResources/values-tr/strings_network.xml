@@ -131,4 +131,16 @@
     <string name="enable_desktop_access">Bilgisayar erişimini aç</string>
     <string name="disable_desktop_access">Bilgisayar erişimini kapat</string>
     <string name="services">Hizmetler</string>
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_switch_description">Bu telefonda kabuk komutlarının uzaktan çalıştırılmasına izin ver.</string>
+    <string name="root_access_not_granted">Magisk kullanıyorsanız Süper Kullanıcı’yı açıp PlainApp’e izin verin. Ardından buraya dönüp Root erişimine izin ver’e dokunun.</string>
+    <string name="root_terminal_switch_description">Bu telefonda uzaktan root yetkisiyle komut çalıştırmaya izin ver.</string>
+    <string name="debugging_and_terminal">Hata ayıklama ve terminal</string>
+    <string name="remote_terminal_section">Uzak terminal</string>
+    <string name="shizuku_features_section">Ekran kontrolü ve SMS silme</string>
+    <string name="authorize_shizuku">Shizuku’ya izin ver</string>
+    <string name="authorize_shizuku_hint">Shizuku’da İzin ver’e dokunun. Bu işlem PlainApp’e root yetkisi vermez.</string>
+    <string name="check_root_access">Root erişimine izin ver</string>
+    <string name="root_terminal_access_hint">Yalnızca uzak terminal için. Shizuku gerekmez.</string>
+    <string name="terminal_setup_shizuku_hint">Terminali kullanmak için aşağıdan Shizuku’yu ayarlayın.</string>
 </resources>

@@ -23,7 +23,8 @@ enum class AppFeatureType {
     CALLS,
     CONTACTS,
     SCREEN_MIRROR,
-    CALL_PHONE;
+    CALL_PHONE,
+    CMD;
 
     fun getPermission(): FeaturePermission? = when (this) {
         FILES -> FeaturePermission(setOf(Permission.WRITE_EXTERNAL_STORAGE), Permission.WRITE_EXTERNAL_STORAGE)

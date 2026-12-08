@@ -131,4 +131,16 @@
     <string name="enable_desktop_access">Ativar acesso pelo computador</string>
     <string name="disable_desktop_access">Desativar acesso pelo computador</string>
     <string name="services">Serviços</string>
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_switch_description">Permitir a execução remota de comandos do shell neste telefone.</string>
+    <string name="root_access_not_granted">Se você usa o Magisk, abra Superusuário e permita o acesso ao PlainApp. Volte e toque em Autorizar acesso root.</string>
+    <string name="root_terminal_switch_description">Permitir a execução remota de comandos como root neste celular.</string>
+    <string name="debugging_and_terminal">Depuração e terminal</string>
+    <string name="remote_terminal_section">Terminal remoto</string>
+    <string name="shizuku_features_section">Controle de tela e exclusão de SMS</string>
+    <string name="authorize_shizuku">Autorizar Shizuku</string>
+    <string name="authorize_shizuku_hint">Toque em Permitir no Shizuku. Isso não dá acesso root ao PlainApp.</string>
+    <string name="check_root_access">Autorizar acesso root</string>
+    <string name="root_terminal_access_hint">Só para o terminal remoto. Não precisa do Shizuku.</string>
+    <string name="terminal_setup_shizuku_hint">Configure o Shizuku abaixo para usar o terminal.</string>
 </resources>

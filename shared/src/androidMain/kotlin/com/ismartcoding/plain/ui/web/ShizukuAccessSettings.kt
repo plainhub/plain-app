@@ -19,7 +19,7 @@ private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
 internal enum class ShizukuStep(val title: StringResource, val hint: StringResource, val action: StringResource? = null) {
     Install(Res.string.shizuku_install_title, Res.string.install_shizuku_hint, Res.string.download_shizuku),
     Start(Res.string.shizuku_start_title, Res.string.start_shizuku_hint, Res.string.open_shizuku),
-    Authorize(Res.string.authorize_plainapp, Res.string.authorize_shizuku_hint, Res.string.authorize_plainapp),
+    Authorize(Res.string.authorize_shizuku, Res.string.authorize_shizuku_hint, Res.string.authorize_shizuku),
     Manage(Res.string.shizuku_manage_title, Res.string.authorize_in_manager_hint, Res.string.open_shizuku),
     Ready(Res.string.shizuku_enabled, Res.string.shizuku_ready)
 }
@@ -68,7 +68,7 @@ internal actual fun ShizukuAccessSettings(onSetup: () -> Unit) {
     val granted = rememberShizukuStep() == ShizukuStep.Ready
     PListItem(
         modifier = Modifier.clickable(onClick = onSetup),
-        title = stringResource(Res.string.adb_wireless_shizuku),
+        title = stringResource(Res.string.debugging_and_terminal),
         subtitle = stringResource(if (granted) Res.string.shizuku_enabled else Res.string.shizuku_disabled),
         showMore = true,
     )
