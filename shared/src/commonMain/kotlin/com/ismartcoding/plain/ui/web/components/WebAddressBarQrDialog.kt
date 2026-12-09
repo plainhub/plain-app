@@ -19,14 +19,13 @@ import com.ismartcoding.plain.ui.qrcode.generateQrCode
 import androidx.compose.ui.graphics.FilterQuality
 import com.ismartcoding.plain.ui.base.PTextButton
 import com.ismartcoding.plain.ui.components.ButtonSize
-import com.ismartcoding.plain.ui.components.RequestVerificationCodeCard
 import com.ismartcoding.plain.lib.extensions.toBreakableUrl
 import com.ismartcoding.plain.ui.theme.dialogSheetBackground
 
 @Composable
 fun WebAddressBarQrDialog(
     url: String,
-    verificationCode: String? = null,
+    pairing: Boolean = false,
     onClose: () -> Unit,
 ) {
     val qrCode = remember(url) { generateQrCode(url, 300, 300) }
@@ -43,7 +42,7 @@ fun WebAddressBarQrDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(if (verificationCode == null) Res.string.scan_qrcode_to_access_web else Res.string.pairing_scan_qrcode),
+                    text = stringResource(if (pairing) Res.string.pairing_scan_qrcode else Res.string.scan_qrcode_to_access_web),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -53,11 +52,11 @@ fun WebAddressBarQrDialog(
                     contentDescription = stringResource(Res.string.qrcode),
                     modifier = Modifier.size(300.dp),
                 )
-                if (verificationCode == null) Text(
+                if (!pairing) Text(
                     text = url.toBreakableUrl(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                ) else RequestVerificationCodeCard(verificationCode, stringResource(Res.string.pairing_compare_code))
+                )
             }
         },
     )

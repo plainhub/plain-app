@@ -60,13 +60,11 @@ internal fun WifiAwareAccessSettings() {
             }
         }
     }
-    PCard(modifier = Modifier.padding(horizontal = 16.dp)) {
-        PListItem(
-            title = stringResource(Res.string.wifi_aware_title),
-            subtitle = stringResource(Res.string.wifi_aware_transfer_hint),
-            modifier = Modifier.clickable(enabled = !busy) { toggle(!(enabled && granted)) },
-        ) {
-            PSwitch(checked = enabled && granted, enabled = !busy, onCheckedChange = toggle)
-        }
+    PListItem(
+        title = stringResource(Res.string.wifi_aware_title),
+        subtitle = stringResource(Res.string.wifi_aware_transfer_hint),
+        modifier = Modifier.clickable(enabled = !busy) { toggle(!(enabled && granted)) },
+    ) {
+        PSwitch(checked = enabled && granted, enabled = !busy, onCheckedChange = toggle)
     }
 }

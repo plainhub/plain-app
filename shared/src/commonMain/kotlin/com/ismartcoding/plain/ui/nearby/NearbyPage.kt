@@ -116,7 +116,7 @@ fun NearbyPage(
     }
     var pairingCode by remember { mutableStateOf<PairingQr?>(null) }
     pairingCode?.let { code ->
-        WebAddressBarQrDialog(code.payload, verificationCode = code.verificationCode) { pairingCode = null }
+        WebAddressBarQrDialog(code.payload, pairing = true) { pairingCode = null }
     }
     LaunchedEffect(peerVM) { peerVM.observe() }
 

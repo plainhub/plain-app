@@ -110,11 +110,7 @@ fun DesktopAccessSettingsPage(
                 val capabilities = getDeviceCapabilities()
                 val adbAvailable = Capability.ADB in capabilities
                 val wifiAwareAvailable = Capability.WIFI_AWARE in capabilities
-                if (adbAvailable || wifiAwareAvailable) PSectionTitle(title = stringResource(Res.string.access_settings_advanced))
-                if (wifiAwareAvailable) {
-                    WifiAwareAccessSettings()
-                    VerticalSpace(dp = 16.dp)
-                }
+                PSectionTitle(title = stringResource(Res.string.access_settings_advanced))
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
                     if (adbAvailable) {
                         AdvancedAccessStatusRows(
@@ -125,6 +121,9 @@ fun DesktopAccessSettingsPage(
                             modifier = Modifier.clickable { navController.navigate(Routing.WebDev) },
                             title = stringResource(Res.string.adb_automation), showMore = true,
                         )
+                    }
+                    if (wifiAwareAvailable) {
+                        WifiAwareAccessSettings()
                     }
                     PListItem(
                         modifier = Modifier.clickable { openAppSettings() },

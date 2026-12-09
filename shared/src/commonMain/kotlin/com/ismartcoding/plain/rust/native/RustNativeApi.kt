@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 @Serializable
-internal data class PairingQr(val payload: String, val requestId: String, val verificationCode: String)
+internal data class PairingQr(val payload: String, val requestId: String)
 
 internal object RustNativeApi {
     suspend fun restartHttpServer(): Boolean = nativeCall { RustNativeBindings.restartHttpServer() }
