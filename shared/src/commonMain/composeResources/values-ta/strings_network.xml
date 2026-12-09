@@ -136,12 +136,12 @@
     <string name="terminal_access_update_failed">தொலைநிலை முனையத்திற்கான அணுகலை மாற்ற முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="root_access_not_granted">Magisk பயன்படுத்தினால், Superuser-ஐத் திறந்து PlainApp-ஐ அனுமதிக்கவும். பிறகு இங்கே வந்து ரூட் அனுமதி வழங்கவும் என்பதைத் தட்டவும்.</string>
     <string name="root_terminal_switch_description">இந்த மொபைலில் ரூட் அனுமதியுடன் தொலைவிலிருந்து கட்டளைகளை இயக்க அனுமதிக்கவும்.</string>
-    <string name="debugging_and_terminal">பிழைத்திருத்தமும் முனையமும்</string>
-    <string name="remote_terminal_section">தொலைநிலை முனையம்</string>
+    <string name="access_settings_advanced">மேம்பட்ட அமைப்புகள்</string>
+    <string name="wireless_debugging">வயர்லெஸ் பிழைத்திருத்தம்</string>
     <string name="shizuku_features_section">திரை கட்டுப்பாடும் SMS நீக்கமும்</string>
     <string name="authorize_shizuku">Shizuku-வை அனுமதிக்கவும்</string>
     <string name="authorize_shizuku_hint">Shizuku-வில் அனுமதி என்பதைத் தேர்ந்தெடுக்கவும். இது PlainApp-க்கு ரூட் அனுமதி வழங்காது.</string>
     <string name="check_root_access">ரூட் அனுமதி வழங்கவும்</string>
     <string name="root_terminal_access_hint">தொலைநிலை முனையத்திற்கு மட்டும். Shizuku தேவையில்லை.</string>
-    <string name="terminal_setup_shizuku_hint">முனையத்தைப் பயன்படுத்த கீழே Shizuku-வை அமைக்கவும்.</string>
+    <string name="terminal_setup_shizuku_hint">டெர்மினலைப் பயன்படுத்த, வயர்லெஸ் பிழைத்திருத்தத்தில் Shizuku-வை அமைக்கவும்.</string>
 </resources>

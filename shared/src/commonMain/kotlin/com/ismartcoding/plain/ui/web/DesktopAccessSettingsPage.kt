@@ -71,6 +71,10 @@ fun DesktopAccessSettingsPage(
                         modifier = Modifier.clickable { navController.navigate(Routing.WebSecurity) },
                         title = stringResource(Res.string.security), showMore = true,
                     )
+                    PListItem(
+                        modifier = Modifier.clickable { navController.navigate(Routing.HowToUse) },
+                        title = stringResource(Res.string.how_to_use), showMore = true,
+                    )
                 }
                 VerticalSpace(dp = 16.dp)
                 if (Capability.WIFI_AWARE in getDeviceCapabilities()) {
@@ -107,9 +111,15 @@ fun DesktopAccessSettingsPage(
             }
             item {
                 VerticalSpace(dp = 16.dp)
+                val adbAvailable = Capability.ADB in getDeviceCapabilities()
+                if (adbAvailable) PSectionTitle(title = stringResource(Res.string.access_settings_advanced))
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
-                    if (Capability.ADB in getDeviceCapabilities()) {
+                    if (adbAvailable) {
                         ShizukuAccessSettings { navController.navigate(Routing.ShizukuSetup) }
+                        PListItem(
+                            modifier = Modifier.clickable { navController.navigate(Routing.TerminalSettings) },
+                            title = stringResource(Res.string.terminal_title), showMore = true,
+                        )
                         PListItem(
                             modifier = Modifier.clickable { navController.navigate(Routing.WebDev) },
                             title = stringResource(Res.string.adb_automation), showMore = true,
@@ -118,10 +128,6 @@ fun DesktopAccessSettingsPage(
                     PListItem(
                         modifier = Modifier.clickable { openAppSettings() },
                         title = stringResource(Res.string.open_permission_settings), showMore = true,
-                    )
-                    PListItem(
-                        modifier = Modifier.clickable { navController.navigate(Routing.HowToUse) },
-                        title = stringResource(Res.string.how_to_use), showMore = true,
                     )
                 }
             }

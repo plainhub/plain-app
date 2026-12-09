@@ -136,12 +136,12 @@
     <string name="terminal_access_update_failed">Impossible de modifier l’accès au terminal distant. Réessayez.</string>
     <string name="root_access_not_granted">Si vous utilisez Magisk, ouvrez Superutilisateur et autorisez PlainApp. Revenez et appuyez sur Autoriser l’accès root.</string>
     <string name="root_terminal_switch_description">Autoriser les commandes à distance avec les droits root sur ce téléphone.</string>
-    <string name="debugging_and_terminal">Débogage et terminal</string>
-    <string name="remote_terminal_section">Terminal à distance</string>
+    <string name="access_settings_advanced">Paramètres avancés</string>
+    <string name="wireless_debugging">Débogage sans fil</string>
     <string name="shizuku_features_section">Contrôler l’écran et supprimer des SMS</string>
     <string name="authorize_shizuku">Autoriser Shizuku</string>
     <string name="authorize_shizuku_hint">Choisissez Autoriser dans Shizuku. Cela ne donne pas les droits root à PlainApp.</string>
     <string name="check_root_access">Autoriser l’accès root</string>
     <string name="root_terminal_access_hint">Uniquement pour le terminal à distance. Shizuku n’est pas nécessaire.</string>
-    <string name="terminal_setup_shizuku_hint">Configurez Shizuku ci-dessous pour utiliser le terminal.</string>
+    <string name="terminal_setup_shizuku_hint">Pour utiliser le terminal, configurez Shizuku dans Débogage sans fil.</string>
 </resources>

@@ -68,7 +68,7 @@ internal actual fun ShizukuAccessSettings(onSetup: () -> Unit) {
     val granted = rememberShizukuStep() == ShizukuStep.Ready
     PListItem(
         modifier = Modifier.clickable(onClick = onSetup),
-        title = stringResource(Res.string.debugging_and_terminal),
+        title = stringResource(Res.string.wireless_debugging),
         subtitle = stringResource(if (granted) Res.string.shizuku_enabled else Res.string.shizuku_disabled),
         showMore = true,
     )

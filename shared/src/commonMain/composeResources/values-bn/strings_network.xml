@@ -135,12 +135,12 @@
     <string name="terminal_access_update_failed">দূরবর্তী টার্মিনালে প্রবেশের অনুমতি বদলানো যায়নি। আবার চেষ্টা করুন।</string>
     <string name="root_access_not_granted">Magisk ব্যবহার করলে Superuser খুলে PlainApp-কে অনুমতি দিন। তারপর ফিরে এসে রুট অনুমতি দিন চাপুন।</string>
     <string name="root_terminal_switch_description">এই ফোনে রুট অনুমতি দিয়ে দূর থেকে কমান্ড চালানোর অনুমতি দিন।</string>
-    <string name="debugging_and_terminal">ডিবাগিং ও টার্মিনাল</string>
-    <string name="remote_terminal_section">রিমোট টার্মিনাল</string>
+    <string name="access_settings_advanced">উন্নত সেটিংস</string>
+    <string name="wireless_debugging">ওয়্যারলেস ডিবাগিং</string>
     <string name="shizuku_features_section">স্ক্রিন নিয়ন্ত্রণ ও এসএমএস মুছুন</string>
     <string name="authorize_shizuku">Shizuku-কে অনুমতি দিন</string>
     <string name="authorize_shizuku_hint">Shizuku-তে অনুমতি দিন বেছে নিন। এতে PlainApp রুট অনুমতি পাবে না।</string>
     <string name="check_root_access">রুট অনুমতি দিন</string>
     <string name="root_terminal_access_hint">শুধু রিমোট টার্মিনালের জন্য। Shizuku লাগবে না।</string>
-    <string name="terminal_setup_shizuku_hint">টার্মিনাল ব্যবহার করতে নিচে Shizuku সেট আপ করুন।</string>
+    <string name="terminal_setup_shizuku_hint">টার্মিনাল ব্যবহার করতে ওয়্যারলেস ডিবাগিং-এ Shizuku সেট আপ করুন।</string>
 </resources>

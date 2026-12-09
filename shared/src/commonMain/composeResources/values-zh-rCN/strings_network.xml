@@ -182,12 +182,12 @@
     <string name="terminal_access_update_failed">无法更改远程终端权限，请重试。</string>
     <string name="root_access_not_granted">如果你用 Magisk，打开「超级用户」，允许 PlainApp，再回来点「授权 Root」。</string>
     <string name="root_terminal_switch_description">允许远程以 Root 权限在这台手机上运行命令。</string>
-    <string name="debugging_and_terminal">调试与终端</string>
-    <string name="remote_terminal_section">远程终端</string>
+    <string name="access_settings_advanced">高级</string>
+    <string name="wireless_debugging">无线调试</string>
     <string name="shizuku_features_section">投屏控制和删除短信</string>
     <string name="authorize_shizuku">授权 Shizuku</string>
     <string name="authorize_shizuku_hint">在 Shizuku 弹窗里点允许。这不会给 PlainApp 授予 Root 权限。</string>
     <string name="check_root_access">授权 Root</string>
     <string name="root_terminal_access_hint">只用于远程终端，不需要 Shizuku。</string>
-    <string name="terminal_setup_shizuku_hint">先在下方设置 Shizuku，再使用终端。</string>
+    <string name="terminal_setup_shizuku_hint">要使用终端，请先在「无线调试」中设置 Shizuku。</string>
 </resources>

@@ -68,6 +68,9 @@ class Routing {
     object ShizukuSetup
 
     @Serializable
+    object TerminalSettings
+
+    @Serializable
     object ExchangeRate
 
     @Serializable

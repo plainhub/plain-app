@@ -136,12 +136,12 @@
     <string name="terminal_access_update_failed">No se pudo cambiar el acceso al terminal remoto. Inténtalo de nuevo.</string>
     <string name="root_access_not_granted">Si usas Magisk, abre Superusuario y permite el acceso a PlainApp. Vuelve y toca Autorizar acceso root.</string>
     <string name="root_terminal_switch_description">Permitir la ejecución remota de comandos como root en este teléfono.</string>
-    <string name="debugging_and_terminal">Depuración y terminal</string>
-    <string name="remote_terminal_section">Terminal remota</string>
+    <string name="access_settings_advanced">Opciones avanzadas</string>
+    <string name="wireless_debugging">Depuración inalámbrica</string>
     <string name="shizuku_features_section">Control de pantalla y borrado de SMS</string>
     <string name="authorize_shizuku">Autorizar Shizuku</string>
     <string name="authorize_shizuku_hint">Elige Permitir en Shizuku. Esto no concede acceso root a PlainApp.</string>
     <string name="check_root_access">Autorizar acceso root</string>
     <string name="root_terminal_access_hint">Solo para la terminal remota. No requiere Shizuku.</string>
-    <string name="terminal_setup_shizuku_hint">Configura Shizuku abajo para usar la terminal.</string>
+    <string name="terminal_setup_shizuku_hint">Para usar el terminal, configura Shizuku en Depuración inalámbrica.</string>
 </resources>

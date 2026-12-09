@@ -182,12 +182,12 @@
     <string name="terminal_access_update_failed">تعذّر تغيير إذن الوصول إلى الطرفية عن بُعد. حاول مرة أخرى.</string>
     <string name="root_access_not_granted">إذا كنت تستخدم Magisk، افتح قسم المستخدم المتميز واسمح لـ PlainApp، ثم ارجع واضغط «السماح بصلاحيات الجذر».</string>
     <string name="root_terminal_switch_description">السماح بتشغيل الأوامر عن بُعد بصلاحية الجذر على هذا الهاتف.</string>
-    <string name="debugging_and_terminal">تصحيح الأخطاء والطرفية</string>
-    <string name="remote_terminal_section">الطرفية عن بُعد</string>
+    <string name="access_settings_advanced">متقدم</string>
+    <string name="wireless_debugging">تصحيح الأخطاء لاسلكيًا</string>
     <string name="shizuku_features_section">التحكم في الشاشة وحذف الرسائل النصية</string>
     <string name="authorize_shizuku">السماح باستخدام Shizuku</string>
     <string name="authorize_shizuku_hint">اختر «سماح» في Shizuku. لا يمنح هذا PlainApp صلاحيات الجذر.</string>
     <string name="check_root_access">السماح بصلاحيات الجذر</string>
     <string name="root_terminal_access_hint">للطرفية عن بُعد فقط. لا تحتاج إلى Shizuku.</string>
-    <string name="terminal_setup_shizuku_hint">أعِدّ Shizuku أدناه لاستخدام الطرفية.</string>
+    <string name="terminal_setup_shizuku_hint">لاستخدام الطرفية، اضبط Shizuku في صفحة تصحيح الأخطاء لاسلكيًا.</string>
 </resources>

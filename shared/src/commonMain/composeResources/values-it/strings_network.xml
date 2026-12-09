@@ -136,12 +136,12 @@
     <string name="terminal_access_update_failed">Impossibile modificare l’accesso al terminale remoto. Riprova.</string>
     <string name="root_access_not_granted">Se usi Magisk, apri Superuser e autorizza PlainApp. Poi torna qui e tocca Autorizza accesso root.</string>
     <string name="root_terminal_switch_description">Consenti di eseguire comandi da remoto come root su questo telefono.</string>
-    <string name="debugging_and_terminal">Debug e terminale</string>
-    <string name="remote_terminal_section">Terminale remoto</string>
+    <string name="access_settings_advanced">Impostazioni avanzate</string>
+    <string name="wireless_debugging">Debug wireless</string>
     <string name="shizuku_features_section">Controllo schermo ed eliminazione SMS</string>
     <string name="authorize_shizuku">Autorizza Shizuku</string>
     <string name="authorize_shizuku_hint">Seleziona Consenti in Shizuku. Questo non concede a PlainApp i permessi di root.</string>
     <string name="check_root_access">Autorizza accesso root</string>
     <string name="root_terminal_access_hint">Solo per il terminale remoto. Shizuku non è necessario.</string>
-    <string name="terminal_setup_shizuku_hint">Configura Shizuku qui sotto per usare il terminale.</string>
+    <string name="terminal_setup_shizuku_hint">Per usare il terminale, configura Shizuku in Debug wireless.</string>
 </resources>
