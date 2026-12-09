@@ -133,6 +133,7 @@
     <string name="services">Services</string>
     <string name="terminal_title">Terminal</string>
     <string name="terminal_switch_description">Autoriser l’exécution à distance de commandes shell sur ce téléphone.</string>
+    <string name="terminal_access_update_failed">Impossible de modifier l’accès au terminal distant. Réessayez.</string>
     <string name="root_access_not_granted">Si vous utilisez Magisk, ouvrez Superutilisateur et autorisez PlainApp. Revenez et appuyez sur Autoriser l’accès root.</string>
     <string name="root_terminal_switch_description">Autoriser les commandes à distance avec les droits root sur ce téléphone.</string>
     <string name="debugging_and_terminal">Débogage et terminal</string>

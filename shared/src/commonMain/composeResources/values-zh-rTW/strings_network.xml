@@ -178,6 +178,7 @@
     <string name="shizuku_manage_title">在 Shizuku 裡允許 PlainApp</string>
     <string name="terminal_title">終端機</string>
     <string name="terminal_switch_description">允許遠端在這部手機上執行 Shell 指令。</string>
+    <string name="terminal_access_update_failed">無法變更遠端終端機的存取權限，請再試一次。</string>
     <string name="root_access_not_granted">如果你使用 Magisk，請開啟「超級使用者」，允許 PlainApp，再回來點「授權 Root」。</string>
     <string name="root_terminal_switch_description">允許遠端以 Root 權限在這支手機上執行指令。</string>
     <string name="debugging_and_terminal">偵錯與終端機</string>

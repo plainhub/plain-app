@@ -133,14 +133,15 @@
     <string name="services">Dịch vụ</string>
     <string name="terminal_title">Terminal</string>
     <string name="terminal_switch_description">Cho phép chạy lệnh shell từ xa trên điện thoại này.</string>
+    <string name="terminal_access_update_failed">Không thể thay đổi quyền truy cập Terminal từ xa. Hãy thử lại.</string>
     <string name="root_access_not_granted">Nếu dùng Magisk, hãy mở mục Siêu người dùng và cho phép PlainApp. Sau đó quay lại và nhấn Cấp quyền root.</string>
     <string name="root_terminal_switch_description">Cho phép chạy lệnh từ xa với quyền root trên điện thoại này.</string>
-    <string name="debugging_and_terminal">Gỡ lỗi và thiết bị đầu cuối</string>
-    <string name="remote_terminal_section">Thiết bị đầu cuối từ xa</string>
+    <string name="debugging_and_terminal">Gỡ lỗi và Terminal</string>
+    <string name="remote_terminal_section">Terminal từ xa</string>
     <string name="shizuku_features_section">Điều khiển màn hình và xóa SMS</string>
     <string name="authorize_shizuku">Cấp quyền Shizuku</string>
     <string name="authorize_shizuku_hint">Chọn Cho phép trong Shizuku. Thao tác này không cấp quyền root cho PlainApp.</string>
     <string name="check_root_access">Cấp quyền root</string>
-    <string name="root_terminal_access_hint">Chỉ dùng cho thiết bị đầu cuối từ xa. Không cần Shizuku.</string>
-    <string name="terminal_setup_shizuku_hint">Thiết lập Shizuku bên dưới để dùng thiết bị đầu cuối.</string>
+    <string name="root_terminal_access_hint">Chỉ dùng cho Terminal từ xa. Không cần Shizuku.</string>
+    <string name="terminal_setup_shizuku_hint">Thiết lập Shizuku bên dưới để dùng Terminal.</string>
 </resources>

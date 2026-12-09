@@ -60,7 +60,7 @@ internal fun ShizukuSetupPage(navController: NavHostController) {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                DialogHelper.showMessage(error)
+                showTerminalAccessError(error)
             } finally {
                 pending = false
             }

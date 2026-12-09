@@ -133,6 +133,7 @@
     <string name="services">Servizi</string>
     <string name="terminal_title">Terminale</string>
     <string name="terminal_switch_description">Consenti l’esecuzione da remoto di comandi shell su questo telefono.</string>
+    <string name="terminal_access_update_failed">Impossibile modificare l’accesso al terminale remoto. Riprova.</string>
     <string name="root_access_not_granted">Se usi Magisk, apri Superuser e autorizza PlainApp. Poi torna qui e tocca Autorizza accesso root.</string>
     <string name="root_terminal_switch_description">Consenti di eseguire comandi da remoto come root su questo telefono.</string>
     <string name="debugging_and_terminal">Debug e terminale</string>

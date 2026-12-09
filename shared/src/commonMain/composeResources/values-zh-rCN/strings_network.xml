@@ -179,6 +179,7 @@
     <string name="shizuku_manage_title">在 Shizuku 里允许 PlainApp</string>
     <string name="terminal_title">终端</string>
     <string name="terminal_switch_description">允许远程在这台手机上运行 Shell 命令。</string>
+    <string name="terminal_access_update_failed">无法更改远程终端权限，请重试。</string>
     <string name="root_access_not_granted">如果你用 Magisk，打开「超级用户」，允许 PlainApp，再回来点「授权 Root」。</string>
     <string name="root_terminal_switch_description">允许远程以 Root 权限在这台手机上运行命令。</string>
     <string name="debugging_and_terminal">调试与终端</string>

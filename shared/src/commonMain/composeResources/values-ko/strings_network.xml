@@ -133,6 +133,7 @@
     <string name="services">서비스</string>
     <string name="terminal_title">터미널</string>
     <string name="terminal_switch_description">이 휴대전화에서 원격으로 셸 명령을 실행할 수 있게 합니다.</string>
+    <string name="terminal_access_update_failed">원격 터미널 접근 권한을 변경하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="root_access_not_granted">Magisk를 사용한다면 슈퍼유저를 열고 PlainApp을 허용하세요. 돌아와서 루트 권한 허용을 누르세요.</string>
     <string name="root_terminal_switch_description">이 휴대전화에서 루트 권한으로 원격 명령을 실행하도록 허용합니다.</string>
     <string name="debugging_and_terminal">디버깅 및 터미널</string>
