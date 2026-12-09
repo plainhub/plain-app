@@ -144,4 +144,6 @@
     <string name="check_root_access">루트 권한 허용</string>
     <string name="root_terminal_access_hint">원격 터미널에만 사용하며 Shizuku가 필요하지 않습니다.</string>
     <string name="terminal_setup_shizuku_hint">터미널을 사용하려면 무선 디버깅에서 Shizuku를 설정하세요.</string>
+    <string name="access_status_enabled">사용 중</string>
+    <string name="access_status_disabled">사용 안 함</string>
 </resources>

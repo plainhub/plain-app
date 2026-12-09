@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.platform.system.ShizukuHelper
+import com.ismartcoding.plain.rust.host.terminal.AndroidTerminalHost
 import com.ismartcoding.plain.ui.base.PListItem
 import com.ismartcoding.plain.ui.components.DialogHelper
 import org.jetbrains.compose.resources.StringResource
@@ -21,7 +22,7 @@ internal enum class ShizukuStep(val title: StringResource, val hint: StringResou
     Start(Res.string.shizuku_start_title, Res.string.start_shizuku_hint, Res.string.open_shizuku),
     Authorize(Res.string.authorize_shizuku, Res.string.authorize_shizuku_hint, Res.string.authorize_shizuku),
     Manage(Res.string.shizuku_manage_title, Res.string.authorize_in_manager_hint, Res.string.open_shizuku),
-    Ready(Res.string.shizuku_enabled, Res.string.shizuku_ready)
+    Ready(Res.string.access_status_enabled, Res.string.shizuku_ready)
 }
 
 internal fun currentShizukuStep(
@@ -64,12 +65,19 @@ internal fun openShizuku() {
 }
 
 @Composable
-internal actual fun ShizukuAccessSettings(onSetup: () -> Unit) {
-    val granted = rememberShizukuStep() == ShizukuStep.Ready
+internal actual fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit) {
+    val wirelessDebuggingEnabled = rememberShizukuStep() == ShizukuStep.Ready
+    val terminalEnabled by AndroidTerminalHost.enabled.collectAsState()
+    AccessStatusRow(Res.string.wireless_debugging, wirelessDebuggingEnabled, onWirelessDebugging)
+    AccessStatusRow(Res.string.terminal_title, terminalEnabled, onTerminal)
+}
+
+@Composable
+private fun AccessStatusRow(title: StringResource, enabled: Boolean, onClick: () -> Unit) {
     PListItem(
-        modifier = Modifier.clickable(onClick = onSetup),
-        title = stringResource(Res.string.wireless_debugging),
-        subtitle = stringResource(if (granted) Res.string.shizuku_enabled else Res.string.shizuku_disabled),
+        modifier = Modifier.clickable(onClick = onClick),
+        title = stringResource(title),
+        value = stringResource(if (enabled) Res.string.access_status_enabled else Res.string.access_status_disabled),
         showMore = true,
     )
 }

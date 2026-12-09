@@ -144,4 +144,6 @@
     <string name="check_root_access">Autorizza accesso root</string>
     <string name="root_terminal_access_hint">Solo per il terminale remoto. Shizuku non è necessario.</string>
     <string name="terminal_setup_shizuku_hint">Per usare il terminale, configura Shizuku in Debug wireless.</string>
+    <string name="access_status_enabled">Attivo</string>
+    <string name="access_status_disabled">Disattivato</string>
 </resources>

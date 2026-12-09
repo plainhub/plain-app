@@ -144,4 +144,6 @@
     <string name="check_root_access">Root-Zugriff erlauben</string>
     <string name="root_terminal_access_hint">Nur für das Remote-Terminal. Shizuku ist nicht erforderlich.</string>
     <string name="terminal_setup_shizuku_hint">Richte Shizuku unter „Drahtloses Debugging“ ein, um das Terminal zu nutzen.</string>
+    <string name="access_status_enabled">Aktiviert</string>
+    <string name="access_status_disabled">Deaktiviert</string>
 </resources>

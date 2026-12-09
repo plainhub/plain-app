@@ -161,13 +161,13 @@
     <string name="disable_password_login">關閉密碼登入</string>
     <string name="disable_password_login_description">新的登入將不再要求密碼。已儲存的密碼和登入確認設定將保留。</string>
     <string name="api_token_save_once">請立即複製並妥善儲存 Token，離開此頁面後將不再顯示。</string>
-    <string name="shizuku_enabled">已開啟</string>
-    <string name="shizuku_disabled">未開啟</string>
     <string name="download_shizuku">前往官網下載 Shizuku</string>
     <string name="open_shizuku">開啟 Shizuku</string>
     <string name="install_shizuku_hint">這兩項功能需要 Shizuku 授權。裝好 Shizuku 後，回到 PlainApp。</string>
     <string name="start_shizuku_hint">依照 Shizuku 的無線偵錯提示啟動。看到「執行中」後，回到 PlainApp。</string>
     <string name="authorize_in_manager_hint">進入 Shizuku 的「已授權應用程式」，開啟 PlainApp 旁邊的開關。</string>
+    <string name="access_status_enabled">已開啟</string>
+    <string name="access_status_disabled">未開啟</string>
     <string name="shizuku_ready">要收回權限，請在 Shizuku 裡關閉 PlainApp 的開關。</string>
     <string name="shizuku_control_title">控制投影中的手機</string>
     <string name="shizuku_control_hint">在瀏覽器裡拖動、用雙指縮放，觸控延遲比無障礙模式更低。</string>

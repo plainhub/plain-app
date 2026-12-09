@@ -39,7 +39,7 @@ import com.ismartcoding.plain.ui.theme.PlainTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal expect fun ShizukuAccessSettings(onSetup: () -> Unit)
+internal expect fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,10 +77,6 @@ fun DesktopAccessSettingsPage(
                     )
                 }
                 VerticalSpace(dp = 16.dp)
-                if (Capability.WIFI_AWARE in getDeviceCapabilities()) {
-                    WifiAwareAccessSettings()
-                    VerticalSpace(dp = 16.dp)
-                }
                 PSectionTitle(title = stringResource(Res.string.access_remote_permissions))
             }
             itemsIndexed(accessItems.value) { index, item ->
@@ -111,14 +107,19 @@ fun DesktopAccessSettingsPage(
             }
             item {
                 VerticalSpace(dp = 16.dp)
-                val adbAvailable = Capability.ADB in getDeviceCapabilities()
-                if (adbAvailable) PSectionTitle(title = stringResource(Res.string.access_settings_advanced))
+                val capabilities = getDeviceCapabilities()
+                val adbAvailable = Capability.ADB in capabilities
+                val wifiAwareAvailable = Capability.WIFI_AWARE in capabilities
+                if (adbAvailable || wifiAwareAvailable) PSectionTitle(title = stringResource(Res.string.access_settings_advanced))
+                if (wifiAwareAvailable) {
+                    WifiAwareAccessSettings()
+                    VerticalSpace(dp = 16.dp)
+                }
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
                     if (adbAvailable) {
-                        ShizukuAccessSettings { navController.navigate(Routing.ShizukuSetup) }
-                        PListItem(
-                            modifier = Modifier.clickable { navController.navigate(Routing.TerminalSettings) },
-                            title = stringResource(Res.string.terminal_title), showMore = true,
+                        AdvancedAccessStatusRows(
+                            onWirelessDebugging = { navController.navigate(Routing.ShizukuSetup) },
+                            onTerminal = { navController.navigate(Routing.TerminalSettings) },
                         )
                         PListItem(
                             modifier = Modifier.clickable { navController.navigate(Routing.WebDev) },

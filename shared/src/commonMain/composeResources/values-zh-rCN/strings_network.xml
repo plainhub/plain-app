@@ -162,13 +162,13 @@
     <string name="disable_password_login">关闭密码登录</string>
     <string name="disable_password_login_description">新的登录将不再要求密码。已保存的密码和登录确认设置将保留。</string>
     <string name="api_token_save_once">请立即复制并妥善保存 Token，离开此页面后将不再显示。</string>
-    <string name="shizuku_enabled">已开启</string>
-    <string name="shizuku_disabled">未开启</string>
     <string name="download_shizuku">去官网下载 Shizuku</string>
     <string name="open_shizuku">打开 Shizuku</string>
     <string name="install_shizuku_hint">这两项功能需要 Shizuku 授权。装好 Shizuku 后，回到 PlainApp。</string>
     <string name="start_shizuku_hint">按 Shizuku 里的无线调试提示启动。看到「正在运行」后，回到 PlainApp。</string>
     <string name="authorize_in_manager_hint">打开 Shizuku 的「已授权应用」，开启 PlainApp 旁边的开关。</string>
+    <string name="access_status_enabled">已开启</string>
+    <string name="access_status_disabled">未开启</string>
     <string name="shizuku_ready">要收回权限，在 Shizuku 里关闭 PlainApp 的开关。</string>
     <string name="shizuku_control_title">控制投屏中的手机</string>
     <string name="shizuku_control_hint">在浏览器里拖动、双指缩放，触控延迟比辅助功能模式更低。</string>

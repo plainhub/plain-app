@@ -144,4 +144,6 @@
     <string name="check_root_access">Autoriser l’accès root</string>
     <string name="root_terminal_access_hint">Uniquement pour le terminal à distance. Shizuku n’est pas nécessaire.</string>
     <string name="terminal_setup_shizuku_hint">Pour utiliser le terminal, configurez Shizuku dans Débogage sans fil.</string>
+    <string name="access_status_enabled">Activé</string>
+    <string name="access_status_disabled">Désactivé</string>
 </resources>

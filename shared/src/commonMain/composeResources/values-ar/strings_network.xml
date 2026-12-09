@@ -162,13 +162,13 @@
     <string name="disable_password_login">تعطيل تسجيل الدخول بكلمة المرور</string>
     <string name="disable_password_login_description">لن تُطلب كلمة مرور لعمليات تسجيل الدخول الجديدة. سيتم الاحتفاظ بكلمة المرور المحفوظة وإعداد تأكيد تسجيل الدخول.</string>
     <string name="api_token_save_once">انسخ هذا الرمز واحفظه الآن. بعد مغادرة هذه الصفحة، لن يُعرض مرة أخرى.</string>
-    <string name="shizuku_enabled">مفعّل</string>
-    <string name="shizuku_disabled">غير مفعّل</string>
     <string name="download_shizuku">تنزيل من موقع Shizuku</string>
     <string name="open_shizuku">فتح Shizuku</string>
     <string name="install_shizuku_hint">يمنح Shizuku تطبيق PlainApp الإذن لاستخدام هذه الميزات. ثبّته على هاتفك، ثم ارجع إلى PlainApp.</string>
     <string name="start_shizuku_hint">اتبع خطوات تصحيح ADB اللاسلكي في Shizuku. عندما تظهر عبارة «قيد التشغيل»، ارجع إلى PlainApp.</string>
     <string name="authorize_in_manager_hint">في Shizuku، افتح التطبيقات المصرّح لها وفعّل PlainApp.</string>
+    <string name="access_status_enabled">مفعّل</string>
+    <string name="access_status_disabled">غير مفعّل</string>
     <string name="shizuku_ready">لإلغاء إذن PlainApp، عطّله في قائمة التطبيقات المصرّح لها في Shizuku.</string>
     <string name="shizuku_control_title">التحكم في الهاتف المعروض</string>
     <string name="shizuku_control_hint">اسحب أو استخدم إصبعين لتغيير مستوى التكبير في المتصفح. يستجيب اللمس بسرعة أكبر مقارنةً بوضع إمكانية الوصول.</string>

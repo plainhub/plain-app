@@ -144,4 +144,6 @@
     <string name="check_root_access">रूट ऐक्सेस दें</string>
     <string name="root_terminal_access_hint">सिर्फ़ रिमोट टर्मिनल के लिए। Shizuku की ज़रूरत नहीं है।</string>
     <string name="terminal_setup_shizuku_hint">टर्मिनल का इस्तेमाल करने के लिए वायरलेस डीबगिंग में Shizuku सेट अप करें।</string>
+    <string name="access_status_enabled">चालू</string>
+    <string name="access_status_disabled">बंद</string>
 </resources>

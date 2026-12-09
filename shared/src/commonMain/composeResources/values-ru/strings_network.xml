@@ -144,4 +144,6 @@
     <string name="check_root_access">Разрешить доступ root</string>
     <string name="root_terminal_access_hint">Только для удалённого терминала. Shizuku не нужен.</string>
     <string name="terminal_setup_shizuku_hint">Чтобы использовать терминал, настройте Shizuku в разделе «Беспроводная отладка».</string>
+    <string name="access_status_enabled">Включено</string>
+    <string name="access_status_disabled">Выключено</string>
 </resources>
