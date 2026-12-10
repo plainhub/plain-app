@@ -18,7 +18,8 @@ private suspend fun executePaste(filesVM: FilesViewModel, type: FileTaskType, on
     if (files.isEmpty()) return
     DialogHelper.showLoading()
     try {
-        val task = filesVM.source.tasks.execute(type, files.map { it.path }, filesVM.selectedPath)
+        val tasks = filesVM.source.tasks
+        val task = tasks.awaitCompletion(tasks.execute(type, files.map { it.path }, filesVM.selectedPath))
         val completed = task.completedPaths.toSet()
         pending.removeAll { it.path in completed }
         if (task.status == FileTaskStatus.ERROR) DialogHelper.showErrorMessage(task.error)

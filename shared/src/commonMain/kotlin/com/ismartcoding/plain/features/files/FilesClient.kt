@@ -4,6 +4,7 @@ import com.ismartcoding.plain.features.files.upload.RustUploadChunks
 import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.graphql.Query
 import com.ismartcoding.plain.models.File as FileEntry
+import com.ismartcoding.plain.models.FileTask
 import com.ismartcoding.plain.rust.graphql.GraphqlClient
 import com.ismartcoding.plain.models.ManagedStorageRoot
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
@@ -15,6 +16,7 @@ object FilesClient : FilesApi(GraphqlApi, RustUploadChunks::replace)
 open class FilesApi internal constructor(
     protected val api: GraphqlClient,
     private val upload: suspend (String, Iterator<ByteArray>) -> Boolean,
+    private val awaitFileTask: suspend (FileTask) -> FileTask = FileTaskClient::awaitCompletion,
 ) {
     suspend fun roots(): List<ManagedStorageRoot> = api.execute(Query.volumes())
         .filter { it.isAvailable }
@@ -87,8 +89,8 @@ open class FilesApi internal constructor(
     suspend fun indexedCount(query: String): Int =
         api.execute(Query.indexedFileCount(query))
 
-    private suspend fun archiveOperation(operation: suspend () -> com.ismartcoding.plain.models.FileTask): Boolean = try {
-        operation().status == FileTaskStatus.DONE
+    private suspend fun archiveOperation(operation: suspend () -> FileTask): Boolean = try {
+        awaitFileTask(operation()).status == FileTaskStatus.DONE
     } catch (canceled: CancellationException) {
         throw canceled
     } catch (_: Exception) {
@@ -114,7 +116,8 @@ open class FilesApi internal constructor(
     suspend fun deleteMany(paths: List<String>): Int =
         completed(api.execute(Mutation.deleteFiles(paths)))
 
-    private fun completed(task: com.ismartcoding.plain.models.FileTask): Int {
+    private suspend fun completed(receipt: FileTask): Int {
+        val task = awaitFileTask(receipt)
         check(task.status == FileTaskStatus.DONE) { task.error }
         return task.completedPaths.size
     }

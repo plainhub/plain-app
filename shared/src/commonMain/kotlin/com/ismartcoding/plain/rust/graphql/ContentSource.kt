@@ -65,7 +65,7 @@ sealed class ContentSource(val api: GraphqlClient) {
     val history by lazy { com.ismartcoding.plain.features.media.MediaPlayHistoryApi(api) }
     val files: FilesApi by lazy { when (this) {
         Local -> FilesClient
-        is Remote -> FilesApi(api, client::writeChunks)
+        is Remote -> FilesApi(api, client::writeChunks, tasks::awaitCompletion)
     } }
 
     internal fun volumeChanged(): Flow<List<Volume>> {
@@ -81,7 +81,14 @@ sealed class ContentSource(val api: GraphqlClient) {
             is Remote -> client.subscribe(request.operation).map { request.decode(checkNotNull(it.data)) }
         }
     }
-    val tasks: FileTaskApi by lazy { if (this is Remote) FileTaskApi(api) else FileTaskClient }
+    val tasks: FileTaskApi by lazy {
+        when (this) {
+            Local -> FileTaskClient
+            is Remote -> FileTaskApi(api) { request ->
+                client.subscribe(request.operation).map { request.decode(checkNotNull(it.data)) }
+            }
+        }
+    }
     val favorites: FavoriteFoldersApi by lazy { if (this is Remote) FavoriteFoldersApi(api) else FavoriteFoldersClient }
     val locations: FileLocationApi by lazy { if (this is Remote) FileLocationApi(api) else FileLocationClient }
     val shares: SharesApi by lazy { if (this is Remote) SharesApi(api) else SharesClient }

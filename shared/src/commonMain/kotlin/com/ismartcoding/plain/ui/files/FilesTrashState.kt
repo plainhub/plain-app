@@ -10,17 +10,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ismartcoding.plain.models.File
+import com.ismartcoding.plain.models.FileTask
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
 import com.ismartcoding.plain.rust.graphql.ContentSource
-import com.ismartcoding.plain.rust.graphql.GraphqlOperation
+import com.ismartcoding.plain.features.files.FileTaskStatus
+import com.ismartcoding.plain.features.files.FileTaskType
+import com.ismartcoding.plain.graphql.Subscription
 import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.state.exitSelectMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -41,28 +44,37 @@ internal class FilesTrashState(
         }
     }
     suspend fun observe() {
-        val updates = when (source) {
-            ContentSource.Local -> merge(
-                AppSubscriptions.subscription<Boolean>("contentChanged"),
-                AppSubscriptions.mediaUpdated.filter { it != SubscriptionUpdate.Attached },
-            )
-            is ContentSource.Remote -> source.client.subscriptionUpdates(
-                listOf(
-                    GraphqlOperation("subscription { contentChanged }"),
-                    GraphqlOperation("subscription { mediaUpdated { types } }"),
-                ),
-            )
+        val request = Subscription.fileTasksChanged()
+        val updates: Flow<SubscriptionUpdate<List<FileTask>>> = when (source) {
+            ContentSource.Local -> AppSubscriptions.subscription(request)
+            is ContentSource.Remote -> source.client.subscriptionUpdates(listOf(request.operation)).map { update ->
+                when (update) {
+                    is SubscriptionUpdate.Data -> SubscriptionUpdate.Data(request.decode(checkNotNull(update.value.data)))
+                    is SubscriptionUpdate.Failed -> update
+                    SubscriptionUpdate.Attached -> SubscriptionUpdate.Attached
+                }
+            }
         }
+        var previous: Set<String>? = null
         updates.collect { update ->
-            if (update is SubscriptionUpdate.Failed) {
-                DialogHelper.showMessage(update.error)
-            } else {
-                try {
-                    refresh()
-                } catch (canceled: CancellationException) {
-                    throw canceled
-                } catch (error: Exception) {
-                    DialogHelper.showMessage(error)
+            when (update) {
+                SubscriptionUpdate.Attached -> previous = null
+                is SubscriptionUpdate.Failed -> DialogHelper.showMessage(update.error)
+                is SubscriptionUpdate.Data -> {
+                    val finished = update.value.filter { task ->
+                        (task.type == FileTaskType.TRASH || task.type == FileTaskType.RESTORE || task.type == FileTaskType.DELETE) &&
+                            (task.status == FileTaskStatus.DONE || (task.status == FileTaskStatus.ERROR && task.completedPaths.isNotEmpty()))
+                    }.mapTo(mutableSetOf()) { it.id }
+                    val last = previous
+                    previous = finished
+                    if (last != null && last.containsAll(finished)) return@collect
+                    try {
+                        refresh()
+                    } catch (canceled: CancellationException) {
+                        throw canceled
+                    } catch (error: Exception) {
+                        DialogHelper.showMessage(error)
+                    }
                 }
             }
         }

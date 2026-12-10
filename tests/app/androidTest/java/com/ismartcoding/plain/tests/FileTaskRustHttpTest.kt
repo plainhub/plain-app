@@ -39,6 +39,7 @@ class FileTaskRustHttpTest {
             val target = File(targetDir,"source.txt").apply { writeText("existing") }
             val second = File(root,"second.txt").apply { writeText("two") }
             val copied = TestFileTaskClient.create(FileTaskType.COPY,listOf(source.path, second.path), targetDir.path)
+            assertEquals(FileTaskStatus.QUEUED, copied.status)
             val done = withTimeout(20_000) { awaitTask(copied.id) }
             assertEquals(FileTaskStatus.DONE,done.status)
             assertEquals("existing",target.readText())
@@ -73,7 +74,12 @@ class FileTaskRustHttpTest {
             assertTrue(spoofedCaller.isFailure)
             Prefs.setApiAccessFeatures(originalPermissions + com.ismartcoding.plain.features.web.AccessFeature.FILES)
             val publicDestination = File(root, "public").apply { mkdirs() }
-            assertEquals("DONE", GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """copyFiles(src:["${source.path}"],dst:"${publicDestination.path}") {status error}""" + " }")).getValue("copyFiles").jsonObject.getValue("status").jsonPrimitive.content)
+            val publicCopy = GraphqlApi.execute(GraphqlRequest<FileTask>(
+                """mutation { copyFiles(src:["${source.path}"],dst:"${publicDestination.path}") { id type status error completedPaths } }""",
+                field = "copyFiles",
+            ))
+            assertEquals(FileTaskStatus.QUEUED, publicCopy.status)
+            assertEquals(FileTaskStatus.DONE, withTimeout(20_000) { awaitTask(publicCopy.id) }.status)
             assertEquals("synthetic",File(publicDestination,source.name).readText())
             var publicFailed = false
             try { GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """copyFiles(src:["/system/test"],dst:"${root.path}") {status error}""" + " }")) }

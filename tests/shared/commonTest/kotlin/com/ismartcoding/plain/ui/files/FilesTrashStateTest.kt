@@ -33,7 +33,11 @@ class FilesTrashStateTest {
             createdAt = now, updatedAt = now, publicKey = "fixture-key", token = "fixture-token",
         )
         val updates = MutableSharedFlow<SubscriptionUpdate<GraphqlResponse>>()
-        val contentChanged = SubscriptionUpdate.Data(response("""{"contentChanged":true}"""))
+        fun snapshot(id: String, type: String, status: String, paths: String = "[]") = SubscriptionUpdate.Data(
+            response("""{"fileTasksChanged":[{"id":"$id","type":"$type","status":"$status","error":"","completedPaths":$paths}]}"""),
+        )
+        val initial = snapshot("old", "TRASH", "DONE")
+        val completed = snapshot("other", "RESTORE", "DONE")
         var reads = 0
         var name = "initial.txt"
         var holdResponse: CompletableDeferred<Unit>? = null
@@ -62,13 +66,21 @@ class FilesTrashStateTest {
         assertEquals(0, reads)
 
         updates.emit(SubscriptionUpdate.Attached)
+        updates.emit(initial)
         runCurrent()
         advanceTimeBy(60_000)
         assertEquals(1, reads)
         assertEquals("initial.txt", state.files?.single()?.name)
 
+        updates.emit(initial)
+        updates.emit(snapshot("copy", "COPY", "DONE"))
+        updates.emit(snapshot("other", "RESTORE", "RUNNING"))
+        updates.emit(snapshot("failed", "DELETE", "ERROR"))
+        runCurrent()
+        assertEquals(1, reads)
         name = "push.txt"
-        updates.emit(contentChanged)
+        updates.emit(completed)
+        updates.emit(completed)
         runCurrent()
         assertEquals(2, reads)
         name = "pull.txt"
@@ -79,14 +91,14 @@ class FilesTrashStateTest {
         name = "late.txt"
         val lateResponse = CompletableDeferred<Unit>()
         holdResponse = lateResponse
-        updates.emit(contentChanged)
+        updates.emit(snapshot("partial", "DELETE", "ERROR", """["/trash/a"]"""))
         runCurrent()
         assertEquals(4, reads)
         firstVisit.cancel()
         lateResponse.complete(Unit)
         firstVisit.join()
         assertEquals(0, updates.subscriptionCount.value)
-        updates.emit(contentChanged)
+        updates.emit(completed)
         assertEquals(4, reads)
         assertEquals("pull.txt", state.files?.single()?.name)
 
@@ -95,9 +107,11 @@ class FilesTrashStateTest {
         backgroundScope.launch { state.observe() }
         runCurrent()
         updates.emit(SubscriptionUpdate.Attached)
+        updates.emit(initial)
         runCurrent()
         name = "reconnect.txt"
         updates.emit(SubscriptionUpdate.Attached)
+        updates.emit(initial)
         runCurrent()
         assertEquals(6, reads)
         assertEquals(
