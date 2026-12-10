@@ -1,10 +1,10 @@
 name: UI policy and host tests
 on:
   pull_request:
-    paths: ['tests/**', 'plain-common/**', 'shared/src/**', 'app/src/**', 'app/build.gradle.kts', 'shared/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts', 'ui-check/**', 'scripts/check-ui.sh', 'scripts/ui-component-baseline.tsv', '.github/workflows/ui-policy.yml', 'gradle/**', 'plain-rs/Cargo.toml', 'plain-rs/Cargo.lock', 'rust-toolchain.toml']
+    paths: ['tests/**', 'plain-common/**', 'shared/src/**', 'app/src/**', 'app/build.gradle.kts', 'shared/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts', 'ui-check/**', 'scripts/check-ui.sh', 'scripts/ui-component-baseline.tsv', 'scripts/tests/test_android_release_version.py', '.github/workflows/ui-policy.yml', '.github/workflows/release.yml', 'gradle/**', 'plain-rs/Cargo.toml', 'plain-rs/Cargo.lock', 'rust-toolchain.toml']
   push:
     branches: [main]
-    paths: ['tests/**', 'plain-common/**', 'shared/src/**', 'app/src/**', 'app/build.gradle.kts', 'shared/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts', 'ui-check/**', 'scripts/check-ui.sh', 'scripts/ui-component-baseline.tsv', '.github/workflows/ui-policy.yml', 'gradle/**', 'plain-rs/Cargo.toml', 'plain-rs/Cargo.lock', 'rust-toolchain.toml']
+    paths: ['tests/**', 'plain-common/**', 'shared/src/**', 'app/src/**', 'app/build.gradle.kts', 'shared/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts', 'ui-check/**', 'scripts/check-ui.sh', 'scripts/ui-component-baseline.tsv', 'scripts/tests/test_android_release_version.py', '.github/workflows/ui-policy.yml', '.github/workflows/release.yml', 'gradle/**', 'plain-rs/Cargo.toml', 'plain-rs/Cargo.lock', 'rust-toolchain.toml']
 permissions:
   contents: read
 jobs:
@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test Android release version and writeback
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -p test_android_release_version.py
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
