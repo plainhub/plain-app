@@ -1,6 +1,8 @@
 name: Release
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -22,11 +24,12 @@ permissions:
   contents: read   # jobs that need more declare it at job level
 
 concurrency:
-  group: android-release
+  group: ${{ github.event_name == 'release' && 'android-release-writeback' || 'android-release' }}
   cancel-in-progress: false
 
 jobs:
   prepare:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,9 +83,10 @@ jobs:
               raise SystemExit(f"Choose a release version newer than v{previous} without lowering {name}.")
           old_text = subprocess.check_output(["git", "show", f"v{previous}:{path}"], text=True)
           old_code, = map(int, re.findall(code_line, old_text))
-          next_code = old_code + 3
-          if code not in (old_code, next_code):
-              raise SystemExit(f"Unexpected versionCode {code}; expected {old_code} or {next_code}.")
+          if code > old_code and (target == name or name == previous):
+              next_code = code
+          else:
+              next_code = max(code, old_code) + 3
           updated = re.sub(name_line, f'        versionName = "{target}"', text)
           updated = re.sub(code_line, f"        val vCode = {next_code}", updated)
           if updated != text:
@@ -104,6 +108,54 @@ jobs:
             # Build from the committed version so provenance identifies the actual source.
             gh workflow run release.yml --ref main -f "version=$version" \
               -f "draft_only=$DRAFT_ONLY" -f "prepared_sha=$(git rev-parse HEAD)"
+          fi
+
+  persist-published-version:
+    if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Write published Android version to main
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            exit 0
+          fi
+          git merge-base --is-ancestor "${GITHUB_SHA}" HEAD
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          path = Path("app/build.gradle.kts")
+          text = path.read_text()
+          published = subprocess.check_output(["git", "show", f'{os.environ["GITHUB_SHA"]}:{path}'], text=True)
+          name_line = r'(?m)^        versionName = "([0-9]+\.[0-9]+\.[0-9]+)"$'
+          code_line = r"(?m)^        val vCode = ([0-9]+)$"
+          name, = re.findall(name_line, text)
+          code, = map(int, re.findall(code_line, text))
+          released_name, = re.findall(name_line, published)
+          released_code, = map(int, re.findall(code_line, published))
+          if f"v{released_name}" != os.environ["RELEASE_TAG"]:
+              raise SystemExit("The published tag and Android version do not match.")
+          if tuple(map(int, released_name.split("."))) >= tuple(map(int, name.split("."))) and released_code > code:
+              text = re.sub(name_line, f'        versionName = "{released_name}"', text)
+              path.write_text(re.sub(code_line, f"        val vCode = {released_code}", text))
+          PY
+          if ! git diff --quiet -- app/build.gradle.kts; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- app/build.gradle.kts
+            git commit -m "build: record published Android ${RELEASE_TAG#v} version"
+            git push origin HEAD:refs/heads/main
           fi
 
   apk:
