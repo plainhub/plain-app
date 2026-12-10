@@ -1,5 +1,13 @@
 package com.ismartcoding.plain.ui.audio
 
+import com.ismartcoding.plain.rust.graphql.GraphqlOperation
+import com.ismartcoding.plain.features.web.AccessFeature
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
 import com.ismartcoding.plain.rust.graphql.changes
 import com.ismartcoding.plain.models.MediaSortBy
@@ -61,11 +69,10 @@ class AudioQueueViewModel internal constructor(
         active.add(this)
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                val changes = sourceChanges ?: if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) AppSubscriptions.contentChanged.changes()
-                    else kotlinx.coroutines.flow.merge(
-                        (source as com.ismartcoding.plain.rust.graphql.ContentSource.Remote).client.changes(listOf(com.ismartcoding.plain.rust.graphql.GraphqlOperation("subscription { contentChanged }"), com.ismartcoding.plain.rust.graphql.GraphqlOperation("subscription { accessUpdated }"))),
-                        com.ismartcoding.plain.features.audio.AudioCommands.changed.filter { com.ismartcoding.plain.features.audio.AudioCommands.output.value.source.key == source.key },
-                    )
+                val changes = sourceChanges ?: when (source) {
+                    ContentSource.Local -> AppSubscriptions.audioQueueChanged.changes()
+                    is ContentSource.Remote -> remoteChanges(source)
+                }
                 changes.collect {
                     try { loadAsync() }
                     catch (canceled: CancellationException) { throw canceled }
@@ -79,6 +86,18 @@ class AudioQueueViewModel internal constructor(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun remoteChanges(remote: ContentSource.Remote): Flow<Unit> =
+        remote.client.changes(listOf(GraphqlOperation("subscription { accessUpdated }")))
+            .map { AccessFeature.AUDIO in remote.client.refreshAccess() }
+            .distinctUntilChanged()
+            .flatMapLatest { granted ->
+                if (!granted) emptyFlow() else merge(
+                    remote.client.changes(listOf(GraphqlOperation("subscription { audioQueueChanged }"))),
+                    AudioCommands.changed.filter { AudioCommands.output.value.source.key == remote.key },
+                )
+            }
+
     override fun onCleared() {
         active.remove(this)
         super.onCleared()
@@ -86,7 +105,7 @@ class AudioQueueViewModel internal constructor(
 
     suspend fun loadAsync() {
         try {
-            val snapshot = refreshWindow()
+            val snapshot = refreshWindow(queueItems.value.size)
             val playback = snapshot.audioPlayback
             val rendered = if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote && com.ismartcoding.plain.features.audio.AudioCommands.output.value.source.key == source.key) com.ismartcoding.plain.features.audio.AudioCommands.output.value.track else null
             selectedPath.value = rendered?.path ?: playback.path.orEmpty()

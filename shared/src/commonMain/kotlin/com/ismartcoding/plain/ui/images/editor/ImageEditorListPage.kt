@@ -1,7 +1,5 @@
 package com.ismartcoding.plain.ui.images.editor
 
-import com.ismartcoding.plain.rust.graphql.AppSubscriptions
-import com.ismartcoding.plain.rust.graphql.changes
 import com.ismartcoding.plain.i18n.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -59,11 +57,7 @@ fun ImageEditorListPage(
     }
 
     LaunchedEffect(source, vm) {
-        val updates = when (source) {
-            com.ismartcoding.plain.rust.graphql.ContentSource.Local -> AppSubscriptions.subscription<Boolean>("contentChanged")
-            is com.ismartcoding.plain.rust.graphql.ContentSource.Remote -> source.client.subscriptionUpdates(listOf(com.ismartcoding.plain.rust.graphql.GraphqlOperation("subscription { contentChanged }")))
-        }
-        vm.observe(updates)
+        vm.loadAsync()
     }
 
     PScaffold(

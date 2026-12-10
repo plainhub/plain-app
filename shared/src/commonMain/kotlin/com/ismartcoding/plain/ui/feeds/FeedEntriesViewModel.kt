@@ -90,10 +90,6 @@ class FeedEntriesViewModel internal constructor(val source: com.ismartcoding.pla
         viewModelScope.launchSafe { source.feedEntries.markReadAsync(ids, read) }
     }
 
-    fun sync() {
-        viewModelScope.launchSafe { source.feeds.sync(feedId.value) }
-    }
-
     fun delete(tagsVM: TagsViewModel, ids: Set<String>) {
         viewModelScope.launchSafe {
             source.feedEntries.deleteAsync(ids)

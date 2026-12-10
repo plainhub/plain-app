@@ -64,9 +64,6 @@ object AppSubscriptions {
                 "isRunning isPaused } completedState }",
         )
             .shareIn(scope, SharingStarted.WhileSubscribed())
-    val contentChanged =
-        subscription<Boolean>("contentChanged")
-            .shareIn(scope, SharingStarted.WhileSubscribed())
     val accessUpdated =
         subscription<Boolean>("accessUpdated")
             .shareIn(scope, SharingStarted.WhileSubscribed(), replay = 1)
@@ -82,6 +79,9 @@ object AppSubscriptions {
     private val storageGranted = accessUpdated.changes()
         .map { Permission.WRITE_EXTERNAL_STORAGE.isGranted() }
         .distinctUntilChanged()
+    val audioQueueChanged = storageGranted.flatMapLatest { granted ->
+        if (granted) subscription<Boolean>("audioQueueChanged") else emptyFlow()
+    }
     val mediaUpdated = storageGranted.flatMapLatest { granted ->
         if (granted) subscription<MediaChange>("mediaUpdated", "{ types }") else emptyFlow()
     }.shareIn(scope, SharingStarted.WhileSubscribed())

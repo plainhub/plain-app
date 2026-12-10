@@ -1,6 +1,5 @@
 package com.ismartcoding.plain.ui.chat
 
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.filter
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
@@ -39,10 +38,7 @@ class ChannelViewModel internal constructor(
 
     suspend fun observe() = coroutineScope {
         launch(start = CoroutineStart.UNDISPATCHED) {
-            (sourceChanges ?: merge(
-                AppSubscriptions.contentChanged.changes(),
-                AppSubscriptions.channelsChanged.changes(),
-            )).collect { refreshSafely() }
+            (sourceChanges ?: AppSubscriptions.channelsChanged.changes()).collect { refreshSafely() }
         }
         refreshSafely()
     }

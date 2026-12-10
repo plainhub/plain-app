@@ -75,7 +75,7 @@ class AudioHomeUpdatesTest {
         runCurrent()
 
         assertEquals(
-            listOf("subscription { contentChanged }", "subscription { mediaUpdated { types } }"),
+            listOf("subscription { mediaUpdated { types } }"),
             subscriptions.flatten().map { it.query },
         )
         assertEquals(0, overviewReads)
@@ -102,7 +102,7 @@ class AudioHomeUpdatesTest {
         assertEquals(emptyList(), viewModel.recentItems.map { it.id })
 
         history = listOf("first")
-        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
+        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"mediaUpdated":{"types":["AUDIO"]}}"""))))
         runCurrent()
         assertEquals(listOf("first"), viewModel.recentItems.map { it.id })
 
@@ -112,7 +112,7 @@ class AudioHomeUpdatesTest {
 
         history = listOf("first", "second")
         catalog["first"] = "Updated title"
-        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
+        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"mediaUpdated":{"types":["AUDIO"]}}"""))))
         runCurrent()
         assertEquals(listOf("first", "second"), viewModel.recentItems.map { it.id })
         assertEquals(listOf("Updated title", "second"), viewModel.recentItems.map { it.title })
@@ -135,7 +135,7 @@ class AudioHomeUpdatesTest {
         runCurrent()
         assertEquals(8, overviewReads)
         active.cancelAndJoin()
-        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"contentChanged":true}"""))))
+        peerUpdates.emit(SubscriptionUpdate.Data(GraphqlResponse(data = JsonHelper.jsonDecode("""{"mediaUpdated":{"types":["AUDIO"]}}"""))))
         runCurrent()
         assertEquals(8, overviewReads)
 

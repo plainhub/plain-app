@@ -5,9 +5,7 @@ import com.ismartcoding.plain.features.chat.RustChatStore
 import com.ismartcoding.plain.features.chat.channel.channelGraphql
 import com.ismartcoding.plain.features.chat.data.ChatTarget
 import com.ismartcoding.plain.features.chat.peer.RustPeerStore
-import com.ismartcoding.plain.features.files.FavoriteFoldersClient
 import com.ismartcoding.plain.ui.chat.ChatViewModel
-import com.ismartcoding.plain.ui.notes.NotesViewModel
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.rust.graphql.AppSubscriptions
 import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
@@ -37,12 +35,6 @@ internal object SubscriptionObservers {
                 SubscriptionUpdate.Attached -> PomodoroProjection.refresh()
                 is SubscriptionUpdate.Failed -> Unit
             }
-        }
-        scope.observe(AppSubscriptions.contentChanged) {
-            try { FavoriteFoldersClient.refresh() }
-            catch (canceled: CancellationException) { throw canceled }
-            catch (error: Exception) { LogCat.e("Favorite folders refresh", error) }
-            NotesViewModel.local.reloadAsync()
         }
         scope.observeChatChanges(AppSubscriptions.messagesCreated) { values ->
             values.forEach { value ->

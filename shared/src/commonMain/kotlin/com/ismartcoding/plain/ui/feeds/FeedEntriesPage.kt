@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.ui.feeds
 
+import com.ismartcoding.plain.ui.state.launchSafe
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
@@ -96,7 +98,7 @@ fun FeedEntriesPage(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(canScroll = {
         scrollState.firstVisibleItemIndex > 0 && !feedEntriesVM.selectMode.value
     })
-    val topRefreshLayoutState = rememberRefreshLayoutState { scope.launch { feedEntriesVM.sync() } }
+    val topRefreshLayoutState = rememberRefreshLayoutState { scope.launchSafe { feedsVM.sync(feedEntriesVM.feedId.value) } }
 
     val applyFilter: (String, FeedEntryFilterType, Tag?) -> Unit = { newFeedId, filterType, tag ->
         feedEntriesVM.feedId.value = newFeedId
@@ -220,8 +222,8 @@ fun FeedEntriesPage(
                         syncState = feedsVM.syncState,
                         failedFeeds = failingFeeds,
                         singleFeed = feedEntriesVM.feedId.value.isNotEmpty(),
-                        onRetry = { id -> scope.launch(Dispatchers.IO) { feedsVM.source.feeds.sync(id) } },
-                        onRetryAll = { failingFeeds.forEach { f -> scope.launch(Dispatchers.IO) { feedsVM.source.feeds.sync(f.id) } } },
+                        onRetry = { id -> scope.launch(Dispatchers.IO) { feedsVM.sync(id) } },
+                        onRetryAll = { failingFeeds.forEach { f -> scope.launch(Dispatchers.IO) { feedsVM.sync(f.id) } } },
                     )
                 }
                 PullToRefresh(

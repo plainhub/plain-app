@@ -50,7 +50,7 @@ fun chatTargetOptions(): List<ChatTargetOption> {
     val source = com.ismartcoding.plain.ui.navigation.LocalContentSource.current
     val changes = remember(source) {
         if (source is ContentSource.Remote) {
-            val fields = listOf("contentChanged", "messagesCreated { id }", "messagesUpdated { id }", "messagesDeleted", "peersChanged", "channelsChanged { changed }")
+            val fields = listOf("messagesCreated { id }", "messagesUpdated { id }", "messagesDeleted", "peersChanged", "channelsChanged { changed }")
             source.client.subscriptionUpdates(fields.map { GraphqlOperation("subscription { $it }") }).transform { update ->
                 when (update) {
                     is SubscriptionUpdate.Failed -> throw update.error

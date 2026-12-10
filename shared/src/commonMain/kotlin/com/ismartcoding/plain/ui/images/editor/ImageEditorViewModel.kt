@@ -9,8 +9,6 @@ import com.ismartcoding.plain.features.images.editor.ImageEditorProjectsClient
 import com.ismartcoding.plain.models.ImageEditorProjectSummary
 import com.ismartcoding.plain.lib.withIO
 import kotlinx.coroutines.ensureActive
-import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -37,16 +35,9 @@ class ImageEditorViewModel(private val projects: ImageEditorProjectsClient) : Vi
     }
 
     fun deleteProject(id: String) {
-        viewModelScope.launchSafe { withIO { projects.deleteAsync(id) } }
-    }
-
-    suspend fun observe(updates: Flow<SubscriptionUpdate<*>>) {
-        updates.collect { update ->
-            when (update) {
-                is SubscriptionUpdate.Failed -> loadState.value = EditorLoadState.Failed(update.error.message.orEmpty())
-                else -> loadAsync()
-            }
+        viewModelScope.launchSafe {
+            withIO { projects.deleteAsync(id) }
+            loadAsync()
         }
     }
-
 }

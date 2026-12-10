@@ -46,7 +46,7 @@ class ChatViewModel internal constructor(
         val remote = source as? com.ismartcoding.plain.rust.graphql.ContentSource.Remote ?: return
         remote.client.refreshAccess()
         downloads.refresh()
-        val fields = listOf("accessUpdated", "contentChanged", "messagesCreated { id }", "messagesUpdated { id }", "messagesDeleted", "peersChanged", "channelsChanged { changed }", "downloadsChanged")
+        val fields = listOf("accessUpdated", "messagesCreated { id }", "messagesUpdated { id }", "messagesDeleted", "peersChanged", "channelsChanged { changed }", "downloadsChanged")
         remote.client.subscriptionUpdates(fields.map { com.ismartcoding.plain.rust.graphql.GraphqlOperation("subscription { $it }") }).collect { update ->
             if (update is com.ismartcoding.plain.rust.graphql.SubscriptionUpdate.Failed) throw update.error
             if (update is com.ismartcoding.plain.rust.graphql.SubscriptionUpdate.Attached ||

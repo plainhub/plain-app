@@ -1,7 +1,5 @@
 package com.ismartcoding.plain.ui.web
 
-import com.ismartcoding.plain.rust.graphql.AppSubscriptions
-import com.ismartcoding.plain.rust.graphql.changes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -64,8 +62,7 @@ fun ClipboardHistoryPage(
         onDispose { ClipboardHistoryViewModel.detach(vm) }
     }
     LaunchedEffect(vm) {
-        launch { vm.loadAsync() }
-        AppSubscriptions.contentChanged.changes().collect { vm.loadAsync() }
+        vm.loadAsync()
     }
 
     val refreshLayoutState = rememberRefreshLayoutState {

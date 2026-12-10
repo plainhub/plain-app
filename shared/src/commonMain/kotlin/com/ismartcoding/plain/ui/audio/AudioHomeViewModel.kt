@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,22 +49,20 @@ class AudioHomeViewModel internal constructor(val source: ContentSource = Conten
     internal suspend fun observe(tagsVM: TagsViewModel) {
         val updates: Flow<SubscriptionUpdate<*>> = when (source) {
             ContentSource.Local -> merge(
-                AppSubscriptions.subscription<Boolean>("contentChanged"),
                 AppSubscriptions.mediaUpdated.filter {
                     it is SubscriptionUpdate.Data && MediaDataType.AUDIO in it.value.types
                 },
                 AppSubscriptions.fileIndexScanProgressUpdated.filter {
                     it is SubscriptionUpdate.Data && it.value.state != FileIndexScanState.RUNNING
                 },
-            )
+            ).onStart { emit(SubscriptionUpdate.Attached) }
             is ContentSource.Remote -> merge(
                 source.client.subscriptionUpdates(listOf(
-                    GraphqlOperation("subscription { contentChanged }"),
                     GraphqlOperation("subscription { mediaUpdated { types } }"),
                 )).filter { update ->
                     if (update !is SubscriptionUpdate.Data) return@filter true
                     val data = checkNotNull(update.value.data)
-                    "contentChanged" in data || data["mediaUpdated"]?.let {
+                    data["mediaUpdated"]?.let {
                         MediaDataType.AUDIO in JsonHelper.jsonDecodeFromElement<MediaChange>(it).types
                     } == true
                 },

@@ -53,7 +53,6 @@ class PeerViewModel internal constructor(
     suspend fun observe() = coroutineScope {
         launch(start = CoroutineStart.UNDISPATCHED) {
             (sourceUpdates ?: merge(
-                AppSubscriptions.contentChanged.changes(),
                 AppSubscriptions.messagesCreated.changes(),
                 AppSubscriptions.messagesUpdated.changes(),
                 AppSubscriptions.messagesDeleted.changes(),

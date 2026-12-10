@@ -1,7 +1,5 @@
 package com.ismartcoding.plain.ui.files.stored
 
-import com.ismartcoding.plain.rust.graphql.AppSubscriptions
-import com.ismartcoding.plain.rust.graphql.changes
 import com.ismartcoding.plain.i18n.*
 
 import androidx.compose.foundation.layout.Column
@@ -56,9 +54,6 @@ fun AppFilesPage(
 
     LaunchedEffect(appFilesVM) {
         launchSafe { appFilesVM.loadAsync() }
-        AppSubscriptions.contentChanged.changes().collect {
-            launchSafe { appFilesVM.loadAsync() }.join()
-        }
     }
 
     PScaffold(

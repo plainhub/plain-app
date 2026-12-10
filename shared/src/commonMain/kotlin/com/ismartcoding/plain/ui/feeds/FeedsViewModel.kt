@@ -2,6 +2,8 @@ package com.ismartcoding.plain.ui.feeds
 
 
 import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.rust.graphql.GraphqlOperation
+import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import com.ismartcoding.plain.ui.state.ISelectableViewModel
 import com.ismartcoding.plain.ui.state.launchSafe
 
@@ -37,6 +39,23 @@ class FeedsViewModel internal constructor(val source: ContentSource = ContentSou
 
     override var selectMode = mutableStateOf(false)
     override val selectedIds = mutableStateListOf<String>()
+
+    internal suspend fun observeSync() {
+        when (source) {
+            ContentSource.Local -> syncState.refresh()
+            is ContentSource.Remote -> source.client.subscriptionUpdates(
+                listOf(GraphqlOperation("subscription { feedsFetched { feedId } }")),
+            ).collect { update ->
+                if (update is SubscriptionUpdate.Failed) throw update.error
+                syncState.refresh()
+            }
+        }
+    }
+
+    suspend fun sync(id: String) {
+        source.feeds.sync(id)
+        if (source is ContentSource.Remote) syncState.refresh()
+    }
 
     fun loadAsync(withCount: Boolean = false) {
         viewModelScope.launchSafe {

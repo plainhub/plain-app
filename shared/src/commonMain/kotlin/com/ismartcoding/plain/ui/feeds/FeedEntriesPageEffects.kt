@@ -1,8 +1,6 @@
 package com.ismartcoding.plain.ui.feeds
 
 import com.ismartcoding.plain.features.feeds.FeedWorkerStatus
-import com.ismartcoding.plain.rust.graphql.AppSubscriptions
-import com.ismartcoding.plain.rust.graphql.changes
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -20,7 +18,6 @@ import com.ismartcoding.plain.ui.state.exitSearchMode
 import com.ismartcoding.plain.ui.state.exitSelectMode
 import com.ismartcoding.plain.ui.state.launchSafe
 import kotlinx.coroutines.CoroutineScope
-import com.ismartcoding.plain.lib.JsonHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,7 +34,6 @@ internal fun FeedEntriesPageEffects(
             feedEntriesVM.feedId.value = feedId
         }
         feedsVM.loadAsync(withCount = true)
-        scope.launchSafe { feedsVM.syncState.refresh() }
         scope.launch(Dispatchers.IO) { feedEntriesVM.loadAsync(tagsVM) }
     }
 
@@ -47,16 +43,7 @@ internal fun FeedEntriesPageEffects(
             feedsVM.refreshSelectedItemAsync()
             scope.launch(Dispatchers.IO) { feedEntriesVM.loadAsync(tagsVM) }
         }
-        if (feedsVM.source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) {
-            launch { AppSubscriptions.contentChanged.changes().collect { refreshEntries() } }
-        } else {
-            launch {
-                while (true) {
-                    feedsVM.syncState.refresh()
-                    kotlinx.coroutines.delay(1000)
-                }
-            }
-        }
+        launchSafe { feedsVM.observeSync() }
         val observed = feedsVM.syncState.completed().mapValues { it.value.revision }.toMutableMap()
         snapshotFlow { feedsVM.syncState.completed() }.collect { completed ->
             val latest = completed.values.filter { state ->

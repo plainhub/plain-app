@@ -118,7 +118,7 @@ fun ViewFeedBottomSheet(
                 .padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
             isLoading = syncBusy,
             enabled = !syncBusy,
-            onClick = { scope.launch { feedsVM.source.feeds.sync(m.id) } },
+            onClick = { scope.launch { feedsVM.sync(m.id) } },
         )
         VerticalSpace(dp = 16.dp)
         PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {

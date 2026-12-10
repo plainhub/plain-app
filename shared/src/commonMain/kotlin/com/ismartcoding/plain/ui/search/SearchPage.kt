@@ -80,7 +80,6 @@ fun SearchPage(
     if (showDomainTabs) {
         LaunchedEffect(viewModel) {
             merge(
-                AppSubscriptions.contentChanged,
                 AppSubscriptions.messagesCreated,
                 AppSubscriptions.messagesUpdated,
                 AppSubscriptions.messagesDeleted,
