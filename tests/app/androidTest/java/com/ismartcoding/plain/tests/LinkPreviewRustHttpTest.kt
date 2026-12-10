@@ -8,8 +8,6 @@ import com.ismartcoding.plain.features.chat.RustChatStore
 import com.ismartcoding.plain.features.chat.data.ChatTarget
 import com.ismartcoding.plain.features.chat.models.*
 import com.ismartcoding.plain.features.files.stored.AppFileStore
-import com.ismartcoding.plain.models.ChatContent
-import com.ismartcoding.plain.models.ChatItem
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -27,7 +25,7 @@ class LinkPreviewRustHttpTest {
             val message = ChatMessage("**$marker**", ChatTextFormat.MARKDOWN, listOf(attachment))
             val sent = ChatClient.sendContent(ChatTarget.parseId("peer:local"), MessageContent(MessageType.MESSAGE, message))
             id = sent.id
-            val stale = ChatItem(id = sent.id, toId = "stale", content = ChatContent.Message("stale", ChatTextFormat.PLAIN, emptyList(), emptyList()))
+            val stale = sent.copy(toId = "stale")
             assertTrue(ChatMessageEditor.updateTextAsync(stale, "edited $marker"))
             assertEquals("local", stale.toId)
             assertEquals(sent.status, stale.status)

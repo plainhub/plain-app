@@ -6,7 +6,7 @@ import com.ismartcoding.plain.models.ChatItem
 /**
  * Edit a text chat message in-place: persist the new text, reconcile link
  * previews (fetching new ones, deleting obsolete preview images), and emit a
- * `MESSAGE_UPDATED` event so peers and UI stay in sync.
+ * `MESSAGE_UPDATED` event for clients of this device.
  *
  * Returns true if a change was persisted.
  */

@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.api.graphql
 
 import com.ismartcoding.plain.graphql.Fragments
+import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.features.chat.models.*
 import com.ismartcoding.plain.features.chat.ChatStatus
 import com.ismartcoding.plain.graphql.Query
@@ -60,6 +61,14 @@ class GraphqlModelDecodeTest {
         assertEquals(listOf("IMAGE", "FILE"), payload.getValue("items").jsonArray.map { it.jsonObject.getValue("type").jsonPrimitive.content })
         assertTrue(request.operation.query.contains("... on ChatMessageContent"))
         assertFalse(request.operation.query.contains("... on ChatTextContent"))
+        val messageInput = ChatContentInput.from(content).message!!
+        val edit = Mutation.updateChatItem("chat-1", ChatContentInput(message = messageInput.copy(text = "edited")))
+        val updated = edit.operation.variables.getValue("content").jsonObject.getValue("message").jsonObject
+        assertEquals("edited", updated.getValue("text").jsonPrimitive.content)
+        assertEquals(payload.getValue("format"), updated.getValue("format"))
+        assertEquals(payload.getValue("items"), updated.getValue("items"))
+        assertTrue(edit.operation.query.contains("updateChatItem"))
+
     }
 
     @Test
@@ -99,10 +108,9 @@ class GraphqlModelDecodeTest {
     }
 
     @Test
-    fun nestedConversationAndEditResultsDecodeAsModels() {
+    fun nestedConversationAndUpdatedChatDecodeAsModels() {
         val conversation = JsonHelper.jsonDecode<ChatConversation>("""{"id":"peer-1","chat":$chat}""")
-        val edited = JsonHelper.jsonDecode<ChatTextEdit>("""{"changed":true,"chat":$chat}""")
-        assertEquals(conversation.chat, edited.chat)
+        assertEquals(conversation.chat, JsonHelper.jsonDecode<ChatItem>(chat))
         assertEquals("peer-1", conversation.id)
     }
 

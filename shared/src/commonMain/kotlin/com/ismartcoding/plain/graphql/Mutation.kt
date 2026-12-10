@@ -19,7 +19,7 @@ import com.ismartcoding.plain.models.AudioItem
 import com.ismartcoding.plain.models.AudioPlaylist
 import com.ismartcoding.plain.models.ChatChannel
 import com.ismartcoding.plain.models.ChatItem
-import com.ismartcoding.plain.models.ChatTextEdit
+import com.ismartcoding.plain.models.ChatContentInput
 import com.ismartcoding.plain.models.FavoriteFolder
 import com.ismartcoding.plain.models.Feed
 import com.ismartcoding.plain.models.FeedEntry
@@ -77,10 +77,10 @@ object Mutation {
         mapOf(variable("feature", feature.name)), field = "requestAccess",
     )
 
-    fun editChatText(id: String, text: String): GraphqlRequest<ChatTextEdit> = GraphqlRequest(
-        $$"mutation($id: ID!, $text: String!) { editChatText(id: $id, text: $text) { changed chat { $${Fragments.CHAT_ITEM} } } }",
-        mapOf(variable("id", id), variable("text", text)),
-        field = "editChatText",
+    fun updateChatItem(id: String, content: ChatContentInput): GraphqlRequest<ChatItem> = GraphqlRequest(
+        $$"mutation($id: ID!, $content: ChatContentInput!) { updateChatItem(id: $id, content: $content) { $${Fragments.CHAT_ITEM} } }",
+        mapOf(variable("id", id), variable("content", content)),
+        field = "updateChatItem",
     )
 
     fun forwardChatItems(id: String, targets: Collection<String>, note: String?): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
@@ -536,7 +536,7 @@ object Mutation {
         field = "retryChatItem",
     )
 
-    fun sendChatItems(targets: Collection<String>, content: com.ismartcoding.plain.models.ChatContentInput): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
+    fun sendChatItems(targets: Collection<String>, content: ChatContentInput): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
         $$"mutation($targets: [String!]!, $content: ChatContentInput!) { sendChatItems(targets: $targets, content: $content) { $${Fragments.CHAT_ITEM} } }",
         mapOf(variable("targets", targets), variable("content", content)),
         field = "sendChatItems",
