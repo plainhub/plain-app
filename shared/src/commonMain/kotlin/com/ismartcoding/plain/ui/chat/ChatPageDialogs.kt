@@ -2,7 +2,6 @@ package com.ismartcoding.plain.ui.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import com.ismartcoding.plain.features.chat.ShareSendClient
 import com.ismartcoding.plain.features.chat.data.ChatTarget
 import com.ismartcoding.plain.lib.TimeHelper
 import com.ismartcoding.plain.ui.chat.components.FolderShareSheet
@@ -26,7 +25,7 @@ internal fun ChatPageDialogs(
             onConfirm = { path, name, expiry ->
                 onDismissFolder()
                 scope.launch {
-                    source.chatSender.sendFolderShare(listOf(target), path, name, expiry.expiresAt(TimeHelper.now()))
+                    source.chatSender.shareFolder(listOf(target), path, name, expiry.expiresAt(TimeHelper.now()))
                 }
             },
         )

@@ -25,12 +25,12 @@ class ForwardChatSubmissionTest {
         val requests = mutableListOf<GraphqlOperation>()
         val api = ChatApi(GraphqlClient("local fixture") {
             requests += it
-            GraphqlResponse(data = buildJsonObject { put("forwardChatItems", JsonArray(emptyList())) })
+            GraphqlResponse(data = buildJsonObject { put("forwardChatItem", JsonArray(emptyList())) })
         })
         val targets = listOf(ChatTarget.parseId("peer:simulator"), ChatTarget.parseId("channel:fixtures"))
         api.forward("original", targets, "note with \"quotes\"")
         val request = requests.single()
-        assertTrue(request.query.contains($$"forwardChatItems(id: $id, targets: $targets, note: $note)"))
+        assertTrue(request.query.contains($$"forwardChatItem(id: $id, targets: $targets, note: $note)"))
         assertEquals(JsonPrimitive("original"), request.variables["id"])
         assertEquals(JsonArray(targets.map { JsonPrimitive(it.encodedToId) }), request.variables["targets"])
         assertEquals(JsonPrimitive("note with \"quotes\""), request.variables["note"])

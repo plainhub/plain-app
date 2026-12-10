@@ -12,11 +12,14 @@ data class ChatMessageInput(
     val items: List<ChatMessageAttachment>,
 )
 
+@Serializable
+data class ChatShareInput(val shareId: String)
+
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ChatContentInput(
     @EncodeDefault(EncodeDefault.Mode.NEVER) val message: ChatMessageInput? = null,
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val share: MessageShare? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val share: ChatShareInput? = null,
 ) {
     init {
         require((message == null) != (share == null))
@@ -27,7 +30,7 @@ data class ChatContentInput(
                 val value = content.value as ChatMessage
                 ChatContentInput(message = ChatMessageInput(value.text, value.format, value.items))
             }
-            MessageType.SHARE -> ChatContentInput(share = content.value as MessageShare)
+            MessageType.SHARE -> ChatContentInput(share = ChatShareInput((content.value as MessageShare).shareId))
         }
     }
 }

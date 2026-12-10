@@ -83,10 +83,10 @@ object Mutation {
         field = "updateChatItem",
     )
 
-    fun forwardChatItems(id: String, targets: Collection<String>, note: String?): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
-        $$"mutation($id: ID!, $targets: [String!]!, $note: String) { forwardChatItems(id: $id, targets: $targets, note: $note) { $${Fragments.CHAT_ITEM} } }",
+    fun forwardChatItem(id: String, targets: Collection<String>, note: String?): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
+        $$"mutation($id: ID!, $targets: [String!]!, $note: String) { forwardChatItem(id: $id, targets: $targets, note: $note) { $${Fragments.CHAT_ITEM} } }",
         mapOf(variable("id", id), variable("targets", targets), variable("note", note)),
-        field = "forwardChatItems",
+        field = "forwardChatItem",
     )
 
     fun deleteChatItems(query: String): GraphqlRequest<ActionResult> = GraphqlRequest(
@@ -536,27 +536,11 @@ object Mutation {
         field = "retryChatItem",
     )
 
-    fun sendChatItems(targets: Collection<String>, content: ChatContentInput): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
-        $$"mutation($targets: [String!]!, $content: ChatContentInput!) { sendChatItems(targets: $targets, content: $content) { $${Fragments.CHAT_ITEM} } }",
-        mapOf(variable("targets", targets), variable("content", content)),
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+    fun sendChatItems(targets: Collection<String>, content: ChatContentInput, id: String = kotlin.uuid.Uuid.generateV7().toString()): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
+        $$"mutation($id: ID!, $targets: [String!]!, $content: ChatContentInput!) { sendChatItems(id: $id, targets: $targets, content: $content) { $${Fragments.CHAT_ITEM} } }",
+        mapOf(variable("id", id), variable("targets", targets), variable("content", content)),
         field = "sendChatItems",
-    )
-
-    fun sendShare(targets: Collection<String>, shareId: String): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
-        $$"mutation($targets: [String!]!, $shareId: ID!) { sendShare(targets: $targets, shareId: $shareId) { $${Fragments.CHAT_ITEM} } }",
-        mapOf(variable("targets", targets), variable("shareId", shareId)),
-        field = "sendShare",
-    )
-
-    fun sendFolderShare(
-        targets: Collection<String>,
-        path: String,
-        name: String,
-        expiresAt: Instant?,
-    ): GraphqlRequest<List<ChatItem>> = GraphqlRequest(
-        $$"mutation($targets: [String!]!, $path: String!, $name: String!, $expiresAt: Instant) { sendFolderShare(targets: $targets, path: $path, name: $name, expiresAt: $expiresAt) { $${Fragments.CHAT_ITEM} } }",
-        mapOf(variable("targets", targets), variable("path", path), variable("name", name), variable("expiresAt", expiresAt)),
-        field = "sendFolderShare",
     )
 
     fun updateFeed(id: String, name: String?, url: String?, fetchContent: Boolean?): GraphqlRequest<Feed> = GraphqlRequest(

@@ -119,7 +119,7 @@ class ChatServiceRustHttpTest {
             assertEquals(7, picture.width)
             assertEquals(5, picture.height)
             assertEquals(image.length(), picture.size)
-            assertEquals(1, ShareSendClient.sendFolderShare(listOf(local), root.absolutePath, marker, null).size)
+            assertEquals(1, ShareSendClient.shareFolder(listOf(local), root.absolutePath, marker, null).size)
             val card = created().mapNotNull { it.messageContent.value as? MessageShare }.single()
             shares += card.shareId
             assertEquals(2, card.itemCount)

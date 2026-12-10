@@ -99,7 +99,7 @@ fun CreateShareDialog(
                 showForwardDialog = false
                 onDismiss()
                 scope.launch {
-                    source.chatSender.sendShare(targets, share!!.id)
+                    source.chatSender.sendExistingShare(targets, share!!.id)
                     DialogHelper.showSuccess(Res.string.sent)
                 }
             },

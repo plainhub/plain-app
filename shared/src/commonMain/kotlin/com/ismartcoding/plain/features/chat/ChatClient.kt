@@ -32,7 +32,7 @@ open class ChatApi internal constructor(private val api: com.ismartcoding.plain.
         sendContent(target, MessageContent(MessageType.MESSAGE, ChatMessage(text = text)))
 
     suspend fun forward(id: String, targets: List<ChatTarget>, note: String?): List<ChatItem> =
-        api.execute(Mutation.forwardChatItems(id, targets.map { it.encodedToId }, note?.takeIf { it.isNotBlank() }))
+        api.execute(Mutation.forwardChatItem(id, targets.map { it.encodedToId }, note?.takeIf { it.isNotBlank() }))
 
     suspend fun deleteQuery(query: String): Int =
         api.execute(Mutation.deleteChatItems(query)).affectedCount

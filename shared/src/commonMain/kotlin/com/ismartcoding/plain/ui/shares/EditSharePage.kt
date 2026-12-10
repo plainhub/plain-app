@@ -235,7 +235,7 @@ fun EditSharePage(
             onTargetsSelected = { targets ->
                 showForwardDialog = false
                 scope.launchSafe {
-                    source.chatSender.sendShare(targets, current.id)
+                    source.chatSender.sendExistingShare(targets, current.id)
                     DialogHelper.showSuccess(Res.string.sent)
                 }
             },

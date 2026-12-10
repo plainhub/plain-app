@@ -369,9 +369,9 @@ class ManagedDeviceUiAcceptanceTest {
             while (nodes(container).none { it.isClickable } && container.parent != null) container = checkNotNull(container.parent)
             performClick(nodes(container).last { it.isClickable }, "send target share")
             val sent = awaitValue("target share send request") {
-                synchronized(requests) { requests.firstOrNull { it.query.contains("sendShare(") } }
+                synchronized(requests) { requests.firstOrNull { it.query.contains("sendChatItems(") && it.variables.toString().contains("shareId") } }
             }
-            assertEquals(kotlinx.serialization.json.JsonPrimitive("share-ui-fixture"), sent.variables["shareId"])
+            assertEquals(kotlinx.serialization.json.JsonPrimitive("share-ui-fixture"), sent.variables["content"]?.jsonObject?.get("share")?.jsonObject?.get("shareId"))
             assertEquals(kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("peer:local"))), sent.variables["targets"])
             assertEquals(before, GraphqlApi.execute(Query.chatConversations()))
         }
@@ -402,7 +402,7 @@ class ManagedDeviceUiAcceptanceTest {
                 remote.execute(Mutation.fileWrite(FileWriteAction.WRITE_TEXT, originalPath, contents, false))
                 val share = remote.execute(Mutation.createShare(com.ismartcoding.plain.models.ShareInput(marker,"",null,true,listOf(com.ismartcoding.plain.models.SharePath("/$fileName",originalPath,false)))))
                 shareId = share.id
-                val message = remote.execute(Mutation.sendShare(listOf("peer:local"), share.id)).single()
+                val message = remote.execute(Mutation.sendChatItems(listOf("peer:local"), com.ismartcoding.plain.models.ChatContentInput(share = com.ismartcoding.plain.models.ChatShareInput(share.id)))).single()
                 messageId = message.id
                 assertNull(GraphqlApi.execute(Query.chatItem(message.id)))
                 val card = checkNotNull(message.messageContent?.value as? com.ismartcoding.plain.features.chat.models.MessageShare)
@@ -697,7 +697,7 @@ class ManagedDeviceUiAcceptanceTest {
                         )
                         JsonHelper.jsonEncode(mapOf("data" to mapOf("share" to share)))
                     }
-                    operation.query.contains("sendShare(") -> """{"data":{"sendShare":[]}}"""
+                    operation.query.contains("sendChatItems(") && operation.variables.toString().contains("shareId") -> """{"data":{"sendChatItems":[]}}"""
                     operation.query.contains("peers {") -> JsonHelper.jsonEncode(mapOf("data" to mapOf("peers" to JsonHelper.jsonEncodeToElement(readPeers()))))
                     operation.query.contains("chatChannels") || operation.query.contains("chatConversations") -> """{"data":{"chatChannels":[],"chatConversations":[],"peers":[]}}"""
                     operation.query.contains("chatItem(") -> JsonHelper.jsonEncode(mapOf("data" to mapOf("chatItem" to JsonHelper.jsonEncodeToElement(chat))))
