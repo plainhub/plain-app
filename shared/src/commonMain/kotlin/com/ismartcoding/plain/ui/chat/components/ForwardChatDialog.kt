@@ -43,7 +43,7 @@ internal fun ForwardChatDialog(
         enabled = submission.editable,
         sending = submission.sending,
         beforeConfirm = {
-            Column(Modifier.padding(horizontal = 16.dp)) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
                 PTextField(
                     readOnly = !submission.editable,
                     value = note,
