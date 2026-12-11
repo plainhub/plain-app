@@ -461,6 +461,11 @@ object Mutation {
         field = "unpairPeer",
     )
 
+    fun syncChatChannels(): GraphqlRequest<Boolean> = GraphqlRequest(
+        "mutation { syncChatChannels }",
+        field = "syncChatChannels",
+    )
+
     fun createChatChannel(name: String): GraphqlRequest<ChatChannel> = GraphqlRequest(
         $$"mutation($name: String!) { createChatChannel(name: $name) { $${Fragments.CHANNEL_FIELDS} } }",
         mapOf(variable("name", name)),

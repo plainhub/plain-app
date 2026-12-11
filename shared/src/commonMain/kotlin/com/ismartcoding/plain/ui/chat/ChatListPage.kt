@@ -60,7 +60,7 @@ fun ChatListPage(
         if (local) PeerStatusClient.reconnectNow("chat_list_pull_refresh")
         peerVM.load()
         refreshScope.launch {
-            channelVM.refreshFromOwners()
+            channelVM.syncChannels()
             setRefreshState(RefreshContentState.Finished)
         }
     }

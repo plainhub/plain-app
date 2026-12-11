@@ -43,14 +43,10 @@ class ChannelViewModel internal constructor(
         refreshSafely()
     }
 
-    private suspend fun refreshSafely(refreshFromOwners: Boolean = false) {
+    private suspend fun refreshSafely() {
         try {
             lock.withLock {
-                val updated = if (refreshFromOwners) {
-                    api.execute(com.ismartcoding.plain.graphql.Query.chatChannels(refreshFromOwners = true))
-                } else {
-                    readChannels()
-                }
+                val updated = readChannels()
                 currentCoroutineContext().ensureActive()
                 channels.value = updated
             }
@@ -59,7 +55,13 @@ class ChannelViewModel internal constructor(
         catch (error: Exception) { LogCat.e("Load channels", error) }
     }
 
-    suspend fun refreshFromOwners() = refreshSafely(refreshFromOwners = true)
+    suspend fun syncChannels() {
+        try {
+            api.execute(com.ismartcoding.plain.graphql.Mutation.syncChatChannels())
+        }
+        catch (canceled: CancellationException) { throw canceled }
+        catch (error: Exception) { LogCat.e("Sync channels", error) }
+    }
 
     fun createChannel(name: String) {
         viewModelScope.launchSafe {
