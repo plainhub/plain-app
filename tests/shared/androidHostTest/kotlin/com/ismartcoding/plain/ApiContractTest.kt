@@ -97,10 +97,10 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 124 || mutations.size != 183 || subscriptions.size != 40) {
+        if (queries.size != 124 || mutations.size != 183 || subscriptions.size != 41) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 124 / 183 / 40. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 124 / 183 / 41. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
@@ -135,8 +135,10 @@ class ApiContractTest {
         val declarations = operationFieldDeclarationsIn("Subscription")
         assertTrue("httpServerChanged: HttpServer!" in declarations)
         assertTrue("clipboardHistoryChanged: Boolean!" in declarations)
+        assertTrue("audioQueueChanged: Boolean!" in declarations)
+        assertTrue("fileTasksChanged: [FileTask!]!" in declarations)
         val subscriptions = operationFieldNamesIn("Subscription")
-        for (name in listOf("networkChanged", "audioLibraryChanged",
+        for (name in listOf("contentChanged", "networkChanged", "audioLibraryChanged",
             "onlineClientsUpdated", "peerClipboardChanged",
             "sharedFolderDownloadsChanged", "dlnaRendererChanged", "dlnaSenderUpdated",
             "peerTransportsUpdated", "appUpdateDownloadUpdated", "feedSyncUpdated",
