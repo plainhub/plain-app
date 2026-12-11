@@ -95,12 +95,6 @@ object Mutation {
         field = "deleteChatItems",
     )
 
-    fun deleteChatItem(id: String): GraphqlRequest<Unit> = GraphqlRequest(
-        $$"mutation($id: ID!) { deleteChatItem(id: $id) }",
-        mapOf(variable("id", id)),
-        field = "deleteChatItem",
-    )
-
     fun pairPeer(peerId: String, input: PairPeerInput): GraphqlRequest<Boolean> = GraphqlRequest(
         $$"mutation($peerId: ID!, $input: PairPeerInput!) { pairPeer(peerId: $peerId, input: $input) }",
         mapOf(variable("peerId", peerId), variable("input", input)),

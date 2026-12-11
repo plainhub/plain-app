@@ -447,7 +447,7 @@ class ManagedDeviceUiAcceptanceTest {
                 GraphqlApi.execute(Query.downloads()).filter { it.title == fileName && localDownloads.none { old -> old.id == it.id } }.forEach { task ->
                     GraphqlApi.execute(Mutation.downloadControl(task.id, com.ismartcoding.plain.features.downloads.DownloadCommand.REMOVE))
                 }
-                messageId?.let { remote.execute(Mutation.deleteChatItem(it)) }
+                messageId?.let { remote.execute(Mutation.deleteChatItems("ids:${it}")) }
                 shareId?.let { remote.execute(Mutation.deleteShare(it)) }
                 remote.execute(Mutation.deleteFiles(listOf(directory)))
                 cachedPath?.let { check(java.io.File(it).delete()) }
@@ -3083,7 +3083,7 @@ class ManagedDeviceUiAcceptanceTest {
                 )
                 val sent = remote.execute(Mutation.sendChatItems(listOf("peer:local"), com.ismartcoding.plain.models.ChatContentInput.from(content))).single()
                 messageId = sent.id
-                remote.execute(Mutation.deleteChatItem(sent.id))
+                remote.execute(Mutation.deleteChatItems("ids:${sent.id}"))
                 messageId = null
                 attachment = null
                 assertEquals(picked.length(), checkNotNull(remote.execute(Query.fileInfo(imageReference))).size)
@@ -3118,7 +3118,7 @@ class ManagedDeviceUiAcceptanceTest {
                 try {
                     remote.execute(Mutation.trashNotes("ids:=${note.id}"))
                     remote.execute(Mutation.deleteNotes("ids:=${note.id}"))
-                    messageId?.let { remote.execute(Mutation.deleteChatItem(it)) }
+                    messageId?.let { remote.execute(Mutation.deleteChatItems("ids:${it}")) }
                     if (messageId == null) attachment?.let { remote.execute(Mutation.releaseAppFile(it.id)) }
                     savedImage?.let { remote.execute(Mutation.deleteFiles(listOf(it))) }
                     reference?.let { remote.execute(Mutation.deleteFiles(listOf(targetPaths.appDir.trimEnd('/') + "/" + it.removePrefix("app://")))) }

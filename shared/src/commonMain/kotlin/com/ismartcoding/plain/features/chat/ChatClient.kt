@@ -41,7 +41,7 @@ open class ChatApi internal constructor(private val api: com.ismartcoding.plain.
         api.execute(Mutation.retryChatItem(id, recipientIds))
 
     suspend fun deleteOne(id: String) {
-        api.execute(Mutation.deleteChatItem(id))
+        deleteByIds(setOf(id))
     }
 
     suspend fun deleteByIds(ids: Set<String>) {
