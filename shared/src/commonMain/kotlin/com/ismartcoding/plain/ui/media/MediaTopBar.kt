@@ -75,6 +75,7 @@ fun <T : IData> MediaTopBar(
     bucketsMap: Map<String, MediaBucket>,
     itemsState: List<T>,
     scrollToTop: () -> Unit,
+    sortBy: MediaSortBy? = null,
     onSortSelected: (sortBy: MediaSortBy) -> Unit = {},
     bottomBar: (@Composable () -> Unit)? = null,
     /** Replaces the default leading icon (folder drawer) — e.g. a back arrow on sub-pages. */
@@ -260,9 +261,12 @@ fun <T : IData> MediaTopBar(
 
     if (canBrowse && mediaVM.showSortAndBrowseDialog.value) {
         SortAndBrowseDialog(
-            mediaVM = mediaVM,
+            sortBy = sortBy ?: mediaVM.sortBy.value,
             sortByEntries = mediaSortEntries(mediaVM.dataType),
-            onSortSelected = { sortBy -> onSortSelected(sortBy) },
+            onSortSelected = { selected ->
+                if (sortBy == null) mediaVM.sortBy.value = selected
+                onSortSelected(selected)
+            },
         ) { mediaVM.showSortAndBrowseDialog.value = false }
     }
 }

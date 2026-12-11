@@ -10,5 +10,7 @@ data class AudioMedia(
     val artist: String,
     val albumId: String,
     val durationMs: Long,
+    val sizeBytes: Long? = null,
+    val updatedAt: String? = null,
     val aliases: List<String> = emptyList(),
 )

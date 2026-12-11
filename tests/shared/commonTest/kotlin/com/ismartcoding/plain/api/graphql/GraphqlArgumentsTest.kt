@@ -77,6 +77,15 @@ class GraphqlArgumentsTest {
     }
 
     @Test
+    fun playlist_items_pass_the_required_sort_argument() {
+        val request = Query.audioPlaylistItems("playlist", 20, 10, "", com.ismartcoding.plain.models.AudioSortBy.TITLE_DESC)
+        assertTrue(request.operation.query.contains("\$sortBy: AudioSortBy!"))
+        assertTrue(request.operation.query.contains("sortBy: \$sortBy"))
+        val operation = JsonHelper.jsonDecode<JsonObject>(JsonHelper.jsonEncode(request.operation))
+        assertEquals("TITLE_DESC", operation.getValue("variables").jsonObject.getValue("sortBy").jsonPrimitive.content)
+    }
+
+    @Test
     fun audio_queue_count_passes_the_filter_as_a_required_argument() {
         val request = Query.audioQueueItemCount("text:alpha")
         assertTrue(request.operation.query.contains("\$query: String!"))
@@ -101,7 +110,7 @@ class GraphqlArgumentsTest {
         val requests = listOf(
             Query.audioPlaylists() to "audioPlaylists",
             Query.audioPlaylist("playlist") to "audioPlaylist",
-            Query.audioPlaylistItems("playlist", 0, 10, "") to "audioPlaylistItems",
+            Query.audioPlaylistItems("playlist", 0, 10, "", com.ismartcoding.plain.models.AudioSortBy.TITLE_ASC) to "audioPlaylistItems",
             Query.audioPlayback() to "audioPlayback",
             Query.audioQueueIds(10) to "audioQueueItems",
             Query.audioQueueItemCount("") to "audioQueueItemCount",

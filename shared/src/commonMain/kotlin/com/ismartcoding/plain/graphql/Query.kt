@@ -223,9 +223,9 @@ object Query {
         field = "audioPlaylist",
     )
 
-    fun audioPlaylistItems(id: String, offset: Int, limit: Int, query: String): GraphqlRequest<List<AudioItem>> = GraphqlRequest(
-        $$"query($id: ID!, $offset: Int!, $limit: Int!, $query: String!) { audioPlaylistItems(id: $id, offset: $offset, limit: $limit, query: $query) { $${Fragments.AUDIO_TRACK_FIELDS} } }",
-        mapOf(variable("id", id), variable("offset", offset), variable("limit", limit), variable("query", query)),
+    fun audioPlaylistItems(id: String, offset: Int, limit: Int, query: String, sortBy: com.ismartcoding.plain.models.AudioSortBy): GraphqlRequest<List<AudioItem>> = GraphqlRequest(
+        $$"query($id: ID!, $offset: Int!, $limit: Int!, $query: String!, $sortBy: AudioSortBy!) { audioPlaylistItems(id: $id, offset: $offset, limit: $limit, query: $query, sortBy: $sortBy) { $${Fragments.AUDIO_TRACK_FIELDS} } }",
+        mapOf(variable("id", id), variable("offset", offset), variable("limit", limit), variable("query", query), variable("sortBy", sortBy.name)),
         field = "audioPlaylistItems",
     )
 

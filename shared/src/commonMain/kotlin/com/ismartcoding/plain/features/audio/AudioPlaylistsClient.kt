@@ -4,6 +4,7 @@ import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.graphql.Query
 import com.ismartcoding.plain.models.AudioItem
 import com.ismartcoding.plain.models.AudioPlaylist
+import com.ismartcoding.plain.models.AudioSortBy
 import com.ismartcoding.plain.rust.graphql.GraphqlClient
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.rust.graphql.selectionQuery
@@ -47,14 +48,6 @@ open class AudioPlaylistsApi internal constructor(protected val api: GraphqlClie
         }
     }
 
-    suspend fun playlistItemsPage(playlistId: String, offset: Int, limit: Int): List<AudioItem> =
-        playlistItemsPageFiltered(playlistId, "", offset, limit)
-
-    suspend fun playlistItemsPageFiltered(
-        playlistId: String,
-        text: String,
-        offset: Int,
-        limit: Int,
-    ): List<AudioItem> =
-        api.execute(Query.audioPlaylistItems(playlistId, offset, limit, text))
+    suspend fun playlistItemsPage(playlistId: String, offset: Int, limit: Int, sortBy: AudioSortBy): List<AudioItem> =
+        api.execute(Query.audioPlaylistItems(playlistId, offset, limit, "", sortBy))
 }

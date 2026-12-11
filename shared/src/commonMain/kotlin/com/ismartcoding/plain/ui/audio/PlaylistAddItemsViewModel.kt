@@ -6,6 +6,7 @@ import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.helpers.SearchHelper
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.models.Audio
+import com.ismartcoding.plain.models.AudioSortBy
 import com.ismartcoding.plain.models.MediaSortBy
 import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.rust.graphql.ContentSource
@@ -33,7 +34,7 @@ class PlaylistAddItemsViewModel internal constructor(private val source: Content
             buildSet {
                 var offset = 0
                 do {
-                    val page = source.playlists.playlistItemsPage(playlistId, offset, pageSize)
+                    val page = source.playlists.playlistItemsPage(playlistId, offset, pageSize, AudioSortBy.TITLE_ASC)
                     addAll(page.mapNotNull { it.mediaId })
                     offset += page.size
                 } while (page.size == pageSize)

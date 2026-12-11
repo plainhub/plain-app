@@ -89,6 +89,7 @@ object Prefs {
     val appHomeFeatures = MutableStateFlow("")
     val launcherShortcuts = MutableStateFlow("")
     val audioSortBy = MutableStateFlow(AudioSortBy.UPDATED_AT_ASC)
+    val audioPlaylistSortBy = MutableStateFlow(AudioSortBy.TITLE_ASC)
     val videoSortBy = MutableStateFlow(VideoSortBy.UPDATED_AT_ASC)
     val imageSortBy = MutableStateFlow(ImageSortBy.UPDATED_AT_ASC)
     val docSortBy = MutableStateFlow(DocSortBy.UPDATED_AT_ASC)
@@ -157,6 +158,7 @@ object Prefs {
             PrefKeys.APP_HOME_FEATURES -> appHomeFeatures.value = value.jsonPrimitive.content
             PrefKeys.LAUNCHER_SHORTCUTS -> launcherShortcuts.value = value.jsonPrimitive.content
             PrefKeys.AUDIO_SORT_BY -> audioSortBy.value = AudioSortBy.valueOf(value.jsonPrimitive.content)
+            PrefKeys.AUDIO_PLAYLIST_SORT_BY -> audioPlaylistSortBy.value = AudioSortBy.valueOf(value.jsonPrimitive.content)
             PrefKeys.VIDEO_SORT_BY -> videoSortBy.value = VideoSortBy.valueOf(value.jsonPrimitive.content)
             PrefKeys.IMAGE_SORT_BY -> imageSortBy.value = ImageSortBy.valueOf(value.jsonPrimitive.content)
             PrefKeys.DOC_SORT_BY -> docSortBy.value = DocSortBy.valueOf(value.jsonPrimitive.content)

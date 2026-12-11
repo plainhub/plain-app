@@ -95,9 +95,10 @@ fun PlaylistDetailPage(
     var showMore by remember { mutableStateOf(false) }
     var showRename by remember { mutableStateOf(false) }
 
+    val playlistSortBy by Prefs.audioPlaylistSortBy.collectAsState()
     val reload: suspend () -> Unit = {
         val list = withIO {
-            audioVM.source.playlists.playlistItemsPage(playlistId, 0, 1000)
+            audioVM.source.playlists.playlistItemsPage(playlistId, 0, 1000, playlistSortBy)
         }
         items = list.pruneTrashedRows(playlistId, audioVM.source)
         val playlist = withIO { audioVM.source.playlists.playlist(playlistId) }
@@ -105,7 +106,7 @@ fun PlaylistDetailPage(
         coverCandidatePaths = if (items.isEmpty()) emptyList() else playlist?.coverCandidatePaths.orEmpty()
     }
 
-    LaunchedEffect(playlistId, version) {
+    LaunchedEffect(playlistId, version, playlistSortBy) {
         reload()
     }
 
@@ -118,9 +119,8 @@ fun PlaylistDetailPage(
 
     PlaylistResumeEffect { version++ }
 
-    val sortBy = audioVM.sortBy.value
     val libraryByPath = remember(library) { library.associateBy { it.path } }
-    val rowAudios = remember(items, library, sortBy) {
+    val rowAudios = remember(items, library) {
         items.map { libraryByPath[it.path] ?: it.toAudioTrack() }
     }
     val selectItems = remember(rowAudios) { rowAudios.map { IDData(it.id) } }
@@ -196,11 +196,9 @@ fun PlaylistDetailPage(
         bucketsMap = emptyMap(),
         itemsState = rowAudios,
         scrollToTop = { scope.launch { scrollState.scrollToItem(0) } },
+        sortBy = playlistSortBy,
         onSortSelected = { sortBy ->
-            scope.launch {
-                Prefs.set(PrefKeys.AUDIO_SORT_BY, sortBy.name)
-                audioVM.sortBy.value = sortBy
-            }
+            scope.launch { Prefs.set(PrefKeys.AUDIO_PLAYLIST_SORT_BY, sortBy.name) }
         },
         navigationIcon = {
             NavigationBackIcon { navController.navigateUp() }

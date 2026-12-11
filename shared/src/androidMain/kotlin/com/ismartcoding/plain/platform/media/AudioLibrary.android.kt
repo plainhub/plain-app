@@ -10,6 +10,7 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.lib.withIO
+import kotlin.time.Instant
 
 private val audioUri get() = if (isQPlus()) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL) else MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
 suspend fun audioLibraryResolve(ids: List<String>, paths: List<String>): List<AudioMedia> = withIO {
@@ -22,7 +23,7 @@ suspend fun audioLibraryResolve(ids: List<String>, paths: List<String>): List<Au
             AudioMedia(mediaId = id, path = path, title = "", artist = "", albumId = "", durationMs = 0, aliases = listOf(path))
         }
     }
-    val columns = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DURATION)
+    val columns = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.SIZE, MediaStore.Audio.Media.DATE_MODIFIED)
     val results = mutableListOf<AudioMedia>()
     for ((column, values) in listOf(MediaStore.Audio.Media._ID to systemIds, MediaStore.Audio.Media.DATA to filePaths)) {
         for (batch in values.chunked(400)) {
@@ -38,6 +39,9 @@ suspend fun audioLibraryResolve(ids: List<String>, paths: List<String>): List<Au
                         artist = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)).orEmpty(),
                         albumId = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)).toString(),
                         durationMs = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)),
+                        sizeBytes = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)),
+                        updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED))
+                            .takeIf { it > 0 }?.let { Instant.fromEpochSeconds(it).toString() },
                         aliases = paths.filter { path -> val uri = Uri.parse(path); if (uri.scheme == "content") systemAudioMediaId(uri) == mediaId else (if (uri.scheme == "file") uri.path else path) == filePath },
                     ))
                 }
