@@ -107,14 +107,15 @@ fn application_chat_fragment_works_on_the_bundled_native_schema() {
         true
     );
     let text = "Native **chat** contract";
+    let id = "01933aa4-5400-7a00-8000-000000000042";
     let sent = request(
         format!(
-            "mutation($targets: [String!]!, $content: ChatContentInput!) {{ sendChatItems(targets: $targets, content: $content) {{ {fragment} }} }}"
+            "mutation($id: ID!, $targets: [String!]!, $content: ChatContentInput!) {{ sendChatItems(id: $id, targets: $targets, content: $content) {{ {fragment} }} }}"
         ),
-        json!({"targets": ["peer:local"], "content": {"message": {"text": text, "format": "MARKDOWN", "items": []}}}),
+        json!({"id": id, "targets": ["peer:local"], "content": {"message": {"text": text, "format": "MARKDOWN", "items": []}}}),
     );
     let sent = &sent["sendChatItems"][0];
-    let id = sent["id"].as_str().unwrap();
+    assert_eq!(sent["id"], id);
     assert_eq!(sent["content"]["__typename"], "ChatMessageContent");
     assert_eq!(sent["content"]["text"], text);
     assert_eq!(sent["content"]["format"], "MARKDOWN");
