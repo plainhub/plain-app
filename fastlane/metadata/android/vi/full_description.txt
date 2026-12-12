@@ -1,15 +1,6 @@
-<b>PlainApp</b> là ứng dụng Android miễn phí, mã nguồn mở, biến điện thoại của bạn thành trung tâm quản lý tự lưu trữ, truy cập được từ bất kỳ trình duyệt nào trong cùng mạng — không tài khoản, không đám mây, không gói đăng ký.
+PlainApp miễn phí và có mã nguồn mở. Quản lý điện thoại Android từ trình duyệt trên máy tính mà không cần tạo tài khoản.
 
-<b>Tại sao chọn PlainApp?</b>
-
-Hầu hết các công cụ quản lý điện thoại đều đưa dữ liệu của bạn qua máy chủ của họ, khóa tính năng sau gói đăng ký hoặc hiển thị quảng cáo. PlainApp khác biệt:
-
-<ul>
-<li><b>100% cục bộ</b> — dữ liệu không bao giờ rời mạng của bạn</li>
-<li><b>Mã hóa đầu cuối</b> — mọi kết nối được bảo vệ bằng TLS + XChaCha20-Poly1305</li>
-<li><b>Miễn phí và không quảng cáo</b> — không mua hàng, không bán thêm, không bao giờ</li>
-<li><b>Hoàn toàn mã nguồn mở</b> — kiểm tra mã, tự build, hoặc đóng góp</li>
-</ul>
+Kết nối hai thiết bị với cùng mạng Wi-Fi. Mở PlainApp rồi nhập đầy đủ địa chỉ hiện trên điện thoại vào trình duyệt.
 
 <b>Tính năng</b>
 
@@ -34,23 +25,10 @@ PlainApp cũng là một ứng dụng độc lập đầy đủ tính năng:
 <li><b>Ghi chú Markdown</b> — viết và sắp xếp ghi chú với trình soạn thảo gọn gàng</li>
 <li><b>Trình đọc RSS</b> — theo dõi các trang web yêu thích với trải nghiệm đọc không xao nhãng</li>
 <li><b>Trình phát video và âm thanh</b> — trình phát đa phương tiện đầy đủ, hỗ trợ danh sách phát</li>
-<li><b>Chiếu lên TV</b> — chiếu phương tiện lên bất kỳ TV tương thích DLNA/Chromecast</li>
+<li><b>Chiếu lên TV</b> — chiếu phương tiện lên bất kỳ TV tương thích DLNA</li>
 <li><b>Trò chuyện và chia sẻ tệp P2P</b> — chia sẻ tệp và tin nhắn trực tiếp giữa các thiết bị, không cần máy chủ</li>
 <li><b>Hẹn giờ Pomodoro</b> — giữ sự tập trung với bộ hẹn giờ làm việc tích hợp</li>
 <li><b>Máy đo tiếng ồn</b> — đo mức ồn môi trường theo thời gian thực</li>
 </ul>
 
-<b>Quyền riêng tư và bảo mật</b>
-
-<ul>
-<li>Không có Firebase Analytics hay Messaging — báo cáo sự cố là tùy chọn và cần bạn bật</li>
-<li>Không gửi bất kỳ dữ liệu nào đến máy chủ bên thứ ba</li>
-<li>Toàn bộ lưu lượng giữa điện thoại và trình duyệt đều được mã hóa</li>
-<li>Không cần đăng ký tài khoản</li>
-</ul>
-
-<b>Liên kết</b>
-<ul>
-<li>GitHub: https://github.com/plainhub/plain-app</li>
-<li>Reddit: https://www.reddit.com/r/plainapp</li>
-</ul>
+Tệp gửi trong mạng nội bộ không đi qua đám mây. Dùng HTTPS để mã hóa kết nối với trình duyệt.

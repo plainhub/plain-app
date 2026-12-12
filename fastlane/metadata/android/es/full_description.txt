@@ -1,15 +1,6 @@
-<b>PlainApp</b> es una app de Android gratuita y de código abierto que convierte tu teléfono en un centro de gestión autoalojado, accesible desde cualquier navegador de la misma red: sin cuentas, sin nube y sin suscripciones.
+PlainApp es gratis y de código abierto. Gestiona tu teléfono Android desde el navegador del ordenador sin crear una cuenta.
 
-<b>¿Por qué PlainApp?</b>
-
-La mayoría de las herramientas de gestión móvil enrutan tus datos por sus propios servidores, bloquean funciones tras una suscripción o muestran anuncios. PlainApp es diferente:
-
-<ul>
-<li><b>100 % local</b>: tus datos nunca salen de tu red</li>
-<li><b>Cifrado de extremo a extremo</b>: cada conexión está protegida con TLS + XChaCha20-Poly1305</li>
-<li><b>Gratis y sin anuncios</b>: sin compras ni ventas adicionales, nunca</li>
-<li><b>Totalmente de código abierto</b>: audita el código, compila tu propio binario o contribuye</li>
-</ul>
+Conecta ambos dispositivos a la misma red Wi-Fi. Abre PlainApp y escribe en el navegador la dirección completa que aparece en el móvil.
 
 <b>Funciones</b>
 
@@ -34,23 +25,10 @@ PlainApp también es una potente app independiente:
 <li><b>Notas Markdown</b>: escribe y organiza notas con un editor limpio</li>
 <li><b>Lector RSS</b>: sigue tus webs favoritas con un lector sin distracciones</li>
 <li><b>Reproductor de vídeo y audio</b>: reproductor multimedia completo con listas de reproducción</li>
-<li><b>Enviar a la TV</b>: envía contenido a cualquier TV compatible con DLNA/Chromecast</li>
+<li><b>Enviar a la TV</b>: envía contenido a cualquier TV compatible con DLNA</li>
 <li><b>Chat P2P y uso compartido de archivos</b>: comparte archivos y mensajes entre dispositivos sin servidor</li>
 <li><b>Temporizador Pomodoro</b>: mantén la concentración con un temporizador integrado</li>
 <li><b>Medidor de sonido</b>: mide el nivel de ruido ambiente en tiempo real</li>
 </ul>
 
-<b>Privacidad y seguridad</b>
-
-<ul>
-<li>Sin Firebase Analytics ni Messaging: los informes de errores son opcionales y requieren tu consentimiento</li>
-<li>Cero datos enviados a servidores de terceros</li>
-<li>Todo el tráfico entre el teléfono y el navegador va cifrado</li>
-<li>No requiere registro de cuenta</li>
-</ul>
-
-<b>Enlaces</b>
-<ul>
-<li>GitHub: https://github.com/plainhub/plain-app</li>
-<li>Reddit: https://www.reddit.com/r/plainapp</li>
-</ul>
+Los archivos enviados dentro de la red local no pasan por la nube. Usa HTTPS para cifrar la conexión del navegador.

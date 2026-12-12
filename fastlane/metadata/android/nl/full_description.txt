@@ -1,15 +1,6 @@
-<b>PlainApp</b> is een gratis open-source Android-app die je telefoon omtovert tot een zelfgehost beheerhub, bereikbaar vanuit elke browser op hetzelfde netwerk — zonder accounts, zonder cloud, zonder abonnementen.
+PlainApp is gratis en open source. Beheer je Android-telefoon vanuit de browser op je computer, zonder online account.
 
-<b>Waarom PlainApp?</b>
-
-De meeste telefoonbeheertools sturen je gegevens via hun eigen servers, zetten functies achter een abonnement of tonen advertenties. PlainApp is anders:
-
-<ul>
-<li><b>100% lokaal</b> — je gegevens verlaten je netwerk nooit</li>
-<li><b>End-to-end versleuteld</b> — elke verbinding is beveiligd met TLS + XChaCha20-Poly1305</li>
-<li><b>Gratis en advertentievrij</b> — geen aankopen, geen upsells, nooit</li>
-<li><b>Volledig open source</b> — controleer de code, bouw je eigen binary of draag bij</li>
-</ul>
+Verbind beide apparaten met hetzelfde wifi-netwerk. Open PlainApp en voer het volledige adres van je telefoon in de browser in.
 
 <b>Functies</b>
 
@@ -34,23 +25,10 @@ PlainApp is ook op zichzelf een krachtige app:
 <li><b>Markdown-notities</b> — schrijf en orden notities met een overzichtelijke editor</li>
 <li><b>RSS-lezer</b> — volg je favoriete websites met een afleidingsvrije lezer</li>
 <li><b>Video- en audiospeler</b> — volwaardige mediaspeler met afspeellijsten</li>
-<li><b>TV-cast</b> — zend media naar elke DLNA/Chromecast-compatibele tv</li>
+<li><b>TV-cast</b> — zend media naar elke DLNA-compatibele tv</li>
 <li><b>P2P-chat en bestandsdeling</b> — deel bestanden en berichten rechtstreeks tussen apparaten, zonder server</li>
 <li><b>Pomodoro-timer</b> — blijf gefocust met de ingebouwde werktimer</li>
 <li><b>Geluidsmeter</b> — meet het omgevingsgeluid in realtime</li>
 </ul>
 
-<b>Privacy en beveiliging</b>
-
-<ul>
-<li>Geen Firebase Analytics of Messaging — crashrapporten zijn optioneel en moeten actief worden ingeschakeld</li>
-<li>Nul gegevens naar servers van derden</li>
-<li>Al het verkeer tussen telefoon en browser is versleuteld</li>
-<li>Geen accountregistratie nodig</li>
-</ul>
-
-<b>Links</b>
-<ul>
-<li>GitHub: https://github.com/plainhub/plain-app</li>
-<li>Reddit: https://www.reddit.com/r/plainapp</li>
-</ul>
+Bestandsoverdracht op het lokale netwerk loopt niet via de cloud. Gebruik HTTPS voor een versleutelde browserverbinding.

@@ -1,15 +1,6 @@
-<b>PlainApp</b> ist eine kostenlose Open-Source-Android-App, die dein Smartphone in eine selbst gehostete Verwaltungszentrale verwandelt – erreichbar über jeden Browser im selben Netzwerk. Keine Konten, keine Cloud, keine Abos.
+PlainApp ist kostenlos und quelloffen. Verwalte dein Android-Smartphone im Browser am Computer, ganz ohne Online-Konto.
 
-<b>Warum PlainApp?</b>
-
-Die meisten Handy-Verwaltungstools leiten deine Daten über ihre eigenen Server, sperren Funktionen hinter Abos oder zeigen Werbung. PlainApp ist anders:
-
-<ul>
-<li><b>100 % lokal</b> – deine Daten verlassen dein Netzwerk nie</li>
-<li><b>Ende-zu-Ende-verschlüsselt</b> – jede Verbindung ist mit TLS + XChaCha20-Poly1305 gesichert</li>
-<li><b>Kostenlos und werbefrei</b> – keine Käufe, kein Upselling, niemals</li>
-<li><b>Vollständig quelloffen</b> – Code prüfen, eigene Builds erstellen oder mitwirken</li>
-</ul>
+Verbinde beide Geräte mit demselben WLAN. Öffne PlainApp und gib die vollständige Adresse vom Smartphone im Browser ein.
 
 <b>Funktionen</b>
 
@@ -34,23 +25,10 @@ PlainApp ist auch eigenständig eine starke App:
 <li><b>Markdown-Notizen</b> – Notizen mit einem aufgeräumten Editor schreiben und ordnen</li>
 <li><b>RSS-Reader</b> – Lieblingswebsites mit einem ablenkungsfreien Reader verfolgen</li>
 <li><b>Video- &amp; Audio-Player</b> – Vollwertiger Media-Player mit Wiedergabelisten</li>
-<li><b>TV-Cast</b> – Medien auf jedes DLNA/Chromecast-kompatible Fernsehgerät übertragen</li>
+<li><b>TV-Cast</b> – Medien auf jedes DLNA-kompatible Fernsehgerät übertragen</li>
 <li><b>P2P-Chat &amp; Dateiaustausch</b> – Dateien und Nachrichten direkt zwischen Geräten teilen, ohne Server</li>
 <li><b>Pomodoro-Timer</b> – Mit dem eingebauten Arbeitstimer fokussiert bleiben</li>
 <li><b>Schallpegelmesser</b> – Umgebungslautstärke in Echtzeit messen</li>
 </ul>
 
-<b>Datenschutz &amp; Sicherheit</b>
-
-<ul>
-<li>Kein Firebase Analytics oder Messaging – Absturzberichte sind optional und aktivierbar</li>
-<li>Null Daten an Server von Drittanbietern</li>
-<li>Der gesamte Datenverkehr zwischen Handy und Browser ist verschlüsselt</li>
-<li>Keine Kontoregistrierung nötig</li>
-</ul>
-
-<b>Links</b>
-<ul>
-<li>GitHub: https://github.com/plainhub/plain-app</li>
-<li>Reddit: https://www.reddit.com/r/plainapp</li>
-</ul>
+Dateien im lokalen Netzwerk gehen nicht über einen Cloud-Dienst. Nutze HTTPS für eine verschlüsselte Browserverbindung.

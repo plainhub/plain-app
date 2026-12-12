@@ -1,15 +1,6 @@
-<b>PlainApp</b> è un'app Android gratuita e open source che trasforma il telefono in un hub di gestione self-hosted, accessibile da qualsiasi browser sulla stessa rete: senza account, senza cloud, senza abbonamenti.
+PlainApp è gratuito e open source. Gestisci il tuo telefono Android dal browser del computer senza creare un account.
 
-<b>Perché PlainApp?</b>
-
-La maggior parte degli strumenti di gestione del telefono instrada i dati attraverso i propri server, blocca funzioni dietro abbonamenti o mostra pubblicità. PlainApp è diverso:
-
-<ul>
-<li><b>100% locale</b>: i tuoi dati non lasciano mai la tua rete</li>
-<li><b>Crittografia end-to-end</b>: ogni connessione è protetta con TLS + XChaCha20-Poly1305</li>
-<li><b>Gratuito e senza pubblicità</b>: nessun acquisto, nessuna vendita aggiuntiva, mai</li>
-<li><b>Completamente open source</b>: controlla il codice, compila il tuo binario o contribuisci</li>
-</ul>
+Collega i due dispositivi alla stessa rete Wi-Fi. Apri PlainApp e digita nel browser l’indirizzo completo mostrato sul telefono.
 
 <b>Funzioni</b>
 
@@ -34,23 +25,10 @@ PlainApp è anche una valida app autonoma:
 <li><b>Note Markdown</b>: scrivi e organizza note con un editor pulito</li>
 <li><b>Lettore RSS</b>: segui i tuoi siti preferiti con una lettura senza distrazioni</li>
 <li><b>Lettore video e audio</b>: lettore multimediale completo con playlist</li>
-<li><b>Trasmissione TV</b>: invia media a qualsiasi TV compatibile DLNA/Chromecast</li>
+<li><b>Trasmissione TV</b>: invia media a qualsiasi TV compatibile DLNA</li>
 <li><b>Chat P2P e condivisione file</b>: condividi file e messaggi direttamente tra dispositivi, senza server</li>
 <li><b>Timer Pomodoro</b>: resta concentrato con il timer di lavoro integrato</li>
 <li><b>Fonometro</b>: misura il rumore ambientale in tempo reale</li>
 </ul>
 
-<b>Privacy e sicurezza</b>
-
-<ul>
-<li>Niente Firebase Analytics o Messaging: le segnalazioni di arresto anomalo sono facoltative e attivabili</li>
-<li>Zero dati inviati a server di terze parti</li>
-<li>Tutto il traffico tra telefono e browser è crittografato</li>
-<li>Nessuna registrazione di account richiesta</li>
-</ul>
-
-<b>Collegamenti</b>
-<ul>
-<li>GitHub: https://github.com/plainhub/plain-app</li>
-<li>Reddit: https://www.reddit.com/r/plainapp</li>
-</ul>
+I trasferimenti sulla rete locale non passano dal cloud. Usa HTTPS per cifrare la connessione del browser.
