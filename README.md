@@ -1,170 +1,120 @@
 # PlainApp
 
-**PlainApp** is a free, open-source Android app that turns your phone into a self-hosted management hub you can access from any web browser on the same network — no accounts, no cloud, no subscriptions. Whether you need to transfer files, read SMS, browse photos, or mirror your screen, PlainApp puts full control back in your hands.
+Manage your Android phone from your computer’s browser. Browse photos, move files, play music, or mirror your screen over your local network. No account or desktop app required.
+
+**[Try the live demo](https://demo.plain.icu/)** with sample files and photos. No phone or installation required. The demo shows the newer web interface; your installed version may look different.
 
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt='Get it on Google Play' height="80">](https://play.google.com/store/apps/details?id=com.ismartcoding.plain)
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt='Get it on F-Droid' height="80">](https://f-droid.org/packages/com.ismartcoding.plain/)
 [<img src="https://raw.githubusercontent.com/plainhub/plain-app/main/assets/get-it-on-github.png" alt='Get it on GitHub' height="80">](https://github.com/plainhub/plain-app/releases/latest)
 
-## Why PlainApp?
+PlainApp runs on **Android 9 or later**. The Google Play version does not include SMS or call-log access. For those features, use the F-Droid or GitHub version and grant the requested permissions.
 
-Most phone-management tools either route your data through their own servers, lock features behind subscriptions, or plague you with ads. PlainApp is different:
+[![PlainApp photo gallery with the Weekend sample album](https://plainapp.app/screenshots/home-hero/en/web-2-768.webp)](https://demo.plain.icu/)
 
-- **100% local** — your data never leaves your network
-- **End-to-end encrypted** — every connection is secured with TLS + XChaCha20-Poly1305
-- **Completely free and ad-free** — no purchases, no upsells, ever
-- **Fully open-source** — audit the code, build your own binary, or contribute
+[Watch the 9-second file download demo](https://plainapp.app/guides/android-to-pc/en/files.mp4)
 
-## Features 
+## Open PlainApp in your browser
 
-### 🌐 Web-Based Phone Management
-Open a browser on any desktop or laptop connected to the same Wi-Fi network and get a full dashboard to manage your Android device — no app installation required on the computer side. Supports PWA so you can pin it to your desktop like a native app.
+1. Connect your phone and computer to the same Wi-Fi network.
+2. Open PlainApp on your phone and turn on browser access.
+3. Enter the full address shown on your phone in your computer’s browser. Follow the sign-in prompt. If your phone asks you to approve the connection, confirm it there.
 
-| Category | What you can do |
+[Connection help and common questions](https://plainapp.app/docs/faq)
+
+## What you can do
+
+| Area | Features |
 |---|---|
-| **Files** | Browse internal storage, SD card, and USB drives; upload, download, rename, delete |
-| **Media** | View and manage photos, videos, and audio; stream them directly in the browser |
-| **Contacts** | View, search, and manage your contacts |
-| **SMS & Calls** | Read messages and call logs; send SMS from your desktop |
-| **Apps** | List installed apps and export APKs |
-| **Notifications** | Mirror phone notifications to the browser in real time |
-| **Screen Mirror** | Live-stream the phone screen to the browser with audio and remote control support |
-| **Device Info** | Check battery, storage, network, and system details |
+| **Files** | Search, tag, move, copy, rename, upload, ZIP, restore from Trash |
+| **Photos** | Albums, tags, full-size preview, editing, original downloads |
+| **Video and music** | Browser playback, playlists, queue, artists and folders |
+| **Share links** | Read-only file or folder links with expiry and password options |
+| **Nearby chat** | Messages, attachments and folder links |
+| **Screen mirroring** | Live screen, phone audio and remote control |
+| **SMS, calls, contacts** | Read and send SMS; view call logs and contacts |
+| **Notifications** | See phone alerts in the browser; share clipboard text |
+| **Apps and device info** | Export APKs; see storage, battery and network details |
+| **Notes and RSS** | Markdown notes and a built-in feed reader |
+| **TV** | Cast to a DLNA player or use PlainApp as a receiver |
+| **Tools** | Pomodoro timer, bookmarks and sound meter |
+| **USB** | Browse Android files through desktop Chrome |
+| **Automation** | GraphQL API and optional remote terminal |
 
-### 📱 Built-in Android Tools
-PlainApp is also a capable standalone app — not just a server:
+Features vary by build, device and permissions. Nearby chat can use LAN, Wi-Fi Aware or Bluetooth on supported devices. See [USB setup](https://plain.icu/usb) and the [API reference](https://plainapp.app/api-docs).
 
-- **Markdown Notes** — write and organize notes with a clean editor
-- **RSS Reader** — follow your favorite websites with a distraction-free reader
-- **Video & Audio Player** — full-featured media player with playlist support
-- **TV Cast** — cast media to any DLNA/Chromecast-compatible TV
-- **Peer-to-Peer Chat & File Sharing** — share files and messages directly between devices without a server
-- **Pomodoro Timer** — stay focused with a built-in work timer
-- **Sound Meter** — measure ambient noise levels in real time
+## Architecture and performance
 
-### 🔒 Privacy & Security
-- Zero data sent to any third-party server
-- All traffic between phone and browser is encrypted (TLS + XChaCha20-Poly1305)
-- No account registration required
+- **Rust Core:** [plain-core](https://github.com/plainhub/plain-core) owns the local HTTP server, GraphQL API, file operations and SQLite indexes. Android uses Kotlin and Compose for the UI and calls the shared Core through JNI.
+- **One web UI:** [plain-desktop](https://github.com/plainhub/plain-desktop) builds the Vue and TypeScript dashboard used in the browser and Tauri desktop app. Native and HTTP clients use the same main GraphQL schema.
+- **Stream large files:** Direct file responses read in chunks of up to 64 KiB, not one whole-file buffer. HTTP Range requests let the browser seek without fetching the entire video.
+- **Load smaller images:** The gallery shows cached thumbnails. Open a photo when you need the full-size image.
 
-Video: https://www.youtube.com/watch?v=TjRhC8pSQ6Q
+## Security and privacy
 
-Reddit: https://www.reddit.com/r/plainapp
+Local browser access does not need an online account or cloud relay.
 
-Discord: https://discord.gg/RQWcS6DEEe
+| Scope | Current Core |
+|---|---|
+| HTTPS | TLS 1.3 / 1.2; hybrid `X25519MLKEM768` with compatible clients |
+| Signed-in web traffic | XChaCha20-Poly1305 over HTTP and WebSocket in encrypted mode |
+| Password login | OPAQUE; no password sent over the network |
+| Pairing | Ed25519 signatures; ML-KEM-768 key agreement |
+| One-to-one chat | XChaCha20-Poly1305 with the pairing key |
+| Replay protection | Request IDs and WebSocket sequence numbers |
+
+ML-KEM-768 uses a 1,184-byte temporary public key and a 1,088-byte ciphertext. Compare the pairing codes when prompted. Chat pairing does not grant file access. Use HTTPS: the HTTP page itself is not protected by TLS. These protections cover data in transit, not storage.
+
+[Authentication](https://plainapp.app/api-docs/auth) · [Pairing](https://plainapp.app/docs/pairing-flow) · [Peer protocol](https://plainapp.app/api-docs/peer-graphql) · [Core source](https://github.com/plainhub/plain-core)
+
+## How PlainApp compares
+
+| Feature | **PlainApp** | AirDroid | KDE Connect | AnExplorer | Pushbullet |
+|---|---|---|---|---|---|
+| Open source | AGPL-3.0 | ✗ | GPL | Public source | ✗ |
+| No cloud relay | Local web | Lite mode | Local pairing | Local web | Account-based |
+| Encryption | TLS + XChaCha¹ | HTTPS / E2EE² | TLS | HTTP / HTTPS | Optional E2EE³ |
+| Ad-free | Yes | Premium | Yes | Pro | Yes |
+| Paid tier | ✗ | Premium | ✗ | Pro | Pro |
+| Browser access | Dashboard | Web / Lite | Desktop app | Web file manager | Web / extension |
+| Browse phone files | Web | Web | Desktop app | Web | Send only |
+| Send SMS | Supported builds | Yes | Desktop app | ✗ | App / extension |
+| Screen mirroring | Web | Web / desktop | ✗ | ✗ | ✗ |
+| Stream media in browser | Yes | Yes | ✗ | Yes | ✗ |
+| Mirror notifications | Web | Yes | Yes | ✗ | Yes |
+| RSS reader | Yes | ✗ | ✗ | ✗ | ✗ |
+| Markdown notes | Yes | ✗ | ✗ | Markdown editor | ✗ |
+| Chat and file sharing | Direct | Nearby transfer | Direct files | Local files | Account-based |
+| TV casting | DLNA | Screen mirroring | ✗ | DLNA / Chromecast | ✗ |
+| Installable web app (PWA) | Supported browsers | ✗ | ✗ | ✗ | ✗ |
+| No account required | Yes | Lite mode | Yes | Local access | ✗ |
+
+**¹** PlainApp: see encrypted mode above. **²** AirDroid Lite uses HTTP; E2EE applies to its desktop client. **³** Pushbullet E2EE covers SMS, notifications and clipboard.
+
+## Help and community
+
+- [Documentation](https://plainapp.app/docs) · [Report a bug](https://github.com/plainhub/plain-app/issues)
+- [Reddit](https://www.reddit.com/r/plainapp) · [Discord](https://discord.gg/RQWcS6DEEe)
 
 QQ Group: 812409393
 
-## How PlainApp Compares
+## Donate
 
-| Feature | **PlainApp** | AirDroid | KDE Connect | AnExplorer | Pushbullet |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Open source | ✅ | ❌ | ✅ | ✅ | ❌ |
-| 100% local / no cloud required | ✅ | ⚠️ partial | ✅ | ✅ | ❌ |
-| End-to-end encrypted (local) | ✅ | ⚠️ paid | ❌ | ❌ | ❌ |
-| Ad-free | ✅ | ⚠️ paid | ✅ | ⚠️ paid | ⚠️ paid |
-| Free all features | ✅ | ⚠️ freemium | ✅ | ⚠️ freemium | ⚠️ freemium |
-| Web browser access (no desktop app needed) | ✅ | ✅ | ❌ | ❌ | ✅ |
-| File manager (browser UI) | ✅ | ✅ | ⚠️ limited | ✅ | ❌ |
-| SMS from desktop | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Screen mirroring | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Media streaming in browser | ✅ | ⚠️ limited | ❌ | ❌ | ❌ |
-| Notification mirroring | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Built-in RSS reader | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Markdown notes | ✅ | ❌ | ❌ | ❌ | ❌ |
-| P2P chat & file sharing | ✅ | ⚠️ paid | ❌ | ❌ | ⚠️ limited |
-| TV casting (DLNA/Chromecast) | ✅ | ✅ | ❌ | ❌ | ❌ |
-| PWA support | ✅ | ❌ | ❌ | ❌ | ❌ |
-| No account required | ✅ | ❌ | ✅ | ✅ | ❌ |
+[Support PlainApp on Ko-fi](https://ko-fi.com/ismartcoding) or scan the code with WeChat.
 
-> ✅ Fully supported &nbsp; ⚠️ Partially supported or requires paid plan &nbsp; ❌ Not supported
+<img src="assets/donate-wechat.jpeg" alt="Donate with WeChat" width="160" />
 
-## Donations :heart:
+## Build from source
 
-**This project needs you!** If you would like to support this project's further development, the creator of this project or the continuous maintenance of this project, **feel free to donate**.
+Install JDK 21, the Android SDK and NDK, and Rust via rustup. From the repository root, build a debug APK:
 
-Your donation is highly appreciated. Thank you!
+```bash
+./gradlew :app:assembleGithubDebug
+```
 
-- [Buy me a cup of Ko-Fi!](https://ko-fi.com/ismartcoding)
+A debug build does not require a release key. The APK is written under `app/build/outputs/apk/`.
 
-- Use WeChat to scan the code
-
-<img src="assets/donate-wechat.jpeg" width="200"/>
-
-## Screenshots
-
-### Android App
-
-<table>
-  <tr>
-    <td><img src="screenshots/app-files.png" alt="files"/></td>
-    <td><img src="screenshots/app-home.webp" alt="home"/></td>
-    <td><img src="screenshots/app-music-player.jpg" alt="music player"/></td>
-    <td><img src="screenshots/app-chat.png" alt="chat"/></td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/app-audio.png" alt="audio"/></td>
-    <td><img src="screenshots/app-images.webp" alt="images"/></td>
-    <td><img src="screenshots/app-videos.jpg" alt="videos"/></td>
-    <td><img src="screenshots/app-rss.jpg" alt="rss"/></td>
-  </tr>
-</table>
-
-### Web Dashboard
-
-<table>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-home.webp" alt="home" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-images.png" alt="images" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-videos.png" alt="videos" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-notes.png" alt="notes" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-files.png" alt="files" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-calls.png" alt="calls" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-messages.png" alt="messages" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-contacts.png" alt="contacts" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-audio.png" alt="audio" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-rss.png" alt="rss" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-encryption.png" alt="encryption" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-screen-mirror.png" alt="screen mirror" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-image.png" alt="image viewer" width="100%"/></td>
-    <td colspan="2"><img src="screenshots/web-video.png" alt="video player" width="100%"/></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="screenshots/web-chat.png" alt="chat" width="100%"/></td>
-    <td colspan="2"></td>
-  </tr>
-</table>
-
-## Compatibility
-
-PlainApp requires Android 9.0 or higher.
-
-## FAQ
-
-[https://plainapp.app/docs](https://plainapp.app/docs)
-
-## Support
-
-PlainApp is fully open-source.  
-If you have any doubts, you're free to review the code, build your own version, or simply choose not to use it.
-
-If you run into issues, feel free to open a GitHub issue — I'm always happy to help.
-
-Please don’t leave a one-star review without giving it a fair try.
-
-## Work on plain-core
+### Work on plain-core
 
 Keep [plain-core](https://github.com/plainhub/plain-core) next to this repository. Run from this repository root.
 
@@ -184,15 +134,15 @@ bash scripts/check-ui.sh
 
 CI also runs `./gradlew :shared:checkAppFeatureParity` to compare Kotlin's `AppFeatureType` with the Cargo-locked Core enum. The check requires Node.js; normal Android builds do not run it.
 
-## Build
+### Sign a release build
 
-1. Generate `release.jks` file under `$rootProject/app` folder.
+1. Create your own signing key at `app/release.jks`.
 
 ```bash
 keytool -genkeypair -v -keystore ./app/release.jks -alias release -keyalg RSA  -keysize 4096 -validity 36500
 ```
 
-2. Create `keystore.properties` file with following content under `$rootProject` folder.
+2. Create `keystore.properties` at the repository root. Fill in your passwords locally and do not commit this file or the key.
 
 ```
 storePassword=
@@ -201,4 +151,8 @@ keyAlias=release
 storeFile=release.jks
 ```
 
+See [release signing](https://plainapp.app/docs/release-signing) for how official downloads are signed and how to verify them.
 
+## License
+
+PlainApp is licensed under the [GNU AGPL v3](LICENSE).
