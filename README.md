@@ -1,5 +1,7 @@
 # PlainApp
 
+English · [简体中文](README.zh-CN.md)
+
 Manage your Android phone from your computer’s browser. Browse photos, move files, play music, or mirror your screen over your local network. No account or desktop app required.
 
 **[Try the live demo](https://demo.plain.icu/)** with sample files and photos. No phone or installation required. The demo shows the newer web interface; your installed version may look different.
