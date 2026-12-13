@@ -34,4 +34,7 @@
     <string name="files_choose_folder">Choose folder</string>
     <string name="files_choose_folder_help">Choose a folder in “On My iPhone” or iCloud Drive.</string>
     <string name="files_local_storage">Local Files</string>
+    <string name="hardware_sharing">Hardware Sharing</string>
+    <string name="hardware_speaker">Speaker</string>
+    <string name="hardware_speaker_access_description">Let paired devices play sound on this device.</string>
 </resources>

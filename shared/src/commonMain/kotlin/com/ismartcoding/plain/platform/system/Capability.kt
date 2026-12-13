@@ -18,6 +18,7 @@ enum class Capability {
     CLIPBOARD,
     DISK_MANAGER,
     HTTP_SERVER,
+    HARDWARE_SPEAKER,
 }
 
 /**

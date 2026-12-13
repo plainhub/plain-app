@@ -21,4 +21,7 @@
     <string name="access_phone_number">Telefonnummern</string>
     <string name="access_go_to_settings">Systemeinstellungen öffnen</string>
     <string name="access_allow">Zugriff erlauben</string>
+    <string name="hardware_sharing">Hardwarefreigabe</string>
+    <string name="hardware_speaker">Lautsprecher</string>
+    <string name="hardware_speaker_access_description">Gekoppelte Geräte dürfen Ton auf diesem Gerät abspielen.</string>
 </resources>

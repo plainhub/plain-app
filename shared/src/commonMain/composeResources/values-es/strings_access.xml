@@ -21,4 +21,7 @@
     <string name="access_phone_number">Números de teléfono</string>
     <string name="access_go_to_settings">Abrir ajustes del sistema</string>
     <string name="access_allow">Permitir acceso</string>
+    <string name="hardware_sharing">Compartir hardware</string>
+    <string name="hardware_speaker">Altavoz</string>
+    <string name="hardware_speaker_access_description">Permite que los dispositivos emparejados reproduzcan sonido en este dispositivo.</string>
 </resources>

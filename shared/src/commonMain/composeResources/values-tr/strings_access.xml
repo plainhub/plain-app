@@ -21,4 +21,7 @@
     <string name="access_phone_number">Telefon numaraları</string>
     <string name="access_go_to_settings">Sistem ayarlarını aç</string>
     <string name="access_allow">Erişime izin ver</string>
+    <string name="hardware_sharing">Donanım paylaşımı</string>
+    <string name="hardware_speaker">Hoparlör</string>
+    <string name="hardware_speaker_access_description">Eşleştirilmiş cihazların bu cihazda ses çalmasına izin verin.</string>
 </resources>

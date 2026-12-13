@@ -21,4 +21,7 @@
     <string name="access_phone_number">Số điện thoại</string>
     <string name="access_go_to_settings">Mở cài đặt hệ thống</string>
     <string name="access_allow">Cho phép truy cập</string>
+    <string name="hardware_sharing">Chia sẻ phần cứng</string>
+    <string name="hardware_speaker">Loa</string>
+    <string name="hardware_speaker_access_description">Cho phép các thiết bị đã ghép nối phát âm thanh trên thiết bị này.</string>
 </resources>

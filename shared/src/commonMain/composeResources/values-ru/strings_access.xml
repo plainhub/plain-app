@@ -21,4 +21,7 @@
     <string name="access_phone_number">Номера телефона</string>
     <string name="access_go_to_settings">Открыть системные настройки</string>
     <string name="access_allow">Разрешить доступ</string>
+    <string name="hardware_sharing">Общий доступ к оборудованию</string>
+    <string name="hardware_speaker">Динамик</string>
+    <string name="hardware_speaker_access_description">Разрешите сопряжённым устройствам воспроизводить звук на этом устройстве.</string>
 </resources>

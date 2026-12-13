@@ -18,4 +18,5 @@ enum class AccessFeature {
     NOTIFICATIONS,
     CLIPBOARD,
     ADB,
+    HARDWARE_SPEAKER,
 }

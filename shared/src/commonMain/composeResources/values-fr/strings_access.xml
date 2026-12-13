@@ -21,4 +21,7 @@
     <string name="access_phone_number">Numéros de téléphone</string>
     <string name="access_go_to_settings">Ouvrir les paramètres système</string>
     <string name="access_allow">Autoriser l’accès</string>
+    <string name="hardware_sharing">Partage de matériel</string>
+    <string name="hardware_speaker">Haut-parleur</string>
+    <string name="hardware_speaker_access_description">Autorisez les appareils associés à diffuser du son sur cet appareil.</string>
 </resources>

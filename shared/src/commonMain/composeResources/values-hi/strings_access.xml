@@ -21,4 +21,7 @@
     <string name="access_phone_number">फ़ोन नंबर</string>
     <string name="access_go_to_settings">सिस्टम सेटिंग खोलें</string>
     <string name="access_allow">ऐक्सेस की अनुमति दें</string>
+    <string name="hardware_sharing">हार्डवेयर शेयरिंग</string>
+    <string name="hardware_speaker">स्पीकर</string>
+    <string name="hardware_speaker_access_description">पेयर किए गए डिवाइसों को इस डिवाइस पर आवाज़ चलाने दें।</string>
 </resources>

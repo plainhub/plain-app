@@ -1,6 +1,10 @@
 package com.ismartcoding.plain.ui.web
 
+import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.preferences.PrefKeys
 import com.ismartcoding.plain.features.web.AccessFeature
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
@@ -14,6 +18,39 @@ import kotlin.test.assertTrue
 
 class AccessSettingsStateTest {
     private val features = setOf(AccessFeature.CONTACTS)
+
+    @Test
+    fun speaker_changes_only_its_own_permission_and_uses_reloaded_state() = runTest {
+        val features = setOf(AccessFeature.HARDWARE_SPEAKER)
+        val before = Prefs.apiAccessFeatures.value
+        try {
+            Prefs.apiAccessFeatures.value = setOf(AccessFeature.AUDIO)
+            val state = AccessSettingsState(
+                request = { it == features },
+                update = { selected, enabled ->
+                    Prefs.set(
+                        PrefKeys.API_PERMISSIONS,
+                        selected.associateWith { enabled },
+                        persist = { key, value ->
+                            assertEquals(PrefKeys.API_PERMISSIONS, key)
+                            assertEquals(JsonObject(mapOf("HARDWARE_SPEAKER" to JsonPrimitive(enabled))), value)
+                            true
+                        },
+                        reload = {
+                            val saved = if (enabled) """["AUDIO","HARDWARE_SPEAKER"]""" else """["AUDIO"]"""
+                            Prefs.update(PrefKeys.API_PERMISSIONS, kotlinx.serialization.json.Json.parseToJsonElement(saved))
+                        },
+                    )
+                },
+            )
+            state.setEnabled(features, true)
+            assertEquals(features + AccessFeature.AUDIO, Prefs.apiAccessFeatures.value)
+            state.setEnabled(features, false)
+            assertEquals(setOf(AccessFeature.AUDIO), Prefs.apiAccessFeatures.value)
+        } finally {
+            Prefs.apiAccessFeatures.value = before
+        }
+    }
 
     @Test
     fun permission_is_required_before_remote_access_is_enabled() = runTest {

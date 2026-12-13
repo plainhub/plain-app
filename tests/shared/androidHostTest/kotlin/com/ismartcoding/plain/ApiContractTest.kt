@@ -97,13 +97,21 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 124 || mutations.size != 183 || subscriptions.size != 41) {
+        if (queries.size != 125 || mutations.size != 185 || subscriptions.size != 42) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 124 / 183 / 41. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 185 / 42. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
+    }
+
+    @Test
+    fun hardware_sharing_control_is_part_of_the_main_schema() {
+        assertTrue("hardwareSessions: [HardwareSession!]!" in operationFieldDeclarationsIn("Query"))
+        assertTrue("startHardwareSession(type: HardwareKind!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
+        assertTrue("stopHardwareSession(id: ID!): Boolean!" in operationFieldDeclarationsIn("Mutation"))
+        assertTrue("hardwareSessionChanged: HardwareSession!" in operationFieldDeclarationsIn("Subscription"))
     }
 
     @Test

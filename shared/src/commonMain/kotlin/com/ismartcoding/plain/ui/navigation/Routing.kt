@@ -29,6 +29,9 @@ class Routing {
     object DesktopAccessSettings
 
     @Serializable
+    object HardwareSharing
+
+    @Serializable
     object CustomFeatures
 
     @Serializable

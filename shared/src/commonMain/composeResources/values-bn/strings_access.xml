@@ -21,4 +21,7 @@
     <string name="access_phone_number">ফোন নম্বর</string>
     <string name="access_go_to_settings">সিস্টেম সেটিংস খুলুন</string>
     <string name="access_allow">অ্যাক্সেসের অনুমতি দিন</string>
+    <string name="hardware_sharing">হার্ডওয়্যার শেয়ারিং</string>
+    <string name="hardware_speaker">স্পিকার</string>
+    <string name="hardware_speaker_access_description">পেয়ার করা ডিভাইসগুলোকে এই ডিভাইসে শব্দ বাজাতে দিন।</string>
 </resources>

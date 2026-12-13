@@ -32,4 +32,7 @@
     <string name="files_choose_folder">اختيار المجلد</string>
     <string name="files_choose_folder_help">اختر مجلدًا من «على iPhone الخاص بي» أو من iCloud Drive.</string>
     <string name="files_local_storage">الملفات المحلية</string>
+    <string name="hardware_sharing">مشاركة الأجهزة</string>
+    <string name="hardware_speaker">مكبر الصوت</string>
+    <string name="hardware_speaker_access_description">السماح للأجهزة المقترنة بتشغيل الصوت على هذا الجهاز.</string>
 </resources>

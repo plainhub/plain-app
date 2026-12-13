@@ -31,6 +31,7 @@ import com.ismartcoding.plain.ui.settings.developer.WebDevPage
 import com.ismartcoding.plain.ui.tools.HomeFeaturesSelectionPage
 import com.ismartcoding.plain.ui.web.ClipboardHistoryPage
 import com.ismartcoding.plain.ui.web.DesktopAccessSettingsPage
+import com.ismartcoding.plain.ui.web.HardwareSharingSettingsPage
 import com.ismartcoding.plain.ui.web.HowToUsePage
 import com.ismartcoding.plain.ui.web.ReplaceSslCertificatePage
 import com.ismartcoding.plain.ui.web.WebSecurityPage
@@ -56,6 +57,7 @@ internal fun NavGraphBuilder.addMainSettingsPages(
         }
     }
     composable<Routing.DesktopAccessSettings> { DesktopAccessSettingsPage(navController, batterySettings = batterySettings) }
+    composable<Routing.HardwareSharing> { HardwareSharingSettingsPage(navController) }
     composable<Routing.ClipboardHistory> { ClipboardHistoryPage(navController) }
     composable<Routing.Connections> { ConnectionsPage(navController) }
     composable<Routing.ApiTokenTips> { backStackEntry ->

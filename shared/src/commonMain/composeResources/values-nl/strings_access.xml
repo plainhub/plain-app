@@ -21,4 +21,7 @@
     <string name="access_phone_number">Telefoonnummers</string>
     <string name="access_go_to_settings">Systeeminstellingen openen</string>
     <string name="access_allow">Toegang toestaan</string>
+    <string name="hardware_sharing">Hardware delen</string>
+    <string name="hardware_speaker">Luidspreker</string>
+    <string name="hardware_speaker_access_description">Laat gekoppelde apparaten geluid afspelen op dit apparaat.</string>
 </resources>

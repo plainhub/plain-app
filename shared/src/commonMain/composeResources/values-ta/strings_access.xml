@@ -21,4 +21,7 @@
     <string name="access_phone_number">ஃபோன் எண்கள்</string>
     <string name="access_go_to_settings">கணினி அமைப்புகளைத் திறக்கவும்</string>
     <string name="access_allow">அணுகலை அனுமதி</string>
+    <string name="hardware_sharing">வன்பொருள் பகிர்வு</string>
+    <string name="hardware_speaker">ஒலிபெருக்கி</string>
+    <string name="hardware_speaker_access_description">இணைக்கப்பட்ட சாதனங்கள் இந்தச் சாதனத்தில் ஒலியை இயக்க அனுமதிக்கவும்.</string>
 </resources>

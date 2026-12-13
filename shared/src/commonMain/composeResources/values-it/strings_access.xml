@@ -21,4 +21,7 @@
     <string name="access_phone_number">Numeri di telefono</string>
     <string name="access_go_to_settings">Apri le impostazioni di sistema</string>
     <string name="access_allow">Consenti accesso</string>
+    <string name="hardware_sharing">Condivisione hardware</string>
+    <string name="hardware_speaker">Altoparlante</string>
+    <string name="hardware_speaker_access_description">Consenti ai dispositivi associati di riprodurre audio su questo dispositivo.</string>
 </resources>

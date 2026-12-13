@@ -27,6 +27,7 @@ actual fun AccessFeature.systemPermissions(): Set<Permission> = when (this) {
     AccessFeature.NOTIFICATIONS -> setOf(Permission.NOTIFICATION_LISTENER)
     AccessFeature.CLIPBOARD -> setOf(Permission.CLIPBOARD)
     AccessFeature.ADB -> setOf(Permission.ADB)
+    AccessFeature.HARDWARE_SPEAKER -> emptySet()
 }
 
 internal actual suspend fun Set<AccessFeature>.requestSystemAccess(): Boolean {

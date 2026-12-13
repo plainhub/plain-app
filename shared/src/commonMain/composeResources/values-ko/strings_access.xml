@@ -21,4 +21,7 @@
     <string name="access_phone_number">전화번호</string>
     <string name="access_go_to_settings">시스템 설정 열기</string>
     <string name="access_allow">접근 허용</string>
+    <string name="hardware_sharing">하드웨어 공유</string>
+    <string name="hardware_speaker">스피커</string>
+    <string name="hardware_speaker_access_description">페어링된 기기가 이 기기에서 소리를 재생하도록 허용합니다.</string>
 </resources>

@@ -19,6 +19,7 @@ actual fun getDeviceCapabilities(): List<Capability> = Capability.entries.filter
         Capability.APP_RELAUNCH,
         Capability.TELEPHONY,
         Capability.SCREEN_MIRROR,
+        Capability.HARDWARE_SPEAKER,
         Capability.CLIPBOARD -> true
     }
 }

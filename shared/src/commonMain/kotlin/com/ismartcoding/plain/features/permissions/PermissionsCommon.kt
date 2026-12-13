@@ -15,7 +15,7 @@ fun allGranted(permissions: Set<Permission>): Boolean = permissions.all { it.isG
 internal fun getWebList(): List<AccessItem> = buildList {
     val capabilities = getDeviceCapabilities()
     add(AccessItem(managedFileAccessFeatures))
-    for (feature in AccessFeature.entries.filterNot { it in managedFileAccessFeatures || it == AccessFeature.ADB }) {
+    for (feature in AccessFeature.entries.filterNot { it in managedFileAccessFeatures || it == AccessFeature.ADB || it == AccessFeature.HARDWARE_SPEAKER }) {
         val supported = when (feature) {
             AccessFeature.CONTACTS, AccessFeature.SMS, AccessFeature.CALLS,
             AccessFeature.CALL_PHONE, AccessFeature.PHONE_NUMBER -> Capability.TELEPHONY in capabilities

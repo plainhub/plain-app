@@ -125,6 +125,12 @@ fun DesktopAccessSettingsPage(
                     if (wifiAwareAvailable) {
                         WifiAwareAccessSettings()
                     }
+                    if (Capability.HARDWARE_SPEAKER in capabilities) {
+                        PListItem(
+                            modifier = Modifier.clickable { navController.navigate(Routing.HardwareSharing) },
+                            title = stringResource(Res.string.hardware_sharing), showMore = true,
+                        )
+                    }
                     PListItem(
                         modifier = Modifier.clickable { openAppSettings() },
                         title = stringResource(Res.string.open_permission_settings), showMore = true,
