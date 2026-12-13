@@ -4,6 +4,7 @@ import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.models.Peer
 import com.ismartcoding.plain.models.Image
+import com.ismartcoding.plain.models.Video
 import com.ismartcoding.plain.models.MediaBucketCover
 import com.ismartcoding.plain.platform.system.DeviceType
 import com.ismartcoding.plain.platform.system.imageCacheKey
@@ -128,7 +129,26 @@ class ManagedThumbnailResourcesTest {
         }
     }
 
-    private class Fixture {
+    @Test
+    fun remote_video_grid_passes_the_pinned_stream_to_the_player_without_downloading() = runTest {
+        val source = ContentSource.Remote(Fixture().client())
+        val clip = Video("clip", "Clip", "/fixtures/clip.mp4", 120_000, 500_000_000, "videos",
+            version, version, null, width = 1920, height = 1080)
+        val previous = MediaPreviewData.items
+        try {
+            MediaPreviewData.setDataAsync(TransformItemState(), listOf(clip), clip, source)
+            val item = MediaPreviewData.items.single()
+            assertFalse(item.requiresResourceDownload)
+            item.prepareResource()
+            assertEquals("https://media.test:8443/fs?id=reference-1&action=PREVIEW", item.resourcePath)
+            assertEquals("fixture-certificate", item.tlsCertificateSha256)
+            assertEquals(clip.id, item.mediaId)
+        } finally {
+            MediaPreviewData.items = previous
+        }
+    }
+
+    internal class Fixture {
         var peer = Peer(
             id = "folder-cover-peer", name = "Media", ip = "media.test", port = 8443, status = PeerStatus.PAIRED,
             deviceType = DeviceType.COMPUTER, publicKey = "fixture-key", token = "fixture-pairing-token",
@@ -138,13 +158,14 @@ class ManagedThumbnailResourcesTest {
         var encryptions = 0
         var urlToken = "resource-token"
 
-        suspend fun client(): ManagedDeviceClient {
+        suspend fun client(onQuery: (String) -> Unit = {}): ManagedDeviceClient {
             val http = PeerHttpClient(
                 peer,
                 peers = { peerChecks++; listOf(peer) },
                 clientId = { "fixture-client" },
                 encryptResourceReference = { _, _, _ -> "reference-${++encryptions}" },
-                executeGraphql = { _, _ ->
+                executeGraphql = { _, operation ->
+                    onQuery(operation.query)
                     JsonHelper.jsonDecode("""{"data":{"app":{"deviceName":"Media","capabilities":[],"access":["VIDEOS"],"appDir":"app://","downloadsDir":"/downloads","urlToken":"$urlToken","tlsCertificateSha256":"fixture-certificate"}}}""")
                 },
             )

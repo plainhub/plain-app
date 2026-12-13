@@ -83,6 +83,7 @@ fun DlnaReceiverAudioPlayerContent(onExit: () -> Unit) {
                 VideoPlayerEvent.PositionDiscontinuity -> {
                     state.isSeeking = false
                 }
+                is VideoPlayerEvent.Failed -> com.ismartcoding.plain.ui.components.ToastManager.showErrorToast(event.message)
                 VideoPlayerEvent.FirstFrameRendered -> {}
             }
         }

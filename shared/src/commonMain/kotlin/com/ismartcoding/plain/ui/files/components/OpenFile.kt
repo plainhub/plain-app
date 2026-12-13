@@ -48,9 +48,9 @@ fun openFile(
 ) {
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
         coMain {
-            val isImage = file.name.isImageFast()
+            val preview = file.name.isImageFast() || file.name.isVideoFast()
             val isZipEntry = ZipBrowserHelper.isZipPath(file.path)
-            val showGlobalLoading = isZipEntry || !isImage
+            val showGlobalLoading = isZipEntry || (!preview && !file.name.isAudioFast())
             if (showGlobalLoading) DialogHelper.showLoading()
             try {
                 val path = if (isZipEntry) {
@@ -59,7 +59,7 @@ fun openFile(
                     file.path
                 }
                 when {
-                    isImage || file.name.isVideoFast() -> {
+                    preview -> {
                         val previewFiles = if (isZipEntry) listOf(file.copy(path = path)) else files.filter { it.path.isImageFast() || it.path.isVideoFast() }
                         val selected = file.copy(path = path).toPreviewItem(source)
                         MediaPreviewData.setDataAsync(itemState, previewFiles.map { it.toPreviewItem(source) }, selected)

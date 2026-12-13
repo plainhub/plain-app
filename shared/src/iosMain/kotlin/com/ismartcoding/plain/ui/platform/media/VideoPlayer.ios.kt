@@ -34,11 +34,13 @@ import platform.AVFoundation.duration
 import platform.AVFoundation.muted
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.playImmediatelyAtRate
 import platform.AVFoundation.playbackLikelyToKeepUp
 import platform.AVFoundation.rate
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
 import platform.CoreMedia.CMTimeMake
+import com.ismartcoding.plain.platform.media.PeerMediaStream
 import com.ismartcoding.plain.platform.media.mediaTimeMs
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
@@ -53,6 +55,7 @@ import platform.UIKit.UIView
 internal class AVPlayerVideoController(private val claimAudioSession: Boolean) : VideoPlayerController {
     private val scope = CoroutineScope(Dispatchers.Main)
     private var player by mutableStateOf<AVPlayer?>(null)
+    private var stream: PeerMediaStream? = null
     private var firstFrameReported = false
     private var pollJob: Job? = null
     private var eventListener: ((VideoPlayerEvent) -> Unit)? = null
@@ -60,7 +63,7 @@ internal class AVPlayerVideoController(private val claimAudioSession: Boolean) :
 
     override fun play() {
         val p = player ?: return
-        p.play()
+        if (stream == null) p.play() else p.playImmediatelyAtRate(1f)
         startPolling()
     }
 
@@ -102,6 +105,8 @@ internal class AVPlayerVideoController(private val claimAudioSession: Boolean) :
             p.pause()
             p.replaceCurrentItemWithPlayerItem(null)
         }
+        stream?.close()
+        stream = null
         player = null
         eventListener = null
     }
@@ -110,7 +115,13 @@ internal class AVPlayerVideoController(private val claimAudioSession: Boolean) :
         stopPolling()
         player?.pause()
         player?.replaceCurrentItemWithPlayerItem(null)
-        val item = if (path.startsWith("ph://")) {
+        stream?.close()
+        stream = null
+        val item = if (tlsCertificateSha256 != null) {
+            PeerMediaStream(path, tlsCertificateSha256) {
+                eventListener?.invoke(VideoPlayerEvent.Failed(it))
+            }.also { stream = it }.playerItem()
+        } else if (path.startsWith("ph://")) {
             com.ismartcoding.plain.platform.media.IosPhotoResource.playerItem(path)
         } else {
             val url = if (path.startsWith("http")) NSURL.URLWithString(path) else NSURL.fileURLWithPath(path)

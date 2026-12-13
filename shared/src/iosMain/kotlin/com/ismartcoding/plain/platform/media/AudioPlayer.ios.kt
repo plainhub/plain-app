@@ -2,7 +2,10 @@
 
 package com.ismartcoding.plain.platform.media
 
+import com.ismartcoding.plain.features.audio.AudioCommands
+import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.models.AudioItem
+import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.host.audio.AudioEngineHost
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
@@ -41,11 +44,13 @@ actual fun checkAudioPlaybackPermission(onGranted: () -> Unit) = onGranted()
 
 actual fun createAudioPlayer(): AudioPlayer = AVPlayerAudioPlayer
 
-private object AVPlayerAudioPlayer : AudioPlayer {
+internal object AVPlayerAudioPlayer : AudioPlayer {
     private val _isPlayingFlow = MutableStateFlow(false)
     override val isPlayingFlow: StateFlow<Boolean> = _isPlayingFlow.asStateFlow()
 
-    private var player: AVPlayer? = null
+    var player: AVPlayer? = null
+        private set
+    private var stream: PeerMediaStream? = null
     private var currentAudio: AudioItem? = null
     private var pendingStart: Pair<AudioItem, Long>? = null
     private var activeRevision = -1L
@@ -143,6 +148,8 @@ private object AVPlayerAudioPlayer : AudioPlayer {
             it.pause()
             it.replaceCurrentItemWithPlayerItem(null)
         }
+        stream?.close()
+        stream = null
         player = null
         currentAudio = null
         pendingStart = null
@@ -160,8 +167,19 @@ private object AVPlayerAudioPlayer : AudioPlayer {
         try {
             configureMediaPlaybackSession()
             playbackSpeed = speed
-            val url = NSURL.fileURLWithPath(audio.path)
-            val item = AVPlayerItem(uRL = url)
+            val output = AudioCommands.output.value
+            stream?.close()
+            stream = null
+            val item = if (output.source is ContentSource.Remote) {
+                val resource = checkNotNull(output.resource)
+                check(resource.url == audio.path) { "Playback resource changed" }
+                PeerMediaStream(audio.path, resource.tlsCertificateSha256) {
+                    _isPlayingFlow.value = false
+                    ToastManager.showErrorToast(it)
+                }.also { stream = it }.playerItem()
+            } else {
+                AVPlayerItem(uRL = NSURL.fileURLWithPath(audio.path))
+            }
             pendingStart = audio to revision
             val existing = player
             val source = if (existing != null) {
