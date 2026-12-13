@@ -38,6 +38,15 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSError
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
+import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
+import platform.MediaPlayer.MPMediaItemPropertyArtist
+import platform.MediaPlayer.MPMediaItemPropertyTitle
+import platform.MediaPlayer.MPNowPlayingSession
+import platform.MediaPlayer.MPRemoteCommand
+import platform.MediaPlayer.MPRemoteCommandHandlerStatusCommandFailed
+import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
+import platform.MediaPlayer.nowPlayingInfo
+import kotlin.math.roundToLong
 
 actual fun checkAudioPlaybackPermission(onGranted: () -> Unit) = onGranted()
 
@@ -48,6 +57,8 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
     override val isPlayingFlow: StateFlow<Boolean> = _isPlayingFlow.asStateFlow()
 
     var player: AVPlayer? = null
+        private set
+    var nowPlayingSession: MPNowPlayingSession? = null
         private set
     private var stream: PeerMediaStream? = null
     private var currentAudio: AudioItem? = null
@@ -149,6 +160,7 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
         }
         stream?.close()
         stream = null
+        nowPlayingSession = null
         player = null
         currentAudio = null
         pendingStart = null
@@ -178,6 +190,10 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
             } else {
                 AVPlayerItem(uRL = NSURL.fileURLWithPath(audio.path))
             }
+            item.nowPlayingInfo = mapOf(
+                MPMediaItemPropertyTitle to audio.title,
+                MPMediaItemPropertyArtist to audio.artist,
+            )
             pendingStart = audio to revision
             val existing = player
             val source = if (existing != null) {
@@ -187,6 +203,7 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
             } else {
                 val newPlayer = AVPlayer(playerItem = item)
                 if (positionMs > 0) newPlayer.seekToTime(CMTimeMake(positionMs, 1000))
+                nowPlayingSession = createNowPlayingSession(newPlayer)
                 player = newPlayer
                 newPlayer
             }
@@ -194,6 +211,7 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
             bindRevision(revision)
             playWhenReady = true
             observePlayback()
+            nowPlayingSession?.becomeActiveIfPossibleWithCompletion(null)
             source.play()
             source.rate = speed
             _isPlayingFlow.value = true
@@ -232,6 +250,29 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
     private fun stopObservingPlayback() {
         playbackObserver?.let { (source, observer) -> source.removeTimeObserver(observer) }
         playbackObserver = null
+    }
+}
+
+private fun createNowPlayingSession(player: AVPlayer) = MPNowPlayingSession(listOf(player)).apply {
+    automaticallyPublishesNowPlayingInfo = true
+    with(remoteCommandCenter) {
+        playCommand.handle(::audioPlay)
+        pauseCommand.handle(::audioPause)
+        previousTrackCommand.handle(::audioSkipToPrevious)
+        nextTrackCommand.handle(::audioSkipToNext)
+        changePlaybackPositionCommand.addTargetWithHandler { event ->
+            val seek = event as? MPChangePlaybackPositionCommandEvent
+                ?: return@addTargetWithHandler MPRemoteCommandHandlerStatusCommandFailed
+            audioSeekTo((seek.positionTime * 1000).roundToLong())
+            MPRemoteCommandHandlerStatusSuccess
+        }
+    }
+}
+
+private fun MPRemoteCommand.handle(action: () -> Unit) {
+    addTargetWithHandler {
+        action()
+        MPRemoteCommandHandlerStatusSuccess
     }
 }
 
