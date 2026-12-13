@@ -5,3 +5,7 @@ interface BleTransportLink {
     suspend fun receive(channel: Int, timeoutMs: Long): ByteArray?
     fun close()
 }
+
+interface BleL2capLink : BleTransportLink {
+    val isOpen: Boolean
+}

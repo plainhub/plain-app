@@ -66,7 +66,8 @@ class AndroidBleGattClient(
 
     @Volatile private var negotiatedMtu = 23
     private val notifications = ConcurrentHashMap<UUID, Channel<ByteArray>>()
-    private var transport: BluetoothSocket? = null
+    override var l2capLink: AndroidL2capLink? = null
+        private set
     private val channels = mutableMapOf<ActionType, Channel<ActionResult>>()
 
     // Per-connection operation queue. This MUST be an instance member (not
@@ -188,8 +189,8 @@ class AndroidBleGattClient(
     }
 
     override fun disconnect() {
-        transport?.close()
-        transport = null
+        l2capLink?.close()
+        l2capLink = null
         notifications.values.forEach { it.close() }
         notifications.clear()
         negotiatedMtu = 23
@@ -234,9 +235,8 @@ class AndroidBleGattClient(
             if (psm != 0) {
                 val socket = withTimeoutOrNull(5_000L) { openChannel(psm) }
                 if (socket != null) {
-                    transport?.close()
-                    transport = socket
-                    return AndroidL2capLink(socket)
+                    l2capLink?.close()
+                    return AndroidL2capLink(socket).also { l2capLink = it }
                 }
                 warning("[BLE] L2CAP connect failed for $mac, using GATT fragments")
             }

@@ -41,7 +41,9 @@ import platform.darwin.NSObject
 import com.ismartcoding.plain.platform.system.PlatformLock
 import platform.CoreBluetooth.CBAdvertisementDataServiceUUIDsKey
 
-class IosBleGattServer : BleGattServer {
+class IosBleGattServer(
+    private val createManager: (CBPeripheralManagerDelegateProtocol) -> CBPeripheralManager = { CBPeripheralManager(it, null) },
+) : BleGattServer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val protocol = BleServerProtocol()
     private var peripheralManager: CBPeripheralManager? = null
@@ -60,7 +62,7 @@ class IosBleGattServer : BleGattServer {
     }
     private val fragments = mutableMapOf<String, FragmentPeer>()
     private val notifying = Mutex()
-    private var pendingReady: CompletableDeferred<Unit>? = null
+    internal var pendingReady: CompletableDeferred<Unit>? = null
     private data class Advertising(val revision: Long = 0, val serviceUuid: String? = null, val closed: Boolean = false)
     private val desired = MutableStateFlow(Advertising())
     private val linkLock = PlatformLock()
@@ -82,7 +84,7 @@ class IosBleGattServer : BleGattServer {
             if (manager == null) {
                 val created = PeripheralManagerDelegate(this@IosBleGattServer)
                 delegate = created
-                peripheralManager = CBPeripheralManager(created, null)
+                peripheralManager = createManager(created)
             } else if (manager.state == CBManagerStatePoweredOn) {
                 onManagerReady(manager)
             }
@@ -158,7 +160,7 @@ class IosBleGattServer : BleGattServer {
 
     private fun startAdvertising(manager: CBPeripheralManager) {
         val command = desired.value
-        if (command.closed || peripheralManager !== manager) return
+        if (command.closed || peripheralManager != manager) return
         val serviceUuid = command.serviceUuid ?: return
         manager.startAdvertising(mapOf<Any?, Any?>(
             CBAdvertisementDataServiceUUIDsKey to listOf(CBUUID.UUIDWithString(serviceUuid)),
@@ -167,7 +169,7 @@ class IosBleGattServer : BleGattServer {
     }
 
     internal fun onManagerReady(manager: CBPeripheralManager) {
-        if (desired.value.closed || peripheralManager !== manager) return
+        if (desired.value.closed || peripheralManager != manager) return
         if (manager.state != CBManagerStatePoweredOn) {
             serviceAdded = false
             servicePending = false
@@ -199,7 +201,7 @@ class IosBleGattServer : BleGattServer {
 
     internal fun onPublished(manager: CBPeripheralManager, psm: UShort, error: NSError?) {
         publishing = false
-        if (desired.value.closed || peripheralManager !== manager) {
+        if (desired.value.closed || peripheralManager != manager) {
             if (error == null) manager.unpublishL2CAPChannel(psm)
             return
         }
@@ -220,7 +222,7 @@ class IosBleGattServer : BleGattServer {
     }
 
     internal fun onServiceAdded(manager: CBPeripheralManager, service: CBService, error: NSError?) {
-        if (desired.value.closed || peripheralManager !== manager || pendingService !== service) return
+        if (desired.value.closed || peripheralManager != manager || pendingService != service) return
         pendingService = null
         servicePending = false
         if (error != null) {
@@ -232,7 +234,7 @@ class IosBleGattServer : BleGattServer {
     }
 
     internal fun onAdvertisingStarted(manager: CBPeripheralManager, error: NSError?) {
-        if (desired.value.closed || peripheralManager !== manager) {
+        if (desired.value.closed || peripheralManager != manager) {
             manager.stopAdvertising()
             return
         }
@@ -283,7 +285,7 @@ class IosBleGattServer : BleGattServer {
     }
 
     internal fun onWriteRequests(manager: CBPeripheralManager, requests: List<CBATTRequest>) {
-        if (desired.value.closed || peripheralManager !== manager) return
+        if (desired.value.closed || peripheralManager != manager) return
         for (request in requests) {
             val channel = BleUuids.channelName(request.characteristic.UUID.UUIDString)
             val central = request.central
@@ -337,7 +339,7 @@ class IosBleGattServer : BleGattServer {
     }
 
     private fun isCurrent(address: String, peer: FragmentPeer, manager: CBPeripheralManager): Boolean =
-        !desired.value.closed && peripheralManager === manager && linkLock.withLock { fragments[address] === peer }
+        !desired.value.closed && peripheralManager == manager && linkLock.withLock { fragments[address] === peer }
 
     private suspend fun notify(
         address: String,
@@ -361,11 +363,11 @@ class IosBleGattServer : BleGattServer {
     } ?: false
 
     internal fun onReadyToUpdateSubscribers(manager: CBPeripheralManager) {
-        if (peripheralManager === manager) pendingReady?.complete(Unit)
+        if (peripheralManager == manager) pendingReady?.complete(Unit)
     }
 
     internal fun onUnsubscribe(manager: CBPeripheralManager, central: CBCentral) {
-        if (peripheralManager !== manager) return
+        if (peripheralManager != manager) return
         linkLock.withLock { fragments.remove(central.identifier.UUIDString) }?.session?.close()
         pendingReady?.complete(Unit)
     }
