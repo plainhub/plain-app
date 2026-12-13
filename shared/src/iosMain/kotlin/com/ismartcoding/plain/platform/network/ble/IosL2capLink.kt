@@ -10,6 +10,7 @@ import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
+import platform.CoreBluetooth.CBL2CAPChannel
 import platform.Foundation.NSDefaultRunLoopMode
 import platform.Foundation.NSInputStream
 import platform.Foundation.NSOutputStream
@@ -29,6 +30,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 class IosL2capLink private constructor(
+    // CoreBluetooth closes the connection when the channel is released, even if its streams survive.
+    private val channel: CBL2CAPChannel,
     private val input: NSInputStream,
     private val output: NSOutputStream,
 ) : BleTransportLink {
@@ -147,16 +150,18 @@ class IosL2capLink private constructor(
     private class Delegate(private val link: IosL2capLink) : NSObject(), NSStreamDelegateProtocol {
         override fun stream(aStream: NSStream, handleEvent: NSStreamEvent) {
             when (handleEvent) {
-                NSStreamEventHasBytesAvailable -> if (aStream === link.input) link.readAvailable()
-                NSStreamEventHasSpaceAvailable -> if (aStream === link.output) link.flush()
+                NSStreamEventHasBytesAvailable -> if (aStream == link.input) link.readAvailable()
+                NSStreamEventHasSpaceAvailable -> if (aStream == link.output) link.flush()
                 NSStreamEventErrorOccurred, NSStreamEventEndEncountered -> link.shutdown()
             }
         }
     }
 
     companion object {
-        fun open(input: NSInputStream, output: NSOutputStream): IosL2capLink {
-            val link = IosL2capLink(input, output)
+        fun open(channel: CBL2CAPChannel): IosL2capLink? {
+            val input = channel.inputStream ?: return null
+            val output = channel.outputStream ?: return null
+            val link = IosL2capLink(channel, input, output)
             link.activate()
             return link
         }

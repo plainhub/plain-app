@@ -250,14 +250,12 @@ class IosBleGattServer : BleGattServer {
             LogCat.e("BLE L2CAP channel has no peer")
             return
         }
-        val input = channel.inputStream
-        val output = channel.outputStream
-        if (input == null || output == null) {
+        val link = IosL2capLink.open(channel)
+        if (link == null) {
             LogCat.e("BLE L2CAP channel has no streams")
             return
         }
         val session = BleServerSession(protocol, address)
-        val link = IosL2capLink.open(input, output)
         val holder = Holder(session, link)
         linkLock.withLock { links.put(address, holder)?.link?.close() }
         scope.launch {

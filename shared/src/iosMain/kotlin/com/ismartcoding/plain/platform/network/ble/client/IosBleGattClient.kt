@@ -105,11 +105,7 @@ class IosBleGattClient(
         } finally {
             channelDeferred = null
         } ?: return null
-        val created = withContext(Dispatchers.Main) {
-            val input = live.inputStream ?: return@withContext null
-            val output = live.outputStream ?: return@withContext null
-            IosL2capLink.open(input, output)
-        } ?: return null
+        val created = withContext(Dispatchers.Main) { IosL2capLink.open(live) } ?: return null
         link = created
         return created
     }

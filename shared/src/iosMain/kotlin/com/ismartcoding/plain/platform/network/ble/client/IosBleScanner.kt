@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreBluetooth.CBCentralManager
 import platform.CoreBluetooth.CBCentralManagerDelegateProtocol
+import platform.CoreBluetooth.CBManager
 import platform.CoreBluetooth.CBManagerStatePoweredOn
 import platform.CoreBluetooth.CBPeripheral
 import platform.CoreBluetooth.CBUUID
@@ -28,6 +29,7 @@ object IosBleScanner : BleScanner {
 
     private var centralManager: CBCentralManager? = null
     private val delegate = CentralDelegate()
+    internal val monitor = IosBluetoothMonitor(CBManager.authorization) { ensureCentralManager() }
 
     private val allDevices = mutableMapOf<String, IosBleGattClient>()
     private val pendingConnections = mutableMapOf<String, CompletableDeferred<Boolean>>()
@@ -193,7 +195,7 @@ object IosBleScanner : BleScanner {
 private class CentralDelegate : NSObject(), CBCentralManagerDelegateProtocol {
     override fun centralManagerDidUpdateState(central: CBCentralManager) {
         LogCat.d("BLE central manager state: ${central.state}")
-        IosBluetoothMonitor.update(central.state)
+        IosBleScanner.monitor.update(central.state)
         IosBleScanner.onStateChanged()
     }
 
