@@ -6,6 +6,7 @@ import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.models.AudioCommand
 import com.ismartcoding.plain.models.AudioItem
+import com.ismartcoding.plain.models.ManagedResource
 import com.ismartcoding.plain.preferences.PrefKeys
 import com.ismartcoding.plain.rust.host.audio.AudioEngineHost
 import kotlinx.serialization.json.JsonPrimitive
@@ -21,11 +22,17 @@ import com.ismartcoding.plain.rust.graphql.ContentSource
 object AudioCommands {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
-    data class Output(val source: ContentSource, val track: AudioItem? = null, val resource: com.ismartcoding.plain.models.ManagedResource? = null)
+    data class Output(val source: ContentSource, val track: AudioItem? = null, private val resource: ManagedResource? = null) {
+        internal fun playbackResource(): ManagedResource? = when (source) {
+            ContentSource.Local -> null
+            is ContentSource.Remote -> checkNotNull(resource)
+        }
+    }
+
     private val _output = MutableStateFlow(Output(ContentSource.Local))
     val output = _output.asStateFlow()
 
-    internal fun bindRemoteOutput(source: ContentSource.Remote, track: AudioItem?, resource: com.ismartcoding.plain.models.ManagedResource? = null) {
+    internal fun bindRemoteOutput(source: ContentSource.Remote, track: AudioItem?, resource: ManagedResource? = null) {
         _output.value = Output(source, track, resource)
     }
     val changed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)

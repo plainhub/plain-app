@@ -33,7 +33,7 @@ object IosPermissionEvents {
                     .filterIsInstance<PermissionsResultEvent>()
                     .first { it.has(permission) }
                 if (!permission.isGranted() && event.showDeniedDialog) {
-                    showPermissionDeniedDialog { IosPlatformRegistry.openAppSettings() }
+                    showPermissionDeniedDialog { openAppSettings() }
                 }
             }
         }

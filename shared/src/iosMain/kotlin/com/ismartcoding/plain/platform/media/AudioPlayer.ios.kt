@@ -5,7 +5,6 @@ package com.ismartcoding.plain.platform.media
 import com.ismartcoding.plain.features.audio.AudioCommands
 import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.models.AudioItem
-import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.host.audio.AudioEngineHost
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
@@ -167,11 +166,10 @@ internal object AVPlayerAudioPlayer : AudioPlayer {
         try {
             configureMediaPlaybackSession()
             playbackSpeed = speed
-            val output = AudioCommands.output.value
+            val resource = AudioCommands.output.value.playbackResource()
             stream?.close()
             stream = null
-            val item = if (output.source is ContentSource.Remote) {
-                val resource = checkNotNull(output.resource)
+            val item = if (resource != null) {
                 check(resource.url == audio.path) { "Playback resource changed" }
                 PeerMediaStream(audio.path, resource.tlsCertificateSha256) {
                     _isPlayingFlow.value = false

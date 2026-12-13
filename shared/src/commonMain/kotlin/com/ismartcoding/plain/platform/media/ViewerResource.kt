@@ -9,15 +9,16 @@ internal data class ViewerResource(
     val tlsCertificateSha256: String?,
     val thumbnail: ManagedThumbnail? = null,
 )
-internal expect fun viewerResourceRequiresDownload(video: Boolean, size: Long): Boolean
+
+internal expect fun imageRequiresLocalFile(size: Long): Boolean
+
 internal suspend fun prepareViewerResource(
     resource: ManagedResource,
     name: String,
-    video: Boolean,
-    size: Long,
+    download: Boolean,
     reportProgress: Boolean,
 ): ViewerResource =
-    if (viewerResourceRequiresDownload(video, size)) {
+    if (download) {
         ViewerResource(RemoteFiles.download(resource.url, name, resource.tlsCertificateSha256, reportProgress), null)
     } else {
         ViewerResource(resource.url, resource.tlsCertificateSha256)

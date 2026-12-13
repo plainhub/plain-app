@@ -2,6 +2,8 @@
 
 package com.ismartcoding.plain.platform.files
 
+import com.ismartcoding.plain.rust.graphql.completePeerChallenge
+import com.ismartcoding.plain.rust.graphql.peerSessionConfiguration
 import com.ismartcoding.plain.platform.system.cacheDirPath
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.*
@@ -50,15 +52,13 @@ internal actual suspend fun downloadHttpFile(
                 completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
                 return
             }
-            val credential = com.ismartcoding.plain.rust.graphql.peerResourceCredential(didReceiveChallenge, request.URL?.host, tlsCertificateSha256)
-            if (credential != null) completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
-            else completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, null)
+            completePeerChallenge(didReceiveChallenge, request.URL?.host, tlsCertificateSha256, completionHandler)
         }
         override fun URLSession(session: NSURLSession, task: NSURLSessionTask, willPerformHTTPRedirection: NSHTTPURLResponse, newRequest: NSURLRequest, completionHandler: (NSURLRequest?) -> Unit) {
             completionHandler(if (tlsCertificateSha256 == null) newRequest else null)
         }
     }
-    val configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration.apply { HTTPCookieStorage = null; URLCache = null }
+    val configuration = peerSessionConfiguration()
     val session = NSURLSession.sessionWithConfiguration(configuration, delegate, null)
     val task = session.downloadTaskWithRequest(request)
     continuation.invokeOnCancellation { session.invalidateAndCancel() }

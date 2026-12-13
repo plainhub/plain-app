@@ -51,7 +51,7 @@ final class FilePickerController: NSObject, IosFilePicker {
         DispatchQueue.main.async {
             self.currentTag = tag
             self.currentType = type
-            guard let rootVC = self.topViewController() else {
+            guard let rootVC = UIApplication.shared.topViewController() else {
                 if tag == "DIRECTORY_ACCESS" {
                     IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: [])
                 }
@@ -115,20 +115,6 @@ final class FilePickerController: NSObject, IosFilePicker {
         picker.delegate = delegate
         self.documentDelegate = delegate
         rootVC.present(picker, animated: true)
-    }
-
-    private func topViewController() -> UIViewController? {
-        guard let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first(where: { $0.activationState == .foregroundActive }),
-            let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
-            return nil
-        }
-        var top = root
-        while let presented = top.presentedViewController {
-            top = presented
-        }
-        return top
     }
 }
 

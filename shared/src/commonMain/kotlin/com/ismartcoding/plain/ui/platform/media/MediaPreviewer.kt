@@ -134,7 +134,7 @@ fun MediaPreviewer(
                     val settledPage = state.pagerState.settledPage
                     val selectedVideo = video && settledPage == page
                     val prepareVideo = selectedVideo || (video && preloadAdjacentVideos && state.videoState.isPreviewerOpen &&
-                        kotlin.math.abs(page - settledPage) == 1 && !item.requiresResourceDownload)
+                        kotlin.math.abs(page - settledPage) == 1)
                     viewerContainerState.viewerState = key(prepareVideo) { rememberViewerState() }
                     LaunchedEffect(selectedVideo) {
                         if (prepareVideo && !selectedVideo) viewerContainerState.viewerState.resetImmediately()

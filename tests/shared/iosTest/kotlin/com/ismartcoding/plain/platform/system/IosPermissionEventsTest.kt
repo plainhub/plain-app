@@ -60,7 +60,6 @@ class IosPermissionEventsTest {
                 IosPermissionCallback.onPermissionResult(permission, allow)
                 sendEvent(WindowFocusChangedEvent(true))
             }
-            override fun openAppSettings() = Unit
         })
         val writes = mutableListOf<Pair<Set<AccessFeature>, Boolean>>()
         val state = AccessSettingsState(update = { features, enabled -> writes.add(features to enabled) })

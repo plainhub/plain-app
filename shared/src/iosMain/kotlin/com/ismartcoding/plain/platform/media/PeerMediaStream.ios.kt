@@ -2,7 +2,8 @@
 
 package com.ismartcoding.plain.platform.media
 
-import com.ismartcoding.plain.rust.graphql.peerResourceCredential
+import com.ismartcoding.plain.rust.graphql.completePeerChallenge
+import com.ismartcoding.plain.rust.graphql.peerSessionConfiguration
 import kotlinx.cinterop.ObjCSignatureOverride
 import platform.AVFoundation.*
 import platform.Foundation.*
@@ -15,7 +16,7 @@ internal class PeerMediaStream(path: String, private val fingerprint: String, pr
     private val url = requireNotNull(NSURL.URLWithString(path)).also { require(it.scheme == "https") }
     private val requests = mutableMapOf<NSURLSessionDataTask, AVAssetResourceLoadingRequest>()
     private var session: NSURLSession? = NSURLSession.sessionWithConfiguration(
-        NSURLSessionConfiguration.ephemeralSessionConfiguration.apply { HTTPCookieStorage = null; URLCache = null },
+        peerSessionConfiguration(),
         this, NSOperationQueue.mainQueue,
     )
 
@@ -56,9 +57,7 @@ internal class PeerMediaStream(path: String, private val fingerprint: String, pr
     }
 
     override fun URLSession(session: NSURLSession, task: NSURLSessionTask, didReceiveChallenge: NSURLAuthenticationChallenge, completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit) {
-        val credential = peerResourceCredential(didReceiveChallenge, url.host, fingerprint)
-        if (credential == null) completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, null)
-        else completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
+        completePeerChallenge(didReceiveChallenge, url.host, fingerprint, completionHandler)
     }
 
     override fun URLSession(session: NSURLSession, task: NSURLSessionTask, willPerformHTTPRedirection: NSHTTPURLResponse, newRequest: NSURLRequest, completionHandler: (NSURLRequest?) -> Unit) {

@@ -21,7 +21,3 @@ actual fun setClipboardText(label: String, text: String, sensitive: Boolean) {
         UIPasteboard.generalPasteboard.string = text
     }
 }
-
-actual fun getClipboardText(): String? {
-    return UIPasteboard.generalPasteboard.string
-}

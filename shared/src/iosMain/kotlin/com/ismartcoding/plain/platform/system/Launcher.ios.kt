@@ -1,7 +1,5 @@
 package com.ismartcoding.plain.platform.system
 
-
-import com.ismartcoding.plain.lib.extensions.getMimeType
 import com.ismartcoding.plain.lib.logcat.LogCat
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
@@ -16,12 +14,7 @@ actual fun launchUrl(url: String) {
     }
 }
 
-actual fun openAppSettings() {
-    val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
-    dispatch_async(dispatch_get_main_queue()) {
-        UIApplication.sharedApplication.openURL(url, mapOf<Any?, Any?>(), null)
-    }
-}
+actual fun openAppSettings() = launchUrl(UIApplicationOpenSettingsURLString)
 
 actual fun shareText(text: String) {
     val controller = IosPlatformRegistry.shareController()
@@ -32,23 +25,9 @@ actual fun shareText(text: String) {
     controller.shareText(text)
 }
 
-actual fun shareFile(path: String, email: String, subject: String) {
-    val controller = IosPlatformRegistry.shareController()
-    if (controller == null) {
-        LogCat.w("Launcher.ios: no share controller registered, shareFile ignored")
-        return
-    }
-    controller.shareFile(path, path.getMimeType().ifEmpty { "application/octet-stream" })
-}
+actual fun shareFile(path: String, email: String, subject: String) = shareFiles(listOf(path))
 
-actual fun shareFileAs(path: String, displayName: String) {
-    val controller = IosPlatformRegistry.shareController()
-    if (controller == null) {
-        LogCat.w("Launcher.ios: no share controller registered, shareFileAs ignored")
-        return
-    }
-    controller.shareFile(path, path.getMimeType().ifEmpty { "application/octet-stream" })
-}
+actual fun shareFileAs(path: String, displayName: String) = shareFiles(listOf(path))
 
 actual fun shareFiles(paths: List<String>) {
     val controller = IosPlatformRegistry.shareController()
@@ -56,7 +35,7 @@ actual fun shareFiles(paths: List<String>) {
         LogCat.w("Launcher.ios: no share controller registered, shareFiles ignored")
         return
     }
-    controller.shareFiles(paths, paths.map { it.getMimeType().ifEmpty { "application/octet-stream" } })
+    controller.shareFiles(paths)
 }
 
 actual fun openFileExternal(path: String) {
