@@ -135,6 +135,13 @@ class ChatInputToolbarTest {
                         screenshotPixel(center.x.toInt(), center.y.toInt()) == Color.MAGENTA
                     }
                 }
+                val removeButton = await("remove image") { control(it, remove) }
+                assertTrue(removeButton.boundsInRoot.center.x > imageThumb.boundsInRoot.center.x)
+                assertTrue(removeButton.boundsInRoot.center.y < imageThumb.boundsInRoot.center.y)
+                val size = 56f * context.resources.displayMetrics.density
+                assertEquals(size, imageThumb.boundsInRoot.width, 1f)
+                assertEquals(size, imageThumb.boundsInRoot.height, 1f)
+                assertTrue(!removeButton.boundsInRoot.contains(imageThumb.boundsInRoot.center))
                 click(imageThumb)
                 await("full-screen image") { nodes ->
                     control(nodes, close)?.takeIf { screenshotPixel() == Color.MAGENTA }
@@ -149,6 +156,8 @@ class ChatInputToolbarTest {
                         screenshotPixel(center.x.toInt(), center.y.toInt())?.let { Color.blue(it) > 200 && Color.red(it) < 40 } == true
                     }
                 }
+                assertEquals(size, videoThumb.boundsInRoot.width, 1f)
+                assertEquals(size, videoThumb.boundsInRoot.height, 1f)
                 click(videoThumb)
                 await("video playback") { nodes ->
                     control(nodes, pause)?.takeIf {
@@ -157,7 +166,7 @@ class ChatInputToolbarTest {
                 }
                 click(await("close video preview") { control(it, close) })
                 click(await("remove first attachment") { nodes ->
-                    findText(nodes, remove)?.let(::clickable)
+                    control(nodes, remove)
                 })
                 await("only the first attachment removed") { nodes ->
                     findText(nodes, document.name)?.takeIf { control(nodes, image.name) == null && control(nodes, video.name) != null }

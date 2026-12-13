@@ -7,6 +7,8 @@ import com.ismartcoding.plain.features.chat.models.ChatMessage
 import com.ismartcoding.plain.features.chat.models.ChatTextFormat
 import com.ismartcoding.plain.features.chat.models.MessageFile
 import com.ismartcoding.plain.ui.chat.components.isChatMarkdownLink
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -14,6 +16,53 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ChatDraftTest {
+    @Test
+    fun sendRemovesAttachmentsBeforeDeliveryAndKeepsThemOutOnFailure() = runTest {
+        val draft = ChatInputState()
+        val picked = linkedMapOf(
+            "photo" to ChatDraftAttachment(ChatAttachmentType.IMAGE, "photo.png"),
+            "file" to ChatDraftAttachment(ChatAttachmentType.FILE, "file.txt"),
+        )
+        draft.attachments = picked
+        draft.text = "caption"
+        val started = CompletableDeferred<Map<String, ChatDraftAttachment>>()
+        val result = CompletableDeferred<Boolean>()
+        var cleared = false
+        draft.send(this, true, { cleared = true }) { _, _, files ->
+            started.complete(files)
+            result.await()
+        }
+        val afterTap = draft.attachments
+        assertEquals(picked, started.await())
+        result.complete(false)
+        testScheduler.runCurrent()
+        assertTrue(afterTap.isEmpty(), "Attachments still visible after Send")
+        assertTrue(draft.attachments.isEmpty())
+        assertFalse(draft.sending)
+        assertFalse(cleared)
+        assertEquals("caption", draft.text)
+    }
+
+    @Test
+    fun blockedSendKeepsSelectionAndAcceptedSendClearsOnlyItsOwnDraft() = runTest {
+        val draft = ChatInputState()
+        val file = mapOf("file" to ChatDraftAttachment(ChatAttachmentType.FILE, "note.txt"))
+        draft.attachments = file
+        var sends = 0
+        var clears = 0
+        fun send(allowed: Boolean) = draft.send(this, allowed, { clears++ }) { _, _, _ -> sends++; true }
+        send(false)
+        assertEquals(file, draft.attachments)
+        draft.format = ChatTextFormat.MARKDOWN
+        send(true)
+        send(true)
+        testScheduler.runCurrent()
+        assertEquals(1, sends)
+        assertEquals(1, clears)
+        assertTrue(draft.attachments.isEmpty())
+        assertEquals(ChatTextFormat.PLAIN, draft.format)
+    }
+
     @Test
     fun preservesMixedPickerOrderInOneMessage() {
         val picked = linkedMapOf(

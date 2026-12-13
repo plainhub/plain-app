@@ -3,8 +3,12 @@ package com.ismartcoding.plain.ui.chat.components
 import com.ismartcoding.plain.i18n.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,12 +18,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,7 +56,9 @@ import com.ismartcoding.plain.ui.media.fileIconData
 import com.ismartcoding.plain.ui.media.viewer.PreviewItem
 import com.ismartcoding.plain.ui.media.viewer.previewer.MediaPreviewerState
 import com.ismartcoding.plain.ui.base.PIcon
-import com.ismartcoding.plain.ui.base.PTextButton
+import com.ismartcoding.plain.ui.base.PTextField
+import com.ismartcoding.plain.ui.theme.cardBackgroundNormal
+import com.ismartcoding.plain.ui.resources.x as ui_drawable_x
 import com.ismartcoding.plain.features.files.PickFileTag
 import com.ismartcoding.plain.features.files.PickFileType
 import com.ismartcoding.plain.events.PickFileEvent
@@ -85,50 +91,57 @@ fun ChatInput(
 ) {
     var hasFocus by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (attachments.isNotEmpty()) {
-            Column(Modifier.heightIn(max = 128.dp).verticalScroll(rememberScrollState())) {
-                attachments.forEach { (uri, attachment) ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DraftAttachmentPreview(uri, attachment, previewerState)
-                        if (attachment.mediaType == null) {
-                            Text(attachment.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        } else {
-                            Spacer(Modifier.weight(1f))
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.cardBackgroundNormal)
+                .border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium),
+        ) {
+            if (attachments.isNotEmpty()) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(attachments.entries.toList(), key = { it.key }) { (uri, attachment) ->
+                        Box {
+                            Box(
+                                modifier = Modifier.padding(top = 16.dp, end = 24.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                            ) {
+                                DraftAttachmentPreview(uri, attachment, previewerState)
+                            }
+                            IconButton(
+                                modifier = Modifier.align(Alignment.TopEnd),
+                                enabled = !sending,
+                                onClick = { onRemoveAttachment(uri) },
+                            ) {
+                                PIcon(
+                                    icon = painterResource(UiRes.drawable.ui_drawable_x),
+                                    contentDescription = stringResource(Res.string.remove),
+                                    tint = MaterialTheme.colorScheme.inverseOnSurface,
+                                    modifier = Modifier.size(24.dp)
+                                        .background(MaterialTheme.colorScheme.inverseSurface, CircleShape)
+                                        .padding(4.dp),
+                                )
+                            }
                         }
-                        PTextButton(text = stringResource(Res.string.remove), enabled = !sending, onClick = { onRemoveAttachment(uri) })
                     }
                 }
             }
+            PTextField(
+                readOnly = false,
+                value = value,
+                enabled = !sending,
+                singleLine = false,
+                showPasteAction = false,
+                onValueChange = onValueChange,
+                keyboardOptions = keyboardOptions,
+                placeholder = hint,
+                modifier = Modifier.onFocusChanged { hasFocus = it.hasFocus }.heightIn(max = 200.dp),
+            )
         }
-        OutlinedTextField(
-            value = value,
-            enabled = !sending,
-            onValueChange = { onValueChange(it) },
-            modifier =
-            Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(8.dp),
-                )
-                .onFocusChanged { focusState -> hasFocus = focusState.hasFocus }
-                .fillMaxWidth()
-                .heightIn(max = 200.dp),
-            keyboardOptions = keyboardOptions,
-            shape = RoundedCornerShape(8.dp),
-            placeholder = {
-                Text(
-                    hint,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-        )
         if (hasFocus || attachments.isNotEmpty() || markdown) {
             Row(
                 modifier =
@@ -191,13 +204,28 @@ fun ChatInput(
     }
 }
 
+private val attachmentPreviewSize = 56.dp
+
 @Composable
 private fun DraftAttachmentPreview(uri: String, attachment: ChatDraftAttachment, previewerState: MediaPreviewerState) {
     val name = attachment.name
     val icon = remember(name) { fileIconData(name.getFilenameExtension()) }
     val mediaType = attachment.mediaType
     if (mediaType == null) {
-        AsyncImage(model = icon, contentDescription = null, modifier = Modifier.size(36.dp).clip(MaterialTheme.shapes.extraSmall))
+        Row(
+            modifier = Modifier.heightIn(min = attachmentPreviewSize).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AsyncImage(model = icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            Text(
+                name,
+                modifier = Modifier.widthIn(max = 96.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         return
     }
     val context = LocalPlatformContext.current
@@ -213,7 +241,7 @@ private fun DraftAttachmentPreview(uri: String, attachment: ChatDraftAttachment,
         placeholder = iconPainter,
         error = iconPainter,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.extraSmall)
+        modifier = Modifier.size(attachmentPreviewSize)
             .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.preview)) {
                 if (previewerState.visible || previewerState.animating) return@clickable
                 keyboard?.hide()
