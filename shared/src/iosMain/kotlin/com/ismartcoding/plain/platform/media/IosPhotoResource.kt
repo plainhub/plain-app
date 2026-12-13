@@ -2,6 +2,7 @@
 
 package com.ismartcoding.plain.platform.media
 
+import com.ismartcoding.plain.platform.files.fileSize
 import com.ismartcoding.plain.platform.files.readResourceChunks
 import com.ismartcoding.plain.lib.toByteArray
 import com.ismartcoding.plain.lib.withIO
@@ -39,6 +40,11 @@ import platform.posix.FILE
 import platform.posix.fwrite
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSData
+
+internal sealed interface PhotoFile {
+    class Image(val resource: PHAssetResource) : PhotoFile
+    class Video(val path: String) : PhotoFile
+}
 
 internal object IosPhotoResource {
     fun asset(uri: String): PHAsset {
@@ -145,11 +151,38 @@ internal object IosPhotoResource {
             ?: error("Photo resource unavailable")
     }
 
-    suspend fun size(uri: String): Long = read(resource(uri)) {}
+    suspend fun open(uri: String): PhotoFile {
+        val asset = asset(uri)
+        val resource = resource(asset)
+        if (asset.mediaType != PHAssetMediaTypeVideo) return PhotoFile.Image(resource)
+        val manager = PHImageManager.defaultManager()
+        val options = PHVideoRequestOptions().apply {
+            networkAccessAllowed = false
+            version = if (resource.type == PHAssetResourceTypeVideo) {
+                PHVideoRequestOptionsVersionOriginal
+            } else PHVideoRequestOptionsVersionCurrent
+        }
+        return suspendCancellableCoroutine { continuation ->
+            val request = manager.requestAVAssetForVideo(asset, options) callback@{ video, _, info ->
+                if (!continuation.isActive) return@callback
+                val error = info?.get(PHImageErrorKey) as? NSError
+                continuation.resumeWith(runCatching {
+                    check(error == null) { error?.localizedDescription.orEmpty() }
+                    val url = (video as? platform.AVFoundation.AVURLAsset)?.URL
+                    val path = checkNotNull(url?.takeIf { it.isFileURL() }?.path) { "Photo video file unavailable" }
+                    PhotoFile.Video(path)
+                })
+            }
+            continuation.invokeOnCancellation { manager.cancelImageRequest(request) }
+        }
+    }
 
-    suspend fun write(uri: String, file: CPointer<FILE>): Long = write(resource(uri), file)
+    suspend fun size(uri: String): Long = when (val file = open(uri)) {
+        is PhotoFile.Image -> read(file.resource) {}
+        is PhotoFile.Video -> fileSize(file.path).also { check(it > 0) { "Photo video size unavailable" } }
+    }
 
-    private suspend fun write(resource: PHAssetResource, file: CPointer<FILE>): Long = read(resource) { chunk ->
+    suspend fun write(resource: PHAssetResource, file: CPointer<FILE>): Long = read(resource) { chunk ->
         check(fwrite(chunk.bytes, 1UL, chunk.length, file) == chunk.length) { "Unable to read photo resource" }
     }
 

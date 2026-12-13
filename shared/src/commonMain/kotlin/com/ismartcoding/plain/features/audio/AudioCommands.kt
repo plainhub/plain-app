@@ -165,6 +165,10 @@ object AudioCommands {
     fun playTrack(audio: AudioItem, source: ContentSource = ContentSource.Local) = submit { play(audio, source) }
 
     fun playPath(path: String, source: ContentSource = ContentSource.Local) = submit {
-        play(AudioItem(title = "", artist = "", path = path, durationMs = 0), source)
+        val audio = when (source) {
+            ContentSource.Local -> AudioItem(title = "", artist = "", path = path, durationMs = 0)
+            is ContentSource.Remote -> source.media.audioInfo(path)
+        }
+        play(audio, source)
     }
 }
