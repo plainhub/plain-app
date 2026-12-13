@@ -2,7 +2,11 @@ import Foundation
 
 @main
 struct DirectoryAccessTests {
-    static func main() throws {
+    @MainActor
+    static func main() async throws {
+        let startup = TestBookmarkStore()
+        startup.onList = { precondition(!Thread.isMainThread, "Loading bookmarks on the main thread") }
+        try await DirectoryAccess(store: startup).restore()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let folder = root.appendingPathComponent("Library", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -11,7 +15,7 @@ struct DirectoryAccessTests {
         try bytes.write(to: file)
         defer { try? FileManager.default.removeItem(at: root) }
         let store = TestBookmarkStore()
-        var access: DirectoryAccess? = try restored(store)
+        var access: DirectoryAccess? = try await restored(store)
         _ = try access!.add(folder)
         _ = try access!.add(folder)
         precondition(paths(access!) == [folder.resolvingSymlinksInPath().path])
@@ -21,7 +25,7 @@ struct DirectoryAccessTests {
         let rootEntries = try FileManager.default.contentsOfDirectory(atPath: root.path)
         precondition(rootEntries == ["Library"])
         access = nil
-        access = try restored(store)
+        access = try await restored(store)
         precondition(paths(access!) == [folder.resolvingSymlinksInPath().path])
         precondition(!access!.hasUnavailableDirectories())
         let restoredBytes = try Data(contentsOf: file)
@@ -33,10 +37,10 @@ struct DirectoryAccessTests {
         try FileManager.default.removeItem(at: folder)
         precondition(access!.directories().isEmpty)
         precondition(access!.hasUnavailableDirectories())
-        try retainsInsertionOrder()
-        try restoresGrantsAndRemovesAccess()
-        try refreshesMovedGrantById()
-        try restoreCanReadLiveVolumesWhileLoadingSavedGrants()
+        try await retainsInsertionOrder()
+        try await restoresGrantsAndRemovesAccess()
+        try await refreshesMovedGrantById()
+        try await restoreCanReadLiveVolumesWhileLoadingSavedGrants()
         print("Directory access tests passed")
     }
 
@@ -44,13 +48,13 @@ struct DirectoryAccessTests {
         access.directories().map(\.path)
     }
 
-    private static func restored(_ store: TestBookmarkStore) throws -> DirectoryAccess {
+    private static func restored(_ store: TestBookmarkStore) async throws -> DirectoryAccess {
         let access = DirectoryAccess(store: store)
-        try access.restore()
+        try await access.restore()
         return access
     }
 
-    private static func restoreCanReadLiveVolumesWhileLoadingSavedGrants() throws {
+    private static func restoreCanReadLiveVolumesWhileLoadingSavedGrants() async throws {
         let store = TestBookmarkStore()
         let access = DirectoryAccess(store: store)
         var readLiveVolumes = false
@@ -58,14 +62,14 @@ struct DirectoryAccessTests {
             precondition(access?.directories().isEmpty == true)
             readLiveVolumes = true
         }
-        try access.restore()
+        try await access.restore()
         precondition(readLiveVolumes)
     }
 
-    private static func retainsInsertionOrder() throws {
+    private static func retainsInsertionOrder() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        let access = try restored(TestBookmarkStore())
+        let access = try await restored(TestBookmarkStore())
         let folders = try ["Zulu", "Alpha", "Bravo", "Tango"].map { name in
             let folder = root.appendingPathComponent(name, isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -80,7 +84,7 @@ struct DirectoryAccessTests {
         }
     }
 
-    private static func restoresGrantsAndRemovesAccess() throws {
+    private static func restoresGrantsAndRemovesAccess() async throws {
         let manager = FileManager.default
         let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? manager.removeItem(at: root) }
@@ -94,7 +98,7 @@ struct DirectoryAccessTests {
         try bytes.write(to: keptFile)
         let expected = folders.map(\.path)
         let store = TestBookmarkStore()
-        var access: DirectoryAccess? = try restored(store)
+        var access: DirectoryAccess? = try await restored(store)
         for folder in folders { _ = try access!.add(folder) }
         precondition(paths(access!) == expected)
         let bookmarkId = access!.directories()[1].bookmarkId
@@ -105,7 +109,7 @@ struct DirectoryAccessTests {
         precondition(access!.directories()[1].name == "Photos")
         access = nil
 
-        access = try restored(store)
+        access = try await restored(store)
         precondition(paths(access!) == expected)
         precondition(access!.directories()[1].bookmarkId == bookmarkId)
         try access!.remove(path: expected[1])
@@ -115,14 +119,14 @@ struct DirectoryAccessTests {
         precondition(keptBytes == bytes)
         access = nil
 
-        let reopened = try restored(store)
+        let reopened = try await restored(store)
         precondition(paths(reopened) == [expected[0], expected[2]])
         _ = try reopened.add(folders[1])
         precondition(paths(reopened) == [expected[0], expected[2], expected[1]])
         precondition(reopened.directories()[2].bookmarkId != bookmarkId)
     }
 
-    private static func refreshesMovedGrantById() throws {
+    private static func refreshesMovedGrantById() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -130,7 +134,7 @@ struct DirectoryAccessTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let entry = store.save(id: nil, path: folder.path + "-previous", bookmark: bookmark)
 
-        let access = try restored(store)
+        let access = try await restored(store)
         let path = folder.resolvingSymlinksInPath().path
         precondition(paths(access) == [path])
         precondition(access.directories()[0].bookmarkId == entry.id)

@@ -18,17 +18,22 @@ import UIKit
 /// `IosFilePickerCallback.onPickResult`, which sends `PickFileResultEvent`.
 ///
 final class FilePickerController: NSObject, IosFilePicker {
-    private var currentTag: String = ""
-    private var currentType: String = ""
     private var photoDelegate: PhotoPickerDelegate?
     private var documentDelegate: DocumentPickerDelegate?
     private let directoryAccess = DirectoryAccess(store: RustDirectoryBookmarkStore())
 
+    private var restoring: Task<Void, Never>?
+
     func restoreGrantedDirectories() {
-        do {
-            try directoryAccess.restore()
-        } catch {
-            NSLog("Directory bookmarks could not be loaded: %@", error.localizedDescription)
+        restoring = Task { [directoryAccess] in
+            do {
+                try await directoryAccess.restore()
+                IosPermissionCallback.shared.onPermissionResult(
+                    permissionName: "WRITE_EXTERNAL_STORAGE", granted: !directoryAccess.directories().isEmpty
+                )
+            } catch {
+                NSLog("Directory bookmarks could not be loaded: %@", error.localizedDescription)
+            }
         }
     }
 
@@ -48,9 +53,8 @@ final class FilePickerController: NSObject, IosFilePicker {
     func hasUnavailableDirectories() -> Bool { directoryAccess.hasUnavailableDirectories() }
 
     func pickFile(tag: String, type: String, multiple: Bool) {
-        DispatchQueue.main.async {
-            self.currentTag = tag
-            self.currentType = type
+        Task { @MainActor in
+            if type == "FOLDER" { await self.restoring?.value }
             guard let rootVC = UIApplication.shared.topViewController() else {
                 if tag == "DIRECTORY_ACCESS" {
                     IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: [])
@@ -59,43 +63,41 @@ final class FilePickerController: NSObject, IosFilePicker {
             }
             switch type {
             case "IMAGE", "IMAGE_VIDEO":
-                self.presentPhotoPicker(multiple: multiple, from: rootVC)
-            case "FOLDER":
-                self.presentDocumentPicker(contentTypes: [UTType.folder], multiple: false, from: rootVC)
+                self.presentPhotoPicker(tag: tag, type: type, multiple: multiple, from: rootVC)
             default:
-                self.presentDocumentPicker(contentTypes: [UTType.item], multiple: multiple, from: rootVC)
+                self.presentDocumentPicker(tag: tag, type: type, multiple: multiple, from: rootVC)
             }
         }
     }
 
     // MARK: - Picker presentation
 
-    private func presentPhotoPicker(multiple: Bool, from rootVC: UIViewController) {
+    private func presentPhotoPicker(tag: String, type: String, multiple: Bool, from rootVC: UIViewController) {
         var config = PHPickerConfiguration()
-        config.filter = currentType == "IMAGE" ? .images : .any(of: [.images, .videos])
+        config.filter = type == "IMAGE" ? .images : .any(of: [.images, .videos])
         config.selectionLimit = multiple ? 0 : 1
         let picker = PHPickerViewController(configuration: config)
         let delegate = PhotoPickerDelegate()
-        delegate.onComplete = { [weak self] uris in
-            guard let self = self else { return }
+        delegate.onComplete = { [weak self, weak delegate] uris in
             if !uris.isEmpty {
-                IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: uris)
+                IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: uris)
             }
-            self.photoDelegate = nil
+            if self?.photoDelegate === delegate { self?.photoDelegate = nil }
         }
         picker.delegate = delegate
         self.photoDelegate = delegate
         rootVC.present(picker, animated: true)
     }
 
-    private func presentDocumentPicker(contentTypes: [UTType], multiple: Bool, from rootVC: UIViewController) {
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes, asCopy: currentType != "FOLDER")
-        picker.allowsMultipleSelection = multiple
+    private func presentDocumentPicker(tag: String, type: String, multiple: Bool, from rootVC: UIViewController) {
+        let folder = type == "FOLDER"
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [folder ? UTType.folder : UTType.item], asCopy: !folder)
+        picker.allowsMultipleSelection = !folder && multiple
         let delegate = DocumentPickerDelegate()
         delegate.onComplete = { [weak self] uris in
             guard let self = self else { return }
             do {
-                let picked = if self.currentType == "FOLDER" {
+                let picked = if folder {
                     try uris.map { uri in
                         guard let url = URL(string: uri) else { throw CocoaError(.fileReadUnsupportedScheme) }
                         return try self.directoryAccess.add(url).absoluteString
@@ -103,10 +105,10 @@ final class FilePickerController: NSObject, IosFilePicker {
                 } else {
                     uris
                 }
-                IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: picked)
+                IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: picked)
             } catch {
-                if self.currentTag == "DIRECTORY_ACCESS" {
-                    IosFilePickerCallback.shared.onPickResult(tag: self.currentTag, type: self.currentType, uris: [])
+                if tag == "DIRECTORY_ACCESS" {
+                    IosFilePickerCallback.shared.onPickResult(tag: tag, type: type, uris: [])
                 }
                 IosFilePickerCallback.shared.onPickError(message: error.localizedDescription)
             }
@@ -119,8 +121,8 @@ final class FilePickerController: NSObject, IosFilePicker {
 }
 
 private struct RustDirectoryBookmarkStore: DirectoryBookmarkStore {
-    func list() throws -> [DirectoryBookmark] {
-        try IosVolumeBookmarks.shared.list().map(directoryBookmark)
+    func list() async throws -> [DirectoryBookmark] {
+        try await IosVolumeBookmarks.shared.list().map(directoryBookmark)
     }
 
     func save(id: String?, path: String, bookmark: Data) throws -> DirectoryBookmark {
@@ -151,32 +153,9 @@ private final class PhotoPickerDelegate: NSObject, PHPickerViewControllerDelegat
             onComplete([])
             return
         }
-        let group = DispatchGroup()
-        var collected: [String] = []
-        let lock = NSLock()
-        for result in results {
-            let identifiers = result.itemProvider.registeredTypeIdentifiers
-            let typeID = identifiers.first(where: { $0.hasPrefix("public.image") || $0.hasPrefix("public.movie") || $0.hasPrefix("public.audio") }) ?? identifiers.first ?? "public.data"
-            group.enter()
-            result.itemProvider.loadFileRepresentation(forTypeIdentifier: typeID) { url, _ in
-                if let url = url {
-                    let name = "\(UUID().uuidString)_\(url.lastPathComponent)"
-                    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-                    try? FileManager.default.removeItem(at: tempURL)
-                    do {
-                        try FileManager.default.copyItem(at: url, to: tempURL)
-                        lock.lock()
-                        collected.append(tempURL.absoluteString)
-                        lock.unlock()
-                    } catch {
-                        // copy failed — skip this item
-                    }
-                }
-                group.leave()
-            }
-        }
-        group.notify(queue: .main) { [weak self] in
-            self?.onComplete(collected)
+        copyPickedPhotos(results.map(\.itemProvider)) { [onComplete] uris, error in
+            onComplete(uris)
+            if let error { IosFilePickerCallback.shared.onPickError(message: error.localizedDescription) }
         }
     }
 }
