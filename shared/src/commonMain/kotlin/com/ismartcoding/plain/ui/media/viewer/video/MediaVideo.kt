@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import com.ismartcoding.plain.ui.extensions.getRotatedSize
@@ -106,33 +107,7 @@ fun MediaVideo(
             .fillMaxSize()
             .graphicsLayer { clip = boundClip; alpha = viewerAlpha.value }
             .onSizeChanged { bSize = it }
-            .pointerInput(selected) {
-                if (!selected) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
-                    if (released == null) {
-                        gesture.onLongPress(down.position)
-                        videoState.startSpeedBoost()
-                        try {
-                            waitForUpOrCancellation()
-                        } finally {
-                            videoState.stopSpeedBoost()
-                        }
-                    }
-                }
-            }
-            .pointerInput(videoSpecified, selected) {
-                if (videoSpecified && selected) {
-                    detectTransformGestures(
-                        onTap = gesture.onTap,
-                        onDoubleTap = gesture.onDoubleTap,
-                        gestureStart = gesture.gestureStart,
-                        gestureEnd = gesture.gestureEnd,
-                        onGesture = gesture.onGesture,
-                    )
-                }
-            },
+            .videoGestures(selected, videoSpecified, videoState, gesture),
         contentAlignment = Alignment.Center,
     ) {
         val videoModifier = Modifier.graphicsLayer {
@@ -154,3 +129,41 @@ fun MediaVideo(
         )
     }
 }
+
+internal fun Modifier.videoGestures(
+    selected: Boolean,
+    videoSpecified: Boolean,
+    videoState: VideoState,
+    gesture: RawGesture,
+): Modifier = this
+    .pointerInput(selected) {
+        if (!selected) return@pointerInput
+        awaitEachGesture {
+            val down = awaitFirstDown(pass = PointerEventPass.Final)
+            val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                do {
+                    val touch = awaitPointerEvent(PointerEventPass.Final).changes.singleOrNull()
+                } while (touch != null && touch.pressed && !touch.isConsumed &&
+                    (touch.position - down.position).getDistance() <= viewConfiguration.touchSlop)
+            }
+            if (ended != null) return@awaitEachGesture
+            gesture.onLongPress(down.position)
+            videoState.startSpeedBoost()
+            try {
+                waitForUpOrCancellation()
+            } finally {
+                videoState.stopSpeedBoost()
+            }
+        }
+    }
+    .pointerInput(videoSpecified, selected) {
+        if (videoSpecified && selected) {
+            detectTransformGestures(
+                onTap = gesture.onTap,
+                onDoubleTap = gesture.onDoubleTap,
+                gestureStart = gesture.gestureStart,
+                gestureEnd = gesture.gestureEnd,
+                onGesture = gesture.onGesture,
+            )
+        }
+    }
