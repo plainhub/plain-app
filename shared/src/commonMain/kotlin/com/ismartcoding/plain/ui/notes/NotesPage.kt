@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.ui.notes
 
+import com.ismartcoding.plain.ui.media.extensions.reset
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
@@ -115,7 +117,7 @@ fun NotesPage(navController: NavHostController, tagsVM: TagsViewModel,
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                NotesSidebarDrawer(tagsVM, drawerState, notesVM)
+                NotesSidebarDrawer(tagsVM, drawerState, scrollBehavior::reset, notesVM)
             }
         },
     ) {

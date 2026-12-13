@@ -70,7 +70,8 @@ fun AppsPage(navController: NavHostController, source: com.ismartcoding.plain.ru
     val onSelectTab: (VTabData) -> Unit = { tab ->
         appsVM.appType.value = tab.value
         appsVM.showLoading.value = true
-        scope.launch { drawerState.close(); scrollBehavior.reset(); scrollState.scrollToItem(0) }
+        scrollBehavior.reset()
+        scope.launch { drawerState.close(); scrollState.scrollToItem(0) }
         scope.launch(Dispatchers.Default) { appsVM.loadAsync() }
     }
     if (appsVM.showSortDialog.value) {

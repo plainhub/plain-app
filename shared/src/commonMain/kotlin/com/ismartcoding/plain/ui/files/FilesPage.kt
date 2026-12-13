@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.ui.files
 
+import com.ismartcoding.plain.ui.media.extensions.reset
+
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.i18n.*
@@ -99,6 +101,7 @@ fun FilesPage(
     val needsFolderSelection = canChooseFolder && !showTrash && rootBreadcrumb?.path == filesVM.source.rootPath
     val toolbarActions = FilesPageToolbarActions(showTrash, filesVM.selectMode.value, needsFolderSelection)
     fun openFolder(rootPath: String, path: String, type: FilesType, favoriteTitle: String? = null) {
+        scrollBehavior.reset()
         filesVM.exitSelectMode()
         if (canChooseFolder && type == FilesType.INTERNAL_STORAGE && favoriteTitle == null) filesVM.exitSearchMode()
         showTrash = false
@@ -130,6 +133,7 @@ fun FilesPage(
     }
 
     PBackHandler(enabled = showTrash && !drawerState.isOpen && !filesVM.selectMode.value && !previewerState.visible) {
+        scrollBehavior.reset()
         showTrash = false
         scope.launch { filesVM.loadAsync() }
     }
@@ -174,6 +178,7 @@ fun FilesPage(
                         }
                     },
                     onTrash = {
+                        scrollBehavior.reset()
                         filesVM.exitSelectMode()
                         filesVM.exitSearchMode()
                         showTrash = true

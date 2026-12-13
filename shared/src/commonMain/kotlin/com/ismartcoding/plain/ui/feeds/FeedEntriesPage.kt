@@ -101,6 +101,7 @@ fun FeedEntriesPage(
     val topRefreshLayoutState = rememberRefreshLayoutState { scope.launchSafe { feedsVM.sync(feedEntriesVM.feedId.value) } }
 
     val applyFilter: (String, FeedEntryFilterType, Tag?) -> Unit = { newFeedId, filterType, tag ->
+        scrollBehavior.reset()
         feedEntriesVM.feedId.value = newFeedId
         feedEntriesVM.filterType.value = filterType
         feedEntriesVM.tag.value = tag
