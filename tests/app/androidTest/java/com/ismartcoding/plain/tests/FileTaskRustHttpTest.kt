@@ -75,14 +75,14 @@ class FileTaskRustHttpTest {
             Prefs.setApiAccessFeatures(originalPermissions + com.ismartcoding.plain.features.web.AccessFeature.FILES)
             val publicDestination = File(root, "public").apply { mkdirs() }
             val publicCopy = GraphqlApi.execute(GraphqlRequest<FileTask>(
-                """mutation { copyFiles(src:["${source.path}"],dst:"${publicDestination.path}") { id type status error completedPaths } }""",
+                """mutation { copyFiles(src:["${source.path}"],dstDir:"${publicDestination.path}") { id type status error completedPaths } }""",
                 field = "copyFiles",
             ))
             assertEquals(FileTaskStatus.QUEUED, publicCopy.status)
             assertEquals(FileTaskStatus.DONE, withTimeout(20_000) { awaitTask(publicCopy.id) }.status)
             assertEquals("synthetic",File(publicDestination,source.name).readText())
             var publicFailed = false
-            try { GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """copyFiles(src:["/system/test"],dst:"${root.path}") {status error}""" + " }")) }
+            try { GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { " + """copyFiles(src:["/system/test"],dstDir:"${root.path}") {status error}""" + " }")) }
             catch (_: Exception) { publicFailed = true }
             assertTrue(publicFailed)
         } finally {

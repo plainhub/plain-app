@@ -256,8 +256,12 @@ class GraphqlArgumentsTest {
             val request = Mutation.transferFiles(type, listOf(path), "b")
             assertTrue(request.operation.query.contains(field))
             assertEquals(JsonPrimitive(path), request.operation.variables.getValue("src").jsonArray.single())
-            assertEquals(JsonPrimitive("b"), request.operation.variables.getValue("dst"))
-            assertEquals(setOf("src", "dst"), request.operation.variables.keys)
+            assertEquals(JsonPrimitive("b"), request.operation.variables.getValue("dstDir"))
+            assertEquals(setOf("src", "dstDir"), request.operation.variables.keys)
+            assertTrue(request.operation.query.contains("dstDir: \$dstDir"))
+            val remote = Mutation.transferFiles(type, listOf(path), "b", "peer")
+            assertTrue(remote.operation.query.contains("dstPeerId: \$dstPeerId"))
+            assertEquals(JsonPrimitive("peer"), remote.operation.variables.getValue("dstPeerId"))
         }
     }
 

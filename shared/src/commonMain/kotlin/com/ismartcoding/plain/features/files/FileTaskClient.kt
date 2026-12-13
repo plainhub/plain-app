@@ -26,8 +26,8 @@ open class FileTaskApi internal constructor(
         }
     },
 ) {
-    suspend fun execute(type: FileTaskType, src: List<String>, dst: String): FileTask =
-        api.execute(Mutation.transferFiles(type, src, dst))
+    suspend fun execute(type: FileTaskType, src: List<String>, dstDir: String, dstPeerId: String? = null): FileTask =
+        api.execute(Mutation.transferFiles(type, src, dstDir, dstPeerId))
 
     internal suspend fun awaitCompletion(task: FileTask): FileTask = when (task.status) {
         FileTaskStatus.DONE, FileTaskStatus.ERROR -> task

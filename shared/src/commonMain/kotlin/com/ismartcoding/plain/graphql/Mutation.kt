@@ -387,11 +387,11 @@ object Mutation {
         field = "setFavoriteFolderAlias",
     )
 
-    fun transferFiles(type: FileTaskType, src: List<String>, dst: String): GraphqlRequest<FileTask> {
+    fun transferFiles(type: FileTaskType, src: List<String>, dstDir: String, dstPeerId: String? = null): GraphqlRequest<FileTask> {
         val field = if (type == FileTaskType.MOVE) "moveFiles" else "copyFiles"
         return GraphqlRequest(
-            $$"mutation($src: [String!]!, $dst: String!) { $$field(src: $src, dst: $dst) { $${Fragments.FILE_TASK} } }",
-            mapOf(variable("src", src), variable("dst", dst)),
+            $$"mutation($src: [String!]!, $dstDir: String!, $dstPeerId: ID) { $$field(src: $src, dstDir: $dstDir, dstPeerId: $dstPeerId) { $${Fragments.FILE_TASK} } }",
+            mapOf(variable("src", src), variable("dstDir", dstDir)) + listOfNotNull(dstPeerId?.let { variable("dstPeerId", it) }),
             field = field,
         )
     }
