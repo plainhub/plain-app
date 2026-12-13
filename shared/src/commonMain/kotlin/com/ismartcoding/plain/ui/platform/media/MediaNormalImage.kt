@@ -1,11 +1,6 @@
 package com.ismartcoding.plain.ui.platform.media
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
-
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,8 +10,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +28,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.compose.rememberConstraintsSizeResolver
 import coil3.request.ImageRequest
+import coil3.request.crossfade
 import coil3.size.Size
 import com.ismartcoding.plain.lib.extensions.isUrl
 import com.ismartcoding.plain.ui.media.viewer.DEFAULT_CROSS_FADE_ANIMATE_SPEC
@@ -43,7 +41,6 @@ import com.ismartcoding.plain.ui.media.viewer.RawGesture
 import com.ismartcoding.plain.ui.media.viewer.SizeChangeContent
 import com.ismartcoding.plain.ui.media.viewer.detectTransformGestures
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MediaNormalImage(
     modifier: Modifier = Modifier,
@@ -72,9 +69,11 @@ fun MediaNormalImage(
     val imageModel = model.imageModel
     val sizeResolver = rememberConstraintsSizeResolver()
     val request = remember(context, imageModel, useDecodedSize, sizeResolver) {
-        ImageRequest.Builder(context).data(imageModel).apply {
-            if (useDecodedSize) size(Size.ORIGINAL) else size(sizeResolver)
-        }.build()
+        ImageRequest.Builder(context)
+            .data(imageModel)
+            .crossfade(false)
+            .apply { if (useDecodedSize) size(Size.ORIGINAL) else size(sizeResolver) }
+            .build()
     }
     val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Fit)
     val painterState by painter.state.collectAsState()
