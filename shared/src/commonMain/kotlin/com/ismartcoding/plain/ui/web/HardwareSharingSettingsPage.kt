@@ -10,6 +10,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.platform.system.Capability
+import com.ismartcoding.plain.platform.system.getDeviceCapabilities
 import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.BottomSpace
@@ -29,9 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HardwareSharingSettingsPage(navController: NavHostController) {
     val state = remember { AccessSettingsState() }
     val scope = rememberCoroutineScope()
-    val feature = AccessFeature.HARDWARE_SPEAKER
-    val enabled = feature in Prefs.apiAccessFeatures.collectAsStateValue()
-    val toggle = { scope.launchSafe { state.setEnabled(setOf(feature), !enabled) }; Unit }
+    val access = Prefs.apiAccessFeatures.collectAsStateValue()
+    val capabilities = getDeviceCapabilities()
 
     PScaffold(topBar = {
         PTopAppBar(
@@ -43,13 +44,23 @@ internal fun HardwareSharingSettingsPage(navController: NavHostController) {
             item {
                 TopSpace()
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
-                    PListItem(
-                        modifier = Modifier.clickable(enabled = !state.busy, onClick = toggle),
-                        title = feature.getText(),
-                        subtitle = stringResource(Res.string.hardware_speaker_access_description),
-                        showMore = false,
-                    ) {
-                        PSwitch(checked = enabled, enabled = !state.busy, onCheckedChange = { toggle() })
+                    for (feature in AccessFeature.hardware) {
+                        if (Capability.valueOf(feature.name) !in capabilities) continue
+                        val enabled = feature in access
+                        val toggle = { scope.launchSafe { state.setEnabled(setOf(feature), !enabled) }; Unit }
+                        val description = when (feature) {
+                            AccessFeature.HARDWARE_MICROPHONE -> Res.string.hardware_microphone_description
+                            AccessFeature.HARDWARE_CAMERA -> Res.string.hardware_camera_description
+                            else -> Res.string.hardware_speaker_access_description
+                        }
+                        PListItem(
+                            modifier = Modifier.clickable(enabled = !state.busy, onClick = toggle),
+                            title = feature.getText(),
+                            subtitle = stringResource(description),
+                            showMore = false,
+                        ) {
+                            PSwitch(checked = enabled, enabled = !state.busy, onCheckedChange = { toggle() })
+                        }
                     }
                 }
             }

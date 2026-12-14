@@ -21,5 +21,7 @@ fun AccessFeature.getText(): String = stringResource(when (this) {
     AccessFeature.NOTIFICATIONS -> Res.string.feature_NOTIFICATION_LISTENER
     AccessFeature.CLIPBOARD -> Res.string.clipboard_sync
     AccessFeature.ADB -> Res.string.adb_automation
+    AccessFeature.HARDWARE_MICROPHONE -> Res.string.hardware_microphone
+    AccessFeature.HARDWARE_CAMERA -> Res.string.hardware_camera
     AccessFeature.HARDWARE_SPEAKER -> Res.string.hardware_speaker
 })

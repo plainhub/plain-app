@@ -19,6 +19,8 @@ enum class Capability {
     DISK_MANAGER,
     HTTP_SERVER,
     HARDWARE_SPEAKER,
+    HARDWARE_MICROPHONE,
+    HARDWARE_CAMERA,
 }
 
 /**

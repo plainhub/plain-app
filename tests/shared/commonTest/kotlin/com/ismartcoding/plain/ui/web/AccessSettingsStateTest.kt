@@ -20,8 +20,12 @@ class AccessSettingsStateTest {
     private val features = setOf(AccessFeature.CONTACTS)
 
     @Test
-    fun speaker_changes_only_its_own_permission_and_uses_reloaded_state() = runTest {
-        val features = setOf(AccessFeature.HARDWARE_SPEAKER)
+    fun hardware_changes_only_its_own_permission_and_uses_reloaded_state() = runTest {
+        for (feature in AccessFeature.hardware) verifyHardwareAccess(feature)
+    }
+
+    private suspend fun verifyHardwareAccess(feature: AccessFeature) {
+        val features = setOf(feature)
         val before = Prefs.apiAccessFeatures.value
         try {
             Prefs.apiAccessFeatures.value = setOf(AccessFeature.AUDIO)
@@ -33,11 +37,11 @@ class AccessSettingsStateTest {
                         selected.associateWith { enabled },
                         persist = { key, value ->
                             assertEquals(PrefKeys.API_PERMISSIONS, key)
-                            assertEquals(JsonObject(mapOf("HARDWARE_SPEAKER" to JsonPrimitive(enabled))), value)
+                            assertEquals(JsonObject(mapOf(feature.name to JsonPrimitive(enabled))), value)
                             true
                         },
                         reload = {
-                            val saved = if (enabled) """["AUDIO","HARDWARE_SPEAKER"]""" else """["AUDIO"]"""
+                            val saved = if (enabled) """["AUDIO","${feature.name}"]""" else """["AUDIO"]"""
                             Prefs.update(PrefKeys.API_PERMISSIONS, kotlinx.serialization.json.Json.parseToJsonElement(saved))
                         },
                     )

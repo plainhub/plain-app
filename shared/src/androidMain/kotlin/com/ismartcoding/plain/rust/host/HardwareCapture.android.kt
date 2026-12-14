@@ -1,0 +1,174 @@
+package com.ismartcoding.plain.rust.host
+
+import android.app.ActivityManager
+import android.graphics.ImageFormat
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraDevice
+import android.hardware.camera2.CameraManager
+import android.hardware.camera2.params.OutputConfiguration
+import android.hardware.camera2.params.SessionConfiguration
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.ImageReader
+import android.media.MediaRecorder
+import android.net.LocalSocket
+import android.net.LocalSocketAddress
+import android.os.Handler
+import android.os.HandlerThread
+import com.ismartcoding.plain.appContext
+import com.ismartcoding.plain.platform.permissions.Permission
+import com.ismartcoding.plain.platform.permissions.isGranted
+import kotlinx.coroutines.*
+import kotlinx.serialization.Serializable
+import java.io.DataOutputStream
+import java.util.concurrent.Executor
+
+@Serializable
+internal data class HardwareCaptureRequest(val kind: InputKind, val path: String)
+
+@Serializable
+internal enum class InputKind { MICROPHONE, CAMERA }
+
+internal suspend fun startHardwareCapture(request: HardwareCaptureRequest, scope: CoroutineScope): Boolean = withContext(Dispatchers.IO) {
+    val permission = when (request.kind) {
+        InputKind.CAMERA -> Permission.CAMERA
+        InputKind.MICROPHONE -> Permission.RECORD_AUDIO
+    }
+    check(permission.isGranted())
+    val process = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(process)
+    check(process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+    val socket = LocalSocket()
+    try {
+        socket.connect(LocalSocketAddress(request.path, LocalSocketAddress.Namespace.FILESYSTEM))
+        scope.launch(Dispatchers.IO) {
+            socket.use {
+                val output = DataOutputStream(socket.outputStream)
+                try {
+                    when (request.kind) {
+                        InputKind.MICROPHONE -> captureMicrophone(output)
+                        InputKind.CAMERA -> captureCamera(output, socket)
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    android.util.Log.w("HardwareCapture", "Capture ended", error)
+                }
+            }
+        }
+    } catch (error: Throwable) {
+        socket.close()
+        throw error
+    }
+    true
+}
+
+private suspend fun captureMicrophone(output: DataOutputStream) {
+    val minimum = AudioRecord.getMinBufferSize(48000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+    check(minimum > 0)
+    val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 48000, AudioFormat.CHANNEL_IN_MONO,
+        AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 3840))
+    try {
+        recorder.startRecording()
+        check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+        val bytes = ByteArray(1920)
+        while (currentCoroutineContext().isActive) {
+            val count = recorder.read(bytes, 0, bytes.size)
+            check(count > 0)
+            output.writeInt(count)
+            output.write(bytes, 0, count)
+        }
+    } finally {
+        recorder.release()
+    }
+}
+
+private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket) {
+    val manager = checkNotNull(appContext.getSystemService(CameraManager::class.java))
+    val id = manager.cameraIdList.first { id ->
+        val config = manager.getCameraCharacteristics(id)[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
+        config?.getOutputSizes(ImageFormat.JPEG)?.any { it.width == 640 && it.height == 480 } == true
+    }
+    val reader = ImageReader.newInstance(640, 480, ImageFormat.JPEG, 2)
+    val thread = HandlerThread("HardwareCamera").apply { start() }
+    val handler = Handler(thread.looper)
+    val executor = Executor { handler.post(it) }
+    val closed = CompletableDeferred<Unit>()
+    var device: CameraDevice? = null
+    fun fail(error: Exception) {
+        closed.completeExceptionally(error)
+    }
+    try {
+        reader.setOnImageAvailableListener({ source ->
+            try {
+                source.acquireLatestImage()?.use { image ->
+                    val buffer = image.planes[0].buffer
+                    val bytes = ByteArray(buffer.remaining())
+                    buffer.get(bytes)
+                    output.writeInt(bytes.size)
+                    output.write(bytes)
+                }
+            } catch (error: Exception) {
+                fail(error)
+            }
+        }, handler)
+        manager.openCamera(id, executor, object : CameraDevice.StateCallback() {
+            override fun onOpened(camera: CameraDevice) {
+                device = camera
+                if (closed.isCompleted) return camera.close()
+                try {
+                    val callback = object : CameraCaptureSession.StateCallback() {
+                        override fun onConfigured(session: CameraCaptureSession) {
+                            try {
+                                val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                                    addTarget(reader.surface)
+                                    set(android.hardware.camera2.CaptureRequest.JPEG_QUALITY, 80.toByte())
+                                }
+                                session.setRepeatingRequest(request.build(), null, handler)
+                            } catch (error: Exception) {
+                                fail(error)
+                            }
+                        }
+                        override fun onConfigureFailed(session: CameraCaptureSession) = fail(IllegalStateException("Camera configuration failed"))
+                    }
+                    camera.createCaptureSession(SessionConfiguration(SessionConfiguration.SESSION_REGULAR,
+                        listOf(OutputConfiguration(reader.surface)), executor, callback))
+                } catch (error: Exception) {
+                    fail(error)
+                }
+            }
+            override fun onDisconnected(camera: CameraDevice) {
+                camera.close()
+                closed.complete(Unit)
+            }
+            override fun onError(camera: CameraDevice, error: Int) {
+                camera.close()
+                fail(IllegalStateException("Camera error $error"))
+            }
+        })
+        coroutineScope {
+            launch(Dispatchers.IO) {
+                try {
+                    socket.inputStream.read()
+                    closed.complete(Unit)
+                } catch (error: java.io.IOException) {
+                    if (!closed.isCompleted) fail(error)
+                }
+            }
+            try {
+                closed.await()
+            } finally {
+                socket.shutdownInput()
+            }
+        }
+    } finally {
+        closed.cancel()
+        socket.close()
+        handler.post {
+            device?.close()
+            reader.close()
+            thread.quitSafely()
+        }
+    }
+}

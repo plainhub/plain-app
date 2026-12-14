@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.platform.system
 
 import android.os.Build
+import android.content.pm.PackageManager
+import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.buildChannel
 import com.ismartcoding.plain.platform.system.AppChannelType
 import com.ismartcoding.plain.platform.network.isBluetoothSupported
@@ -8,6 +10,8 @@ import com.ismartcoding.plain.platform.network.isWifiAwareSupported
 
 actual fun getDeviceCapabilities(): List<Capability> = Capability.entries.filter { capability ->
     when (capability) {
+        Capability.HARDWARE_MICROPHONE -> appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
+        Capability.HARDWARE_CAMERA -> appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
         Capability.ADB -> true
         Capability.BLE -> isBluetoothSupported()
         Capability.WIFI_AWARE -> isWifiAwareSupported

@@ -27,6 +27,8 @@ actual fun AccessFeature.systemPermissions(): Set<Permission> = when (this) {
     AccessFeature.NOTIFICATIONS -> setOf(Permission.NOTIFICATION_LISTENER)
     AccessFeature.CLIPBOARD -> setOf(Permission.CLIPBOARD)
     AccessFeature.ADB -> setOf(Permission.ADB)
+    AccessFeature.HARDWARE_MICROPHONE -> setOf(Permission.RECORD_AUDIO)
+    AccessFeature.HARDWARE_CAMERA -> setOf(Permission.CAMERA)
     AccessFeature.HARDWARE_SPEAKER -> emptySet()
 }
 

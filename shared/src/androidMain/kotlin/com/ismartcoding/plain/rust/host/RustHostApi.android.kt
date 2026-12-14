@@ -35,6 +35,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 internal actual suspend fun executePlatformHostRequest(method: String, params: JsonObject, scope: CoroutineScope): HostResult = when (method) {
+    "systemHardwareCapture" -> hostResult(startHardwareCapture(JsonHelper.jsonDecodeFromElement<HardwareCaptureRequest>(params), scope))
     "systemNetworkInterfaceFacts" -> hostResult(NetworkMonitor.interfaceFacts())
     "peerStartAware", "peerStopAware", "peerTransportSocketOpen", "peerTransportSocketClose",
     "peerTransportSocketRead", "peerTransportSocketWrite", "peerTransportSocketCloseAll" ->

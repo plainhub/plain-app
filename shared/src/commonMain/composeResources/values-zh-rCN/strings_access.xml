@@ -37,4 +37,8 @@
     <string name="hardware_sharing">硬件共享</string>
     <string name="hardware_speaker">扬声器</string>
     <string name="hardware_speaker_access_description">允许已配对的设备在这台设备上播放声音。</string>
+    <string name="hardware_microphone">麦克风</string>
+    <string name="hardware_camera">摄像头</string>
+    <string name="hardware_microphone_description">允许已配对的设备使用这台设备的麦克风。</string>
+    <string name="hardware_camera_description">允许已配对的设备使用这台设备的摄像头。</string>
 </resources>

@@ -19,4 +19,10 @@ enum class AccessFeature {
     CLIPBOARD,
     ADB,
     HARDWARE_SPEAKER,
+    HARDWARE_MICROPHONE,
+    HARDWARE_CAMERA;
+
+    companion object {
+        val hardware = listOf(HARDWARE_SPEAKER, HARDWARE_MICROPHONE, HARDWARE_CAMERA)
+    }
 }

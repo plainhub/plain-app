@@ -37,4 +37,8 @@
     <string name="hardware_sharing">硬體共享</string>
     <string name="hardware_speaker">揚聲器</string>
     <string name="hardware_speaker_access_description">允許已配對的裝置在這部裝置上播放聲音。</string>
+    <string name="hardware_microphone">麥克風</string>
+    <string name="hardware_camera">相機</string>
+    <string name="hardware_microphone_description">允許已配對的裝置使用此裝置的麥克風。</string>
+    <string name="hardware_camera_description">允許已配對的裝置使用此裝置的相機。</string>
 </resources>

@@ -37,4 +37,8 @@
     <string name="hardware_sharing">Hardware Sharing</string>
     <string name="hardware_speaker">Speaker</string>
     <string name="hardware_speaker_access_description">Let paired devices play sound on this device.</string>
+    <string name="hardware_microphone">Microphone</string>
+    <string name="hardware_camera">Camera</string>
+    <string name="hardware_microphone_description">Let paired devices use this microphone.</string>
+    <string name="hardware_camera_description">Let paired devices use this camera.</string>
 </resources>
