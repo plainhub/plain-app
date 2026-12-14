@@ -109,7 +109,7 @@ class ApiContractTest {
     @Test
     fun hardware_sharing_control_is_part_of_the_main_schema() {
         assertTrue("hardwareSessions: [HardwareSession!]!" in operationFieldDeclarationsIn("Query"))
-        assertTrue("startHardwareSession(type: HardwareKind!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
+        assertTrue("startHardwareSession(type: HardwareType!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
         assertTrue("setCameraFacing(id: ID!, facing: CameraFacing!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
         assertTrue("stopHardwareSession(id: ID!): Boolean!" in operationFieldDeclarationsIn("Mutation"))
         assertTrue("hardwareSessionChanged: HardwareSession!" in operationFieldDeclarationsIn("Subscription"))
