@@ -86,15 +86,38 @@ private suspend fun captureMicrophone(output: DataOutputStream) {
 
 private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket) {
     val manager = checkNotNull(appContext.getSystemService(CameraManager::class.java))
-    val id = manager.cameraIdList.first { id ->
-        val config = manager.getCameraCharacteristics(id)[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
-        config?.getOutputSizes(ImageFormat.JPEG)?.any { it.width == 640 && it.height == 480 } == true
+    val cameras = mutableMapOf<Int, String>()
+    for (id in manager.cameraIdList) {
+        val info = manager.getCameraCharacteristics(id)
+        val facing = when (info[CameraCharacteristics.LENS_FACING]) {
+            CameraCharacteristics.LENS_FACING_FRONT -> 1
+            CameraCharacteristics.LENS_FACING_BACK -> 2
+            else -> continue
+        }
+        val config = info[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
+        if (config?.getOutputSizes(ImageFormat.JPEG)?.any { it.width == 640 && it.height == 480 } == true) {
+            cameras.putIfAbsent(facing, id)
+        }
     }
+    output.writeByte(cameras.keys.sum())
+    var facing = socket.inputStream.read()
+    while (facing != -1) {
+        facing = captureLens(manager, cameras.getValue(facing), facing, output, socket)
+    }
+}
+
+private suspend fun captureLens(
+    manager: CameraManager,
+    id: String,
+    facing: Int,
+    output: DataOutputStream,
+    socket: LocalSocket,
+): Int {
     val reader = ImageReader.newInstance(640, 480, ImageFormat.JPEG, 2)
     val thread = HandlerThread("HardwareCamera").apply { start() }
     val handler = Handler(thread.looper)
     val executor = Executor { handler.post(it) }
-    val closed = CompletableDeferred<Unit>()
+    val closed = CompletableDeferred<Int>()
     var device: CameraDevice? = null
     fun fail(error: Exception) {
         closed.completeExceptionally(error)
@@ -106,6 +129,7 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
                     val buffer = image.planes[0].buffer
                     val bytes = ByteArray(buffer.remaining())
                     buffer.get(bytes)
+                    output.writeByte(facing)
                     output.writeInt(bytes.size)
                     output.write(bytes)
                 }
@@ -140,35 +164,35 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
             }
             override fun onDisconnected(camera: CameraDevice) {
                 camera.close()
-                closed.complete(Unit)
+                closed.complete(-1)
             }
             override fun onError(camera: CameraDevice, error: Int) {
                 camera.close()
                 fail(IllegalStateException("Camera error $error"))
             }
         })
-        coroutineScope {
+        return coroutineScope {
             launch(Dispatchers.IO) {
                 try {
-                    socket.inputStream.read()
-                    closed.complete(Unit)
+                    closed.complete(socket.inputStream.read())
                 } catch (error: java.io.IOException) {
                     if (!closed.isCompleted) fail(error)
                 }
             }
             try {
-                closed.await()
-            } finally {
+                closed.await().also { if (it == -1) socket.shutdownInput() }
+            } catch (error: Throwable) {
                 socket.shutdownInput()
+                throw error
             }
         }
     } finally {
         closed.cancel()
-        socket.close()
         handler.post {
             device?.close()
             reader.close()
             thread.quitSafely()
         }
+        thread.join()
     }
 }
