@@ -13,6 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
 /**
@@ -138,10 +140,10 @@ class MediaCodecVideoEncoder(
             }
         }
         val c = MediaCodec.createEncoderByType(MIME)
+        codec = c
         c.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         inputSurface = c.createInputSurface()
         c.start()
-        codec = c
         Log.d(TAG, "started ${width}x${height}@${frameRate}fps ${bitrateBps / 1_000_000}Mbps iFrame=${iFrameIntervalSec}s")
         outputThread = scope.launch { drainLoop() }
     }
@@ -152,6 +154,11 @@ class MediaCodecVideoEncoder(
     fun requestKeyFrame() {
         val b = Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 1) }
         codec?.setParameters(b)
+    }
+
+    suspend fun stopAndJoin() {
+        outputThread?.cancelAndJoin()
+        stop()
     }
 
     fun stop() {
@@ -179,7 +186,7 @@ class MediaCodecVideoEncoder(
         var dequeueTimeouts = 0
         var totalFrameSize = 0L
 
-        while (scope.isActive) {
+        while (currentCoroutineContext().isActive) {
             val c = codec ?: return
             val idx = try {
                 c.dequeueOutputBuffer(info, 10_000)

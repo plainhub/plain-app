@@ -97,8 +97,7 @@ class ScreenMirrorPipeline(
     @Volatile
     private var pendingConfigBroadcast: ByteArray? = null
 
-    @Volatile
-    private var videoFrameId: Int = 0
+    private val videoStream = VideoPacket.VideoStream()
 
     @Volatile
     private var audioFrameId: Int = 0
@@ -241,8 +240,7 @@ class ScreenMirrorPipeline(
                         return@onEncoded
                     }
                 }
-                val flags: Byte = if (isKey) VideoPacket.FLAG_KEY_FRAME else 0
-                val packet = VideoPacket.encode(videoFrameId++, pts, flags, nalu)
+                val packet = videoStream.packet(pts, isKey, nalu)
                 coIO { RustHostReports.screenMirrorVideo(packet) }
             }
             it.onOverloaded = onOverloaded@{

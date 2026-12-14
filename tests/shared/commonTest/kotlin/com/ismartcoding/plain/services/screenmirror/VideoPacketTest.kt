@@ -6,6 +6,22 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class VideoPacketTest {
+    @Test
+    fun cameraSharesMirrorFramingAndPrefixesOnlyKeyFrames() {
+        val data = byteArrayOf(0, 0, 1, 0x65)
+        val config = byteArrayOf(0, 0, 1, 0x67)
+        val mirror = VideoPacket.encode(0, 2L, VideoPacket.FLAG_KEY_FRAME, data)
+        assertTrue(mirror.contentEquals(VideoPacket.VideoStream().packet(2L, true, data)))
+        val stream = VideoPacket.VideoStream()
+        val key = stream.packet(2L, true, data, 270, config)
+        assertEquals(25, key[1].toInt())
+        assertTrue(key.copyOfRange(14, key.size).contentEquals(config + data))
+        val delta = stream.packet(3L, false, data, 90, config)
+        assertEquals(8, delta[1].toInt())
+        assertEquals(1, delta[5].toInt())
+        assertEquals(14 + data.size, delta.size)
+    }
+
 
     @Test
     fun `magic byte is 0x56 at offset 0`() {

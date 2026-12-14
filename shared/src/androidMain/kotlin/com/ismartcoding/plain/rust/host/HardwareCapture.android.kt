@@ -1,7 +1,6 @@
 package com.ismartcoding.plain.rust.host
 
 import android.app.ActivityManager
-import android.graphics.ImageFormat
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
@@ -11,7 +10,7 @@ import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.ImageReader
+import android.media.MediaCodec
 import android.media.MediaRecorder
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -19,6 +18,8 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.view.OrientationEventListener
 import com.ismartcoding.plain.appContext
+import com.ismartcoding.plain.lib.screenmirror.VideoPacket
+import com.ismartcoding.plain.services.screenmirror.MediaCodecVideoEncoder
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
 import kotlinx.coroutines.*
@@ -88,8 +89,12 @@ private suspend fun captureMicrophone(output: DataOutputStream) {
     }
 }
 
+private const val CAMERA_WIDTH = 1280
+private const val CAMERA_HEIGHT = 720
+private const val CAMERA_FPS = 30
+
 internal data class CameraLens(val id: String, val sensor: Int, val front: Boolean) {
-    fun jpegOrientation(rotation: Int) = (sensor + (if (front) -rotation else rotation) + 360) % 360
+    fun rotationDegrees(rotation: Int) = (sensor + (if (front) -rotation else rotation) + 360) % 360
 }
 
 private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket) {
@@ -103,7 +108,7 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
             else -> continue
         }
         val config = info[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
-        if (config?.getOutputSizes(ImageFormat.JPEG)?.any { it.width == 640 && it.height == 480 } == true) {
+        if (config?.getOutputSizes(MediaCodec::class.java)?.any { it.width == CAMERA_WIDTH && it.height == CAMERA_HEIGHT } == true) {
             val sensor = info[CameraCharacteristics.SENSOR_ORIENTATION] ?: continue
             cameras.putIfAbsent(facing, CameraLens(id, sensor, facing == 1))
         }
@@ -116,10 +121,11 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
         }
     }
     listener.enable()
+    val stream = VideoPacket.VideoStream()
     try {
         var facing = socket.inputStream.read()
         while (facing != -1) {
-            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, output, socket)
+            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, socket, stream, output)
         }
     } finally {
         listener.disable()
@@ -131,10 +137,13 @@ private suspend fun captureLens(
     lens: CameraLens,
     facing: Int,
     rotation: StateFlow<Int>,
-    output: DataOutputStream,
     socket: LocalSocket,
+    stream: VideoPacket.VideoStream,
+    output: DataOutputStream,
 ): Int {
-    val reader = ImageReader.newInstance(640, 480, ImageFormat.JPEG, 2)
+    val encoder = MediaCodecVideoEncoder(CAMERA_WIDTH, CAMERA_HEIGHT, CAMERA_FPS, bitrateBps = 4_000_000, iFrameIntervalSec = 2)
+    val fps = manager.getCameraCharacteristics(lens.id)[CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES]
+        ?.filter { it.upper == CAMERA_FPS }?.maxByOrNull { it.lower }
     val thread = HandlerThread("HardwareCamera").apply { start() }
     val handler = Handler(thread.looper)
     val executor = Executor { handler.post(it) }
@@ -145,20 +154,21 @@ private suspend fun captureLens(
         closed.completeExceptionally(error)
     }
     try {
-        reader.setOnImageAvailableListener({ source ->
+        var config: ByteArray? = null
+        encoder.onCodecConfig = { config = it }
+        encoder.onEncoded = frame@{ data, key, pts ->
+            if (closed.isCompleted) return@frame
             try {
-                source.acquireLatestImage()?.use { image ->
-                    val buffer = image.planes[0].buffer
-                    val bytes = ByteArray(buffer.remaining())
-                    buffer.get(bytes)
-                    output.writeByte(facing)
-                    output.writeInt(bytes.size)
-                    output.write(bytes)
-                }
+                val packet = stream.packet(pts, key, data, lens.rotationDegrees(rotation.value), checkNotNull(config))
+                output.writeByte(facing)
+                output.writeInt(packet.size)
+                output.write(packet)
             } catch (error: Exception) {
                 fail(error)
             }
-        }, handler)
+        }
+        encoder.start()
+        val surface = encoder.getInputSurface()
         manager.openCamera(lens.id, executor, object : CameraDevice.StateCallback() {
             override fun onOpened(camera: CameraDevice) {
                 device = camera
@@ -171,7 +181,7 @@ private suspend fun captureLens(
                         override fun onConfigureFailed(session: CameraCaptureSession) = fail(IllegalStateException("Camera configuration failed"))
                     }
                     camera.createCaptureSession(SessionConfiguration(SessionConfiguration.SESSION_REGULAR,
-                        listOf(OutputConfiguration(reader.surface)), executor, callback))
+                        listOf(OutputConfiguration(surface)), executor, callback))
                 } catch (error: Exception) {
                     fail(error)
                 }
@@ -189,14 +199,11 @@ private suspend fun captureLens(
             val capture = launch {
                 try {
                     val session = configured.await()
-                    val request = session.device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
-                        addTarget(reader.surface)
-                        set(CaptureRequest.JPEG_QUALITY, 80.toByte())
+                    val request = session.device.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply {
+                        addTarget(surface)
+                        if (fps != null) set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps)
                     }
-                    rotation.collect { degrees ->
-                        request.set(CaptureRequest.JPEG_ORIENTATION, lens.jpegOrientation(degrees))
-                        session.setRepeatingRequest(request.build(), null, handler)
-                    }
+                    session.setRepeatingRequest(request.build(), null, handler)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -223,9 +230,9 @@ private suspend fun captureLens(
         closed.cancel()
         handler.post {
             device?.close()
-            reader.close()
             thread.quitSafely()
         }
         thread.join()
+        withContext(NonCancellable) { encoder.stopAndJoin() }
     }
 }

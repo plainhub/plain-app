@@ -9,8 +9,8 @@ class HardwareCameraOrientationTest {
         val back = CameraLens("back", 90, false)
         val front = CameraLens("front", 270, true)
         val angles = listOf(0, 90, 180, 270, 0)
-        assertEquals(listOf(90, 180, 270, 0, 90), angles.map(back::jpegOrientation))
-        assertEquals(listOf(270, 180, 90, 0, 270), angles.map(front::jpegOrientation))
-        assertEquals(90, CameraLens("front", 0, true).jpegOrientation(270))
+        assertEquals(listOf(90, 180, 270, 0, 90), angles.map(back::rotationDegrees))
+        assertEquals(listOf(270, 180, 90, 0, 270), angles.map(front::rotationDegrees))
+        assertEquals(90, CameraLens("front", 0, true).rotationDegrees(270))
     }
 }
