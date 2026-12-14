@@ -1,6 +1,10 @@
 package com.ismartcoding.plain.ui.web
 
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.i18n.*
+import com.ismartcoding.plain.platform.permissions.AccessAction
+import com.ismartcoding.plain.platform.permissions.AccessIssue
+import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.preferences.PrefKeys
 import com.ismartcoding.plain.features.web.AccessFeature
 import kotlinx.serialization.json.JsonObject
@@ -18,6 +22,31 @@ import kotlin.test.assertTrue
 
 class AccessSettingsStateTest {
     private val features = setOf(AccessFeature.CONTACTS)
+
+    @Test
+    fun sms_recovery_depends_on_the_denied_permission_only() = runTest {
+        val sms = setOf(AccessFeature.SMS)
+        val issue = AccessIssue(Res.string.access_feature_help, sms, AccessAction.REQUEST, Res.string.access_allow)
+        var read = false
+        var retryable = false
+        val writes = mutableListOf<Boolean>()
+        val state = AccessSettingsState(request = { read }, update = { _, enabled -> writes.add(enabled) })
+        fun action() = issue.actionFor(
+            AccessFeature.SMS in state.deniedFeatures,
+            granted = { it == Permission.SEND_SMS || read },
+            rationale = { it == Permission.READ_SMS && retryable },
+        )
+        assertEquals(AccessAction.REQUEST, action())
+        state.setEnabled(sms, true)
+        assertTrue(writes.isEmpty())
+        assertEquals(AccessAction.SETTINGS, action())
+        retryable = true
+        assertEquals(AccessAction.REQUEST, action())
+        read = true
+        state.setEnabled(sms, true)
+        assertEquals(listOf(true), writes)
+        assertTrue(state.deniedFeatures.isEmpty())
+    }
 
     @Test
     fun hardware_changes_only_its_own_permission_and_uses_reloaded_state() = runTest {

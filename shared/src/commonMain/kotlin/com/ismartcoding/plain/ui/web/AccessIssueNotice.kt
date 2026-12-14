@@ -21,9 +21,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun AccessIssueNotice(item: AccessItem, enabled: Boolean, denied: Boolean, busy: Boolean, onRequest: () -> Unit) {
     item.issues.forEach { issue ->
+        val action = issue.actionFor(denied)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val description = when {
-                issue.action == AccessAction.REQUEST && enabled -> Res.string.access_permission_unavailable
+                action == AccessAction.REQUEST && enabled -> Res.string.access_permission_unavailable
                 denied -> Res.string.access_permission_denied
                 else -> issue.description
             }
@@ -32,9 +33,9 @@ internal fun AccessIssueNotice(item: AccessItem, enabled: Boolean, denied: Boole
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 color = if (denied || enabled && issue.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (issue.action == AccessAction.SETTINGS) {
+            if (action == AccessAction.SETTINGS) {
                 POutlinedButton(stringResource(Res.string.access_go_to_settings), onClick = { openAppSettings() }, buttonSize = ButtonSize.SMALL)
-            } else if (issue.action == AccessAction.FOLDER || issue.action == AccessAction.REQUEST) {
+            } else if (action == AccessAction.FOLDER || action == AccessAction.REQUEST) {
                 POutlinedButton(
                     stringResource(checkNotNull(issue.actionText)), onClick = onRequest,
                     buttonSize = ButtonSize.SMALL, enabled = !busy,
