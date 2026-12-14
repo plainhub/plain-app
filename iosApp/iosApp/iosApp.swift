@@ -325,14 +325,6 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
             }
         }
     }
-
-    func openAppSettings() {
-        DispatchQueue.main.async {
-            if let url = URL(string: UIApplication.openSettingsURLString) {
-                UIApplication.shared.open(url)
-            }
-        }
-    }
 }
 
 final class LocationPermissionDelegate: NSObject, CLLocationManagerDelegate {
@@ -513,3 +505,19 @@ private struct WorkflowComposeView: View {
     }
 }
 #endif
+
+extension UIApplication {
+    func topViewController() -> UIViewController? {
+        guard let scene = connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }),
+            let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+            return nil
+        }
+        var top = root
+        while let presented = top.presentedViewController {
+            top = presented
+        }
+        return top
+    }
+}

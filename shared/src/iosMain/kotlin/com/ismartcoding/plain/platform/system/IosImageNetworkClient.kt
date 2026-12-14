@@ -2,6 +2,7 @@
 
 package com.ismartcoding.plain.platform.system
 
+import com.ismartcoding.plain.rust.graphql.completePeerChallenge
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.lib.toByteArray
 import kotlinx.coroutines.CompletableDeferred
@@ -10,8 +11,6 @@ import kotlinx.coroutines.channels.trySendBlocking
 import platform.Foundation.NSURLAuthenticationChallenge
 import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
-import platform.Foundation.NSURLSessionAuthChallengeCancelAuthenticationChallenge
 import platform.Foundation.NSURLSessionAuthChallengeDisposition
 import platform.Foundation.NSData
 import platform.Foundation.NSHTTPURLResponse
@@ -75,11 +74,7 @@ internal class IosImageNetworkClient(private val tlsCertificateSha256: String? =
             override fun URLSession(session: NSURLSession, task: NSURLSessionTask, didReceiveChallenge: NSURLAuthenticationChallenge, completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit) {
                 val pin = tlsCertificateSha256
                 if (pin == null) completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                else {
-                    val credential = com.ismartcoding.plain.rust.graphql.peerResourceCredential(didReceiveChallenge, nativeRequest.URL?.host, pin)
-                    if (credential != null) completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
-                    else completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, null)
-                }
+                else completePeerChallenge(didReceiveChallenge, nativeRequest.URL?.host, pin, completionHandler)
             }
             override fun URLSession(session: NSURLSession, task: NSURLSessionTask, willPerformHTTPRedirection: NSHTTPURLResponse, newRequest: platform.Foundation.NSURLRequest, completionHandler: (platform.Foundation.NSURLRequest?) -> Unit) {
                 completionHandler(if (tlsCertificateSha256 == null) newRequest else null)

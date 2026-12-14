@@ -23,16 +23,19 @@ import com.ismartcoding.plain.platform.files.writeByteChunksStreaming as filesWr
 
 class TextFileViewModel internal constructor(
     internal val source: ContentSource = ContentSource.Local,
+    private val download: suspend (String) -> String = { source.fileForOpen(it) },
+    private val upload: suspend (String, Iterator<ByteArray>) -> Boolean = source.files::writeChunks,
 ) : ViewModel() {
     private lateinit var cachedPath: String
-    val controller = EditorController(viewModelScope, object : EditorFileIO {
+    internal val fileIO = object : EditorFileIO {
         override fun nowMillis() = TimeHelper.nowMillis()
         override fun openByteSource(path: String) = filesOpenByteSource(if (source is ContentSource.Remote) cachedPath else path)
         override suspend fun writeByteChunksStreaming(path: String, chunks: Iterator<ByteArray>) =
             if (source is ContentSource.Remote) {
-                source.files.writeChunks(path, chunks).also { if (it) cachedPath = source.fileForOpen(path) }
+                upload(path, chunks)
             } else filesWriteByteChunksStreaming(path, chunks)
-    })
+    }
+    val controller = EditorController(viewModelScope, fileIO)
     val documentPreview = mutableStateOf<String?>(null)
     val documentError = mutableStateOf("")
     val showMoreActions = mutableStateOf(false)
@@ -68,7 +71,7 @@ class TextFileViewModel internal constructor(
                 file.value = getFileByMediaId(mediaId)
             }
             isExternalFile.value = isContentUri(path)
-            if (source is ContentSource.Remote) cachedPath = source.fileForOpen(path)
+            if (source is ContentSource.Remote) cachedPath = download(path)
             controller.open(path, gotoEnd)
         } catch (canceled: kotlinx.coroutines.CancellationException) {
             throw canceled

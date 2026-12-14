@@ -8,8 +8,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -183,7 +181,6 @@ private fun AddressRow(
     onQr: () -> Unit,
 ) {
     var copiedTick by remember(url) { mutableIntStateOf(0) }
-    val scrollState = rememberScrollState()
     LaunchedEffect(url, copiedTick) {
         if (copiedTick > 0) {
             delay(1500)
@@ -230,11 +227,9 @@ private fun AddressRow(
                 SelectionContainer {
                     Text(
                         text = url,
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState),
+                        modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
                     )
                 }
             }

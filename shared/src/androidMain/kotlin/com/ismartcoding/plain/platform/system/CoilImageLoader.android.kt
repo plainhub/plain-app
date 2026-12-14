@@ -26,6 +26,8 @@ import coil3.fetch.SourceFetchResult
 import coil3.gif.AnimatedImageDecoder
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.network.okhttp.asNetworkClient
+import com.ismartcoding.plain.rust.graphql.peerImageHttpClient
 import coil3.request.Options
 import coil3.request.bitmapConfig
 import coil3.size.Size
@@ -113,10 +115,7 @@ internal actual fun platformImageLoaderBuilder(context: PlatformContext): ImageL
 
     return ImageLoader.Builder(appContext)
         .components {
-            add(ManagedImageCacheKeyer)
-            add(ManagedImageFetcher())
-            add(VersionedManagedThumbnailKeyer)
-            add(VersionedManagedThumbnailFetcher())
+            addManagedImages { peerImageHttpClient(it).asNetworkClient() }
             add(PackageIconMapper())
             add(SvgDecoder.Factory(true))
             add(AnimatedImageDecoder.Factory())

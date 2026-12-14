@@ -17,7 +17,6 @@ void plain_prefs_string_free(char *pointer);
 
 char *plain_core_start(const char *data_dir, const char *token, const char *config_json);
 void plain_core_stop(void);
-char *plain_http_stop(void);
 char *plain_graphql(const char *request);
 char *plain_encrypt_http_request(const char *token, const char *endpoint, const char *payload);
 char *plain_encrypt_resource_reference(const char *token, const char *payload);
@@ -58,7 +57,7 @@ char *plain_host_next(void);
 char *plain_host_reply(const char *message);
 char *plain_submit_thumbnail(const char *token, const uint8_t *bytes, size_t len);
 
-char *plain_restart_http_server(void);
+char *plain_configure_http_server(bool running);
 // BLE bytes on success (status 1), UTF-8 error bytes on failure (status -1).
 typedef struct { uint8_t *data; size_t len; int32_t status; } PlainBleIncomingBuffer;
 PlainBleIncomingBuffer plain_ble_incoming(const char *remote_host, const char *characteristic_uuid, const uint8_t *bytes, size_t len);

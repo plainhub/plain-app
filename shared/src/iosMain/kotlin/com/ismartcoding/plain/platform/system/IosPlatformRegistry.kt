@@ -17,7 +17,6 @@ interface IosNetworkInfoProvider {
 interface IosPermissionChecker {
     fun isGranted(permission: String): Boolean
     fun requestPermission(permission: String)
-    fun openAppSettings()
 }
 
 interface IosFilePicker {
@@ -94,10 +93,6 @@ object IosPlatformRegistry {
 
     fun requestPermission(permission: String) {
         _permissionChecker?.requestPermission(permission)
-    }
-
-    fun openAppSettings() {
-        _permissionChecker?.openAppSettings()
     }
 
     fun setFilePicker(picker: IosFilePicker) {

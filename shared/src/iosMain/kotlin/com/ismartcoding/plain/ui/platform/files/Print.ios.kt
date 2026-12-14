@@ -5,24 +5,17 @@ import com.ismartcoding.plain.lib.logcat.LogCat
 import platform.UIKit.UISimpleTextPrintFormatter
 import platform.UIKit.UIPrintInfo
 import platform.UIKit.UIPrintInteractionController
-import platform.UIKit.UIViewController
 import platform.UIKit.UIApplication
 
 actual fun printText(textMeasurer: TextMeasurer, jobName: String, content: String) {
-    val controller = UIPrintInteractionController.sharedPrintController() ?: run {
-        LogCat.e("printText: sharedPrintController unavailable")
-        return
-    }
-    val info = UIPrintInfo.printInfo() ?: run {
-        LogCat.e("printText: printInfo unavailable")
-        return
-    }
+    val controller = UIPrintInteractionController.sharedPrintController()
+    val info = UIPrintInfo.printInfo()
     info.jobName = jobName
     controller.printInfo = info
     val formatter = UISimpleTextPrintFormatter(content)
     formatter.startPage = 0
     controller.printFormatter = formatter
-    val rootVc = rootViewController() ?: run {
+    if (UIApplication.sharedApplication.keyWindow?.rootViewController == null) {
         LogCat.e("printText: no root UIViewController available")
         return
     }
@@ -33,9 +26,4 @@ actual fun printText(textMeasurer: TextMeasurer, jobName: String, content: Strin
             LogCat.d("printText: completed")
         }
     })
-}
-
-private fun rootViewController(): UIViewController? {
-    val window = UIApplication.sharedApplication.keyWindow ?: return null
-    return window.rootViewController
 }

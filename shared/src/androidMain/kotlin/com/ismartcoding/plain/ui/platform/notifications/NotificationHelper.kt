@@ -161,7 +161,7 @@ object NotificationHelper {
         context: Context,
         title: String,
         description: String = "",
-        stopAction: String? = null,
+        stopAction: String,
     ): Notification {
         return NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID).apply {
             setSmallIcon(notificationDrawableId())
@@ -179,15 +179,14 @@ object NotificationHelper {
                 foregroundServiceBehavior = NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
             }
             setContentIntent(createContentIntent(context))
-            if (stopAction != null) {
-                val stopIntent = PendingIntent.getBroadcast(
-                    context,
-                    0,
-                    Intent(context, ServiceStopBroadcastReceiver::class.java).setAction(stopAction),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-                addAction(-1, LocaleHelper.getString(Res.string.stop_service), stopIntent)
-            } else {
+            val stopIntent = PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, ServiceStopBroadcastReceiver::class.java).setAction(stopAction),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            addAction(-1, LocaleHelper.getString(Res.string.stop_service), stopIntent)
+            if (stopAction == AppIntents.ACTION_STOP_HTTP_SERVER) {
                 val repostIntent = PendingIntent.getBroadcast(
                     context,
                     1,

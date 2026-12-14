@@ -1,7 +1,8 @@
 package com.ismartcoding.plain.platform.network.ble.client
 
+import com.ismartcoding.plain.platform.network.ble.BleL2capLink
 import com.ismartcoding.plain.platform.network.ble.BleTransportLink
-import kotlinx.coroutines.CancellationException
+import com.ismartcoding.plain.platform.network.ble.BleUuids
 
 class BleDeviceApi(val device: BleGattClient) {
     val id = device.id
@@ -15,15 +16,13 @@ class BleDeviceApi(val device: BleGattClient) {
         var complete = false
         try {
             check(device.ensureConnected()) { "BLE connect failed" }
-            link = device.openTransport()
+            link = device.l2capLink?.takeIf { channel == BleUuids.HTTP && it.isOpen } ?: device.openTransport()
             link.send(channel, message)
             val response = checkNotNull(link.receive(channel, timeoutMs)) { "BLE response timed out" }
             complete = true
             return response
-        } catch (canceled: CancellationException) {
-            throw canceled
         } finally {
-            link?.close()
+            if (channel != BleUuids.HTTP || link !is BleL2capLink) link?.close()
             if (!complete) device.disconnect()
         }
     }

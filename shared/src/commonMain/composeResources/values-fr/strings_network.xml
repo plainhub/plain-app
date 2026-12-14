@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">Arrêt du service...</string>
     <string name="http_server_state_error">Échec du démarrage</string>
     <string name="change_port">Changer de port</string>
+    <string name="plainapp_service_required_for_chat">Veuillez démarrer PlainApp Service pour utiliser Chat.</string>
     <string name="start_service">Démarrer le service</string>
     <string name="stop_service">Arrêter le service</string>
     <string name="run">Exécuter</string>

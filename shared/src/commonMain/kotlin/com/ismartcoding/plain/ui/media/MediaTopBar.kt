@@ -249,6 +249,7 @@ fun <T : IData> MediaTopBar(
                         mediaFoldersVM = mediaFoldersVM,
                         tagsVM = tagsVM,
                         drawerState = drawerState,
+                        scrollBehavior = scrollBehavior,
                     )
                 }
             },

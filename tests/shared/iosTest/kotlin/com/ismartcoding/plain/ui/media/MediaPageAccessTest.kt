@@ -26,7 +26,6 @@ class MediaPageAccessTest {
         IosPlatformRegistry.setPermissionChecker(object : IosPermissionChecker {
             override fun isGranted(permission: String) = permission == Permission.READ_MEDIA_IMAGES.name && photos
             override fun requestPermission(permission: String) = error("Unexpected request")
-            override fun openAppSettings() = error("Unexpected settings")
         })
         IosPlatformRegistry.setFilePicker(object : IosFilePicker {
             override fun grantedDirectories() = folders

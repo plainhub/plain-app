@@ -49,11 +49,17 @@ import com.ismartcoding.plain.ui.resources.trash_2 as ui_drawable_trash_2
 fun NotesSidebarDrawer(
     tagsVM: TagsViewModel,
     drawerState: DrawerState,
+    onSelect: () -> Unit,
     notesVM: NotesViewModel = NotesViewModel.local,
 ) {
     val tags by tagsVM.itemsFlow.collectAsState()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+
+    fun finishSelection() {
+        onSelect()
+        scope.launch { drawerState.close() }
+    }
 
     var tagsExpanded by remember { mutableStateOf(true) }
 
@@ -77,7 +83,7 @@ fun NotesSidebarDrawer(
             onClick = {
                 notesVM.trash.value = false
                 notesVM.tag.value = null
-                scope.launch { drawerState.close() }
+                finishSelection()
             },
             badge = notesVM.total.intValue.toString()
         )
@@ -90,7 +96,7 @@ fun NotesSidebarDrawer(
             onClick = {
                 notesVM.trash.value = true
                 notesVM.tag.value = null
-                scope.launch { drawerState.close() }
+                finishSelection()
             },
             badge = notesVM.totalTrash.intValue.toString()
         )
@@ -127,7 +133,7 @@ fun NotesSidebarDrawer(
                     onClick = {
                         notesVM.trash.value = false
                         notesVM.tag.value = tag
-                        scope.launch { drawerState.close() }
+                        finishSelection()
                     }
                 )
             }

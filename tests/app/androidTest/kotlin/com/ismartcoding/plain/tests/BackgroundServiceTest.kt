@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -19,8 +21,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.Prefs
-import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.local_chat
+import com.ismartcoding.plain.i18n.plainapp_service_required_for_chat
+import com.ismartcoding.plain.i18n.start_service
+import com.ismartcoding.plain.i18n.stop_service
 import com.ismartcoding.plain.services.HttpServerForegroundService
+import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.ui.i18n.LocaleHelper
+import java.net.ConnectException
+import java.net.Socket
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -101,7 +111,8 @@ class BackgroundServiceTest {
                 val notification = notifications.activeNotifications.single {
                     it.id == HttpServerForegroundService.notificationId
                 }.notification
-                assertTrue("The foreground service notification should have no actions", notification.actions.isNullOrEmpty())
+                assertEquals(LocaleHelper.getString(Res.string.stop_service), notification.actions.single().title.toString())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) assertTrue(notification.actions.single().actionIntent.isImmutable)
             }
         }
     }
@@ -160,6 +171,120 @@ class BackgroundServiceTest {
             instrumentation.runOnMainSync {
                 Prefs.onboardingCompleted.value = onboardingCompleted
                 MainViewModel.currentRootTab.intValue = rootTab
+            }
+        }
+    }
+
+    @Test
+    fun notificationAndHomeStopBothListenersUntilExplicitStart() {
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        assumeTrue(notifications.areNotificationsEnabled())
+        fun notification() = notifications.activeNotifications.firstOrNull {
+            it.id == HttpServerForegroundService.notificationId
+        }?.notification
+        fun awaitState(message: String, ready: () -> Boolean) {
+            val deadline = SystemClock.elapsedRealtime() + 15_000
+            while (!ready() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50)
+            assertTrue(message, ready())
+        }
+        fun listening(port: Int): Boolean = try {
+            Socket("127.0.0.1", port).use { true }
+        } catch (_: ConnectException) {
+            false
+        }
+        fun nodes() = WindowInspector.getGlobalWindowViews().filter(View::isShown)
+            .flatMap(::composeRoots)
+            .flatMap { flatten(it.semanticsOwner.unmergedRootSemanticsNode) }
+        fun awaitRemoteSwitch(enabled: Boolean, checked: Boolean) {
+            awaitState("Remote Access enabled=$enabled checked=$checked") {
+                var matches = false
+                instrumentation.runOnMainSync {
+                    val card = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == "settings-remote-access" }
+                    val toggle = card?.let(::flatten)?.firstOrNull { SemanticsProperties.ToggleableState in it.config }
+                    matches = toggle != null && (SemanticsProperties.Disabled !in toggle.config) == enabled &&
+                        (toggle.config[SemanticsProperties.ToggleableState] == ToggleableState.On) == checked
+                }
+                matches
+            }
+        }
+        fun clickService() {
+            var clicked = false
+            awaitState("Home service button") {
+                if (!clicked) instrumentation.runOnMainSync {
+                    val card = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == "http-service" }
+                    clicked = card?.let(::flatten)?.firstNotNullOfOrNull {
+                        it.config.getOrNull(SemanticsActions.OnClick)?.action
+                    }?.invoke() == true
+                }
+                clicked
+            }
+        }
+        fun checkChat(start: Boolean) {
+            val alert = LocaleHelper.getString(Res.string.plainapp_service_required_for_chat)
+            val localChat = LocaleHelper.getString(Res.string.local_chat)
+            val button = LocaleHelper.getString(Res.string.start_service)
+            var ready = false
+            awaitState("Chat list visible with service prompt=$start") {
+                if (!ready) instrumentation.runOnMainSync {
+                    val all = nodes()
+                    fun label(text: String) = all.firstOrNull { node ->
+                        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
+                    }
+                    if (start && label(alert) != null && label(localChat) != null) {
+                        ready = generateSequence(label(button)) { it.parent }.firstNotNullOfOrNull {
+                            it.config.getOrNull(SemanticsActions.OnClick)?.action
+                        }?.invoke() == true
+                    } else if (!start) {
+                        ready = label(alert) == null && label(localChat) != null
+                    }
+                }
+                ready
+            }
+        }
+        val originalDevice = MainViewModel.selectedDevice.value
+        val originalTab = MainViewModel.currentRootTab.intValue
+        try {
+            instrumentation.runOnMainSync { MainViewModel.currentRootTab.intValue = 0 }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                awaitState("Started with notification") { notification() != null && Prefs.httpPort.value > 0 && Prefs.httpsPort.value > 0 }
+                val originalAccess = Prefs.remoteAccess.value
+                val ports = listOf(Prefs.httpPort.value, Prefs.httpsPort.value)
+                assertTrue(ports.all(::listening))
+                val ongoing = requireNotNull(notification())
+                assertTrue(ongoing.deleteIntent != null)
+                scenario.moveToState(Lifecycle.State.CREATED)
+                ongoing.actions.single().actionIntent.send()
+                repeat(2) { index ->
+                    awaitState("Notification removed and both ports closed") {
+                        notification() == null && !HttpServerForegroundService.isRunning() &&
+                            ports.none(::listening)
+                    }
+                    scenario.moveToState(Lifecycle.State.RESUMED)
+                    instrumentation.waitForIdleSync()
+                    assertTrue(ports.none(::listening))
+                    assertEquals(originalAccess, Prefs.remoteAccess.value)
+                    awaitRemoteSwitch(enabled = false, checked = originalAccess)
+                    if (index == 0) {
+                        clickService()
+                    } else {
+                        scenario.onActivity {
+                            MainViewModel.selectDevice(null)
+                            MainViewModel.currentRootTab.intValue = 1
+                        }
+                        checkChat(start = true)
+                        checkChat(start = false)
+                        scenario.onActivity { MainViewModel.currentRootTab.intValue = 0 }
+                    }
+                    awaitState("Both listeners restart") { notification() != null && ports.all(::listening) }
+                    assertEquals(originalAccess, Prefs.remoteAccess.value)
+                    awaitRemoteSwitch(enabled = true, checked = originalAccess)
+                    if (index == 0) clickService()
+                }
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                MainViewModel.selectDevice(originalDevice)
+                MainViewModel.currentRootTab.intValue = originalTab
             }
         }
     }

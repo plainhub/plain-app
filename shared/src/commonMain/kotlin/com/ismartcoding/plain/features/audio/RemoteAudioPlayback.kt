@@ -23,7 +23,7 @@ internal class RemoteAudioPlayback(private val source: ContentSource.Remote) {
     fun matches(path: String, revision: Long): Boolean = track?.path == path && playGeneration == revision
 
     suspend fun play(audio: AudioItem, enqueue: Boolean) {
-        val item = audio.mediaId?.let { source.queue.select(it, enqueue) } ?: source.media.audioInfo(audio.path)
+        val item = audio.mediaId?.let { source.queue.select(it, enqueue) } ?: audio
         val settings = source.queue.playbackSettings()
         val playback = settings.audioPlayback
         if (item.mediaId != null) {

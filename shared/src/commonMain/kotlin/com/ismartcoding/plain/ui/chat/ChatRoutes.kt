@@ -3,7 +3,6 @@ package com.ismartcoding.plain.ui.chat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.rust.graphql.ContentSource
@@ -11,10 +10,10 @@ import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
 
 @Composable
-fun ChatListPageRoute(
+internal fun ChatListPageRoute(
     navController: NavHostController,
-    owner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current),
-    onTabSelected: ((Int) -> Unit)? = null,
+    owner: ViewModelStoreOwner,
+    onTabSelected: (Int) -> Unit,
 ) {
     val state = rememberChatPageState(owner)
     ChatListPage(navController, state.peers, state.channels, onTabSelected)
@@ -39,13 +38,13 @@ private fun rememberChatPageState(owner: ViewModelStoreOwner, initialTargetId: S
 }
 
 @Composable
-fun ChatPageRoute(navController: NavHostController, id: String, owner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)) {
+internal fun ChatPageRoute(navController: NavHostController, id: String, owner: ViewModelStoreOwner) {
     val state = rememberChatPageState(owner, id)
     ChatPage(navController, state.audio, state.chat, state.peers, state.channels, id)
 }
 
 @Composable
-internal fun ChatInfoPageRoute(navController: NavHostController, owner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)) {
+internal fun ChatInfoPageRoute(navController: NavHostController, owner: ViewModelStoreOwner) {
     val state = rememberChatPageState(owner)
     val target = state.chat.target.collectAsState().value
     if (target.type == com.ismartcoding.plain.features.chat.data.ChatTargetType.PEER) {

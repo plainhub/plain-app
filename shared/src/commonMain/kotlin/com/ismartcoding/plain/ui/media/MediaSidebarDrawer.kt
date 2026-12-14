@@ -1,10 +1,14 @@
 package com.ismartcoding.plain.ui.media
 
+import com.ismartcoding.plain.ui.media.extensions.reset
+
 import com.ismartcoding.plain.i18n.*
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.TopAppBarScrollBehavior
+import com.ismartcoding.plain.models.Tag
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +57,7 @@ fun <T : IData> MediaSidebarDrawer(
     mediaFoldersVM: MediaFoldersViewModel,
     tagsVM: TagsViewModel,
     drawerState: DrawerState,
+    scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val buckets by mediaFoldersVM.itemsFlow.collectAsState()
     val tags by tagsVM.itemsFlow.collectAsState()
@@ -85,7 +90,9 @@ fun <T : IData> MediaSidebarDrawer(
         }
     }
 
-    fun loadMedia() {
+    fun select(bucketId: String = "", tag: Tag? = null, trash: Boolean = false, fileType: String = "") {
+        mediaVM.selectSidebarFilter(scrollBehavior, bucketId, tag, trash, fileType)
+        scope.launch { drawerState.close() }
         if (!canBrowse) return
         scope.launchSafe(onDone = { mediaVM.showLoading.value = false }) {
             mediaVM.loadAsync(tagsVM)
@@ -99,14 +106,7 @@ fun <T : IData> MediaSidebarDrawer(
                 label = stringResource(Res.string.all),
                 icon = UiRes.drawable.ui_drawable_layout_grid,
                 isSelected = !mediaVM.trash.value && mediaVM.bucketId.value.isEmpty() && mediaVM.tag.value == null && (mediaVM !is DocsViewModel || mediaVM.fileType.value.isEmpty()),
-                onClick = {
-                    mediaVM.trash.value = false
-                    mediaVM.bucketId.value = ""
-                    mediaVM.tag.value = null
-                    if (mediaVM is DocsViewModel) mediaVM.fileType.value = ""
-                    loadMedia()
-                    scope.launch { drawerState.close() }
-                },
+                onClick = { select() },
                 badge = if (canBrowse) mediaFoldersVM.totalBucket.value?.itemCount?.toString() ?: "0" else null
             )
         }
@@ -115,14 +115,7 @@ fun <T : IData> MediaSidebarDrawer(
                 label = stringResource(Res.string.trash),
                 icon = UiRes.drawable.ui_drawable_trash_2,
                 isSelected = mediaVM.trash.value,
-                onClick = {
-                    mediaVM.trash.value = true
-                    mediaVM.bucketId.value = ""
-                    mediaVM.tag.value = null
-                    if (mediaVM is DocsViewModel) mediaVM.fileType.value = ""
-                    loadMedia()
-                    scope.launch { drawerState.close() }
-                },
+                onClick = { select(trash = true) },
                 badge = if (canBrowse) mediaFoldersVM.trashCount.intValue.toString() else null
             )
         }
@@ -145,14 +138,7 @@ fun <T : IData> MediaSidebarDrawer(
                             label = tab.title,
                             icon = UiRes.drawable.ui_drawable_file_digit,
                             isSelected = !mediaVM.trash.value && mediaVM.fileType.value == tab.value,
-                            onClick = {
-                                mediaVM.trash.value = false
-                                mediaVM.bucketId.value = ""
-                                mediaVM.tag.value = null
-                                mediaVM.fileType.value = tab.value
-                                loadMedia()
-                                scope.launch { drawerState.close() }
-                            },
+                            onClick = { select(fileType = tab.value) },
                             badge = tab.count.toString()
                         )
                     }
@@ -180,14 +166,7 @@ fun <T : IData> MediaSidebarDrawer(
                         coversEnabled = coversEnabled,
                         coverRevision = coverRevision,
                         isSelected = !mediaVM.trash.value && mediaVM.bucketId.value == bucket.id,
-                        onClick = {
-                            mediaVM.trash.value = false
-                            mediaVM.bucketId.value = bucket.id
-                            mediaVM.tag.value = null
-                            if (mediaVM is DocsViewModel) mediaVM.fileType.value = ""
-                            loadMedia()
-                            scope.launch { drawerState.close() }
-                        }
+                        onClick = { select(bucketId = bucket.id) }
                     )
                 }
             }
@@ -223,14 +202,7 @@ fun <T : IData> MediaSidebarDrawer(
                             )
                         }
                     },
-                    onClick = {
-                        mediaVM.trash.value = false
-                        mediaVM.bucketId.value = ""
-                        mediaVM.tag.value = tag
-                        if (mediaVM is DocsViewModel) mediaVM.fileType.value = ""
-                        loadMedia()
-                        scope.launch { drawerState.close() }
-                    }
+                    onClick = { select(tag = tag) }
                 )
             }
         }
@@ -251,4 +223,19 @@ class OnceOnOpenLoader {
         hasOpened = true
         return true
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+internal fun BaseMediaViewModel<*>.selectSidebarFilter(
+    scrollBehavior: TopAppBarScrollBehavior,
+    bucketId: String = "",
+    tag: Tag? = null,
+    trash: Boolean = false,
+    fileType: String = "",
+) {
+    scrollBehavior.reset()
+    this.trash.value = trash
+    this.bucketId.value = bucketId
+    this.tag.value = tag
+    if (this is DocsViewModel) this.fileType.value = fileType
 }

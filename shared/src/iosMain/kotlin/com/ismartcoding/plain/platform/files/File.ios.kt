@@ -42,6 +42,7 @@ import platform.posix.fclose
 import platform.posix.fopen
 import platform.posix.fread
 import com.ismartcoding.plain.platform.media.IosPhotoResource
+import com.ismartcoding.plain.platform.media.PhotoFile
 import com.ismartcoding.plain.rust.native.RustNativeBindings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -275,17 +276,22 @@ internal actual suspend fun provideResourceFile(id: String, uri: String): Unit =
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private suspend fun <T> withResourceFile(uri: String, block: suspend (Int, Long) -> T): T = withIO {
-    if (uri.startsWith("ph://")) {
+internal suspend fun <T> withResourceFile(
+    uri: String,
+    openPhoto: suspend (String) -> PhotoFile = IosPhotoResource::open,
+    block: suspend (Int, Long) -> T,
+): T = withIO {
+    val photo = if (uri.startsWith("ph://")) openPhoto(uri) else null
+    if (photo is PhotoFile.Image) {
         val file = checkNotNull(tmpfile()) { "Unable to prepare photo resource" }
         try {
-            val size = IosPhotoResource.write(uri, file)
+            val size = IosPhotoResource.write(photo.resource, file)
             check(fflush(file) == 0) { "Unable to flush photo resource" }
             check(fseek(file, 0, SEEK_SET) == 0) { "Unable to seek photo resource" }
             block(fileno(file), size)
         } finally { fclose(file) }
     } else {
-        val path = NSURL.URLWithString(uri)?.path ?: uri
+        val path = if (photo is PhotoFile.Video) photo.path else NSURL.URLWithString(uri)?.path ?: uri
         val descriptor = open(path, O_RDONLY)
         check(descriptor >= 0) { "Unable to open file resource" }
         try { block(descriptor, -1) } finally { close(descriptor) }

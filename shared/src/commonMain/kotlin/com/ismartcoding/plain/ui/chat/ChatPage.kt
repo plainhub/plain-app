@@ -84,6 +84,7 @@ import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.platform.files.queryPickedFileInfo
 import com.ismartcoding.plain.lib.extensions.isImageFast
 import com.ismartcoding.plain.lib.extensions.isVideoFast
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -109,10 +110,7 @@ fun ChatPage(
         scope.launchSafe { com.ismartcoding.plain.ui.permissions.requestAccess(chatVM.source.api, com.ismartcoding.plain.features.web.AccessFeature.FILES) }
         Unit
     }
-    var inputValue by remember(id) { mutableStateOf("") }
-    var chatFormat by remember(id) { mutableStateOf(ChatTextFormat.PLAIN) }
-    var attachments by remember(id) { mutableStateOf<Map<String, ChatDraftAttachment>>(emptyMap()) }
-    var sending by remember(id) { mutableStateOf(false) }
+    val draft = remember(id) { ChatInputState() }
     var showForwardDialog by remember { mutableStateOf(false) }
     var messageToForward by remember { mutableStateOf<VChat?>(null) }
     var showFolderShareSheet by remember { mutableStateOf(false) }
@@ -134,11 +132,11 @@ fun ChatPage(
     val previewerState = rememberPreviewerState()
 
     LaunchedEffect(id) {
-        inputValue = chatVM.client.readDraft(id)
+        draft.text = chatVM.client.readDraft(id)
     }
 
     ChatPageEffects(chatVM, peerVM, channelVM, id, chatTarget.value.type, scrollState) { event ->
-        if (!sending && filesAllowed) {
+        if (!draft.sending && filesAllowed) {
             val picked = withIO {
                 event.uris.associateWith { uri ->
                     val info = queryPickedFileInfo(uri)
@@ -157,7 +155,7 @@ fun ChatPage(
                     )
                 }
             }
-            if (!sending) attachments = attachments + picked
+            if (!draft.sending) draft.attachments = draft.attachments + picked
         }
     }
 
@@ -289,43 +287,26 @@ fun ChatPage(
                 ChatInput(
                     filesAllowed = filesAllowed,
                     onRequestFilePermission = requestFilePermission,
-                    value = inputValue,
+                    value = draft.text,
                     hint = stringResource(Res.string.chat_input_hint),
                     onValueChange = {
-                        inputValue = it
+                        draft.text = it
                         scope.launch(Dispatchers.Default) {
                             chatVM.client.writeDraft(id, it)
                         }
                     },
-                    attachments = attachments,
+                    attachments = draft.attachments,
                     previewerState = previewerState,
-                    markdown = chatFormat == ChatTextFormat.MARKDOWN,
-                    sending = sending,
-                    onRemoveAttachment = { attachments = attachments - it },
+                    markdown = draft.format == ChatTextFormat.MARKDOWN,
+                    sending = draft.sending,
+                    onRemoveAttachment = { draft.attachments = draft.attachments - it },
                     onChangeFormat = {
-                        chatFormat = if (chatFormat == ChatTextFormat.PLAIN) ChatTextFormat.MARKDOWN else ChatTextFormat.PLAIN
+                        draft.format = if (draft.format == ChatTextFormat.PLAIN) ChatTextFormat.MARKDOWN else ChatTextFormat.PLAIN
                     },
                     onSend = {
-                        if (sending || inputValue.isBlank() && attachments.isEmpty()) return@ChatInput
-                        if (!filesAllowed && attachments.isNotEmpty()) return@ChatInput
                         val target = chatTarget.value
-                        val body = inputValue
-                        val format = chatFormat
-                        val picked = attachments
-                        sending = true
-                        scope.launchSafe {
-                            try {
-                                if (sendChatDraft(chatVM, target, body, format, picked) &&
-                                    inputValue == body && chatFormat == format && attachments == picked
-                                ) {
-                                    inputValue = ""
-                                    attachments = emptyMap()
-                                    chatFormat = ChatTextFormat.PLAIN
-                                    chatVM.client.writeDraft(id, "")
-                                }
-                            } finally {
-                                sending = false
-                            }
+                        draft.send(scope, filesAllowed, { chatVM.client.writeDraft(id, "") }) { body, format, picked ->
+                            sendChatDraft(chatVM, target, body, format, picked)
                         }
                     },
                     onShareFolder = { showFolderShareSheet = true })
@@ -343,5 +324,37 @@ fun ChatPage(
         onDismissForward = { showForwardDialog = false; messageToForward = null },
         onForward = { message, targets, note -> chatVM.forwardMessage(message.id, targets, note) },
     )
+    }
+}
+
+internal class ChatInputState {
+    var text by mutableStateOf("")
+    var format by mutableStateOf(ChatTextFormat.PLAIN)
+    var attachments by mutableStateOf<Map<String, ChatDraftAttachment>>(emptyMap())
+    var sending by mutableStateOf(false)
+        private set
+
+    fun send(
+        scope: CoroutineScope,
+        filesAllowed: Boolean,
+        clearDraft: suspend () -> Unit,
+        deliver: suspend (String, ChatTextFormat, Map<String, ChatDraftAttachment>) -> Boolean,
+    ) {
+        if (sending || text.isBlank() && attachments.isEmpty()) return
+        if (!filesAllowed && attachments.isNotEmpty()) return
+        val body = text
+        val messageFormat = format
+        val picked = attachments
+        attachments = emptyMap()
+        sending = true
+        scope.launchSafe(onDone = { sending = false }) {
+            if (deliver(body, messageFormat, picked) &&
+                text == body && format == messageFormat && attachments.isEmpty()
+            ) {
+                text = ""
+                format = ChatTextFormat.PLAIN
+                clearDraft()
+            }
+        }
     }
 }

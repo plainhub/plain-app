@@ -22,8 +22,12 @@ macro_rules! reply {
 
 pub(super) use reply;
 
-fn restart_http_server() -> String {
+fn configure_http_server(running: bool) -> String {
     reply!((|| {
+        if !running {
+            super::server::with_core(|core| core.runtime.block_on(core.server.stop_public()))?;
+            return Ok(true);
+        }
         let (runtime, management) = parts()?;
         let state = runtime.block_on(management.restart_http_server(None, None))?;
         if !state.error.is_empty() {
@@ -34,8 +38,8 @@ fn restart_http_server() -> String {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn plain_restart_http_server() -> *mut c_char {
-    c_string(restart_http_server())
+pub extern "C" fn plain_configure_http_server(running: bool) -> *mut c_char {
+    c_string(configure_http_server(running))
 }
 
 fn tls_certificate_signature() -> String {
@@ -317,12 +321,13 @@ mod android {
     };
 
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_restartHttpServer(
+    pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_configureHttpServer(
         mut env: EnvUnowned<'_>,
         _: JObject<'_>,
+        running: jboolean,
     ) -> jstring {
         env.with_env(|env| -> jni::errors::Result<_> {
-            let result = restart_http_server();
+            let result = configure_http_server(running);
             env.new_string(result)
         })
         .resolve::<ThrowRuntimeExAndDefault>()

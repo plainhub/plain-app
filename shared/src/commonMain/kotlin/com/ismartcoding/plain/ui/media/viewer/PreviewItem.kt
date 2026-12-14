@@ -22,7 +22,7 @@ import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.lib.extensions.isUrl
 import com.ismartcoding.plain.platform.media.ViewerResource
 import com.ismartcoding.plain.platform.media.prepareViewerResource
-import com.ismartcoding.plain.platform.media.viewerResourceRequiresDownload
+import com.ismartcoding.plain.platform.media.imageRequiresLocalFile
 import kotlin.text.ifEmpty
 
 data class PreviewItem(
@@ -45,7 +45,7 @@ data class PreviewItem(
     val tlsCertificateSha256: String? get() = remoteResource?.tlsCertificateSha256
     private val isDirectResource: Boolean get() = path.isUrl() || path.startsWith("data:", true)
     internal val requiresResourceDownload: Boolean
-        get() = source is ContentSource.Remote && !isDirectResource && !useRemoteThumbnail && viewerResourceRequiresDownload(isVideo(), size)
+        get() = source is ContentSource.Remote && !isDirectResource && !useRemoteThumbnail && !isVideo() && imageRequiresLocalFile(size)
 
     internal val canShowOriginal: Boolean
         get() = source is ContentSource.Remote && useRemoteThumbnail && !isDirectResource
@@ -62,7 +62,7 @@ data class PreviewItem(
                 ViewerResource(preview.url, preview.tlsCertificateSha256, preview.thumbnail)
             }
             else -> prepareViewerResource(
-                source.client.resource(path), path.substringAfterLast('/'), isVideo(), size, reportDownloadProgress,
+                source.client.resource(path), path.substringAfterLast('/'), requiresResourceDownload, reportDownloadProgress,
             )
         }
     }

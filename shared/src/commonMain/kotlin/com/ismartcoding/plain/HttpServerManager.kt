@@ -13,9 +13,11 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.sync.Mutex
 
 object HttpServerManager {
-    val httpServerState = MutableStateFlow(ServiceState.STOPPED)
+    private val serviceChange = Mutex()
+    val httpServerState = MutableStateFlow(ServiceState.STARTING)
     // A listener can restart and still report STARTED.
     private val statusUpdates = MutableSharedFlow<ServiceState>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     internal val httpStatusUpdates = statusUpdates.asSharedFlow()
@@ -37,13 +39,30 @@ object HttpServerManager {
 
     fun restartHttpServer() {
         coIO {
-            try {
-                RustNativeApi.restartHttpServer()
-            } catch (canceled: CancellationException) {
-                throw canceled
-            } catch (error: Exception) {
-                setHttpServerError(error.message.orEmpty())
+            if (httpServerState.value != ServiceState.STOPPED) configure(true)
+        }
+    }
+
+    internal suspend fun configure(
+        running: Boolean,
+        execute: suspend (Boolean) -> Boolean = RustNativeApi::configureHttpServer,
+    ): Boolean {
+        if (!serviceChange.tryLock()) return false
+        return try {
+            val previous = httpServerState.value
+            if (previous.isProcessing()) return false
+            if (!running && previous != ServiceState.STARTED) return true
+            execute(running).also { succeeded ->
+                if (succeeded) httpServerState.compareAndSet(previous, if (running) ServiceState.STARTED else ServiceState.STOPPED)
             }
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (error: Exception) {
+            LogCat.e("Change HTTP service state", error)
+            httpServerError.value = error.message.orEmpty().ifEmpty { error.toString() }
+            false
+        } finally {
+            serviceChange.unlock()
         }
     }
 }

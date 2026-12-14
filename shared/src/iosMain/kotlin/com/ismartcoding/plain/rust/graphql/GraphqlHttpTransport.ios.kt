@@ -61,9 +61,7 @@ private suspend fun executeHttpRequest(request: NSURLRequest, tlsCertificateSha2
         }
         override fun URLSession(session: NSURLSession, task: NSURLSessionTask, didReceiveChallenge: NSURLAuthenticationChallenge, completionHandler: (NSURLSessionAuthChallengeDisposition, NSURLCredential?) -> Unit) {
             if (tlsCertificateSha256 != null) {
-                val credential = peerResourceCredential(didReceiveChallenge, request.URL?.host, tlsCertificateSha256)
-                if (credential == null) completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, null)
-                else completionHandler(NSURLSessionAuthChallengeUseCredential, credential)
+                completePeerChallenge(didReceiveChallenge, request.URL?.host, tlsCertificateSha256, completionHandler)
                 return
             }
             val trust = didReceiveChallenge.protectionSpace.serverTrust
@@ -75,10 +73,7 @@ private suspend fun executeHttpRequest(request: NSURLRequest, tlsCertificateSha2
             completionHandler(null)
         }
     }
-    val configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration.apply {
-        HTTPCookieStorage = null
-        URLCache = null
-    }
+    val configuration = peerSessionConfiguration()
     val session = NSURLSession.sessionWithConfiguration(configuration, delegate, null)
     val task = session.dataTaskWithRequest(request)
     continuation.invokeOnCancellation { session.invalidateAndCancel() }

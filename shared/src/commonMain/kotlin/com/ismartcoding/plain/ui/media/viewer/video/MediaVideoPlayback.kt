@@ -49,10 +49,18 @@ internal fun rememberMediaVideoController(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val start = remember(controller) { VideoPlaybackStart() }
 
+    suspend fun showPlaybackError(message: String) {
+        snapshotFlow { pagerState.settledPage }.first { it == page }
+        ToastManager.showErrorToast(message)
+    }
+
+    val scope = rememberCoroutineScope()
     controller.setEventListener { event ->
         if (event == VideoPlayerEvent.FirstFrameRendered) {
             onFirstFrameRendered()
             start.frameRendered()
+        } else if (event is VideoPlayerEvent.Failed) {
+            scope.launch { showPlaybackError(event.message) }
         } else if (videoState.controller === controller && pagerState.settledPage == page) {
             when (event) {
                 is VideoPlayerEvent.StateChanged -> {
@@ -69,11 +77,9 @@ internal fun rememberMediaVideoController(
         }
     }
 
-    val scope = rememberCoroutineScope()
     DisposableEffect(controller) {
         val preparation = scope.prepareVideoPlayback(controller, model.resourcePath, model.tlsCertificateSha256, onError = { error ->
-            snapshotFlow { pagerState.settledPage }.first { it == page }
-            ToastManager.showErrorToast(error.message ?: error.toString())
+            showPlaybackError(error.message ?: error.toString())
         }) {
             if (mediaId.isEmpty() && model.pickedMediaType == null && model.source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) {
                 mediaId = getVideoMediaId(model.path).orEmpty()

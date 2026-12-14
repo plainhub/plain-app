@@ -48,7 +48,8 @@ class IosBleGattClient(
     private var notifyDeferred: CompletableDeferred<Boolean>? = null
     private val notifications = mutableMapOf<String, Channel<ByteArray>>()
     private var channelDeferred: CompletableDeferred<CBL2CAPChannel?>? = null
-    private var link: IosL2capLink? = null
+    override var l2capLink: IosL2capLink? = null
+        private set
     private var disconnecting: CompletableDeferred<Unit>? = null
     private val characteristics = mutableMapOf<String, CBCharacteristic>()
 
@@ -76,8 +77,8 @@ class IosBleGattClient(
     }
 
     override suspend fun openTransport(): BleTransportLink {
-        link?.close()
-        link = null
+        l2capLink?.close()
+        l2capLink = null
         val bytes = readPsm()
         val psm = bytes?.takeIf { it.size >= 2 }?.let {
             ((it[0].toInt() and 0xff) or ((it[1].toInt() and 0xff) shl 8)).toUShort()
@@ -105,12 +106,8 @@ class IosBleGattClient(
         } finally {
             channelDeferred = null
         } ?: return null
-        val created = withContext(Dispatchers.Main) {
-            val input = live.inputStream ?: return@withContext null
-            val output = live.outputStream ?: return@withContext null
-            IosL2capLink.open(input, output)
-        } ?: return null
-        link = created
+        val created = withContext(Dispatchers.Main) { IosL2capLink.open(live) } ?: return null
+        l2capLink = created
         return created
     }
 
@@ -167,8 +164,8 @@ class IosBleGattClient(
     private fun clearConnectionState() {
         servicesDiscovered = false
         characteristics.clear()
-        link?.close()
-        link = null
+        l2capLink?.close()
+        l2capLink = null
         readDeferred?.complete(null)
         channelDeferred?.complete(null)
     }

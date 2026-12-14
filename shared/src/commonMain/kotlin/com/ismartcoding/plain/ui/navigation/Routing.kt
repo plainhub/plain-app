@@ -135,9 +135,6 @@ class Routing {
     data class PlaylistAddItems(val id: String)
 
     @Serializable
-    object ChatList
-
-    @Serializable
     data class OtherFile(val path: String, val title: String)
 
     @Serializable

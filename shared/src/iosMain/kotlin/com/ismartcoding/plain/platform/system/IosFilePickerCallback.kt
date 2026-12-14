@@ -33,7 +33,7 @@ object IosFilePickerCallback {
     }
 
     fun onPickError(message: String) {
-        LogCat.e("Directory access failed: $message")
+        LogCat.e("File picker failed: $message")
         com.ismartcoding.plain.lib.coMain {
             com.ismartcoding.plain.ui.components.DialogHelper.showMessage(message)
         }

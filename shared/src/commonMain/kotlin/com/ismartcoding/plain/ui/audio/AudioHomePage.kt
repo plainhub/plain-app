@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.ui.audio
 
+import com.ismartcoding.plain.ui.media.extensions.reset
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -194,6 +196,7 @@ fun AudioHomePage(
                                 hasTracks = tracks.isNotEmpty(),
                                 onSelect = {
                                     if (tab != it) {
+                                        scrollBehavior.reset()
                                         tab = it
                                         scope.launch { scrollState.scrollToItem(0) }
                                     }

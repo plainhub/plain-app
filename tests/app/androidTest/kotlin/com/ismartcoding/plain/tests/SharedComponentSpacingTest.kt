@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,6 +77,7 @@ import com.ismartcoding.plain.features.chat.models.ChatMessage
 import com.ismartcoding.plain.features.chat.models.ChatMessageAttachment
 import com.ismartcoding.plain.features.chat.models.MessageFile
 import com.ismartcoding.plain.features.chat.models.MessageType
+import com.ismartcoding.plain.ui.web.components.WebAddressBar
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.chat.ChatViewModel
 import com.ismartcoding.plain.ui.chat.VChat
@@ -145,7 +147,7 @@ class SharedComponentSpacingTest {
     @Test
     fun foregroundStayOnlineDescriptionHasTopInset() = render({
         PCard(Modifier.testTag("stay-online-card")) {
-            PlainAppServiceSection(supportsBackgroundService = false, errorMessage = "", onRetry = null, onStayOnline = {})
+            PlainAppServiceSection(supportsBackgroundService = false, onStayOnline = {})
         }
     }) {
         val label = LocaleHelper.getString(Res.string.stay_online_foreground_desc)
@@ -153,6 +155,44 @@ class SharedComponentSpacingTest {
         val card = tagged("stay-online-card").boundsInRoot
         val description = text(label).boundsInRoot
         assertEquals(16f, description.top - card.top, 0.5f)
+    }
+
+    @Test
+    fun remoteAccessUrlsWrapOnlyWhenNeeded() {
+        val httpPort = Prefs.httpPort.value
+        val httpsPort = Prefs.httpsPort.value
+        try {
+            Prefs.httpPort.value = 8080
+            Prefs.httpsPort.value = 8443
+            render({
+                CompositionLocalProvider(LocalDensity provides Density(1f, 1.25f)) {
+                    WebAddressBar(false, listOf("198.51.100.123"), Modifier.requiredWidth(328.dp))
+                    WebAddressBar(true, listOf("198.51.100.123"), Modifier.requiredWidth(328.dp))
+                    WebAddressBar(true, listOf("203.0.113.1"), Modifier.requiredWidth(520.dp))
+                }
+            }) {
+                val urls = listOf(
+                    "http://198.51.100.123:8080" to true,
+                    "https://198.51.100.123:8443" to true,
+                    "https://203.0.113.1:8443" to false,
+                )
+                for ((url, wraps) in urls) {
+                    await { nodes().any { it.config.getOrNull(SemanticsProperties.Text)?.any { label -> label.text == url } == true } }
+                    val address = text(url)
+                    instrumentation.runOnMainSync {
+                        val layouts = mutableListOf<TextLayoutResult>()
+                        assertTrue(address.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+                        val layout = layouts.single()
+                        assertEquals(url, wraps, layout.lineCount > 1)
+                        assertTrue(url, !layout.hasVisualOverflow)
+                        assertEquals(url.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+                    }
+                }
+            }
+        } finally {
+            Prefs.httpPort.value = httpPort
+            Prefs.httpsPort.value = httpsPort
+        }
     }
 
     @Test

@@ -1,3 +1,3 @@
 package com.ismartcoding.plain.platform.media
 
-internal actual fun viewerResourceRequiresDownload(video: Boolean, size: Long): Boolean = video
+internal actual fun imageRequiresLocalFile(size: Long): Boolean = false

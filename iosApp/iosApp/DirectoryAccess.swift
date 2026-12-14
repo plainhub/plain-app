@@ -7,7 +7,7 @@ struct DirectoryBookmark {
 }
 
 protocol DirectoryBookmarkStore {
-    func list() throws -> [DirectoryBookmark]
+    func list() async throws -> [DirectoryBookmark]
     func save(id: String?, path: String, bookmark: Data) throws -> DirectoryBookmark
     func remove(id: String) throws
 }
@@ -33,10 +33,11 @@ final class DirectoryAccess {
         self.store = store
     }
 
-    func restore() throws {
-        let saved = try store.list()
-        lock.lock()
-        defer { lock.unlock() }
+    func restore() async throws {
+        apply(try await store.list())
+    }
+
+    private func apply(_ saved: [DirectoryBookmark]) {
         let restored = saved.map { entry in
             do {
                 var stale = false
@@ -58,8 +59,11 @@ final class DirectoryAccess {
                 return Grant(id: entry.id, url: nil, scoped: false)
             }
         }
-        for grant in grants { grant.stopAccessing() }
+        lock.lock()
+        let previous = grants
         grants = restored
+        lock.unlock()
+        for grant in previous { grant.stopAccessing() }
     }
 
     deinit {

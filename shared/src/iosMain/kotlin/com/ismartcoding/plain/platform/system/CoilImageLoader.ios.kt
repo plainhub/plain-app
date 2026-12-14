@@ -12,10 +12,7 @@ import com.ismartcoding.plain.platform.media.VideoFrameDecoder
 internal actual fun platformImageLoaderBuilder(context: PlatformContext): ImageLoader.Builder =
     ImageLoader.Builder(context)
         .components {
-            add(ManagedImageCacheKeyer)
-            add(ManagedImageFetcher())
-            add(VersionedManagedThumbnailKeyer)
-            add(VersionedManagedThumbnailFetcher())
+            addManagedImages { IosImageNetworkClient(it.tlsCertificateSha256) }
             add(IosPhotoFetcher.Factory())
             add(HeifThumbnailDecoderFactory)
             add(VideoFrameDecoder.Factory())

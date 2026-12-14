@@ -16,6 +16,8 @@ import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.app.AppIntents
+import com.ismartcoding.plain.features.settings.ServiceState
 
 class HttpServerForegroundService : LifecycleService() {
     override fun onCreate() {
@@ -59,6 +61,7 @@ class HttpServerForegroundService : LifecycleService() {
         fun isRunning(): Boolean = instance != null
 
         fun start(context: Context, refreshNotification: Boolean = false) {
+            if (HttpServerManager.httpServerState.value != ServiceState.STARTED) return
             if (isRunning() && !refreshNotification) return
             try {
                 ContextCompat.startForegroundService(context, Intent(context, HttpServerForegroundService::class.java))
@@ -77,6 +80,7 @@ class HttpServerForegroundService : LifecycleService() {
             context = context,
             title = LocaleHelper.getString(Res.string.keep_online_in_background),
             description = getHttpServerUrls(),
+            stopAction = AppIntents.ACTION_STOP_HTTP_SERVER,
         )
 
         private fun getHttpServerUrls(): String {

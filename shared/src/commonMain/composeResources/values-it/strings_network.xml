@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">Arresto del servizio...</string>
     <string name="http_server_state_error">Avvio non riuscito</string>
     <string name="change_port">Cambia porta</string>
+    <string name="plainapp_service_required_for_chat">Avvia PlainApp Servizio per usare Chat.</string>
     <string name="start_service">Avvia servizio</string>
     <string name="stop_service">Arresta servizio</string>
     <string name="run">Esegui</string>

@@ -8,11 +8,10 @@ import kotlinx.coroutines.runBlocking
 
 object IosVolumeBookmarks {
     @Throws(Exception::class)
-    fun list(): List<VolumeBookmark> = runBlocking {
+    suspend fun list(): List<VolumeBookmark> =
         GraphqlApi.execute(Query.volumes(includeBookmark = true)).mapNotNull { volume ->
             volume.bookmark?.let { bookmark -> VolumeBookmark(volume.id, volume.path, bookmark) }
         }
-    }
 
     @Throws(Exception::class)
     fun save(id: String?, path: String, bookmark: String): VolumeBookmark =

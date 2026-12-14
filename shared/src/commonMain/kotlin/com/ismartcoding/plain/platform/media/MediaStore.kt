@@ -25,13 +25,6 @@ suspend fun deleteMedia(dataType: DataType, ids: Set<String>) {
     MediaActionClient.run(dataType, MediaAction.DELETE, ids)
 }
 
-/**
- * Move media files of [dataType] identified by [ids] into the directory [destDir].
- * Returns true when all items were moved successfully.
- */
-suspend fun moveMedia(dataType: DataType, ids: Set<String>, destDir: String): Boolean =
-    MediaActionClient.run(dataType, MediaAction.MOVE, ids, destDir = destDir) == ids.size
-
 expect fun getMediaItemUriString(dataType: DataType, id: String, path: String): String
 
 internal expect suspend fun prepareFileForExternalUse(path: String): String

@@ -3,7 +3,7 @@ package com.ismartcoding.plain.platform.network.ble.client
 import android.bluetooth.BluetoothSocket
 import com.ismartcoding.plain.platform.network.ble.BleInbox
 import com.ismartcoding.plain.platform.network.ble.BleStream
-import com.ismartcoding.plain.platform.network.ble.BleTransportLink
+import com.ismartcoding.plain.platform.network.ble.BleL2capLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 import kotlin.time.TimeSource
 import kotlinx.coroutines.runBlocking
 
-class AndroidL2capLink(private val socket: BluetoothSocket) : BleTransportLink {
+class AndroidL2capLink(private val socket: BluetoothSocket) : BleL2capLink {
     private val incoming = Channel<ByteArray>(64)
     private val decoder = BleStream.Decoder()
     private val inbox = BleInbox()
@@ -29,6 +29,8 @@ class AndroidL2capLink(private val socket: BluetoothSocket) : BleTransportLink {
             incoming.close()
         }
     }
+
+    override val isOpen: Boolean get() = reader.isAlive && socket.isConnected
 
     override suspend fun send(channel: Int, payload: ByteArray) {
         val bytes = BleStream.encode(channel, payload)

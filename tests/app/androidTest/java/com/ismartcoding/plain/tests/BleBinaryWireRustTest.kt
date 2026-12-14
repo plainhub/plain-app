@@ -42,6 +42,7 @@ class BleBinaryWireRustTest {
             override val id = "fixture"
             override val name = null
             override var rssi = 0
+            override val l2capLink = null
             var disconnected = false
 
             override fun isConnected() = !disconnected

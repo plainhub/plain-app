@@ -1,8 +1,11 @@
 package com.ismartcoding.plain.platform.system
 
-import com.ismartcoding.plain.appContext
+import android.content.Intent
 import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.events.PermissionsResultEvent
+import com.ismartcoding.plain.features.settings.ServiceState
 import com.ismartcoding.plain.features.telephony.sms.SmsProviderObserver
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.http_server_failed
@@ -12,8 +15,7 @@ import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.mdns.MdnsHotspotWatcher
 import com.ismartcoding.plain.platform.network.NetworkEvents
 import com.ismartcoding.plain.platform.permissions.Permission
-import com.ismartcoding.plain.Prefs
-import com.ismartcoding.plain.features.settings.ServiceState
+import com.ismartcoding.plain.services.HttpServerForegroundService
 import com.ismartcoding.plain.services.PNotificationListenerService
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import kotlinx.coroutines.CancellationException
@@ -40,7 +42,7 @@ internal object HttpServerResources {
         get() = httpStarted == true && Prefs.remoteAccess.value && com.ismartcoding.plain.features.web.AccessFeature.NOTIFICATIONS in Prefs.apiAccessFeatures.value
 
     fun observe() = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        val httpUpdates = HttpServerManager.httpServerState.map { HttpStatusUpdate(it == ServiceState.STARTED) }
+        val httpUpdates = HttpServerManager.httpStatusUpdates.map { HttpStatusUpdate(it == ServiceState.STARTED) }
         merge(
             httpUpdates,
             combine(
@@ -95,6 +97,7 @@ internal object HttpServerResources {
     }
 
     private suspend fun start() {
+        HttpServerForegroundService.start(appContext)
         if (hotspotWatcher == null) hotspotWatcher = MdnsHotspotWatcher(appContext) {
             NetworkEvents.changed()
         }.also { it.start() }
@@ -103,6 +106,8 @@ internal object HttpServerResources {
     }
 
     private suspend fun stop() {
+        appContext.stopService(Intent(appContext, HttpServerForegroundService::class.java))
+        HttpServerManager.foregroundServiceError.value = ""
         hotspotWatcher?.stop()
         hotspotWatcher = null
         SmsProviderObserver.stop()

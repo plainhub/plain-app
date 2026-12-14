@@ -10,6 +10,7 @@
         E6A140F6251F4AC994B73B10 /* VideoFrameObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A140F6251F4AC994B73B11 /* VideoFrameObserver.swift */; };
 		AA0000010000000000000001 /* iosApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000001 /* iosApp.swift */; };
 		AA0000030000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000040000000000000001 /* Assets.xcassets */; };
+		DB0000020000000000000001 /* PhotoSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000010000000000000001 /* PhotoSelection.swift */; };
 		DA0000020000000000000001 /* DirectoryAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0000010000000000000001 /* DirectoryAccess.swift */; };
 		CC0000020000000000000001 /* FilePickerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000010000000000000001 /* FilePickerController.swift */; };
 		DD0000020000000000000001 /* ShareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000010000000000000001 /* ShareController.swift */; };
@@ -26,6 +27,7 @@
 		AA0000060000000000000001 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
 		AA0000100000000000000001 /* PlainShared.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PlainShared.framework; path = "../shared/build/xcode-frameworks/PlainShared.framework"; sourceTree = "<group>"; };
 		AA0000200000000000000001 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB0000010000000000000001 /* PhotoSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSelection.swift; sourceTree = "<group>"; };
 		DA0000010000000000000001 /* DirectoryAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryAccess.swift; sourceTree = "<group>"; };
 		CC0000010000000000000001 /* FilePickerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePickerController.swift; sourceTree = "<group>"; };
 		DD0000010000000000000001 /* ShareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareController.swift; sourceTree = "<group>"; };
@@ -58,6 +60,7 @@
 			children = (
 				AA0000020000000000000001 /* iosApp.swift */,
 				CC0000010000000000000001 /* FilePickerController.swift */,
+				DB0000010000000000000001 /* PhotoSelection.swift */,
 				DA0000010000000000000001 /* DirectoryAccess.swift */,
                 E6A140F6251F4AC994B73B11 /* VideoFrameObserver.swift */,
 				DD0000010000000000000001 /* ShareController.swift */,
@@ -91,7 +94,6 @@
 				AA0000900000000000000001 /* Sources */,
 				AA0000A0000000000000001 /* Frameworks */,
 				AA0000B0000000000000001 /* Resources */,
-				EE0000C0000000000000001 /* Copy Editor Resources */,
 			);
 			buildRules = (
 			);
@@ -168,25 +170,6 @@
 			shellPath = /bin/sh;
 			shellScript = "cd \"$SRCROOT/..\"\n\n# Use Android Studio JBR if JAVA_HOME is not set or points to invalid path\nif [ -z \"$JAVA_HOME\" ] || [ ! -d \"$JAVA_HOME\" ]; then\n    export JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\nfi\n\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
-
-		EE0000C0000000000000001 /* Copy Editor Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Copy Editor Resources";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Copy the Ace editor assets (shared with Android's assets/editor/) into\n# the app bundle so WKWebView can load editor/index.html via loadFileURL.\nEDITOR_SRC=\"$SRCROOT/../app/src/main/assets/editor\"\nEDITOR_DST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/editor\"\n\nif [ ! -d \"$EDITOR_SRC\" ]; then\n    echo \"warning: editor assets not found at $EDITOR_SRC — text editor will not be available\"\n    exit 0\nfi\n\nrm -rf \"$EDITOR_DST\"\nmkdir -p \"$EDITOR_DST\"\ncp -R \"$EDITOR_SRC/\" \"$EDITOR_DST/\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -196,6 +179,7 @@
 			files = (
 				AA0000010000000000000001 /* iosApp.swift in Sources */,
 				CC0000020000000000000001 /* FilePickerController.swift in Sources */,
+				DB0000020000000000000001 /* PhotoSelection.swift in Sources */,
 				DA0000020000000000000001 /* DirectoryAccess.swift in Sources */,
                 E6A140F6251F4AC994B73B10 /* VideoFrameObserver.swift in Sources */,
 				DD0000020000000000000001 /* ShareController.swift in Sources */,

@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.network.ble.client
 
+import com.ismartcoding.plain.platform.network.ble.BleL2capLink
 import com.ismartcoding.plain.platform.network.ble.BleTransportLink
 import kotlinx.coroutines.flow.Flow
 
@@ -7,6 +8,7 @@ interface BleGattClient {
     val id: String
     val name: String?
     var rssi: Int
+    val l2capLink: BleL2capLink?
 
     fun isConnected(): Boolean
 

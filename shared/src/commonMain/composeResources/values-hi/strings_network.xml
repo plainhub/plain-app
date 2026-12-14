@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">सेवा बंद हो रही है...</string>
     <string name="http_server_state_error">प्रारंभ विफल हुआ</string>
     <string name="change_port">पोर्ट बदलें</string>
+    <string name="plainapp_service_required_for_chat">चैट का उपयोग करने के लिए कृपया PlainApp सेवा शुरू करें।</string>
     <string name="start_service">सेवा शुरू करें</string>
     <string name="stop_service">सेवा बंद करें</string>
     <string name="run">चलाएं</string>

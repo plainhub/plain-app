@@ -14,13 +14,3 @@ actual fun setClipboardText(label: String, text: String, sensitive: Boolean) {
     }
     clipboardManager.setPrimaryClip(clip)
 }
-
-actual fun getClipboardText(): String? {
-    return clipboardManager.primaryClip?.let { primaryClip ->
-        if (primaryClip.itemCount > 0) {
-            primaryClip.getItemAt(0)?.text?.toString()
-        } else {
-            null
-        }
-    }
-}
