@@ -6,6 +6,7 @@ import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
 import android.media.AudioFormat
@@ -16,10 +17,13 @@ import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.os.Handler
 import android.os.HandlerThread
+import android.view.OrientationEventListener
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import java.io.DataOutputStream
 import java.util.concurrent.Executor
@@ -84,9 +88,13 @@ private suspend fun captureMicrophone(output: DataOutputStream) {
     }
 }
 
+internal data class CameraLens(val id: String, val sensor: Int, val front: Boolean) {
+    fun jpegOrientation(rotation: Int) = (sensor + (if (front) -rotation else rotation) + 360) % 360
+}
+
 private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket) {
     val manager = checkNotNull(appContext.getSystemService(CameraManager::class.java))
-    val cameras = mutableMapOf<Int, String>()
+    val cameras = mutableMapOf<Int, CameraLens>()
     for (id in manager.cameraIdList) {
         val info = manager.getCameraCharacteristics(id)
         val facing = when (info[CameraCharacteristics.LENS_FACING]) {
@@ -96,20 +104,33 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
         }
         val config = info[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
         if (config?.getOutputSizes(ImageFormat.JPEG)?.any { it.width == 640 && it.height == 480 } == true) {
-            cameras.putIfAbsent(facing, id)
+            val sensor = info[CameraCharacteristics.SENSOR_ORIENTATION] ?: continue
+            cameras.putIfAbsent(facing, CameraLens(id, sensor, facing == 1))
         }
     }
     output.writeByte(cameras.keys.sum())
-    var facing = socket.inputStream.read()
-    while (facing != -1) {
-        facing = captureLens(manager, cameras.getValue(facing), facing, output, socket)
+    val rotation = MutableStateFlow(0)
+    val listener = object : OrientationEventListener(appContext) {
+        override fun onOrientationChanged(orientation: Int) {
+            if (orientation != ORIENTATION_UNKNOWN) rotation.value = ((orientation + 45) / 90 * 90) % 360
+        }
+    }
+    listener.enable()
+    try {
+        var facing = socket.inputStream.read()
+        while (facing != -1) {
+            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, output, socket)
+        }
+    } finally {
+        listener.disable()
     }
 }
 
 private suspend fun captureLens(
     manager: CameraManager,
-    id: String,
+    lens: CameraLens,
     facing: Int,
+    rotation: StateFlow<Int>,
     output: DataOutputStream,
     socket: LocalSocket,
 ): Int {
@@ -118,6 +139,7 @@ private suspend fun captureLens(
     val handler = Handler(thread.looper)
     val executor = Executor { handler.post(it) }
     val closed = CompletableDeferred<Int>()
+    val configured = CompletableDeferred<CameraCaptureSession>()
     var device: CameraDevice? = null
     fun fail(error: Exception) {
         closed.completeExceptionally(error)
@@ -137,22 +159,14 @@ private suspend fun captureLens(
                 fail(error)
             }
         }, handler)
-        manager.openCamera(id, executor, object : CameraDevice.StateCallback() {
+        manager.openCamera(lens.id, executor, object : CameraDevice.StateCallback() {
             override fun onOpened(camera: CameraDevice) {
                 device = camera
                 if (closed.isCompleted) return camera.close()
                 try {
                     val callback = object : CameraCaptureSession.StateCallback() {
                         override fun onConfigured(session: CameraCaptureSession) {
-                            try {
-                                val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
-                                    addTarget(reader.surface)
-                                    set(android.hardware.camera2.CaptureRequest.JPEG_QUALITY, 80.toByte())
-                                }
-                                session.setRepeatingRequest(request.build(), null, handler)
-                            } catch (error: Exception) {
-                                fail(error)
-                            }
+                            configured.complete(session)
                         }
                         override fun onConfigureFailed(session: CameraCaptureSession) = fail(IllegalStateException("Camera configuration failed"))
                     }
@@ -172,6 +186,23 @@ private suspend fun captureLens(
             }
         })
         return coroutineScope {
+            val capture = launch {
+                try {
+                    val session = configured.await()
+                    val request = session.device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                        addTarget(reader.surface)
+                        set(CaptureRequest.JPEG_QUALITY, 80.toByte())
+                    }
+                    rotation.collect { degrees ->
+                        request.set(CaptureRequest.JPEG_ORIENTATION, lens.jpegOrientation(degrees))
+                        session.setRepeatingRequest(request.build(), null, handler)
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    fail(error)
+                }
+            }
             launch(Dispatchers.IO) {
                 try {
                     closed.complete(socket.inputStream.read())
@@ -184,6 +215,8 @@ private suspend fun captureLens(
             } catch (error: Throwable) {
                 socket.shutdownInput()
                 throw error
+            } finally {
+                capture.cancel()
             }
         }
     } finally {
