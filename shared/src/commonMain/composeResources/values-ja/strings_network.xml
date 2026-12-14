@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">サービスを停止しています...</string>
     <string name="http_server_state_error">起動に失敗しました</string>
     <string name="change_port">ポートの変更</string>
+    <string name="plainapp_service_required_for_chat">チャットを使用するには、PlainApp サービスを開始してください。</string>
     <string name="start_service">サービスを開始</string>
     <string name="stop_service">サービスを停止</string>
     <string name="run">実行</string>

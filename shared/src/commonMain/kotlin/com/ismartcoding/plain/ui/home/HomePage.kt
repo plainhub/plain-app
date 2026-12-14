@@ -51,6 +51,8 @@ import com.ismartcoding.plain.ui.settings.UpdateViewModel
 import com.ismartcoding.plain.ui.navigation.MainNavScaffold
 import com.ismartcoding.plain.ui.settings.UpdateDialog
 import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.features.settings.ServiceState
+import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.platform.system.supportsBackgroundService
 import org.jetbrains.compose.resources.stringResource
 
@@ -69,6 +71,8 @@ fun HomePage(
         PeerStatusClient.reconnectNow("home_pull_refresh")
         setRefreshState(RefreshContentState.Finished)
     }
+    val serviceState = HttpServerManager.httpServerState.collectAsStateValue()
+    val running = serviceState == ServiceState.STARTED
     val httpServerError = HttpServerManager.httpServerError.collectAsStateValue()
     val httpServerResourcesError = HttpServerManager.httpServerResourcesError.collectAsStateValue()
     var showStayOnlineOverlay by remember { mutableStateOf(false) }
@@ -94,6 +98,9 @@ fun HomePage(
 
     UpdateDialog(updateVM)
 
+    LaunchedEffect(running) {
+        if (!running) showStayOnlineOverlay = false
+    }
     if (showStayOnlineOverlay) {
         StayOnlineModeOverlay { showStayOnlineOverlay = false }
     }
@@ -112,13 +119,24 @@ fun HomePage(
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
                     TopSpace()
+                    PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("http-service")) {
+                        HttpServiceSection(
+                            state = serviceState,
+                            errorMessage = httpServerError.ifEmpty { httpServerResourcesError }.ifEmpty { foregroundServiceError },
+                            onRetry = if (running && (httpServerError.isNotEmpty() || httpServerResourcesError.isNotEmpty())) {
+                                HttpServerManager::restartHttpServer
+                            } else null,
+                            onChange = { coIO { HttpServerManager.configure(!running) } },
+                        )
+                    }
+                    VerticalSpace(16.dp)
                     if (AppFeatureType.CHECK_UPDATES.has()) {
                         UpdateBanner(updateVM)
                     }
                 }
                 item {
-                    val showVpnWarning = supportsBackgroundService && isVpnActive
-                    val showOverlayWarning = supportsBackgroundService && !systemAlertWindow
+                    val showVpnWarning = running && supportsBackgroundService && isVpnActive
+                    val showOverlayWarning = running && supportsBackgroundService && !systemAlertWindow
                     if (showVpnWarning) {
                         PAlert(
                             description = stringResource(Res.string.vpn_web_conflict_warning),
@@ -126,7 +144,7 @@ fun HomePage(
                             modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
                         )
                     }
-                    val showNotificationWarning = supportsBackgroundService && !notificationsGranted
+                    val showNotificationWarning = running && supportsBackgroundService && !notificationsGranted
                     if (showNotificationWarning) {
                         if (showVpnWarning) VerticalSpace(8.dp)
                         PermissionWarning(stringResource(Res.string.service_notification_prompt), "settings-notification-warning") {
@@ -141,16 +159,14 @@ fun HomePage(
                     }
                     if (showVpnWarning || showNotificationWarning || showOverlayWarning) VerticalSpace(16.dp)
                     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("settings-remote-access")) {
-                        DesktopAccessSection(navController)
+                        DesktopAccessSection(navController, enabled = running)
                     }
                     VerticalSpace(16.dp)
+                }
+                if (running) item {
                     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
                         PlainAppServiceSection(
                             supportsBackgroundService = supportsBackgroundService,
-                            errorMessage = httpServerError.ifEmpty { httpServerResourcesError }.ifEmpty { foregroundServiceError },
-                            onRetry = if (httpServerError.isNotEmpty() || httpServerResourcesError.isNotEmpty()) {
-                                { HttpServerManager.restartHttpServer() }
-                            } else null,
                             onStayOnline = { showStayOnlineOverlay = true },
                         )
                     }

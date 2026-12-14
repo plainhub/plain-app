@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">Hizmet durduruluyor…</string>
     <string name="http_server_state_error">Başlatma başarısız oldu</string>
     <string name="change_port">Portu değiştir</string>
+    <string name="plainapp_service_required_for_chat">Sohbet'i kullanmak için lütfen PlainApp Servis'i başlatın.</string>
     <string name="start_service">Hizmeti başlat</string>
     <string name="stop_service">Hizmeti durdur</string>
     <string name="run">Çalıştır</string>

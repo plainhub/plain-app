@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonObject
 internal data class PairingQr(val payload: String, val requestId: String)
 
 internal object RustNativeApi {
-    suspend fun restartHttpServer(): Boolean = nativeCall { RustNativeBindings.restartHttpServer() }
+    suspend fun configureHttpServer(running: Boolean): Boolean = nativeCall { RustNativeBindings.configureHttpServer(running) }
 
     suspend fun lanIpv4Addresses(): List<String> = nativeCall { RustNativeBindings.lanIpv4Addresses() }
 

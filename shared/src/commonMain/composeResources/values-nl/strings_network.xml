@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">Service wordt gestopt…</string>
     <string name="http_server_state_error">Starten mislukt</string>
     <string name="change_port">Poort wijzigen</string>
+    <string name="plainapp_service_required_for_chat">Start PlainApp Dienst om Chat te gebruiken.</string>
     <string name="start_service">Service starten</string>
     <string name="stop_service">Service stoppen</string>
     <string name="run">Uitvoeren</string>

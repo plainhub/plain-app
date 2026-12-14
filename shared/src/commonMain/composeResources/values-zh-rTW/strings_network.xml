@@ -7,11 +7,15 @@
     <string name="open_in_web">在瀏覽器中開啟</string>
     <string name="require_password">需要密碼</string>
     <string name="two_factor_auth_tips">開啟後，有人嘗試登入時，需要你在 PlainApp 裡確認。</string>
+    <string name="http_server_state_off">服務已停止</string>
+    <string name="http_service_features">遠端存取、聊天和投放都需要此服務。</string>
+    <string name="http_service_features_off">遠端存取、聊天和投放暫時無法使用。</string>
     <string name="http_server_state_on">服務正在運行中</string>
     <string name="http_server_state_starting">正在啟動服務…</string>
     <string name="http_server_state_stopping">正在停止服務…</string>
     <string name="http_server_state_error">啟動失敗</string>
     <string name="change_port">更改端口</string>
+    <string name="plainapp_service_required_for_chat">要使用聊天，請啟動 PlainApp 服務。</string>
     <string name="start_service">啟動服務</string>
     <string name="stop_service">停止服務</string>
     <string name="run">運行</string>

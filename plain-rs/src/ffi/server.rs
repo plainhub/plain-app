@@ -46,20 +46,6 @@ pub extern "C" fn plain_core_stop() {
 fn public_error(error: String) -> String {
     plain_libs::serde_json::json!({"errorCode":"START_FAILED", "error":error}).to_string()
 }
-fn public_stop() -> Result<(), String> {
-    let core = CORE.lock().map_err(|e| e.to_string())?;
-    if let Some(core) = core.as_ref() {
-        core.runtime.block_on(core.server.stop_public());
-    }
-    Ok(())
-}
-#[unsafe(no_mangle)]
-pub extern "C" fn plain_http_stop() -> *mut c_char {
-    match public_stop() {
-        Ok(()) => std::ptr::null_mut(),
-        Err(e) => c_string(e),
-    }
-}
 #[cfg(target_os = "android")]
 mod android {
     use super::*;

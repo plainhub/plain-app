@@ -147,7 +147,7 @@ class SharedComponentSpacingTest {
     @Test
     fun foregroundStayOnlineDescriptionHasTopInset() = render({
         PCard(Modifier.testTag("stay-online-card")) {
-            PlainAppServiceSection(supportsBackgroundService = false, errorMessage = "", onRetry = null, onStayOnline = {})
+            PlainAppServiceSection(supportsBackgroundService = false, onStayOnline = {})
         }
     }) {
         val label = LocaleHelper.getString(Res.string.stay_online_foreground_desc)

@@ -7,6 +7,7 @@ object AppIntents {
     val AUTHORITY: String get() = "${appContext.packageName}.provider"
     val ACTION_ENABLE_DESKTOP_ACCESS: String get() = "${appContext.packageName}.action.ENABLE_DESKTOP_ACCESS"
     val ACTION_DISABLE_DESKTOP_ACCESS: String get() = "${appContext.packageName}.action.DISABLE_DESKTOP_ACCESS"
+    val ACTION_STOP_HTTP_SERVER: String get() = "${appContext.packageName}.action.STOP_HTTP_SERVER"
     val ACTION_STOP_SCREEN_MIRROR: String get() = "${appContext.packageName}.action.STOP_SCREEN_MIRROR"
     val ACTION_PEER_CHAT_REPLY: String get() = "${appContext.packageName}.action.PEER_CHAT_REPLY"
     val ACTION_REPOST_BACKGROUND_NOTIFICATION: String get() = "${appContext.packageName}.action.REPOST_BACKGROUND_NOTIFICATION"

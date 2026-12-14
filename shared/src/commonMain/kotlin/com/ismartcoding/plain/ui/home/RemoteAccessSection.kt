@@ -46,17 +46,18 @@ import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.chevron_right as ui_drawable_chevron_right
 
 @Composable
-fun DesktopAccessSection(navController: NavHostController) {
+fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
     val remoteAccessEnabled = Prefs.remoteAccess.collectAsStateValue()
+    val accessible = enabled && remoteAccessEnabled
     val scope = rememberCoroutineScope()
     val onlineCount by onlineClientIds.map { it.size }.collectAsState(0)
 
     Column {
         PListItem(
             title = stringResource(Res.string.home_remote_access),
-            subtitle = stringResource(if (remoteAccessEnabled) Res.string.desktop_access_instructions else Res.string.desktop_access_desc)
+            subtitle = stringResource(if (accessible) Res.string.desktop_access_instructions else Res.string.desktop_access_desc)
         ) {
-            PSwitch(checked = remoteAccessEnabled, onCheckedChange = { enable ->
+            PSwitch(checked = remoteAccessEnabled, enabled = enabled, onCheckedChange = { enable ->
                 scope.launchSafe {
                     if (setRemoteAccessEnabled(enable) && enable && supportsBackgroundService && !Permission.POST_NOTIFICATIONS.isGranted()) {
                         confirmActionAsync(Res.string.grant_permission, Res.string.service_notification_prompt, callback = {
@@ -66,7 +67,7 @@ fun DesktopAccessSection(navController: NavHostController) {
                 }
             })
         }
-        if (remoteAccessEnabled) {
+        if (accessible) {
             val webVM: DesktopAccessSettingsViewModel = viewModel { DesktopAccessSettingsViewModel() }
             val lanIpv4Addresses by webVM.lanIpv4Addresses.collectAsState()
             LaunchedEffect(webVM) { webVM.observeNetworkAddresses() }
@@ -82,7 +83,7 @@ fun DesktopAccessSection(navController: NavHostController) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f)) {
-                if (remoteAccessEnabled && onlineCount > 0) {
+                if (accessible && onlineCount > 0) {
                     OnlineSessionsIndicator(
                         count = onlineCount,
                         onClick = { navController.navigate(Routing.Connections) },

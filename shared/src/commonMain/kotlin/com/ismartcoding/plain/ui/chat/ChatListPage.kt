@@ -15,6 +15,15 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.features.settings.ServiceState
+import com.ismartcoding.plain.i18n.plainapp_service_required_for_chat
+import com.ismartcoding.plain.i18n.start_service
+import com.ismartcoding.plain.lib.coIO
+import com.ismartcoding.plain.ui.base.AlertType
+import com.ismartcoding.plain.ui.base.PAlert
+import com.ismartcoding.plain.ui.base.PAlertTextButton
+import com.ismartcoding.plain.ui.theme.PlainTheme
 import com.ismartcoding.plain.features.chat.peer.PeerStatusClient
 import com.ismartcoding.plain.ui.platform.system.getIcon
 import com.ismartcoding.plain.i18n.Res
@@ -84,6 +93,20 @@ fun ChatListPage(
                     item { TopSpace() }
                 }
                 item {
+                    if (local && HttpServerManager.httpServerState.collectAsStateValue() != ServiceState.STARTED) {
+                        val error = HttpServerManager.httpServerError.collectAsStateValue()
+                        PAlert(
+                            description = error.ifEmpty { stringResource(Res.string.plainapp_service_required_for_chat) },
+                            type = if (error.isEmpty()) AlertType.WARNING else AlertType.ERROR,
+                            modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
+                        ) {
+                            PAlertTextButton(
+                                text = stringResource(Res.string.start_service),
+                                onClick = { coIO { HttpServerManager.configure(true) } },
+                            )
+                        }
+                        VerticalSpace(16.dp)
+                    }
                     PeerListItem(
                         title = stringResource(Res.string.local_chat),
                         desc = stringResource(Res.string.local_chat_desc),

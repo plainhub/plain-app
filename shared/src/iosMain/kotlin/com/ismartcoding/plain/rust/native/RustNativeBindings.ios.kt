@@ -71,7 +71,7 @@ import com.ismartcoding.plain.rustprefs.plain_resource_close
 import com.ismartcoding.plain.rustprefs.plain_resource_file
 import com.ismartcoding.plain.rustprefs.plain_resource_open
 import com.ismartcoding.plain.rustprefs.plain_resource_write
-import com.ismartcoding.plain.rustprefs.plain_restart_http_server
+import com.ismartcoding.plain.rustprefs.plain_configure_http_server
 import com.ismartcoding.plain.rustprefs.plain_retry_dlna_receiver
 import com.ismartcoding.plain.rustprefs.plain_scan_history
 import com.ismartcoding.plain.rustprefs.plain_set_notification_filter_mode
@@ -190,7 +190,7 @@ internal actual object RustNativeBindings {
         readString(plain_resource_close(id.cstr.ptr, failed))
     }
 
-    actual fun restartHttpServer(): String = readString(plain_restart_http_server())
+    actual fun configureHttpServer(running: Boolean): String = readString(plain_configure_http_server(running))
 
     actual fun httpStatus(): String = memScoped {
         val failure = alloc<CPointerVar<ByteVar>>()

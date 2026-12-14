@@ -12,6 +12,7 @@
     <string name="http_server_state_stopping">சேவை நிறுத்தப்படுகிறது…</string>
     <string name="http_server_state_error">தொடங்க முடியவில்லை</string>
     <string name="change_port">போர்ட் மாற்றம்</string>
+    <string name="plainapp_service_required_for_chat">அரட்டையைப் பயன்படுத்த PlainApp சேவை-ஐ தொடங்கவும்.</string>
     <string name="start_service">சேவை தொடங்கு</string>
     <string name="stop_service">சேவை நிறுத்து</string>
     <string name="run">இயக்கு</string>
