@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN চালু আছে। আপনি ভিপিএন আইপি বা ওয়াইফাই আইপি ব্যবহার করে ফোনটি অ্যাক্সেস করতে পারেন। যদি ওয়াইফাই আইপি কাজ করে না, তাহলে ভিপিএন সেটিংসে “লান ট্রাফিক অনুমতি দিন” বা ভিপিএন বন্ধ করুন।</string>
+    <string name="vpn_web_conflict_warning">VPN চালু আছে। রিমোট অ্যাক্সেস কাজ না করলে VPN বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="ssl_certificate_reset">এসএসএল সার্টিফিকেট পুনরায় সেট করুন</string>
     <string name="reset_ssl_certificate">এসএসএল সার্টিফিকেট পুনরায় সেট করুন</string>
     <string name="device_name">ডিভাইসের নাম</string>

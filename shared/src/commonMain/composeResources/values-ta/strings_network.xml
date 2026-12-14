@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN செல்லுபடி உள்ளது. உங்கள் கணினியிலிருந்து செல்லுபடி உள்ளது. உங்கள் VPN அமைப்புகளை LAN பரிமாறத்தை அனுமதிக்க அல்லது உங்கள் VPN முடக்குதலை கொண்டுவிடுவதை பரிந்துரைக்கிறோம்.</string>
+    <string name="vpn_web_conflict_warning">VPN இயக்கத்தில் உள்ளது. தொலைநிலை அணுகல் வேலை செய்யவில்லை என்றால், VPN-ஐ முடக்கி மீண்டும் முயலுங்கள்.</string>
     <string name="ssl_certificate_reset">SSL சான்றியம் மீளமைக்கப்பட்டது</string>
     <string name="reset_ssl_certificate">SSL சான்றியம் மீளமைக்க</string>
     <string name="device_name">சாதன பெயர்</string>

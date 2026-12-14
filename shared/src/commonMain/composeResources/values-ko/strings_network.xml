@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN이 활성화되어 있습니다. VPN IP 또는 Wi-Fi IP를 사용하여 휴대폰에 액세스할 수 있습니다. Wi-Fi IP가 작동하지 않으면 VPN 설정에서 “LAN 트래픽 허용”을 활성화하거나 VPN을 비활성화하세요.</string>
+    <string name="vpn_web_conflict_warning">VPN이 켜져 있습니다. 원격 액세스가 되지 않으면 VPN을 끄고 다시 시도하세요.</string>
     <string name="ssl_certificate_reset">SSL 인증서가 재설정되었습니다</string>
     <string name="reset_ssl_certificate">SSL 인증서 재설정</string>
     <string name="device_name">기기 이름</string>

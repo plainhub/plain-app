@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN 已开启。您可以通过 VPN IP 或 Wi-Fi IP 访问手机。如果 Wi-Fi IP 无法连接，请在 VPN 设置中启用“允许局域网流量”或关闭 VPN。</string>
+    <string name="vpn_web_conflict_warning">VPN 已开启。如果远程访问连不上，请关闭 VPN 后再试。</string>
     <string name="ssl_certificate_reset">SSL证书已重置</string>
     <string name="reset_ssl_certificate">重置SSL证书</string>
     <string name="device_name">设备名称</string>

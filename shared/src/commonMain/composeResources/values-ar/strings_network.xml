@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">خدمة VPN مفعّلة. إذا لم تعمل هذه الصفحة، فأوقف تشغيل VPN وحاول مرة أخرى.</string>
+    <string name="vpn_web_conflict_warning">شبكة VPN مفعّلة. إذا لم يعمل الوصول عن بُعد، أوقف تشغيل VPN وحاول مرة أخرى.</string>
     <string name="ssl_certificate_reset">أُعيد تعيين شهادة SSL</string>
     <string name="reset_ssl_certificate">إعادة تعيين شهادة SSL</string>
     <string name="replace_ssl_certificate">استبدال شهادة SSL</string>

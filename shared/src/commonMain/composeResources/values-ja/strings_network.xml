@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPNが有効になっています。VPN IPまたはWi-Fi IPを使用して電話にアクセスできます。Wi-Fi IPが機能しない場合は、VPN設定で「LANトラフィックを許可」を有効にするか、VPNを無効にしてください。</string>
+    <string name="vpn_web_conflict_warning">VPNがオンです。リモートアクセスが使えない場合は、VPNをオフにしてもう一度お試しください。</string>
     <string name="ssl_certificate_reset">SSL証明書がリセットされました</string>
     <string name="reset_ssl_certificate">SSL証明書をリセット</string>
     <string name="device_name">デバイス名</string>

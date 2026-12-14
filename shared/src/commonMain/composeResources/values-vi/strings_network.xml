@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN đang hoạt động. Bạn có thể truy cập điện thoại bằng cách sử dụng IP VPN hoặc IP Wi-Fi. Nếu IP Wi-Fi không hoạt động, hãy bật “Cho phép lưu lượng LAN” trong cài đặt VPN hoặc tắt VPN.</string>
+    <string name="vpn_web_conflict_warning">VPN đang bật. Nếu không truy cập từ xa được, hãy tắt VPN rồi thử lại.</string>
     <string name="ssl_certificate_reset">Chứng chỉ SSL đã được đặt lại</string>
     <string name="reset_ssl_certificate">Đặt lại chứng chỉ SSL</string>
     <string name="device_name">Tên thiết bị</string>

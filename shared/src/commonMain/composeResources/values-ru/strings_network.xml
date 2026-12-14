@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN включен. Вы можете использовать IP VPN или Wi-Fi IP для доступа к телефону. Если Wi-Fi IP не работает, включите «Разрешить трафик LAN» в настройках VPN или отключите VPN.</string>
+    <string name="vpn_web_conflict_warning">VPN включён. Если удалённый доступ не работает, отключите VPN и повторите попытку.</string>
     <string name="ssl_certificate_reset">Сертификат SSL сброшен</string>
     <string name="reset_ssl_certificate">Сбросить сертификат SSL</string>
     <string name="device_name">Имя устройства</string>

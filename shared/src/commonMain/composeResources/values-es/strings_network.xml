@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN está activada. Puede acceder al teléfono usando la IP de VPN o la IP de Wi-Fi. Si la IP de Wi-Fi no funciona, active “Permitir tráfico de LAN” en la configuración de VPN o desactive la VPN.</string>
+    <string name="vpn_web_conflict_warning">La VPN está activada. Si el acceso remoto no funciona, desactiva la VPN y vuelve a intentarlo.</string>
     <string name="ssl_certificate_reset">Certificado SSL restablecido</string>
     <string name="reset_ssl_certificate">Restablecer certificado SSL</string>
     <string name="device_name">Nombre del dispositivo</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN सक्रिय है। आप फोन को VPN IP या Wi-Fi IP का उपयोग करके एक्सेस कर सकते हैं। यदि Wi-Fi IP काम नहीं करता है, तो VPN सेटिंग्स में “LAN ट्रैफ़िक अनुमति दें” सक्षम करें या VPN बंद करें।</string>
+    <string name="vpn_web_conflict_warning">VPN चालू है। अगर रिमोट एक्सेस काम नहीं कर रहा है, तो VPN बंद करके फिर से कोशिश करें।</string>
     <string name="ssl_certificate_reset">SSL प्रमाणपत्र रीसेट किया गया है</string>
     <string name="reset_ssl_certificate">SSL प्रमाणपत्र रीसेट करें</string>
     <string name="device_name">उपकरण का नाम</string>

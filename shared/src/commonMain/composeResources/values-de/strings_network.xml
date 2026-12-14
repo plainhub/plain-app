@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_web_conflict_warning">VPN ist aktiviert. Sie können das Telefon über die VPN-IP oder die WLAN-IP aufrufen. Wenn die WLAN-IP nicht funktioniert, aktivieren Sie „LAN-Verkehr zulassen“ in den VPN-Einstellungen oder deaktivieren Sie das VPN.</string>
+    <string name="vpn_web_conflict_warning">Das VPN ist aktiv. Wenn der Fernzugriff nicht funktioniert, schalten Sie das VPN aus und versuchen Sie es erneut.</string>
     <string name="ssl_certificate_reset">SSL-Zertifikat zurückgesetzt</string>
     <string name="reset_ssl_certificate">SSL-Zertifikat zurücksetzen</string>
     <string name="device_name">Gerätename</string>
