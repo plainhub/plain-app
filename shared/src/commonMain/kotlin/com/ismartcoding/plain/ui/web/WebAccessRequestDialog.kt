@@ -22,6 +22,10 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
+internal fun List<AccessItem>.requestedAccess(feature: AccessFeature): AccessItem? =
+    if (feature in AccessFeature.hardware) AccessItem(setOf(feature), issues = emptyList())
+    else find { feature in it.features }
+
 @Composable
 internal fun WebAccessRequestDialog(openTerminalSettings: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -32,7 +36,7 @@ internal fun WebAccessRequestDialog(openTerminalSettings: () -> Unit) {
         if (MainViewModel.pendingWebAccessRequest.value === request) MainViewModel.pendingWebAccessRequest.value = null
     }
     val terminal = request.feature == AccessFeature.ADB && Capability.ADB in getDeviceCapabilities()
-    val selected = getWebList().find { request.feature in it.features }
+    val selected = getWebList().requestedAccess(request.feature)
     val label = if (terminal) stringResource(Res.string.terminal_title) else selected?.getText()
     val message = label?.let { stringResource(Res.string.web_access_request_message, it) }
         ?: stringResource(Res.string.not_supported_error)

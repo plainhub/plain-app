@@ -53,6 +53,20 @@ class AccessSettingsStateTest {
         for (feature in AccessFeature.hardware) verifyHardwareAccess(feature)
     }
 
+    @Test
+    fun hardware_requests_select_only_the_requested_feature_outside_the_web_list() = runTest {
+        val items = listOf(AccessItem(managedFileAccessFeatures, emptyList()))
+        val grants = mutableListOf<Set<AccessFeature>>()
+        val state = AccessSettingsState(request = { true }, update = { selected, enabled -> if (enabled) grants.add(selected) })
+        for (feature in AccessFeature.hardware) {
+            val item = requireNotNull(items.requestedAccess(feature))
+            state.setEnabled(item.features, true)
+        }
+        assertEquals(AccessFeature.hardware.map { setOf(it) }, grants)
+        assertEquals(managedFileAccessFeatures, items.requestedAccess(AccessFeature.FILES)?.features)
+        assertEquals(null, items.requestedAccess(AccessFeature.ADB))
+    }
+
     private suspend fun verifyHardwareAccess(feature: AccessFeature) {
         val features = setOf(feature)
         val before = Prefs.apiAccessFeatures.value
