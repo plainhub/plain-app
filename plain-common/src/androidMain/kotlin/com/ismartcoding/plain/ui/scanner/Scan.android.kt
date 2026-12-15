@@ -155,21 +155,21 @@ internal class ScanFrameAnalyzer(
 
     private val packed = YPlane()
     private val upright = YPlane()
-    private var lastAnalyzedNs = 0L
+    private var nextAnalysisNs = Long.MIN_VALUE
 
     override fun analyze(imageProxy: ImageProxy) {
         try {
             if (!cameraDetecting.value) return
             if (imageProxy.format !in supportedImageFormats || imageProxy.planes.size != 3) return
-            val now = System.nanoTime()
-            if (now - lastAnalyzedNs < FRAME_INTERVAL_MS * 1_000_000L) return
-            lastAnalyzedNs = now
+            val timestamp = imageProxy.imageInfo.timestamp
+            if (timestamp < nextAnalysisNs) return
 
             val yPlane = imageProxy.planes[0]
             QrScanPipeline.copyPackedYPlane(yPlane.buffer, imageProxy.width, imageProxy.height, yPlane.rowStride, packed)
             val frame = QrScanPipeline.rotate(packed, imageProxy.imageInfo.rotationDegrees, upright)
             val codes = QrScanPipeline.decode(reader, frame.data, frame.width, frame.height)
             if (codes.isEmpty()) {
+                nextAnalysisNs = timestamp + IDLE_INTERVAL_NS
                 deliverFrame(emptyList(), null)
                 return
             }
@@ -181,14 +181,14 @@ internal class ScanFrameAnalyzer(
                 )
                 mapped.add(ScannedCode(code.text, nx, ny))
             }
-            // the freeze snapshot is a display nicety: if it fails on exotic plane
-            // layouts the detection callback below must still fire
-            var snapshot: ImageBitmap? = null
-            try {
-                snapshot = snapshotBitmap(imageProxy)
-            } catch (e: Exception) {
-                LogCat.e(e)
-            }
+            val snapshot = if (mapped.size > 1) {
+                try {
+                    snapshotBitmap(imageProxy)
+                } catch (e: Exception) {
+                    LogCat.e(e)
+                    null
+                }
+            } else null
             deliverFrame(mapped, snapshot)
         } catch (e: Exception) {
             LogCat.e(e)
@@ -230,7 +230,7 @@ internal class ScanFrameAnalyzer(
     }
 
     companion object {
-        const val FRAME_INTERVAL_MS = 100L
+        private const val IDLE_INTERVAL_NS = 100_000_000L
     }
 }
 

@@ -1,5 +1,8 @@
 package com.ismartcoding.plain.ui.scanner
 
+import android.graphics.ImageFormat
+import androidx.camera.core.ImageInfo
+import androidx.camera.core.ImageProxy
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
@@ -61,6 +64,61 @@ class QrScanPipelineTest {
         )
     }
 
+    private inline fun <reified T> stub(crossinline answer: (String) -> Any?): T =
+        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(T::class.java)) { _, method, _ ->
+            answer(method.name)
+        } as T
+
+    @Test
+    fun singleCodeUsesNextFrameWithoutReadingChromaAndIdleFramesStayThrottled() {
+        val frame = whiteFrame(480, 320)
+        var timeNs = 1_000_000_000L
+        var closed = 0
+        val info = stub<ImageInfo> {
+            when (it) {
+                "getRotationDegrees" -> 0
+                "getTimestamp" -> timeNs
+                else -> error(it)
+            }
+        }
+        val y = stub<ImageProxy.PlaneProxy> {
+            when (it) {
+                "getBuffer" -> ByteBuffer.wrap(frame)
+                "getRowStride" -> 480
+                else -> error(it)
+            }
+        }
+        val chroma = stub<ImageProxy.PlaneProxy> { throw AssertionError("Single code requested chroma for a snapshot") }
+        val image = stub<ImageProxy> {
+            when (it) {
+                "getFormat" -> ImageFormat.YUV_420_888
+                "getPlanes" -> arrayOf(y, chroma, chroma)
+                "getWidth" -> 480
+                "getHeight" -> 320
+                "getImageInfo" -> info
+                "close" -> closed++
+                else -> error(it)
+            }
+        }
+        val tracker = ScanCodeTracker()
+        val results = mutableListOf<List<String>>()
+        val analyzer = ScanFrameAnalyzer(reader, mutableStateOf(true), mutableStateOf(null), Executor { it.run() }, { codes ->
+            results.add(tracker.accept(codes).map { it.text })
+        }) { IntSize(480, 320) }
+        draw(frame, 480, qrMatrix("sample", 120), 40, 60)
+        analyzer.analyze(image)
+        timeNs += 33_000_000
+        analyzer.analyze(image)
+        assertEquals(listOf(emptyList(), listOf("sample")), results)
+        frame.fill(255.toByte())
+        repeat(2) {
+            timeNs += 33_000_000
+            analyzer.analyze(image)
+        }
+        assertEquals(3, results.size)
+        assertEquals(4, closed)
+    }
+
     @Test
     fun previewStaysLiveUntilConfirmationAndIgnoresQueuedFramesAfterFreeze() {
         val detecting = mutableStateOf(true)
@@ -74,15 +132,16 @@ class QrScanPipelineTest {
                 detecting.value = false
             }
         }) { IntSize(480, 320) }
-        val bitmap = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ImageBitmap::class.java)) { _, _, _ ->
+        val bitmap = stub<ImageBitmap> {
             error("Frame delivery must not read pixels")
-        } as ImageBitmap
+        }
         val frame = whiteFrame(480, 320)
-        draw(frame, 480, qrMatrix("sample", 120), 40, 60)
+        draw(frame, 480, qrMatrix("https://example.com/link", 100), 20, 30)
+        draw(frame, 480, qrMatrix("82009", 100), 330, 190)
         val codes = QrScanPipeline.decode(reader, frame, 480, 320).map {
             ScannedCode(it.text, it.centerX / 480, it.centerY / 320)
         }
-        assertEquals(listOf("sample"), codes.map { it.text })
+        assertEquals(setOf("82009", "https://example.com/link"), codes.map { it.text }.toSet())
         analyzer.deliverFrame(codes, bitmap)
         assertNull(frozen.value, "First detection must leave the preview live")
         repeat(2) { analyzer.deliverFrame(emptyList(), null) }
