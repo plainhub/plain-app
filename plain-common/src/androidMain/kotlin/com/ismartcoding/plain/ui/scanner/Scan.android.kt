@@ -139,13 +139,7 @@ actual fun ScanCameraView(
     }
 }
 
-/**
- * Decodes every code in each analyzed frame (throttled to [FRAME_INTERVAL_MS]) on a
- * dedicated executor thread, mapping decoded positions to view-normalized coordinates.
- * Frames that decode at least one code are also converted to an upright bitmap
- * snapshot in [freezeFrame] so the page can freeze the viewfinder on them.
- */
-private class ScanFrameAnalyzer(
+internal class ScanFrameAnalyzer(
     private val reader: MultiFormatReader,
     private val cameraDetecting: MutableState<Boolean>,
     private val freezeFrame: MutableState<ScannedFrame?>,
@@ -175,7 +169,10 @@ private class ScanFrameAnalyzer(
             QrScanPipeline.copyPackedYPlane(yPlane.buffer, imageProxy.width, imageProxy.height, yPlane.rowStride, packed)
             val frame = QrScanPipeline.rotate(packed, imageProxy.imageInfo.rotationDegrees, upright)
             val codes = QrScanPipeline.decode(reader, frame.data, frame.width, frame.height)
-            if (codes.isEmpty()) return
+            if (codes.isEmpty()) {
+                deliverFrame(emptyList(), null)
+                return
+            }
             val view = viewSize()
             val mapped = ArrayList<ScannedCode>(codes.size)
             for (code in codes) {
@@ -192,12 +189,21 @@ private class ScanFrameAnalyzer(
             } catch (e: Exception) {
                 LogCat.e(e)
             }
-            freezeFrame.value = snapshot?.let { ScannedFrame(it, mapped) }
-            mainExecutor.execute { onScanResult(mapped) }
+            deliverFrame(mapped, snapshot)
         } catch (e: Exception) {
             LogCat.e(e)
         } finally {
             imageProxy.close()
+        }
+    }
+
+    internal fun deliverFrame(mapped: List<ScannedCode>, snapshot: ImageBitmap?) {
+        mainExecutor.execute {
+            if (!cameraDetecting.value) return@execute
+            onScanResult(mapped)
+            if (!cameraDetecting.value && snapshot != null) {
+                freezeFrame.value = ScannedFrame(snapshot, mapped)
+            }
         }
     }
 

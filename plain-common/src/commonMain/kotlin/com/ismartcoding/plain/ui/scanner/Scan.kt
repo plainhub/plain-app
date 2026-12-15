@@ -4,10 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 
-/**
- * Camera preview with real-time multi-code scanning. While [cameraDetecting] is true,
- * each analyzed frame reports its decoded codes and updates [freezeFrame].
- */
+/** A frame freezes only when [onScanResult] stops detection after confirmation. */
 @Composable
 expect fun ScanCameraView(
     cameraDetecting: MutableState<Boolean>,

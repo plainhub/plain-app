@@ -173,14 +173,13 @@ fun QrCodeScanner(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            val tagCodes = frozenSnapshot?.codes?.takeIf { it.size >= 2 } ?: frozenCodes.takeIf { multiFrozen }
-            if (tagCodes != null) {
+            if (multiFrozen) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.25f))
                 )
-                ScanCodeTags(codes = tagCodes) { code -> handleScanResult(code.text) }
+                ScanCodeTags(codes = frozenCodes) { code -> handleScanResult(code.text) }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

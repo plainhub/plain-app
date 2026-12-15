@@ -1,5 +1,12 @@
 package com.ismartcoding.plain.ui.scanner
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.IntSize
+import java.lang.reflect.Proxy
+import java.util.concurrent.Executor
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.common.BitMatrix
@@ -52,6 +59,42 @@ class QrScanPipelineTest {
             abs(code.centerY - expectedY) <= tolerance,
             "centerY ${code.centerY} not near $expectedY",
         )
+    }
+
+    @Test
+    fun previewStaysLiveUntilConfirmationAndIgnoresQueuedFramesAfterFreeze() {
+        val detecting = mutableStateOf(true)
+        val frozen = mutableStateOf<ScannedFrame?>(null)
+        val tracker = ScanCodeTracker()
+        val results = mutableListOf<List<ScannedCode>>()
+        val analyzer = ScanFrameAnalyzer(reader, detecting, frozen, Executor { it.run() }, { codes ->
+            val confirmed = tracker.accept(codes)
+            if (confirmed.isNotEmpty()) {
+                results.add(confirmed)
+                detecting.value = false
+            }
+        }) { IntSize(480, 320) }
+        val bitmap = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ImageBitmap::class.java)) { _, _, _ ->
+            error("Frame delivery must not read pixels")
+        } as ImageBitmap
+        val frame = whiteFrame(480, 320)
+        draw(frame, 480, qrMatrix("sample", 120), 40, 60)
+        val codes = QrScanPipeline.decode(reader, frame, 480, 320).map {
+            ScannedCode(it.text, it.centerX / 480, it.centerY / 320)
+        }
+        assertEquals(listOf("sample"), codes.map { it.text })
+        analyzer.deliverFrame(codes, bitmap)
+        assertNull(frozen.value, "First detection must leave the preview live")
+        repeat(2) { analyzer.deliverFrame(emptyList(), null) }
+        analyzer.deliverFrame(codes, bitmap)
+        assertNull(frozen.value)
+        assertTrue(results.isEmpty())
+        analyzer.deliverFrame(codes, bitmap)
+        val confirmedFrame = frozen.value
+        assertSame(bitmap, confirmedFrame?.bitmap)
+        analyzer.deliverFrame(codes, null)
+        assertSame(confirmedFrame, frozen.value)
+        assertEquals(listOf(codes), results)
     }
 
     @Test
