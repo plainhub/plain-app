@@ -7,6 +7,21 @@ import kotlin.test.assertTrue
 
 class VideoPacketTest {
     @Test
+    fun cameraHevcPreservesRotationAndOnlyPrefixesKeyFrames() {
+        val stream = VideoPacket.VideoStream()
+        val sets = byteArrayOf(0, 0, 1, 0x40, 1)
+        val idr = byteArrayOf(0, 0, 1, 0x26, 1)
+        val key = stream.packet(1, true, idr, 270, sets, hevc = true)
+        assertEquals(0x39, key[1].toInt())
+        assertTrue(key.copyOfRange(14, key.size).contentEquals(sets + idr))
+        val data = byteArrayOf(0, 0, 1, 2, 1)
+        val delta = stream.packet(2, false, data, 90, sets, hevc = true)
+        assertEquals(0x28, delta[1].toInt())
+        assertTrue(delta.copyOfRange(14, delta.size).contentEquals(data))
+        assertEquals(1, stream.packet(3, true, idr)[1].toInt())
+    }
+
+    @Test
     fun cameraSharesMirrorFramingAndPrefixesOnlyKeyFrames() {
         val data = byteArrayOf(0, 0, 1, 0x65)
         val config = byteArrayOf(0, 0, 1, 0x67)

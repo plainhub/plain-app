@@ -4,6 +4,7 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Surface
@@ -18,7 +19,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
 /**
- * H.264 hardware encoder wrapping MediaCodec. Produces annex-b NAL units
+ * AVC/HEVC hardware encoder wrapping MediaCodec. Produces annex-b NAL units
  * via [onEncoded] callback. Input is a Surface — caller feeds it via
  * VirtualDisplay.createVirtualDisplay(display, surface), so frames are
  * GPU-direct (no SurfaceTexture readback, no I420 conversion).
@@ -126,8 +127,34 @@ class MediaCodecVideoEncoder(
      */
     var onOverloaded: (() -> Unit)? = null
 
-    fun start() {
-        val format = MediaFormat.createVideoFormat(MIME, width, height).apply {
+    var isHevc = false
+        private set
+
+    fun start(preferHevc: Boolean = false) {
+        if (preferHevc && Build.VERSION.SDK_INT >= 29) {
+            try {
+                val candidate = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_HEVC)
+                codec = candidate
+                if (candidate.codecInfo.isHardwareAccelerated) {
+                    configure(candidate, MediaFormat.MIMETYPE_VIDEO_HEVC)
+                    return
+                }
+            } catch (error: Exception) {
+                Log.w(TAG, "HEVC initialization failed, using AVC", error)
+            }
+            stop()
+        }
+        val avc = MediaCodec.createEncoderByType(MIME)
+        codec = avc
+        configure(avc, MIME)
+    }
+
+    private fun configure(c: MediaCodec, mime: String) {
+        val format = MediaFormat.createVideoFormat(mime, width, height).apply {
+            if (Build.VERSION.SDK_INT >= 29 && mime == MediaFormat.MIMETYPE_VIDEO_HEVC) {
+                setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain)
+            }
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitrateBps)
             setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
@@ -139,12 +166,11 @@ class MediaCodecVideoEncoder(
                 setInteger(MediaFormat.KEY_LATENCY, latency)
             }
         }
-        val c = MediaCodec.createEncoderByType(MIME)
-        codec = c
         c.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         inputSurface = c.createInputSurface()
         c.start()
-        Log.d(TAG, "started ${width}x${height}@${frameRate}fps ${bitrateBps / 1_000_000}Mbps iFrame=${iFrameIntervalSec}s")
+        isHevc = mime == MediaFormat.MIMETYPE_VIDEO_HEVC
+        Log.d(TAG, "started $mime ${width}x${height}@${frameRate}fps ${bitrateBps / 1_000_000}Mbps iFrame=${iFrameIntervalSec}s")
         outputThread = scope.launch { drainLoop() }
     }
 
@@ -246,6 +272,12 @@ class MediaCodecVideoEncoder(
 
     private fun emitCodecConfig(format: MediaFormat) {
         val rawSps = format.getByteBuffer("csd-0")
+        if (isHevc) {
+            // MediaCodec packs VPS, SPS and PPS together in csd-0 for HEVC.
+            val sets = checkNotNull(rawSps).duplicate()
+            onCodecConfig?.invoke(H264AnnexB.avccToAnnexB(ByteArray(sets.remaining()).also(sets::get)))
+            return
+        }
         val rawPps = format.getByteBuffer("csd-1")
         val sps: ByteArray? = rawSps?.let { ByteArray(it.remaining()).also(it::get) }
         val pps: ByteArray? = rawPps?.let { ByteArray(it.remaining()).also(it::get) }
