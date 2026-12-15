@@ -1,7 +1,7 @@
 package com.ismartcoding.plain.lib.screenmirror
 
 /**
- * Binary video frame protocol — wraps raw H.264/Opus NAL data with metadata
+ * Binary video frame protocol — wraps raw AVC/HEVC/Opus NAL data with metadata
  * needed for loss detection, error recovery, and A/V sync.
  *
  * Wire format (14-byte header + payload, big-endian):
@@ -11,6 +11,7 @@ package com.ismartcoding.plain.lib.screenmirror
  *                           bit1: isConfig (SPS/PPS)
  *                           bit2: isAudio
  *                           bits3–4: clockwise quarter turns
+ *                           bit5: HEVC (negotiated camera only)
  *   2       4     frameId   uint32, monotonic per-stream
  *   6       8     timestamp int64, PTS in microseconds
  *   14      N     data      NAL / Opus bytes
@@ -23,6 +24,7 @@ object VideoPacket {
 
     const val FLAG_KEY_FRAME: Byte = 0x01
     const val FLAG_CONFIG: Byte = 0x02
+    const val FLAG_HEVC: Byte = 0x20
     const val FLAG_AUDIO: Byte = 0x04
 
     class VideoStream {
@@ -35,9 +37,11 @@ object VideoPacket {
             data: ByteArray,
             rotation: Int = 0,
             config: ByteArray? = null,
+            hevc: Boolean = false,
         ): ByteArray {
             require(rotation in 0..270 && rotation % 90 == 0)
-            val flags = (rotation / 90 shl 3) or if (key) FLAG_KEY_FRAME.toInt() else 0
+            val flags = (rotation / 90 shl 3) or (if (key) FLAG_KEY_FRAME.toInt() else 0) or
+                (if (hevc) FLAG_HEVC.toInt() else 0)
             return encode(frameId++, timestamp, flags.toByte(), data, if (key) config else null)
         }
     }

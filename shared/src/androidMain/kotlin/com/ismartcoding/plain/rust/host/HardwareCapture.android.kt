@@ -30,7 +30,7 @@ import java.io.DataOutputStream
 import java.util.concurrent.Executor
 
 @Serializable
-internal data class HardwareCaptureRequest(val kind: InputKind, val path: String)
+internal data class HardwareCaptureRequest(val kind: InputKind, val path: String, val hevc: Boolean = false)
 
 @Serializable
 internal enum class InputKind { MICROPHONE, CAMERA }
@@ -53,7 +53,7 @@ internal suspend fun startHardwareCapture(request: HardwareCaptureRequest, scope
                 try {
                     when (request.kind) {
                         InputKind.MICROPHONE -> captureMicrophone(output)
-                        InputKind.CAMERA -> captureCamera(output, socket)
+                        InputKind.CAMERA -> captureCamera(output, socket, request.hevc)
                     }
                 } catch (error: CancellationException) {
                     throw error
@@ -97,7 +97,7 @@ internal data class CameraLens(val id: String, val sensor: Int, val front: Boole
     fun rotationDegrees(rotation: Int) = (sensor + (if (front) -rotation else rotation) + 360) % 360
 }
 
-private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket) {
+private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket, hevc: Boolean) {
     val manager = checkNotNull(appContext.getSystemService(CameraManager::class.java))
     val cameras = mutableMapOf<Int, CameraLens>()
     for (id in manager.cameraIdList) {
@@ -125,7 +125,7 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket)
     try {
         var facing = socket.inputStream.read()
         while (facing != -1) {
-            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, socket, stream, output)
+            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, socket, stream, output, hevc)
         }
     } finally {
         listener.disable()
@@ -140,6 +140,7 @@ private suspend fun captureLens(
     socket: LocalSocket,
     stream: VideoPacket.VideoStream,
     output: DataOutputStream,
+    hevc: Boolean,
 ): Int {
     val encoder = MediaCodecVideoEncoder(CAMERA_WIDTH, CAMERA_HEIGHT, CAMERA_FPS, bitrateBps = 4_000_000, iFrameIntervalSec = 2)
     val fps = manager.getCameraCharacteristics(lens.id)[CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES]
@@ -159,7 +160,7 @@ private suspend fun captureLens(
         encoder.onEncoded = frame@{ data, key, pts ->
             if (closed.isCompleted) return@frame
             try {
-                val packet = stream.packet(pts, key, data, lens.rotationDegrees(rotation.value), checkNotNull(config))
+                val packet = stream.packet(pts, key, data, lens.rotationDegrees(rotation.value), checkNotNull(config), hevc = encoder.isHevc)
                 output.writeByte(facing)
                 output.writeInt(packet.size)
                 output.write(packet)
@@ -167,7 +168,7 @@ private suspend fun captureLens(
                 fail(error)
             }
         }
-        encoder.start()
+        encoder.start(preferHevc = hevc)
         val surface = encoder.getInputSurface()
         manager.openCamera(lens.id, executor, object : CameraDevice.StateCallback() {
             override fun onOpened(camera: CameraDevice) {
