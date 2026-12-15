@@ -24,10 +24,10 @@ import com.ismartcoding.plain.ui.audio.playlists.components.PlaylistTrackCover
 import com.ismartcoding.plain.ui.base.NoDataColumn
 import com.ismartcoding.plain.ui.base.PFilterChip
 import com.ismartcoding.plain.ui.base.PListItem
+import com.ismartcoding.plain.ui.base.PTextButton
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.play_arrow
 import com.ismartcoding.plain.ui.resources.plus
 import com.ismartcoding.plain.ui.theme.PlainTheme
 import com.ismartcoding.plain.ui.theme.backgroundNormal
@@ -68,12 +68,20 @@ internal fun AudioHomeTabs(
                 )
             }
         }
-        PIconButton(
-            icon = if (isPlaylists) UiRes.drawable.plus else UiRes.drawable.play_arrow,
-            contentDescription = stringResource(if (isPlaylists) Res.string.new_playlist else Res.string.play_all),
-            enabled = enabled && (isPlaylists || hasTracks),
-            click = onAction,
-        )
+        if (isPlaylists) {
+            PIconButton(
+                icon = UiRes.drawable.plus,
+                contentDescription = stringResource(Res.string.new_playlist),
+                enabled = enabled,
+                click = onAction,
+            )
+        } else {
+            PTextButton(
+                text = stringResource(Res.string.play_all),
+                enabled = enabled && hasTracks,
+                onClick = onAction,
+            )
+        }
     }
 }
 
