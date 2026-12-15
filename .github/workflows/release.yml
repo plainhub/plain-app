@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       draft_only:
-        description: Create a GitHub draft without uploading to Play or R2
+        description: Create a GitHub draft and sync verified installers to R2 without uploading to Play
         type: boolean
         default: false
 
@@ -373,7 +373,7 @@ jobs:
 
   r2-upload:
     name: Upload verified installers to Cloudflare R2
-    if: ${{ !inputs.verify_only && !inputs.draft_only }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.verify_only }}
     needs: apk
     runs-on: ubuntu-latest
     permissions: {}
