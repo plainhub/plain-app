@@ -1,13 +1,14 @@
 package com.ismartcoding.plain.ui.images.editor
 
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.ismartcoding.plain.features.images.editor.ImageEditorProjectsClient
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.rust.graphql.GraphqlClient
 import com.ismartcoding.plain.rust.graphql.GraphqlResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -44,7 +45,8 @@ class ImageEditorViewModelTest {
             model.loadAsync()
             assertEquals("project", model.itemsFlow.value.single().id)
             model.deleteProject("project")
-            model.itemsFlow.first { it.isEmpty() }
+            model.viewModelScope.coroutineContext.job.children.forEach { it.join() }
+            assertEquals(emptyList(), model.itemsFlow.value)
             assertEquals(2, reads)
         } finally {
             store.clear()
