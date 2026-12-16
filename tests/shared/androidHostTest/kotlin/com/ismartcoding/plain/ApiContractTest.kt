@@ -97,10 +97,10 @@ class ApiContractTest {
         val queries = operationFieldNamesIn("Query")
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldNamesIn("Subscription")
-        if (queries.size != 125 || mutations.size != 186 || subscriptions.size != 42) {
+        if (queries.size != 126 || mutations.size != 189 || subscriptions.size != 42) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 125 / 186 / 42. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 126 / 189 / 42. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
@@ -108,10 +108,16 @@ class ApiContractTest {
 
     @Test
     fun hardware_sharing_control_is_part_of_the_main_schema() {
-        assertTrue("hardwareSessions: [HardwareSession!]!" in operationFieldDeclarationsIn("Query"))
-        assertTrue("startHardwareSession(type: HardwareType!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
-        assertTrue("setCameraFacing(id: ID!, facing: CameraFacing!): HardwareSession!" in operationFieldDeclarationsIn("Mutation"))
-        assertTrue("stopHardwareSession(id: ID!): Boolean!" in operationFieldDeclarationsIn("Mutation"))
+        val queries = operationFieldDeclarationsIn("Query")
+        val mutations = operationFieldDeclarationsIn("Mutation")
+        assertTrue("hardwareSessions: [HardwareSession!]!" in queries)
+        assertTrue("cameraControls(id: ID!): CameraControls!" in queries)
+        assertTrue("startHardwareSession(type: HardwareType!): HardwareSession!" in mutations)
+        assertTrue("setCameraFacing(id: ID!, facing: CameraFacing!): CameraControls!" in mutations)
+        assertTrue("setCameraTorch(id: ID!, enabled: Boolean!): CameraControls!" in mutations)
+        assertTrue("setCameraZoom(id: ID!, zoomPercent: Int!): CameraControls!" in mutations)
+        assertTrue("requestCameraKeyFrame(id: ID!): Boolean!" in mutations)
+        assertTrue("stopHardwareSession(id: ID!): Boolean!" in mutations)
         assertTrue("hardwareSessionChanged: HardwareSession!" in operationFieldDeclarationsIn("Subscription"))
     }
 

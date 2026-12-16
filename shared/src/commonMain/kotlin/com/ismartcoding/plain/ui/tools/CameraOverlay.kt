@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -118,7 +117,7 @@ internal fun CameraOverlay(
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(diameter).background(if (video) recordRed else Color.White,
-                        if (recording) RoundedCornerShape(7.dp) else CircleShape))
+                        if (recording) MaterialTheme.shapes.extraSmall else CircleShape))
                 }
                 Box(Modifier.size(48.dp)) {
                     if (canSwitch) IconButton(onClick = switch, enabled = ready && idle,
