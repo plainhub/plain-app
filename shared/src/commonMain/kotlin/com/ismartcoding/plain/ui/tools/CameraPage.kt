@@ -122,7 +122,6 @@ private fun CameraViewfinder(
     var torch by remember { mutableStateOf(false) }
     var switching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val saved = stringResource(Res.string.saved)
     val saveFailed = stringResource(Res.string.camera_save_failed)
     val controlFailed = stringResource(Res.string.camera_control_failed)
     var galleryRevision by remember { mutableIntStateOf(0) }
@@ -130,8 +129,9 @@ private fun CameraViewfinder(
         CameraCapture { ok ->
             if (ok) {
                 galleryRevision++
-                ToastManager.showSuccessToast(saved)
-            } else ToastManager.showErrorToast(saveFailed)
+            } else {
+                ToastManager.showErrorToast(saveFailed)
+            }
         }
     }
     val stage by capture.stage.collectAsState()
