@@ -12,6 +12,9 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import com.ismartcoding.plain.features.screenmirror.ScreenMirrorMode
 import com.ismartcoding.plain.lib.JsonHelper.jsonEncode
 import com.ismartcoding.plain.platform.isUPlus
+import com.ismartcoding.plain.platform.isQPlus
+import com.ismartcoding.plain.platform.permissions.Permission
+import com.ismartcoding.plain.platform.permissions.isGranted
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.services.ScreenMirrorService
 import com.ismartcoding.plain.models.ScreenMirrorVideoCodec
@@ -204,15 +207,17 @@ class ScreenMirrorPipeline(
         virtualDisplay = vd
         LogCat.d("$TAG: started ${w}x${h} dpi=$dpi")
 
-        if (audioEncoder == null) {
-            val audio = MediaCodecAudioEncoder(context, projection).also {
-                it.onEncoded = { opus, pts ->
-                    val packet = VideoPacket.encode(audioFrameId++, pts, VideoPacket.FLAG_AUDIO, opus)
-                    coIO { RustHostReports.screenMirrorAudio(packet) }
-                }
-                it.start()
+        startAudio()
+    }
+
+    fun startAudio() {
+        if (audioEncoder != null || !isQPlus() || !Permission.RECORD_AUDIO.isGranted()) return
+        audioEncoder = MediaCodecAudioEncoder(projection).apply {
+            onEncoded = { opus, pts ->
+                val packet = VideoPacket.encode(audioFrameId++, pts, VideoPacket.FLAG_AUDIO, opus)
+                RustHostReports.screenMirrorAudio(packet)
             }
-            audioEncoder = audio
+            start()
         }
     }
 
@@ -241,7 +246,7 @@ class ScreenMirrorPipeline(
                     }
                 }
                 val packet = videoStream.packet(pts, isKey, nalu)
-                coIO { RustHostReports.screenMirrorVideo(packet) }
+                RustHostReports.screenMirrorVideo(packet)
             }
             it.onOverloaded = onOverloaded@{
                 if (lowEndPolicy.onEncoderOverloaded()) {

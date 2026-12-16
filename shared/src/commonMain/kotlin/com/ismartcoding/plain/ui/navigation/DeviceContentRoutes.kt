@@ -50,6 +50,12 @@ internal fun NavGraphBuilder.addDeviceContentRoutes(
         else com.ismartcoding.plain.ui.chat.ChatPageRoute(navController, id, navController.getBackStackEntry<Routing.Home>())
     }
     contentDestination<Routing.CastSession>(source) { com.ismartcoding.plain.ui.casting.CastSessionPage(navController) }
+    contentDestination<Routing.ScreenMirror>(source) {
+        val remote = LocalContentSource.current as? ContentSource.Remote
+        if (remote != null && com.ismartcoding.plain.platform.system.Capability.SCREEN_MIRROR in remote.capabilities) {
+            com.ismartcoding.plain.ui.tools.ScreenMirrorPage(navController, remote)
+        }
+    }
     contentDestination<Routing.Camera>(source) {
         val remote = LocalContentSource.current as? ContentSource.Remote
         if (remote != null) com.ismartcoding.plain.ui.tools.CameraPage(navController, remote)

@@ -93,8 +93,8 @@ import kotlinx.cinterop.*
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual object RustNativeBindings {
-    actual fun receiveVideo(peer: String, session: String, fd: Int) = memScoped {
-        val error = readString(plain_receive_video(peer.cstr.ptr, session.cstr.ptr, fd))
+    actual fun receiveVideo(peer: String, session: String?, fd: Int) = memScoped {
+        val error = readString(plain_receive_video(peer.cstr.ptr, session?.cstr?.ptr, fd))
         check(error.isEmpty()) { error }
     }
 

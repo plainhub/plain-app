@@ -77,6 +77,9 @@ class Routing {
     object ExchangeRate
 
     @Serializable
+    object ScreenMirror
+
+    @Serializable
     object Camera
 
     @Serializable

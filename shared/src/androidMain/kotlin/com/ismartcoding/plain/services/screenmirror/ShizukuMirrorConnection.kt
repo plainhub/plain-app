@@ -7,16 +7,13 @@ import android.os.IBinder
 import android.os.Parcel
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.platform.system.ShizukuHelper
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import com.ismartcoding.plain.lib.logcat.LogCat
 import rikka.shizuku.Shizuku
 
 internal class ShizukuMirrorConnection {
     private val args = Shizuku.UserServiceArgs(ComponentName(appContext, ShizukuMirrorInput::class.java))
         .processNameSuffix("mirror_input").daemon(false)
-    private var pending: CompletableDeferred<IBinder>? = null
+    private var bound = false
     @Volatile private var binder: IBinder? = null
     private var closed = false
 
@@ -24,25 +21,26 @@ internal class ShizukuMirrorConnection {
         override fun onServiceConnected(name: ComponentName, service: IBinder) {
             if (closed) return
             binder = service
-            pending?.complete(service)
         }
 
         override fun onServiceDisconnected(name: ComponentName) {
             binder = null
-            pending?.completeExceptionally(IllegalStateException("Shizuku input service disconnected"))
-            pending = null
         }
     }
 
-    suspend fun dispatch(controls: String, size: Point) {
-        val service = binder ?: withContext(Dispatchers.Main.immediate) {
-            check(!closed)
-            val bound = pending ?: CompletableDeferred<IBinder>().also {
-                Shizuku.bindUserService(args, connection)
-                pending = it
-            }
-            withTimeoutOrNull(10_000) { bound.await() } ?: error("Shizuku input service did not connect")
+    val connected: Boolean get() = binder?.isBinderAlive == true
+
+    fun connect() {
+        try {
+            Shizuku.bindUserService(args, connection)
+            bound = true
+        } catch (e: RuntimeException) {
+            LogCat.e("Could not bind the Shizuku input service", e)
         }
+    }
+
+    fun dispatch(controls: String, size: Point) {
+        val service = checkNotNull(binder) { "Shizuku input service disconnected" }
         transact(service, IBinder.FIRST_CALL_TRANSACTION) {
             writeString(controls)
             writeInt(size.x)
@@ -56,9 +54,7 @@ internal class ShizukuMirrorConnection {
 
     fun close() {
         closed = true
-        if (pending == null && binder == null) return
-        pending?.cancel()
-        pending = null
+        if (!bound) return
         binder = null
         if (ShizukuHelper.isGranted()) {
             try {

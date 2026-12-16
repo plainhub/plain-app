@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.ui.tools
 
+import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.lib.JsonHelper
+import com.ismartcoding.plain.ui.permissions.requestAccess
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.system.Capability
 import com.ismartcoding.plain.platform.system.has
@@ -14,6 +16,20 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.*
 
 class CameraSessionTest {
+    @Test
+    fun remotePermissionShowsGuidanceOnlyAfterRequestIsAccepted() = runTest {
+        for (feature in listOf(AccessFeature.HARDWARE_CAMERA, AccessFeature.FILES)) {
+            var sent = 0
+            val api = GraphqlClient { request ->
+                assertEquals(0, sent)
+                assertEquals(feature.name, request.variables.getValue("feature").jsonPrimitive.content)
+                JsonHelper.jsonDecode<GraphqlResponse>("""{"data":{"requestAccess":true}}""")
+            }
+            requestAccess(api, feature) { sent++ }
+            assertEquals(1, sent)
+        }
+    }
+
     @Test
     fun stopIsAvailableImmediatelyAndCancelsBeforeFirstFrame() = runTest {
         val capture = CameraCapture { fail("Cancelled recording should not save") }

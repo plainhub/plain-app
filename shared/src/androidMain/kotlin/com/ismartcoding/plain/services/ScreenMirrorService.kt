@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.services
 
 import com.ismartcoding.plain.rust.native.RustHostReports
+import com.ismartcoding.plain.lib.JsonHelper
+import com.ismartcoding.plain.models.ScreenMirrorState
 import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.i18n.*
@@ -24,12 +26,17 @@ import com.ismartcoding.plain.Prefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+internal fun reportMirrorRunning(running: Boolean) {
+    coIO { RustHostReports.screenMirrorState(JsonHelper.jsonEncode(ScreenMirrorState(running))) }
+}
+
 class ScreenMirrorService : LifecycleService() {
 
     private lateinit var orientationState: ScreenMirrorOrientationState
     private var notificationId: Int = 0
 
     internal val shizukuInput = ShizukuMirrorConnection()
+    @Volatile internal var useAccessibility = false
 
     private var pipeline: ScreenMirrorPipeline? = null
 
@@ -139,6 +146,7 @@ class ScreenMirrorService : LifecycleService() {
             quality = Prefs.screenMirrorQuality.value,
             getIsPortrait = { orientationState.isPortrait },
         )
+        pipeline = p
         try {
             p.start()
         } catch (e: Exception) {
@@ -146,8 +154,10 @@ class ScreenMirrorService : LifecycleService() {
             stop()
             return START_NOT_STICKY
         }
-        pipeline = p
-        coIO { RustHostReports.screenMirrorState("""{"running":true}""") }
+        reportMirrorRunning(true)
+        if (com.ismartcoding.plain.platform.system.ShizukuHelper.isGranted()) {
+            shizukuInput.connect()
+        }
 
         return START_NOT_STICKY
     }
@@ -172,7 +182,7 @@ class ScreenMirrorService : LifecycleService() {
     fun stop() {
         if (!running) return
         running = false
-        coIO { RustHostReports.screenMirrorState("""{"running":false}""") }
+        reportMirrorRunning(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

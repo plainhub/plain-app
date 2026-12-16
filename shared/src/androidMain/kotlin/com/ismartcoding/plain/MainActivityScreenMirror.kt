@@ -5,6 +5,7 @@ import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.i18n.*
 
 import android.Manifest
+import com.ismartcoding.plain.platform.isQPlus
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -15,7 +16,7 @@ import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
 
 internal fun MainActivity.startScreenMirror(audio: Boolean) {
-    if (audio && !Permission.RECORD_AUDIO.isGranted()) {
+    if (audio && isQPlus() && !Permission.RECORD_AUDIO.isGranted()) {
         recordAudioForMirror.launch(Manifest.permission.RECORD_AUDIO)
     } else {
         screenCapture.launch(mediaProjectionManager.createScreenCaptureIntent())
@@ -28,6 +29,7 @@ internal fun MainActivity.requestScreenMirrorAudio() {
 }
 
 internal fun MainActivity.sendScreenMirrorAudioStatus(granted: Boolean) {
+    if (granted) com.ismartcoding.plain.services.ScreenMirrorService.instance?.getPipeline()?.startAudio()
     coIO { RustHostReports.screenMirrorAudioGranted(JsonHelper.jsonEncode(granted)) }
 }
 

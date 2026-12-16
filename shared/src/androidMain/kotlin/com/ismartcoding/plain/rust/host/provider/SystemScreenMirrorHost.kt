@@ -1,6 +1,9 @@
 package com.ismartcoding.plain.rust.host.provider
 
+import com.ismartcoding.plain.services.PlainAccessibilityService
+import com.ismartcoding.plain.services.ScreenMirrorService
 import android.content.Intent
+import com.ismartcoding.plain.platform.isQPlus
 import android.provider.Settings
 import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.appContext
@@ -26,9 +29,11 @@ import kotlinx.serialization.json.*
 internal object SystemScreenMirrorHost {
     internal suspend fun handle(method: String, params: JsonObject): HostResult = when (method) {
         "systemOpenAccessibilitySettings" -> withContext(Dispatchers.Main.immediate) {
-            appContext.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            })
+            val mirror = ScreenMirrorService.instance
+            mirror?.useAccessibility = true
+            if (mirror == null || !PlainAccessibilityService.isEnabled()) {
+                appContext.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             hostResult(true)
         }
         "systemScreenMirrorControls" -> {
@@ -57,6 +62,7 @@ internal object SystemScreenMirrorHost {
             hostResult(true)
         }
         "systemRequestScreenMirrorAudio" -> {
+            check(isQPlus()) { "Screen audio requires Android 10" }
             val granted = Permission.RECORD_AUDIO.isGranted()
             if (!granted) {
                 withContext(Dispatchers.Main.immediate) { activity().requestScreenMirrorAudio() }

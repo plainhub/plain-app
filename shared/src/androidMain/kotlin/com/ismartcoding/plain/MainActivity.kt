@@ -61,6 +61,8 @@ class MainActivity : AppCompatActivity() {
                 this, Intent(this, ScreenMirrorService::class.java)
                     .putExtra("code", result.resultCode).putExtra("data", result.data)
             )
+        } else if (ScreenMirrorService.instance == null) {
+            com.ismartcoding.plain.services.reportMirrorRunning(false)
         }
     }
     internal val recordAudioForMirror = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->

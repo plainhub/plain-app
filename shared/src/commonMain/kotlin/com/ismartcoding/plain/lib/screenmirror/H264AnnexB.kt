@@ -135,7 +135,7 @@ object H264AnnexB {
         return written
     }
 
-    private fun readUInt32BE(buf: ByteArray, off: Int): Int {
+    internal fun readUInt32BE(buf: ByteArray, off: Int): Int {
         return ((buf[off].toInt() and 0xFF) shl 24) or
             ((buf[off + 1].toInt() and 0xFF) shl 16) or
             ((buf[off + 2].toInt() and 0xFF) shl 8) or

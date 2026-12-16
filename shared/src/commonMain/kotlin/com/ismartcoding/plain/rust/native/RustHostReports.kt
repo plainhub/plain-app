@@ -22,6 +22,6 @@ object RustHostReports {
     suspend fun audioStarted(payload: String): Boolean = nativeCall { RustNativeBindings.reportAudioStarted(payload) }
     suspend fun audioCompleted(payload: String): Boolean = nativeCall { RustNativeBindings.reportAudioCompleted(payload) }
     suspend fun audioProgress(payload: String): Boolean = nativeCall { RustNativeBindings.reportAudioProgress(payload) }
-    suspend fun screenMirrorVideo(payload: ByteArray): Boolean = nativeCall { RustNativeBindings.reportScreenMirrorVideo(payload) }
-    suspend fun screenMirrorAudio(payload: ByteArray): Boolean = nativeCall { RustNativeBindings.reportScreenMirrorAudio(payload) }
+    fun screenMirrorVideo(payload: ByteArray): Boolean = nativeValue(RustNativeBindings.reportScreenMirrorVideo(payload))
+    fun screenMirrorAudio(payload: ByteArray): Boolean = nativeValue(RustNativeBindings.reportScreenMirrorAudio(payload))
 }

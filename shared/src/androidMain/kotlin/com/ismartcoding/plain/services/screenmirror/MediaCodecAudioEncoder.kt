@@ -1,9 +1,6 @@
 package com.ismartcoding.plain.services.screenmirror
 
-import android.Manifest
 import android.annotation.SuppressLint
-import android.content.Context
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
@@ -12,7 +9,6 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.util.Log
-import com.ismartcoding.plain.platform.isQPlus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +27,6 @@ import kotlinx.coroutines.launch
  * codec access is possible, so teardown needs no join, timeout or retry.
  */
 class MediaCodecAudioEncoder(
-    private val context: Context,
     private val projection: MediaProjection,
     private val sampleRate: Int = 48_000,
     private val channelCount: Int = 2,
@@ -56,14 +51,6 @@ class MediaCodecAudioEncoder(
 
     @SuppressLint("MissingPermission")
     fun start() {
-        if (!isQPlus()) {
-            Log.w(TAG, "playback-capture requires Android 10+, skipping")
-            return
-        }
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            Log.w(TAG, "RECORD_AUDIO not granted, skipping audio")
-            return
-        }
         val channelConfig = if (channelCount == 1) AudioFormat.CHANNEL_IN_MONO else AudioFormat.CHANNEL_IN_STEREO
         val encoding = AudioFormat.ENCODING_PCM_16BIT
         val bufferSize = AudioRecord.getMinBufferSize(sampleRate, channelConfig, encoding).coerceAtLeast(4096) * 2

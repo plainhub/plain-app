@@ -19,8 +19,20 @@ suspend fun getScreenMirrorVideoCodec(): ScreenMirrorVideoCodec? =
         svc.getPipeline()?.awaitVideoCodec()
     }
 
-fun isScreenMirrorControlEnabled(): Boolean =
-    ShizukuHelper.isGranted() || PlainAccessibilityService.isEnabled()
+internal enum class MirrorInput { ACCESSIBILITY, SHIZUKU }
+
+internal fun mirrorInput(accessibility: Boolean, granted: Boolean, connected: Boolean, useAccessibility: Boolean): MirrorInput? =
+    when {
+        granted && connected -> MirrorInput.SHIZUKU
+        accessibility && (!granted || useAccessibility) -> MirrorInput.ACCESSIBILITY
+        else -> null
+    }
+
+private fun ScreenMirrorService.input() = mirrorInput(
+    PlainAccessibilityService.isEnabled(), ShizukuHelper.isGranted(), shizukuInput.connected, useAccessibility,
+)
+
+fun isScreenMirrorControlEnabled(): Boolean = ScreenMirrorService.instance?.input() != null
 
 fun stopScreenMirror() {
     ScreenMirrorService.instance?.stop()
@@ -30,12 +42,14 @@ fun stopScreenMirror() {
 suspend fun dispatchScreenMirrorControls(params: JsonObject) {
     val mirror = ScreenMirrorService.instance?.takeIf { it.isRunning() } ?: return
     val size = PlainAccessibilityService.getScreenSize(appContext)
-    if (ShizukuHelper.isGranted()) {
-        mirror.shizukuInput.dispatch(params.toString(), size)
-    } else {
-        val service = PlainAccessibilityService.instance ?: return
-        val inputs = JsonHelper.jsonDecodeFromElement<ScreenMirrorControlsFacts>(params).inputs
-        for (input in inputs) service.dispatchControl(input, size.x, size.y)
+    when (mirror.input()) {
+        null -> error("Screen control unavailable")
+        MirrorInput.SHIZUKU -> mirror.shizukuInput.dispatch(params.toString(), size)
+        MirrorInput.ACCESSIBILITY -> {
+            val service = PlainAccessibilityService.instance ?: return
+            val inputs = JsonHelper.jsonDecodeFromElement<ScreenMirrorControlsFacts>(params).inputs
+            for (input in inputs) service.dispatchControl(input, size.x, size.y)
+        }
     }
 }
 

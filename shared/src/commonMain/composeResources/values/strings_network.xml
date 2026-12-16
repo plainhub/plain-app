@@ -194,4 +194,21 @@
     <string name="check_root_access">Authorize Root</string>
     <string name="root_terminal_access_hint">For the remote terminal only. Shizuku is not required.</string>
     <string name="terminal_setup_shizuku_hint">Set up Shizuku in Wireless debugging to use the terminal.</string>
+    <string name="screen_mirror">Screen Mirror</string>
+    <string name="mirror_view">View screen</string>
+    <string name="mirror_title">View the screen of %1$s</string>
+    <string name="mirror_intro">Once the other device allows sharing, you can view its screen and turn on remote control.</string>
+    <string name="mirror_wait">Pick up %1$s. In the system prompt, select what to share, then confirm screen sharing.</string>
+    <string name="mirror_failed">Screen sharing ended or could not start. Check the connection and confirm sharing on %1$s.</string>
+    <string name="mirror_view_only">View only</string>
+    <string name="mirror_control">Remote control</string>
+    <string name="mirror_controlling">Controlling</string>
+    <string name="mirror_control_permission">To use accessibility instead, enable PlainApp in Accessibility settings on %1$s, then tap Remote control again.</string>
+    <string name="mirror_stop_control">Stop control</string>
+    <string name="mirror_quality">Quality</string>
+    <string name="mirror_hd">HD</string>
+    <string name="mirror_smooth">Smooth</string>
+    <string name="mirror_checking">Checking Shizuku…</string>
+    <string name="mirror_unavailable">Shizuku unavailable</string>
+    <string name="mirror_accessibility">Use accessibility</string>
 </resources>

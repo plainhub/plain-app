@@ -19,7 +19,7 @@ import platform.Foundation.NSCoder
 import platform.UIKit.UIView
 import platform.posix.*
 
-internal actual fun openCameraPipe(): CameraPipe = object : CameraPipe {
+internal actual fun openVideoPipe(): VideoPipe = object : VideoPipe {
     private val sockets = IntArray(2).also {
         check(socketpair(AF_UNIX, SOCK_STREAM, 0, it.refTo(0)) == 0)
     }
@@ -35,6 +35,16 @@ internal actual fun openCameraPipe(): CameraPipe = object : CameraPipe {
         }
     }
 
+    override fun write(bytes: ByteArray) = bytes.usePinned { buffer ->
+        var offset = 0
+        while (offset < bytes.size) {
+            val n = platform.posix.write(sockets[0], buffer.addressOf(offset), (bytes.size - offset).toULong())
+            if (n < 0 && errno == EINTR) continue
+            check(n > 0)
+            offset += n.toInt()
+        }
+    }
+
     override fun shutdown() {
         platform.posix.shutdown(sockets[0], SHUT_RDWR)
     }
@@ -45,7 +55,7 @@ internal actual fun openCameraPipe(): CameraPipe = object : CameraPipe {
 }
 
 @Composable
-internal actual fun CameraSurface(width: Dp, height: Dp, turns: Int, play: suspend (CameraDecoder) -> Unit) {
+internal actual fun VideoSurface(width: Dp, height: Dp, turns: Int, onSize: (Int, Int) -> Unit, play: suspend (VideoDecoder) -> Unit) {
     val view = remember { CameraView(CGRectMake(0.0, 0.0, 0.0, 0.0)) }
     UIKitView(
         modifier = if (turns % 2 == 0) Modifier.requiredSize(width, height) else Modifier.requiredSize(height, width),
@@ -54,7 +64,7 @@ internal actual fun CameraSurface(width: Dp, height: Dp, turns: Int, play: suspe
     )
     LaunchedEffect(view) {
         try {
-            AppleCameraDecoder(view.video).use { play(it) }
+            AppleVideoDecoder(view.video, onSize).use { play(it) }
         } finally {
             view.video.flushAndRemoveImage()
         }
@@ -81,8 +91,8 @@ private class CameraView : UIView {
     }
 }
 
-private class AppleCameraDecoder(private val video: AVSampleBufferDisplayLayer) : CameraDecoder, AutoCloseable {
-    private val avcc = ByteArray(CAMERA_FRAME_LIMIT * 2)
+private class AppleVideoDecoder(private val video: AVSampleBufferDisplayLayer, private val onSize: (Int, Int) -> Unit) : VideoDecoder, AutoCloseable {
+    private val avcc = ByteArray(MIRROR_FRAME_LIMIT * 2)
     private var format: CMFormatDescriptionRef? = null
     private var sps = byteArrayOf()
     private var pps = byteArrayOf()
@@ -103,6 +113,7 @@ private class AppleCameraDecoder(private val video: AVSampleBufferDisplayLayer) 
             val next = createFormat(sps, pps)
             format?.let { CFRelease(it) }
             format = next
+            CMVideoFormatDescriptionGetDimensions(next).useContents { onSize(width, height) }
         }
         if (length == 0) return@memScoped false
         val description = checkNotNull(format)

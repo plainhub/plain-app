@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.hardware_camera
+import com.ismartcoding.plain.i18n.screen_mirror
+import com.ismartcoding.plain.ui.resources.cast
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.system.has
 import com.ismartcoding.plain.ui.navigation.Routing
@@ -48,11 +50,10 @@ internal fun HomeFeatureItemsGrid(
     val items = enabledIds.mapNotNull { typeName -> allFeatureItems.find { it.type.name == typeName } }
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
         // The peer's home preferences describe its local tools only.
-        val remoteItems = if (AppFeatureType.CAMERA.has(capabilities)) {
-            items + FeatureItem(AppFeatureType.CAMERA, Res.string.hardware_camera, UiRes.drawable.camera) {
-                navController.navigate(Routing.Camera)
-            }
-        } else items
+        val remoteItems = items + listOf(
+            FeatureItem(AppFeatureType.CAMERA, Res.string.hardware_camera, UiRes.drawable.camera) { navController.navigate(Routing.Camera) },
+            FeatureItem(AppFeatureType.SCREEN_MIRROR, Res.string.screen_mirror, UiRes.drawable.cast) { navController.navigate(Routing.ScreenMirror) },
+        ).filter { it.type.has(capabilities) }
         FeatureItemsGrid(remoteItems, modifier, contentPadding, header = header)
         return
     }
