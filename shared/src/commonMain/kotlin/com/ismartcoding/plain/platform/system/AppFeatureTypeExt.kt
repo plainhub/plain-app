@@ -4,6 +4,7 @@ import com.ismartcoding.plain.features.permissions.allGranted
 
 private fun AppFeatureType.requiredCapability(): Capability? = when (this) {
     AppFeatureType.APPS -> Capability.PACKAGES
+    AppFeatureType.CAMERA -> Capability.HARDWARE_CAMERA
     AppFeatureType.NOTIFICATIONS -> Capability.NOTIFICATIONS
     AppFeatureType.CHECK_UPDATES -> Capability.APP_UPDATES
     else -> null

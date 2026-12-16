@@ -77,6 +77,12 @@ class Routing {
     object ExchangeRate
 
     @Serializable
+    object Camera
+
+    @Serializable
+    data class CameraGallery(val video: Boolean)
+
+    @Serializable
     object SoundMeter
 
     @Serializable

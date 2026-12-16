@@ -50,6 +50,15 @@ internal fun NavGraphBuilder.addDeviceContentRoutes(
         else com.ismartcoding.plain.ui.chat.ChatPageRoute(navController, id, navController.getBackStackEntry<Routing.Home>())
     }
     contentDestination<Routing.CastSession>(source) { com.ismartcoding.plain.ui.casting.CastSessionPage(navController) }
+    contentDestination<Routing.Camera>(source) {
+        val remote = LocalContentSource.current as? ContentSource.Remote
+        if (remote != null) com.ismartcoding.plain.ui.tools.CameraPage(navController, remote)
+    }
+    // Camera captures are saved on the viewer, even when a remote device is selected.
+    contentDestination<Routing.CameraGallery>({ ContentSource.Local }) { entry ->
+        if (entry.toRoute<Routing.CameraGallery>().video) com.ismartcoding.plain.ui.videos.VideosPage(navController)
+        else com.ismartcoding.plain.ui.images.ImagesPage(navController)
+    }
     contentDestination<Routing.Images>(source) { com.ismartcoding.plain.ui.images.ImagesPage(navController) }
     contentDestination<Routing.Search>(source, typeMap = searchRouteTypeMap) { entry ->
         val route = entry.toRoute<Routing.Search>()

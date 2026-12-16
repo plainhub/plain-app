@@ -41,4 +41,10 @@
     <string name="hardware_camera">相機</string>
     <string name="hardware_microphone_description">允許已配對的裝置使用此裝置的麥克風。</string>
     <string name="hardware_camera_description">允許已配對的裝置使用此裝置的相機。</string>
+    <string name="camera_switch_lens">切換相機</string>
+    <string name="camera_unavailable">相機無法使用。請在另一台裝置上保持 PlainApp 在前景執行，並檢查相機權限和網路連線。</string>
+    <string name="camera_photo">拍照</string>
+    <string name="camera_video">錄影</string>
+    <string name="camera_save_failed">無法儲存到相簿，請檢查權限和剩餘空間。</string>
+    <string name="camera_control_failed">相機控制無法使用</string>
 </resources>

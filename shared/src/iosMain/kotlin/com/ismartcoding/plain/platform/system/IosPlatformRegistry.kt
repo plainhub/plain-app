@@ -43,6 +43,12 @@ interface IosSoundMeter {
 }
 
 object IosPlatformRegistry {
+    @Volatile
+    internal var cameraHost: com.ismartcoding.plain.rust.host.IosCameraHost? = null
+        private set
+
+    fun setCameraHost(host: com.ismartcoding.plain.rust.host.IosCameraHost) { cameraHost = host }
+
     private lateinit var launcherShortcutPublisher: IosLauncherShortcutPublisher
 
     fun setLauncherShortcutPublisher(publisher: IosLauncherShortcutPublisher) {

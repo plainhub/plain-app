@@ -45,6 +45,7 @@ import com.ismartcoding.plain.rustprefs.plain_export_app_backup
 import com.ismartcoding.plain.rustprefs.plain_file_icon
 import com.ismartcoding.plain.rustprefs.plain_file_paths
 import com.ismartcoding.plain.rustprefs.plain_graphql
+import com.ismartcoding.plain.rustprefs.plain_receive_video
 import com.ismartcoding.plain.rustprefs.plain_encrypt_http_request
 import com.ismartcoding.plain.rustprefs.plain_encrypt_resource_reference
 import com.ismartcoding.plain.rustprefs.plain_decrypt_http_response
@@ -92,6 +93,11 @@ import kotlinx.cinterop.*
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual object RustNativeBindings {
+    actual fun receiveVideo(peer: String, session: String, fd: Int) = memScoped {
+        val error = readString(plain_receive_video(peer.cstr.ptr, session.cstr.ptr, fd))
+        check(error.isEmpty()) { error }
+    }
+
     actual fun fileIcon(extension: String): String = memScoped {
         readString(plain_file_icon(extension.cstr.ptr))
     }

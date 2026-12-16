@@ -104,6 +104,37 @@ object H264AnnexB {
         return out
     }
 
+    /** Extract codec parameter sets and write length-prefixed access units for native AVC decoders. */
+    fun toAvcc(bytes: ByteArray, size: Int, output: ByteArray, parameterSet: (Int, ByteArray) -> Unit): Int {
+        require(size in 1..bytes.size)
+        var start = -1
+        var written = 0
+        fun emit(end: Int) {
+            require(start in 0 until end)
+            when (val type = bytes[start].toInt() and 31) {
+                7, 8 -> parameterSet(type, bytes.copyOfRange(start, end))
+                else -> {
+                    val length = end - start
+                    require(written + 4 + length <= output.size)
+                    for (shift in 24 downTo 0 step 8) output[written++] = (length ushr shift).toByte()
+                    bytes.copyInto(output, written, start, end)
+                    written += length
+                }
+            }
+        }
+        var zeros = 0
+        for (i in 0 until size) {
+            val byte = bytes[i].toInt()
+            if (byte == 1 && zeros >= 2) {
+                if (start >= 0) emit(i - zeros) else require(i == zeros)
+                start = i + 1
+            }
+            zeros = if (byte == 0) zeros + 1 else 0
+        }
+        emit(size)
+        return written
+    }
+
     private fun readUInt32BE(buf: ByteArray, off: Int): Int {
         return ((buf[off].toInt() and 0xFF) shl 24) or
             ((buf[off + 1].toInt() and 0xFF) shl 16) or

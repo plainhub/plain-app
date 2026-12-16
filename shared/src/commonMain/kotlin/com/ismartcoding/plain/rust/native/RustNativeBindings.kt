@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.rust.native
 
 internal expect object RustNativeBindings {
+    fun receiveVideo(peer: String, session: String, fd: Int)
     fun fileIcon(extension: String): String
     fun startCore(dataDir: String, token: String, configJson: String): String
     fun graphql(request: String): String

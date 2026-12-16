@@ -241,6 +241,12 @@ internal suspend fun executeHostRequest(
         "audioEngineCommand" -> AudioEngineHost.command(params)
         "imageCatalogSnapshot", "imageCatalogPage", "imageCatalogResolve",
         "imageCatalogVerify" -> hostResult(handleImageCatalogHost(method, params))
+        "systemCameraControls", "systemSetCameraZoom", "systemSetCameraTorch" ->
+            hostResult(updateCameraControls(JsonHelper.jsonDecodeFromElement<CameraSettingsRequest>(params)))
+        "systemRequestCameraKeyFrame" -> {
+            val target = JsonHelper.jsonDecodeFromElement<CameraSettingsRequest>(params)
+            hostResult(requestCameraKeyFrame(target.id, target.front))
+        }
         else -> executePlatformHostRequest(method, params, exchangeScope)
 
     }

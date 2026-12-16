@@ -178,7 +178,7 @@ class MediaCodecVideoEncoder(
         ?: error("encoder not started")
 
     fun requestKeyFrame() {
-        val b = Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 1) }
+        val b = Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }
         codec?.setParameters(b)
     }
 

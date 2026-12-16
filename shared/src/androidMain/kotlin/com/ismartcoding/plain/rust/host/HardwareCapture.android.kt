@@ -1,7 +1,9 @@
 package com.ismartcoding.plain.rust.host
 
 import android.app.ActivityManager
+import android.graphics.Rect
 import android.hardware.camera2.CameraCaptureSession
+import java.util.concurrent.atomic.AtomicReference
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
@@ -53,7 +55,7 @@ internal suspend fun startHardwareCapture(request: HardwareCaptureRequest, scope
                 try {
                     when (request.kind) {
                         InputKind.MICROPHONE -> captureMicrophone(output)
-                        InputKind.CAMERA -> captureCamera(output, socket, request.hevc)
+                        InputKind.CAMERA -> captureCamera(output, socket, request.hevc, request.path.substringAfterLast('/'))
                     }
                 } catch (error: CancellationException) {
                     throw error
@@ -97,7 +99,42 @@ internal data class CameraLens(val id: String, val sensor: Int, val front: Boole
     fun rotationDegrees(rotation: Int) = (sensor + (if (front) -rotation else rotation) + 360) % 360
 }
 
-private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket, hevc: Boolean) {
+private class LiveLens(
+    val id: String,
+    val front: Boolean,
+    val handler: Handler,
+    val requestKeyFrame: () -> Unit,
+    val apply: (CameraSettingsRequest) -> CameraLensState,
+)
+
+private val liveLens = AtomicReference<LiveLens?>()
+
+internal actual suspend fun updateCameraControls(request: CameraSettingsRequest): CameraLensState =
+    withLens(request.id, request.front) { it.apply(request) }
+
+internal actual suspend fun requestCameraKeyFrame(id: String, front: Boolean): Boolean = withLens(id, front) {
+    it.requestKeyFrame()
+    true
+}
+
+private suspend fun <T> withLens(id: String, front: Boolean, action: (LiveLens) -> T): T {
+    val lens = checkNotNull(liveLens.get())
+    check(lens.id == id && lens.front == front)
+    val reply = CompletableDeferred<T>()
+    check(lens.handler.post {
+        if (reply.isActive) {
+            try {
+                check(liveLens.get() === lens)
+                reply.complete(action(lens))
+            } catch (failure: Exception) {
+                reply.completeExceptionally(failure)
+            }
+        }
+    })
+    return try { withTimeout(2000) { reply.await() } } finally { reply.cancel() }
+}
+
+private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket, hevc: Boolean, id: String) {
     val manager = checkNotNull(appContext.getSystemService(CameraManager::class.java))
     val cameras = mutableMapOf<Int, CameraLens>()
     for (id in manager.cameraIdList) {
@@ -125,7 +162,7 @@ private suspend fun captureCamera(output: DataOutputStream, socket: LocalSocket,
     try {
         var facing = socket.inputStream.read()
         while (facing != -1) {
-            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, socket, stream, output, hevc)
+            facing = captureLens(manager, cameras.getValue(facing), facing, rotation, socket, stream, output, hevc, id)
         }
     } finally {
         listener.disable()
@@ -141,9 +178,11 @@ private suspend fun captureLens(
     stream: VideoPacket.VideoStream,
     output: DataOutputStream,
     hevc: Boolean,
+    sessionId: String,
 ): Int {
     val encoder = MediaCodecVideoEncoder(CAMERA_WIDTH, CAMERA_HEIGHT, CAMERA_FPS, bitrateBps = 4_000_000, iFrameIntervalSec = 2)
-    val fps = manager.getCameraCharacteristics(lens.id)[CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES]
+    val info = manager.getCameraCharacteristics(lens.id)
+    val fps = info[CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES]
         ?.filter { it.upper == CAMERA_FPS }?.maxByOrNull { it.lower }
     val thread = HandlerThread("HardwareCamera").apply { start() }
     val handler = Handler(thread.looper)
@@ -204,7 +243,36 @@ private suspend fun captureLens(
                         addTarget(surface)
                         if (fps != null) set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps)
                     }
+                    val sensor = info[CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE]
+                    val range = if (android.os.Build.VERSION.SDK_INT >= 30)
+                        info[CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE] else null
+                    val maxZoom = range?.upper ?: if (sensor == null) 1f else info[CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM] ?: 1f
+                    var state = CameraLensState(
+                        minZoomPercent = kotlin.math.ceil((range?.lower ?: 1f) * 100).toInt().coerceIn(1, 100),
+                        maxZoomPercent = (maxZoom * 100).toInt().coerceAtLeast(100),
+                        zoomPercent = 100, torch = false,
+                        torchAvailable = info[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true,
+                    )
                     session.setRepeatingRequest(request.build(), null, handler)
+                    liveLens.set(LiveLens(sessionId, lens.front, handler, encoder::requestKeyFrame) { change ->
+                        val zoom = change.zoomPercent ?: state.zoomPercent
+                        val torch = change.torch ?: state.torch
+                        require(zoom in state.minZoomPercent..state.maxZoomPercent && (!torch || state.torchAvailable))
+                        if (zoom != state.zoomPercent || torch != state.torch) {
+                            if (android.os.Build.VERSION.SDK_INT >= 30 && range != null) {
+                                request.set(CaptureRequest.CONTROL_ZOOM_RATIO, zoom / 100f)
+                            } else if (sensor != null) {
+                                val dx = (sensor.width() - sensor.width() * 100 / zoom) / 2
+                                val dy = (sensor.height() - sensor.height() * 100 / zoom) / 2
+                                request.set(CaptureRequest.SCALER_CROP_REGION, Rect(sensor).apply { inset(dx, dy) })
+                            }
+                            if (state.torchAvailable) request.set(CaptureRequest.FLASH_MODE,
+                                if (torch) CaptureRequest.FLASH_MODE_TORCH else CaptureRequest.FLASH_MODE_OFF)
+                            session.setRepeatingRequest(request.build(), null, handler)
+                            state = state.copy(zoomPercent = zoom, torch = torch)
+                        }
+                        state
+                    })
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -229,6 +297,7 @@ private suspend fun captureLens(
         }
     } finally {
         closed.cancel()
+        liveLens.get()?.takeIf { it.handler === handler }?.let { liveLens.compareAndSet(it, null) }
         handler.post {
             device?.close()
             thread.quitSafely()

@@ -24,6 +24,7 @@ struct PlainApp: SwiftUI.App {
         IosPlatformRegistry.shared.setPermissionChecker(checker: permissionChecker)
         IosPlatformRegistry.shared.setFilePicker(picker: filePicker)
         IosPlatformRegistry.shared.setShareController(controller: shareController)
+        IosPlatformRegistry.shared.setCameraHost(host: HardwareCamera())
         IosPlatformRegistry.shared.setSoundMeter(meter: soundMeter)
         IosPlatformRegistry.shared.setVideoFrameObserver(observer: videoFrameObserver)
         IosPlatformRegistry.shared.setLauncherShortcutPublisher(publisher: LauncherShortcutPublisher())

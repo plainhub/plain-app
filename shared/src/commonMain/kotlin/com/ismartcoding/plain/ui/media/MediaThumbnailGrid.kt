@@ -55,6 +55,7 @@ fun MediaThumbnailGrid(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     dataType: DataType = DataType.DEFAULT,
+    placeholder: (@Composable () -> Unit)? = null,
 ) {
     val covers = remember(items) { items.take(4) }
     val versions = remember(covers) { covers.map { it.path to it.updatedAt } }
@@ -123,7 +124,9 @@ fun MediaThumbnailGrid(
         }
 
         val frame = Modifier.size(previewSize).clip(CircleShape)
-        if (painters.isEmpty()) {
+        if (painters.isEmpty() && placeholder != null) {
+            placeholder()
+        } else if (painters.isEmpty()) {
             Box(
                 modifier = frame.background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,

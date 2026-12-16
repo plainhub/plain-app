@@ -6,6 +6,7 @@ internal actual object RustNativeBindings {
     init { System.loadLibrary("plain_rust") }
 
     external fun serveWebAccessory(fd: Int)
+    actual external fun receiveVideo(peer: String, session: String, fd: Int)
     actual external fun fileIcon(extension: String): String
     actual external fun startCore(dataDir: String, token: String, configJson: String): String
     external fun legacyDataUpgrade(action: String): String

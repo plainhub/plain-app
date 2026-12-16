@@ -54,12 +54,14 @@
     </array>
     <key>NSLocalNetworkUsageDescription</key>
     <string>PlainApp needs local network access to discover and communicate with peer devices.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save photos and videos you capture from a paired camera.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>PlainApp needs photo library access to browse and manage your photos.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>PlainApp needs Bluetooth to connect with nearby devices for peer-to-peer features.</string>
     <key>NSCameraUsageDescription</key>
-    <string>PlainApp needs camera access for QR code scanning and document scanning.</string>
+    <string>Use your camera for scanning and for live video shared with authorized devices when camera sharing is enabled.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>PlainApp needs microphone access for sound meter and audio recording features.</string>
     <key>NSContactsUsageDescription</key>

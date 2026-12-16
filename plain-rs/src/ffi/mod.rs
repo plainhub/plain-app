@@ -25,3 +25,6 @@ mod host_reports;
 mod web_accessory;
 #[cfg(target_os = "android")]
 mod terminal_pty;
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+mod video;

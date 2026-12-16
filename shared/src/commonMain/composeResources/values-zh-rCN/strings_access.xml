@@ -41,4 +41,10 @@
     <string name="hardware_camera">摄像头</string>
     <string name="hardware_microphone_description">允许已配对的设备使用这台设备的麦克风。</string>
     <string name="hardware_camera_description">允许已配对的设备使用这台设备的摄像头。</string>
+    <string name="camera_switch_lens">切换摄像头</string>
+    <string name="camera_unavailable">摄像头不可用。请在另一台设备上保持 PlainApp 在前台运行，并检查相机权限和网络连接。</string>
+    <string name="camera_photo">拍照</string>
+    <string name="camera_video">录像</string>
+    <string name="camera_save_failed">无法保存到相册，请检查权限和剩余空间。</string>
+    <string name="camera_control_failed">摄像头控制不可用</string>
 </resources>

@@ -8,5 +8,6 @@ actual fun getDeviceCapabilities(): List<Capability> = buildList {
         Capability.MEDIA_MOVE,
         Capability.MEDIA_SCAN,
     ))
+    if (IosPlatformRegistry.cameraHost?.available() == true) add(Capability.HARDWARE_CAMERA)
     if (isBluetoothSupported()) add(Capability.BLE)
 }

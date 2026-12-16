@@ -20,6 +20,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.hardware_camera
+import com.ismartcoding.plain.platform.system.AppFeatureType
+import com.ismartcoding.plain.platform.system.has
+import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.ui.resources.Res as UiRes
+import com.ismartcoding.plain.ui.resources.camera
 import com.ismartcoding.plain.ui.base.PCard
 import com.ismartcoding.plain.ui.base.PIconTextActionButton
 import com.ismartcoding.plain.ui.components.reorderable.ReorderableItem
@@ -40,7 +47,13 @@ internal fun HomeFeatureItemsGrid(
     val allFeatureItems = remember(navController, capabilities) { FeatureItem.getList(navController, capabilities, source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) }
     val items = enabledIds.mapNotNull { typeName -> allFeatureItems.find { it.type.name == typeName } }
     if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Remote) {
-        FeatureItemsGrid(items, modifier, contentPadding, header = header)
+        // The peer's home preferences describe its local tools only.
+        val remoteItems = if (AppFeatureType.CAMERA.has(capabilities)) {
+            items + FeatureItem(AppFeatureType.CAMERA, Res.string.hardware_camera, UiRes.drawable.camera) {
+                navController.navigate(Routing.Camera)
+            }
+        } else items
+        FeatureItemsGrid(remoteItems, modifier, contentPadding, header = header)
         return
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()

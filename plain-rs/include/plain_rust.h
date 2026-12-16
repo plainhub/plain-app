@@ -17,6 +17,7 @@ void plain_prefs_string_free(char *pointer);
 
 char *plain_core_start(const char *data_dir, const char *token, const char *config_json);
 void plain_core_stop(void);
+char *plain_receive_video(const char *peer, const char *session, int32_t fd);
 char *plain_graphql(const char *request);
 char *plain_encrypt_http_request(const char *token, const char *endpoint, const char *payload);
 char *plain_encrypt_resource_reference(const char *token, const char *payload);

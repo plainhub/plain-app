@@ -16,6 +16,7 @@
 		DD0000020000000000000001 /* ShareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0000010000000000000001 /* ShareController.swift */; };
 		FF0000010000000000000001 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF0000050000000000000001 /* LaunchScreen.storyboard */; };
 		FF0001020000000000000001 /* SoundMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0001010000000000000001 /* SoundMeter.swift */; };
+		DD90CA020000000000000001 /* HardwareCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD90CA010000000000000001 /* HardwareCamera.swift */; };
 		AA0000030000000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000040000000000000002 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
@@ -33,6 +34,7 @@
 		DD0000010000000000000001 /* ShareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareController.swift; sourceTree = "<group>"; };
 		FF0000050000000000000001 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		FF0001010000000000000001 /* SoundMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundMeter.swift; sourceTree = "<group>"; };
+		DD90CA010000000000000001 /* HardwareCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareCamera.swift; sourceTree = "<group>"; };
 		AA0000040000000000000002 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -65,6 +67,7 @@
                 E6A140F6251F4AC994B73B11 /* VideoFrameObserver.swift */,
 				DD0000010000000000000001 /* ShareController.swift */,
 				FF0001010000000000000001 /* SoundMeter.swift */,
+				DD90CA010000000000000001 /* HardwareCamera.swift */,
 				AA0000040000000000000001 /* Assets.xcassets */,
 				AA0000040000000000000002 /* AppIcon.icon */,
 				FF0000050000000000000001 /* LaunchScreen.storyboard */,
@@ -184,6 +187,7 @@
                 E6A140F6251F4AC994B73B10 /* VideoFrameObserver.swift in Sources */,
 				DD0000020000000000000001 /* ShareController.swift in Sources */,
 				FF0001020000000000000001 /* SoundMeter.swift in Sources */,
+				DD90CA020000000000000001 /* HardwareCamera.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
