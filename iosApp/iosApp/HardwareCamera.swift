@@ -84,7 +84,7 @@ final class HardwareCamera: NSObject, IosCameraHost, AVCaptureVideoDataOutputSam
 
     @objc private func background() { queue.async { self.stop() } }
 
-    @objc private func interrupted(_ notification: Notification) {
+    @objc private func interrupted(_ notification: Foundation.Notification) {
         guard let session = notification.object as? AVCaptureSession else { return }
         queue.async { if session === self.capture { self.stop() } }
     }
