@@ -189,6 +189,7 @@
     <string name="web_access_request">访问权限请求</string>
     <string name="web_access_request_message">允许远程访问此设备的%1$s吗？</string>
     <string name="request_permission">请求权限</string>
+    <string name="remote_permission_request_sent">权限请求已发送，请在对方设备上确认。</string>
     <string name="remote_permission_required">此设备尚未授予访问权限，请请求权限后继续。</string>
     <string name="pairing_failed">配对失败，请重试。</string>
     <string name="pairing_expired">配对请求已过期，请重新配对。</string>

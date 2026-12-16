@@ -189,6 +189,7 @@
     <string name="web_access_request">存取權限請求</string>
     <string name="web_access_request_message">允許遠端存取此裝置的%1$s嗎？</string>
     <string name="request_permission">請求權限</string>
+    <string name="remote_permission_request_sent">權限請求已送出，請在對方裝置上確認。</string>
     <string name="remote_permission_required">此裝置尚未授予存取權限，請請求權限後繼續。</string>
     <string name="pairing_failed">配對失敗</string>
     <string name="pairing_expired">已過期</string>

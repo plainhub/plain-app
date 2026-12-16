@@ -190,6 +190,7 @@
     <string name="web_access_request">طلب وصول</string>
     <string name="web_access_request_message">هل تريد السماح بالوصول عن بُعد إلى %1$s على هذا الجهاز؟</string>
     <string name="request_permission">طلب الإذن</string>
+    <string name="remote_permission_request_sent">تم إرسال طلب الإذن. يُرجى تأكيده على الجهاز الآخر.</string>
     <string name="remote_permission_required">لم يمنح هذا الجهاز الوصول. اطلب الإذن للمتابعة.</string>
     <string name="pairing_failed">تعذّر الإقران</string>
     <string name="pairing_expired">انتهت صلاحية طلب الإقران</string>

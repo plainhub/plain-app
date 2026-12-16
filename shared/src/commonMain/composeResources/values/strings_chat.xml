@@ -190,6 +190,7 @@
     <string name="web_access_request">Access request</string>
     <string name="web_access_request_message">Allow remote access to %1$s on this device?</string>
     <string name="request_permission">Request permission</string>
+    <string name="remote_permission_request_sent">Permission request sent. Please confirm on the other device.</string>
     <string name="remote_permission_required">This device has not granted access. Request permission to continue.</string>
     <string name="pairing_failed">Pairing failed</string>
     <string name="pairing_expired">Expired</string>

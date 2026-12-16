@@ -8,7 +8,9 @@ import com.ismartcoding.plain.ui.components.DialogHelper
 import org.jetbrains.compose.resources.getString
 
 internal suspend fun requestAccess(api: GraphqlClient, feature: AccessFeature) {
-    if (!api.execute(Mutation.requestAccess(feature))) {
+    if (api.execute(Mutation.requestAccess(feature))) {
+        DialogHelper.showMessage(getString(Res.string.remote_permission_request_sent), durationMs = 3500L)
+    } else {
         DialogHelper.showMessage(getString(Res.string.not_supported_error))
     }
 }
