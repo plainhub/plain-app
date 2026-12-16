@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.ui.tools
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -23,14 +25,20 @@ import com.ismartcoding.plain.models.BusinessException
 import com.ismartcoding.plain.platform.permissions.FeaturePermission
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.rust.graphql.ContentSource
+import com.ismartcoding.plain.ui.base.AnimatedIconContainer
+import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.base.PScaffold
 import com.ismartcoding.plain.ui.base.PTopAppBar
+import com.ismartcoding.plain.ui.components.ButtonSize
+import com.ismartcoding.plain.ui.components.NoDataView
 import com.ismartcoding.plain.ui.components.NeedPermissionColumn
 import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.ui.permissions.RemotePermissionEffects
 import com.ismartcoding.plain.ui.platform.system.*
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.camera
+import com.ismartcoding.plain.ui.resources.refresh_ccw
+import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.conflate
 import org.jetbrains.compose.resources.stringResource
@@ -60,10 +68,21 @@ internal fun CameraPage(navController: NavHostController, remote: ContentSource.
                         feature = feature,
                     )
                 } else {
-                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(Res.string.camera_unavailable))
-                        TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
-                    }
+                    NoDataView(
+                        modifier = Modifier.widthIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                        illustration = { AnimatedIconContainer(UiRes.drawable.camera, animationEnabled = false) },
+                        title = stringResource(Res.string.camera_unavailable),
+                        message = stringResource(Res.string.camera_retry_hint, remote.info.deviceName),
+                        action = {
+                            PFilledButton(
+                                text = stringResource(Res.string.retry),
+                                icon = painterResource(UiRes.drawable.refresh_ccw),
+                                buttonSize = ButtonSize.LARGE,
+                                modifier = Modifier.widthIn(min = 168.dp),
+                                onClick = { attempt++ },
+                            )
+                        },
+                    )
                 }
             }
         }

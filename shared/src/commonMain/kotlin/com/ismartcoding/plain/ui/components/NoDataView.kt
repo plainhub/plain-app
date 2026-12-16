@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.resources.Res as UiRes
@@ -30,7 +31,10 @@ fun NoDataView(
     message: String = stringResource(Res.string.no_data),
     icon: DrawableResource? = UiRes.drawable.ui_drawable_files,
     showRefreshButton: Boolean = false,
-    onRefresh: () -> Unit = {}
+    onRefresh: () -> Unit = {},
+    title: String? = null,
+    illustration: (@Composable () -> Unit)? = null,
+    action: (@Composable () -> Unit)? = null,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -39,7 +43,10 @@ fun NoDataView(
             .fillMaxSize()
             .padding(32.dp)
     ) {
-        icon?.let {
+        if (illustration != null) {
+            illustration()
+            VerticalSpace(12.dp)
+        } else icon?.let {
             Image(
                 painter = painterResource(it),
                 contentDescription = null,
@@ -51,14 +58,29 @@ fun NoDataView(
             VerticalSpace(20.dp)
         }
 
+        if (title != null) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            VerticalSpace(10.dp)
+        }
+
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+            color = if (title == null) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f)
+            else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
-        if (showRefreshButton) {
+        if (action != null) {
+            VerticalSpace(28.dp)
+            action()
+        } else if (showRefreshButton) {
             VerticalSpace(32.dp)
 
             FilledTonalButton(

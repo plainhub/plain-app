@@ -42,7 +42,8 @@
     <string name="hardware_microphone_description">Let paired devices use this microphone.</string>
     <string name="hardware_camera_description">Let paired devices use this camera.</string>
     <string name="camera_switch_lens">Switch camera</string>
-    <string name="camera_unavailable">Camera unavailable. Keep PlainApp open on the other device and check its camera permission and connection.</string>
+    <string name="camera_unavailable">Camera unavailable</string>
+    <string name="camera_retry_hint">Keep PlainApp open on %1$s and check its camera permission and network connection.</string>
     <string name="camera_photo">Photo</string>
     <string name="camera_video">Video</string>
     <string name="camera_save_failed">Could not save to your photo library. Check permissions and available storage.</string>
