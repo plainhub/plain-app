@@ -149,24 +149,26 @@ class MediaCodecVideoEncoder(
         configure(avc, MIME)
     }
 
-    private fun configure(c: MediaCodec, mime: String) {
-        val format = MediaFormat.createVideoFormat(mime, width, height).apply {
-            if (Build.VERSION.SDK_INT >= 29 && mime == MediaFormat.MIMETYPE_VIDEO_HEVC) {
-                setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
-                setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain)
-            }
-            setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-            setInteger(MediaFormat.KEY_BIT_RATE, bitrateBps)
-            setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
-            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, iFrameIntervalSec)
-            setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, repeatPreviousFrameAfterUs)
-            setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
-            setInteger(MediaFormat.KEY_PRIORITY, 0)
-            if (latency != null) {
-                setInteger(MediaFormat.KEY_LATENCY, latency)
-            }
+    fun createFormat(mime: String): MediaFormat = MediaFormat.createVideoFormat(mime, width, height).apply {
+        if (Build.VERSION.SDK_INT >= 29 && mime == MediaFormat.MIMETYPE_VIDEO_HEVC) {
+            setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+            setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain)
         }
-        c.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+        setInteger(MediaFormat.KEY_BIT_RATE, bitrateBps)
+        setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
+        if (Build.VERSION.SDK_INT >= 29) setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, frameRate.toFloat())
+        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, iFrameIntervalSec)
+        setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, repeatPreviousFrameAfterUs)
+        setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+        setInteger(MediaFormat.KEY_PRIORITY, 0)
+        if (latency != null) {
+            setInteger(MediaFormat.KEY_LATENCY, latency)
+        }
+    }
+
+    private fun configure(c: MediaCodec, mime: String) {
+        c.configure(createFormat(mime), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         inputSurface = c.createInputSurface()
         c.start()
         isHevc = mime == MediaFormat.MIMETYPE_VIDEO_HEVC
