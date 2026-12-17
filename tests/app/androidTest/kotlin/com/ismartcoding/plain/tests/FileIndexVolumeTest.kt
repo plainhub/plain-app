@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.features.files.FileSortBy
 import com.ismartcoding.plain.lib.JsonHelper
@@ -68,6 +69,7 @@ class FileIndexVolumeTest {
         try {
             Prefs.remoteAccess.value = true
             RustRuntime.start()
+            HttpServerManager.startOnAppOpen()
             val access = GraphqlApi.execute(GraphqlRequest<ResourceAccess>(
                 "{ app { clientId urlToken httpPort } }", field = "app",
             ))

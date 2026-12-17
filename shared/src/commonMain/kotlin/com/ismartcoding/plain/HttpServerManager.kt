@@ -13,10 +13,14 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 object HttpServerManager {
     private val serviceChange = Mutex()
+    private val appOpen = Mutex()
+    private var appOpened = false
     val httpServerState = MutableStateFlow(ServiceState.STARTING)
     // A listener can restart and still report STARTED.
     private val statusUpdates = MutableSharedFlow<ServiceState>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -35,6 +39,18 @@ object HttpServerManager {
         statusUpdates.tryEmit(status.state)
         if (status.state == ServiceState.ERROR || status.message.isNotEmpty()) setHttpServerError(status.message)
         else httpServerError.value = ""
+    }
+
+    /** Starts HTTP the first time the app is opened in this process. A later stop stays in effect. */
+    suspend fun startOnAppOpen() = appOpen.withLock {
+        if (appOpened) return@withLock
+        awaitInitialStatus()
+        appOpened = true
+        if (httpServerState.value != ServiceState.STARTED) configure(true)
+    }
+
+    internal suspend fun awaitInitialStatus() {
+        httpStatusUpdates.first()
     }
 
     fun restartHttpServer() {

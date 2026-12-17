@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.features.sessions.RustSessionStore
@@ -39,6 +40,7 @@ class SessionLoginRustHttpTest {
             Prefs.remoteAccess.value = true
             Prefs.setLoginRequireApproval(true)
             withIO { RustRuntime.start() }
+            HttpServerManager.startOnAppOpen()
             val port = Prefs.httpPort.value
             val fixturePassword = requireNotNull(InstrumentationRegistry.getArguments().getString("loginPassword")) { "Supply the owned fixture loginPassword argument" }
             val bootstrap = http.post("http://127.0.0.1:$port/init", ByteArray(0), headers = mapOf("c-id" to id)).use {

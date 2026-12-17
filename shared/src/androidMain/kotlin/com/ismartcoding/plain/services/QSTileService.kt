@@ -10,12 +10,15 @@ import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.desktop_access
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import com.ismartcoding.plain.platform.system.setRemoteAccessEnabled
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.features.settings.ServiceState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -27,6 +30,9 @@ class QSTileService : TileService() {
     private var stateEventJob: Job? = null
     private var toggleJob: Job? = null
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private fun isDesktopAccessOn() =
+        Prefs.remoteAccess.value && HttpServerManager.httpServerState.value == ServiceState.STARTED
 
     private fun updateTile(enabled: Boolean) {
         qsTile?.apply {
@@ -41,7 +47,8 @@ class QSTileService : TileService() {
         super.onStartListening()
         stateEventJob?.cancel()
         stateEventJob = serviceScope.launch {
-            Prefs.remoteAccess.collect { updateTile(it) }
+            combine(Prefs.remoteAccess, HttpServerManager.httpServerState) { _, _ -> isDesktopAccessOn() }
+                .collect { updateTile(it) }
         }
     }
 
@@ -64,14 +71,14 @@ class QSTileService : TileService() {
             toggleJob = serviceScope.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        setRemoteAccessEnabled(!Prefs.remoteAccess.value)
+                        setRemoteAccessEnabled(!isDesktopAccessOn())
                     }
                 } catch (canceled: CancellationException) {
                     throw canceled
                 } catch (error: Exception) {
                     LogCat.e("Desktop access tile failed: ${error.message}")
                 } finally {
-                    updateTile(Prefs.remoteAccess.value)
+                    updateTile(isDesktopAccessOn())
                 }
             }
         }

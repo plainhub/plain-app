@@ -4,6 +4,7 @@ import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.rust.RustRuntime
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.network.*
@@ -40,6 +41,7 @@ class PublicRustHttpTest {
         try {
             Prefs.remoteAccess.value = true
             withIO { RustRuntime.start() }
+            HttpServerManager.startOnAppOpen()
             assertTrue(RustNativeApi.checkHttp())
             val port = Prefs.httpPort.value
             val tlsPort = Prefs.httpsPort.value
