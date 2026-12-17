@@ -53,7 +53,6 @@ import com.ismartcoding.plain.ui.markdown.compose.LocalMarkdownColors
 import com.ismartcoding.plain.ui.markdown.compose.LocalMarkdownDimens
 import com.ismartcoding.plain.ui.markdown.compose.LocalMarkdownInlineContent
 import com.ismartcoding.plain.ui.markdown.compose.elements.material.MarkdownBasicText
-import kotlinx.collections.immutable.toPersistentMap
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.findChildOfType
 import org.intellij.markdown.flavours.gfm.GFMElementTypes.HEADER
@@ -287,7 +286,7 @@ fun MarkdownTableBasicText(
 
     val containerSize = remember { mutableStateOf(Size.Unspecified) }
     val imageSizeByLink = remember { mutableStateMapOf<String, Size>() }
-    val imageSizeByLinkSnapshot = imageSizeByLink.toPersistentMap()
+    val imageSizeByLinkSnapshot = imageSizeByLink.toMap()
 
     val resolvedInlineContent = remember(
         text, userInlineContent, transformer, inlineImageWidth,

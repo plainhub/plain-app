@@ -337,6 +337,7 @@ play {
 dependencies {
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.okhttp)
+    androidTestImplementation(libs.media3.exoplayer)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -364,13 +365,6 @@ dependencies {
     implementation(libs.compose.components.resources)
     // https://developer.android.com/jetpack/androidx/releases/navigation
     implementation(libs.compose.navigation)
-
-    // Media3
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.datasource)
-    implementation(libs.media3.session)
-    implementation(libs.media3.dash)
-    implementation(libs.media3.hls)
 
     implementation(kotlin("stdlib", libs.versions.kotlin.get()))
 

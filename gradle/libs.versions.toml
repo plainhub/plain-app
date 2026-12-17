@@ -21,7 +21,6 @@ kotlinxCoroutinesVersion ="1.11.0"
 lifecycleViewmodelKtxVersion="2.11.0"
 jetbrainsLifecycleViewmodel = "2.11.0"
 jetbrainsMarkdown = "0.7.18"
-kotlinxCollectionsImmutable = "0.5.2"
 latex = "1.5.6"
 material3="1.9.0"
 media3 = "1.11.1"
@@ -113,7 +112,6 @@ atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu"
 
 
 jetbrains-markdown = { module = "org.jetbrains:markdown", version.ref = "jetbrainsMarkdown" }
-kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 
 # LaTeX rendering (KMP — Compose Multiplatform)
 latex-base = { module = "io.github.huarangmeng:latex-base", version.ref = "latex" }

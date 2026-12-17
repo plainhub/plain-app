@@ -17,11 +17,8 @@ import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownOrderedList
 import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownParagraph
 import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownTable
 import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownText
-import com.ismartcoding.plain.ui.markdown.compose.elements.listDepth
 import com.ismartcoding.plain.ui.markdown.model.MarkdownTypography
 import com.ismartcoding.plain.ui.markdown.utils.getUnescapedTextInNode
-import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.persistentMapOf
 import org.intellij.markdown.IElementType
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -52,7 +49,7 @@ data class MarkdownComponentModel(
     val content: String,
     val node: ASTNode,
     val typography: MarkdownTypography,
-    val extra: ImmutableMap<String, Any> = persistentMapOf(),
+    val listDepth: Int = 0,
 )
 
 private fun MarkdownComponentModel.getUnescapedTextInNode() = node.getUnescapedTextInNode(content)

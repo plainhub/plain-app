@@ -130,7 +130,6 @@ kotlin {
 
             // Vendored multiplatform-markdown-renderer (lib/markdown/) depends on these.
             api(libs.jetbrains.markdown)
-            api(libs.kotlinx.collections.immutable)
             api(libs.kotlinx.coroutines.core)
 
             // LaTeX math rendering (KMP — Compose Multiplatform renderer)
