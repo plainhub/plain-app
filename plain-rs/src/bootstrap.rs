@@ -51,6 +51,7 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
             .enable_all()
             .build()
             .map_err(|e| e.to_string())?;
+        #[cfg_attr(target_os = "android", allow(unused_mut))]
         let mut server = runtime.block_on(async {
             ContentServer::start_core_with_config(directory, token, prefs, config)
         })?;
@@ -62,6 +63,8 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
                 Err(error) => legacy_upgrade_error = Some(format!("Legacy upgrade status failed: {error:#}")),
             }
         }
+        // Android also creates the process for background components, so the app starts HTTP when opened.
+        #[cfg(not(target_os = "android"))]
         match runtime.block_on(server.start_configured_public()) {
             Ok((http, _)) => server.port = http,
             Err(error) => log::write_log(

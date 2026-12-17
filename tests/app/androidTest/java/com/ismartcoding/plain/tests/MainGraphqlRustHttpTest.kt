@@ -6,6 +6,7 @@ import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ismartcoding.plain.features.sessions.RustSessionStore
 import com.ismartcoding.plain.platform.system.getDeviceCapabilities
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.network.TestHttpClientSpec
@@ -30,6 +31,7 @@ class MainGraphqlRustHttpTest {
         val httpClient = createTestHttpClient(TestHttpClientSpec.Local())
         try {
             Prefs.remoteAccess.value = true
+            HttpServerManager.startOnAppOpen()
             val created = RustSessionStore.create(name)
             val clientId = created.clientId
             id = clientId

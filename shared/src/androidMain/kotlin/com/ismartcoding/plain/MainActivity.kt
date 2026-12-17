@@ -40,6 +40,7 @@ import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.chat.ChannelViewModel
 import com.ismartcoding.plain.ui.chat.PeerViewModel
 import com.ismartcoding.plain.ui.pomodoro.PomodoroViewModel
+import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.lib.sendEvent
 import java.lang.ref.WeakReference
 import android.Manifest
@@ -143,6 +144,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             registerReceiver(networkStateReceiver, IntentFilter(WifiManager.NETWORK_STATE_CHANGED_ACTION))
         }
+        coIO { HttpServerManager.startOnAppOpen() }
         installComposeUi()
         openWebAccessory(intent)
     }

@@ -5,6 +5,7 @@ import com.ismartcoding.plain.rust.RustRuntime
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -33,6 +34,7 @@ class WebBundleAssetsTest {
         try {
             Prefs.remoteAccess.value = true
             withIO { RustRuntime.start() }
+            HttpServerManager.startOnAppOpen()
             val base = "http://127.0.0.1:${Prefs.httpPort.value}"
             val shell = get("$base/", "text/html")
             assertTrue(shell.contains("<html"))

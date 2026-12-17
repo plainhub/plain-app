@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.tests
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.features.media.MediaClient
@@ -44,6 +45,7 @@ class BrowserVideoInstrumentedTest {
         try {
             Prefs.remoteAccess.value = true
             withIO { RustRuntime.start() }
+            HttpServerManager.startOnAppOpen()
             val access = GraphqlApi.execute(GraphqlRequest<Access>("query { app { clientId urlToken httpPort } }", field = "app"))
             assertTrue(access.httpPort > 0)
             suspend fun resource(file: File, action: String): String {

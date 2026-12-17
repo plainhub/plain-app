@@ -117,6 +117,8 @@ class ShareActivity : ComponentActivity() {
         vm.sending = true
         lifecycleScope.launch {
             try {
+                // Receiving devices download the shared files from this server.
+                HttpServerManager.startOnAppOpen()
                 val ok = sendPickedAttachments(targets, uris, vm.text, vm.caption.ifBlank { null })
                 if (ok) {
                     toast(LocaleHelper.getPluralStringAsync(Res.plurals.sent_to_n_targets, targets.size))
