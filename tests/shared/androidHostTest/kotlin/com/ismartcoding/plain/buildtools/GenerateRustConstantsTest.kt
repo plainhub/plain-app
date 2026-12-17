@@ -33,7 +33,7 @@ class GenerateRustConstantsTest {
         )))
         val cargoHome = File(root, "cargo-home")
         File(cargoHome, "bin").mkdirs()
-        File(cargoHome, "bin/cargo").apply {
+        val cargo = File(cargoHome, "bin/cargo").apply {
             writeText(if (cargoError == null) "#!/bin/sh\ncat \"\$(dirname \"\$0\")/../../metadata.json\"\n"
                 else "#!/bin/sh\necho '$cargoError' >&2\nexit 101\n")
             check(setExecutable(true))
@@ -43,14 +43,13 @@ class GenerateRustConstantsTest {
         val repository = buildTestRepository()
         File(root, "settings.gradle.kts").writeText("rootProject.name = \"rust-constants-test\"\n")
         File(root, "build.gradle.kts").writeText(
-            "apply(from = \"${File(repository, "gradle/rust-constants.gradle.kts").invariantSeparatorsPath}\")\n",
+            "extra[\"plainCargo\"] = \"${cargo.invariantSeparatorsPath}\"\n" +
+                "apply(from = \"${File(repository, "gradle/rust-constants.gradle.kts").invariantSeparatorsPath}\")\n",
         )
         val process = ProcessBuilder(
             File(repository, "gradlew").path, "-p", root.path, "--console=plain",
             "--no-configuration-cache", if (ports == null) "generatePrefKeys" else "generateHttpServerPorts",
-        ).directory(repository).redirectErrorStream(true).redirectOutput(log).apply {
-            environment()["CARGO_HOME"] = cargoHome.path
-        }.start()
+        ).directory(repository).redirectErrorStream(true).redirectOutput(log).start()
         if (!process.waitFor(180, TimeUnit.SECONDS)) {
             process.destroyForcibly()
             error("Rust constant generation timed out")
