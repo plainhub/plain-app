@@ -1,12 +1,6 @@
 use jni::{EnvUnowned, objects::JObject, sys::jint};
-use plain_server::http::web_bundle::{EmbeddedBundle, WebBundle};
-use std::{
-    fs::File,
-    io::{self, Read, Write},
-    os::fd::BorrowedFd,
-};
-
-const EXTENDED: u8 = 29;
+use std::{fs::File, io, os::fd::BorrowedFd};
+use tokio::io::BufReader;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_serveWebAccessory(
@@ -30,59 +24,13 @@ pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBinding
     }
 }
 
-fn serve(mut accessory: File) -> io::Result<()> {
-    let mut request = [0; 4096];
-    let (runtime, mut session) = super::server::with_core(|core| {
+fn serve(accessory: File) -> io::Result<()> {
+    let reader = tokio::fs::File::from_std(accessory.try_clone()?);
+    let writer = tokio::fs::File::from_std(accessory);
+    let reader = BufReader::with_capacity(16 * 1024, reader);
+    let (runtime, session) = super::server::with_core(|core| {
         (core.runtime.handle().clone(), core.server.usb_accessory())
     })
     .map_err(io::Error::other)?;
-    loop {
-        let count = accessory.read(&mut request)?;
-        if count == 0 {
-            return Ok(());
-        }
-        if request[0] < 32 {
-            let reply = if request[0] == EXTENDED {
-                let length = request[1..count]
-                    .try_into()
-                    .ok()
-                    .map(u32::from_le_bytes)
-                    .filter(|n| *n > 0 && *n <= 12 * 1024 * 1024)
-                    .ok_or(io::ErrorKind::InvalidData)?;
-                let mut packet = vec![0; length as usize];
-                accessory.read_exact(&mut packet)?;
-                runtime.block_on(session.exchange(&packet))
-            } else {
-                runtime.block_on(session.exchange(&request[..count]))
-            };
-            write_packet(&mut accessory, Some(&reply))?;
-            continue;
-        }
-        let allowed = super::server::with_core(|core| {
-            core.server.runtime().prefs.get_or("remote_access", true)
-        })
-        .map_err(io::Error::other)?;
-        if !allowed {
-            return Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "Remote access disabled",
-            ));
-        }
-        let resource = std::str::from_utf8(&request[..count])
-            .ok()
-            .and_then(|path| path.strip_prefix('/'))
-            .and_then(|path| EmbeddedBundle.read(path));
-        write_packet(&mut accessory, resource)?;
-    }
-}
-
-fn write_packet(accessory: &mut File, payload: Option<&[u8]>) -> io::Result<()> {
-    let length = payload.map_or(u32::MAX, |bytes| bytes.len() as u32);
-    accessory.write_all(&length.to_le_bytes())?;
-    if let Some(bytes) = payload {
-        for chunk in bytes.chunks(16 * 1024) {
-            accessory.write_all(chunk)?;
-        }
-    }
-    Ok(())
+    runtime.block_on(session.serve(reader, writer))
 }

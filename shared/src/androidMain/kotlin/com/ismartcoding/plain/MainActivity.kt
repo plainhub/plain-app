@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
 import com.ismartcoding.plain.platform.isTPlus
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.features.files.ExportFileType
@@ -40,9 +41,9 @@ import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.chat.ChannelViewModel
 import com.ismartcoding.plain.ui.chat.PeerViewModel
 import com.ismartcoding.plain.ui.pomodoro.PomodoroViewModel
-import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.lib.sendEvent
 import java.lang.ref.WeakReference
+import kotlinx.coroutines.launch
 import android.Manifest
 import com.ismartcoding.plain.ui.app.ActivityUiState
 
@@ -144,9 +145,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             registerReceiver(networkStateReceiver, IntentFilter(WifiManager.NETWORK_STATE_CHANGED_ACTION))
         }
-        coIO { HttpServerManager.startOnAppOpen() }
         installComposeUi()
-        openWebAccessory(intent)
+        openAfterHttpStart(intent)
     }
 
     override fun onResume() {
@@ -168,8 +168,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openWebAccessory(intent)
+        openAfterHttpStart(intent)
         handleIntent(intent)
+    }
+
+    private fun openAfterHttpStart(intent: Intent) {
+        lifecycleScope.launch {
+            HttpServerManager.startOnAppOpen()
+            openWebAccessory(intent)
+        }
     }
 
     fun openNew() {
