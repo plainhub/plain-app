@@ -95,7 +95,8 @@ fun MediaThumbnailGrid(
         }
 
         val context = LocalPlatformContext.current
-        val painters = covers.mapNotNull { cover ->
+        var pending = false
+        val loaded = covers.mapNotNull { cover ->
             val path = cover.path
             key(path, cover.updatedAt) {
                 if (useLocalAudioCover) {
@@ -118,11 +119,19 @@ fun MediaThumbnailGrid(
                     }
                     val painter = rememberAsyncImagePainter(request)
                     val state by painter.state.collectAsState()
-                    painter.takeIf { state is AsyncImagePainter.State.Success }
+                    when (state) {
+                        is AsyncImagePainter.State.Success -> painter
+                        is AsyncImagePainter.State.Error -> null
+                        else -> {
+                            pending = true
+                            null
+                        }
+                    }
                 }
             }
         }
 
+        val painters = if (dataType == DataType.IMAGE && pending) emptyList() else loaded
         val frame = Modifier.size(previewSize).clip(CircleShape)
         if (painters.isEmpty() && placeholder != null) {
             placeholder()

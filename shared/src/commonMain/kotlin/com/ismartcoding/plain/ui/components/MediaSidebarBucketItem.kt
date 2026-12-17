@@ -27,7 +27,7 @@ fun MediaSidebarBucketItem(
         isSelected = isSelected,
         badge = m.itemCount.toString(),
         leading = {
-            key(coverRevision) {
+            key(coverRevision.takeUnless { dataType == DataType.IMAGE }) {
                 MediaThumbnailGrid(
                     items = covers,
                     contentDescription = null,
