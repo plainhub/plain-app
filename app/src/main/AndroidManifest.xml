@@ -252,7 +252,7 @@
         <service
             android:name="com.ismartcoding.plain.features.ClipboardTileService"
             android:exported="true"
-            android:icon="@drawable/app_icon"
+            android:icon="@drawable/notification"
             android:label="@string/clipboard_sync_tile"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -263,7 +263,7 @@
         <service
             android:name=".services.QSTileService"
             android:exported="true"
-            android:icon="@drawable/app_icon"
+            android:icon="@drawable/notification"
             android:label="@string/desktop_access"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

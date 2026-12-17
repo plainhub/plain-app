@@ -19,8 +19,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val appIconDrawableId: Int by lazy {
-    appContext.resources.getIdentifier("app_icon", "drawable", appContext.packageName)
+private val tileIconDrawableId: Int by lazy {
+    appContext.resources.getIdentifier("notification", "drawable", appContext.packageName)
 }
 
 class QSTileService : TileService() {
@@ -32,7 +32,7 @@ class QSTileService : TileService() {
         qsTile?.apply {
             state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             label = LocaleHelper.getString(Res.string.desktop_access)
-            icon = Icon.createWithResource(applicationContext, appIconDrawableId)
+            icon = Icon.createWithResource(applicationContext, tileIconDrawableId)
             updateTile()
         }
     }
