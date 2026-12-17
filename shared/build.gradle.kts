@@ -18,9 +18,8 @@ val webBundleDir = providers.gradleProperty("plainWebDist")
     .orElse(providers.environmentVariable("PLAIN_WEB_DIST"))
     .orNull?.let { rootProject.file(it) }
 
-val cargoBinDir = File(System.getenv("CARGO_HOME") ?: "${System.getProperty("user.home")}/.cargo", "bin")
-val rustupExe = cargoBinDir.resolve("rustup")
-val cargoExe = cargoBinDir.resolve("cargo")
+val rustupExe = rootProject.extra["plainRustup"] as String
+val cargoExe = rootProject.extra["plainCargo"] as String
 val localCoreOverride = rootProject.file(".cargo/core-dependency-state").exists()
 
 apply(from = rootProject.file("gradle/rust-constants.gradle.kts"))
@@ -62,7 +61,7 @@ kotlin {
         val rustTarget = if (iosTarget.name == "iosArm64") "aarch64-apple-ios" else "aarch64-apple-ios-sim"
         val rustTargetDir = layout.buildDirectory.dir("rust-target")
         val installRustTarget = tasks.register<Exec>("installPlainRustTarget${iosTarget.name.replaceFirstChar { it.uppercase() }}") {
-            commandLine(rustupExe.absolutePath, "target", "add", rustTarget)
+            commandLine(rustupExe, "target", "add", rustTarget)
         }
         val buildPlainRust = tasks.register<Exec>("buildPlainRust${iosTarget.name.replaceFirstChar { it.uppercase() }}") {
             dependsOn(installRustTarget)
@@ -77,7 +76,7 @@ kotlin {
             }
             environment("CARGO_TARGET_DIR", rustTargetDir.get().asFile.absolutePath)
             // iOS frameworks consume only the static archive.
-            commandLine(listOfNotNull(cargoExe.absolutePath, "rustc", "--locked".takeUnless { localCoreOverride }, "--manifest-path", rootProject.file("plain-rs/Cargo.toml"), "--lib", "--crate-type", "staticlib", "--release", "--target", rustTarget))
+            commandLine(listOfNotNull(cargoExe, "rustc", "--locked".takeUnless { localCoreOverride }, "--manifest-path", rootProject.file("plain-rs/Cargo.toml"), "--lib", "--crate-type", "staticlib", "--release", "--target", rustTarget))
         }
         iosTarget.compilations.getByName("main").cinterops.create("plainPrefs") {
             defFile(rootProject.file("shared/src/nativeInterop/cinterop/plainPrefs.def"))

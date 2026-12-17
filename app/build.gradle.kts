@@ -215,15 +215,11 @@ val clangTarget = when (rustAndroidTarget) {
 }
 val androidClang = File(ndkHost, "bin/${clangTarget}28-clang")
 
-// The Gradle daemon inherits the PATH of whatever shell first started it, which
-// often lacks ~/.cargo/bin, and the daemon cannot fix that after startup. Call
-// rustup/cargo by absolute path so Exec can start them.
-val cargoBinDir = File(System.getenv("CARGO_HOME") ?: "${System.getProperty("user.home")}/.cargo", "bin")
-val rustupExe = cargoBinDir.resolve("rustup")
-val cargoExe = cargoBinDir.resolve("cargo")
+val rustupExe = rootProject.extra["plainRustup"] as String
+val cargoExe = rootProject.extra["plainCargo"] as String
 
 val installRustAndroidTarget = tasks.register<Exec>("installRustAndroidTarget") {
-    commandLine(rustupExe.absolutePath, "target", "add", rustAndroidTarget)
+    commandLine(rustupExe, "target", "add", rustAndroidTarget)
 }
 
 abstract class PackageNativeFiles @Inject constructor(
@@ -272,7 +268,7 @@ val rustPackages = listOf("debug" to "dev", "release" to "release").associate { 
         environment("CC_${rustAndroidTarget.replace('-', '_')}", androidClang.absolutePath)
         environment("AR_${rustAndroidTarget.replace('-', '_')}", File(ndkHost, "bin/llvm-ar").absolutePath)
         environment("CARGO_TARGET_${rustAndroidTarget.uppercase().replace('-', '_')}_AR", File(ndkHost, "bin/llvm-ar").absolutePath)
-        commandLine(listOfNotNull(cargoExe.absolutePath, "rustc", "--locked".takeUnless { localCoreOverride },
+        commandLine(listOfNotNull(cargoExe, "rustc", "--locked".takeUnless { localCoreOverride },
             "--manifest-path", File(rustCoreDir, "Cargo.toml"), "--lib", "--crate-type", "cdylib",
             "--profile", profile, "--target", rustAndroidTarget))
     }

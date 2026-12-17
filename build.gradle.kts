@@ -34,6 +34,22 @@ tasks.register<Delete>("clean").configure {
     delete(rootProject.layout.buildDirectory)
 }
 
+fun rustTool(name: String): String {
+    val executable = if (System.getProperty("os.name").startsWith("Windows")) "$name.exe" else name
+    val onPath = providers.environmentVariable("PATH").orNull.orEmpty()
+        .splitToSequence(File.pathSeparatorChar)
+        .filter { it.isNotEmpty() }
+        .map { File(it, executable) }
+        .firstOrNull { it.isFile && it.canExecute() }
+    // IDE builds may not inherit the shell PATH.
+    val cargoHome = providers.environmentVariable("CARGO_HOME").orNull
+        ?: "${System.getProperty("user.home")}/.cargo"
+    return (onPath ?: File(cargoHome, "bin/$executable")).absolutePath
+}
+
+extra["plainCargo"] = rustTool("cargo")
+extra["plainRustup"] = rustTool("rustup")
+
 subprojects {
     tasks.withType<Exec>().configureEach {
         if (name.startsWith("buildPlainRust")) {

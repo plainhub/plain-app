@@ -1,6 +1,6 @@
 import groovy.json.JsonSlurper
 
-val cargo = File(System.getenv("CARGO_HOME") ?: "${System.getProperty("user.home")}/.cargo", "bin/cargo")
+val cargo = rootProject.extra["plainCargo"] as String
 val cargoMetadata = providers.exec {
     workingDir(rootDir)
     isIgnoreExitValue = true
