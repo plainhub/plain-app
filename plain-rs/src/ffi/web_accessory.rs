@@ -1,7 +1,3 @@
-#[path = "accessory_remote.rs"]
-mod remote;
-#[path = "accessory_routes.rs"]
-mod routes;
 use jni::{EnvUnowned, objects::JObject, sys::jint};
 use plain_server::http::web_bundle::{EmbeddedBundle, WebBundle};
 use std::{
@@ -9,6 +5,8 @@ use std::{
     io::{self, Read, Write},
     os::fd::BorrowedFd,
 };
+
+const EXTENDED: u8 = 29;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBindings_serveWebAccessory(
@@ -34,18 +32,17 @@ pub extern "system" fn Java_com_ismartcoding_plain_rust_native_RustNativeBinding
 
 fn serve(mut accessory: File) -> io::Result<()> {
     let mut request = [0; 4096];
-    let policy = remote::Policy {
-        route: routes::resolve,
-        endpoint: routes::endpoint,
-    };
-    let mut session = remote::Session::default();
+    let (runtime, mut session) = super::server::with_core(|core| {
+        (core.runtime.handle().clone(), core.server.usb_accessory())
+    })
+    .map_err(io::Error::other)?;
     loop {
         let count = accessory.read(&mut request)?;
         if count == 0 {
             return Ok(());
         }
         if request[0] < 32 {
-            let reply = if request[0] == remote::operation::EXTENDED {
+            let reply = if request[0] == EXTENDED {
                 let length = request[1..count]
                     .try_into()
                     .ok()
@@ -54,9 +51,9 @@ fn serve(mut accessory: File) -> io::Result<()> {
                     .ok_or(io::ErrorKind::InvalidData)?;
                 let mut packet = vec![0; length as usize];
                 accessory.read_exact(&mut packet)?;
-                session.exchange(&packet, &policy)
+                runtime.block_on(session.exchange(&packet))
             } else {
-                session.exchange(&request[..count], &policy)
+                runtime.block_on(session.exchange(&request[..count]))
             };
             write_packet(&mut accessory, Some(&reply))?;
             continue;
