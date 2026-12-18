@@ -11,13 +11,6 @@ function getVersionName()
   echo $(grep versionName ./app/build.gradle.kts | awk -F '"' '{print $2}')
 }
 
-sed -i -e '/READ_SMS/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/SEND_SMS/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/READ_CALL_LOG/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/WRITE_CALL_LOG/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/REQUEST_INSTALL_PACKAGES/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/QUERY_ALL_PACKAGES/d' ./app/src/main/AndroidManifest.xml
-sed -i -e '/REQUEST_DELETE_PACKAGES/d' ./app/src/main/AndroidManifest.xml
 perl -i -0pe 's/\n\s+<service\n[^<]*\.services\.PlainAccessibilityService[\s\S]*?<\/service>//g' ./app/src/main/AndroidManifest.xml
 
 cat > ./keystore.properties <<EOF
