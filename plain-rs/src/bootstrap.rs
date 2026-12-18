@@ -46,6 +46,8 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
                 legacy_upgrade_error = Some(format!("Legacy identity import failed: {error:#}"));
             }
         }
+        #[cfg(not(target_os = "android"))]
+        let http_server_enabled = prefs.http_server_enabled().map_err(|e| e.to_string())?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -65,12 +67,14 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
         }
         // Android also creates the process for background components, so the app starts HTTP when opened.
         #[cfg(not(target_os = "android"))]
-        match runtime.block_on(server.start_configured_public()) {
-            Ok((http, _)) => server.port = http,
-            Err(error) => log::write_log(
-                Level::Error,
-                &format!("HTTP server startup failed: {error}"),
-            ),
+        if http_server_enabled {
+            match runtime.block_on(server.start_configured_public()) {
+                Ok((http, _)) => server.port = http,
+                Err(error) => log::write_log(
+                    Level::Error,
+                    &format!("HTTP server startup failed: {error}"),
+                ),
+            }
         }
         crate::ffi::host::install(&runtime, &server)?;
         *guard = Some(crate::ffi::server::Core {

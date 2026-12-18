@@ -5,22 +5,22 @@ import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.http_server_failed
 import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.lib.logcat.LogCat
+import com.ismartcoding.plain.preferences.PrefKeys
 import com.ismartcoding.plain.rust.RustHttpStatus
 import com.ismartcoding.plain.rust.native.RustNativeApi
 import com.ismartcoding.plain.ui.i18n.LocaleHelper
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 object HttpServerManager {
     private val serviceChange = Mutex()
-    private val appOpen = Mutex()
-    private var appOpened = false
     val httpServerState = MutableStateFlow(ServiceState.STARTING)
     // A listener can restart and still report STARTED.
     private val statusUpdates = MutableSharedFlow<ServiceState>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -41,12 +41,9 @@ object HttpServerManager {
         else httpServerError.value = ""
     }
 
-    /** Starts HTTP the first time the app is opened in this process. A later stop stays in effect. */
-    suspend fun startOnAppOpen() = appOpen.withLock {
-        if (appOpened) return@withLock
+    suspend fun startOnAppOpen() {
         awaitInitialStatus()
-        appOpened = true
-        if (httpServerState.value != ServiceState.STARTED) configure(true)
+        startConfigured()
     }
 
     internal suspend fun awaitInitialStatus() {
@@ -54,22 +51,42 @@ object HttpServerManager {
     }
 
     fun restartHttpServer() {
-        coIO {
-            if (httpServerState.value != ServiceState.STOPPED) configure(true)
-        }
+        coIO { startConfigured(restart = true) }
     }
 
     internal suspend fun configure(
         running: Boolean,
+        isEnabled: () -> Boolean = { Prefs.httpServerEnabled.value },
+        persist: suspend (Boolean) -> Unit = { Prefs.set(PrefKeys.HTTP_SERVER_ENABLED, it) },
         execute: suspend (Boolean) -> Boolean = RustNativeApi::configureHttpServer,
+    ): Boolean = changeServiceState(running) { previous, next ->
+        val saveChoice = isEnabled() != running
+        if (saveChoice && !running) persist(false)
+        if (previous != next && !execute(running)) return@changeServiceState false
+        if (saveChoice && running) persist(true)
+        true
+    }
+
+    internal suspend fun startConfigured(
+        restart: Boolean = false,
+        isEnabled: () -> Boolean = { Prefs.httpServerEnabled.value },
+        execute: suspend (Boolean) -> Boolean = RustNativeApi::configureHttpServer,
+    ): Boolean = changeServiceState(true) { previous, _ ->
+        val shouldStart = if (restart) previous != ServiceState.STOPPED else previous == ServiceState.STOPPED
+        isEnabled() && shouldStart && execute(true)
+    }
+
+    private suspend fun changeServiceState(
+        running: Boolean,
+        operation: suspend (ServiceState, ServiceState) -> Boolean,
     ): Boolean {
         if (!serviceChange.tryLock()) return false
         return try {
             val previous = httpServerState.value
             if (previous.isProcessing()) return false
-            if (!running && previous != ServiceState.STARTED) return true
-            execute(running).also { succeeded ->
-                if (succeeded) httpServerState.compareAndSet(previous, if (running) ServiceState.STARTED else ServiceState.STOPPED)
+            val next = if (running) ServiceState.STARTED else ServiceState.STOPPED
+            withContext(NonCancellable) {
+                operation(previous, next).also { if (it) httpServerState.compareAndSet(previous, next) }
             }
         } catch (canceled: CancellationException) {
             throw canceled

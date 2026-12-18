@@ -54,6 +54,7 @@ object Prefs {
     val pdfFollowDarkTheme = MutableStateFlow(false)
     val locale = MutableStateFlow("")
     val remoteAccess = MutableStateFlow(false)
+    internal val httpServerEnabled = MutableStateFlow(false)
     val dlna = MutableStateFlow(false)
     val developerMode = MutableStateFlow(false)
     val allowAnyHost = MutableStateFlow(false)
@@ -134,6 +135,7 @@ object Prefs {
             PrefKeys.PDF_FOLLOW_DARK_THEME -> pdfFollowDarkTheme.value = value.jsonPrimitive.boolean
             PrefKeys.LOCALE -> locale.value = value.jsonPrimitive.content
             PrefKeys.REMOTE_ACCESS -> remoteAccess.value = value.jsonPrimitive.boolean
+            PrefKeys.HTTP_SERVER_ENABLED -> httpServerEnabled.value = value.jsonPrimitive.boolean
             PrefKeys.DLNA -> dlna.value = value.jsonPrimitive.boolean
             PrefKeys.DEVELOPER_MODE -> developerMode.value = value.jsonPrimitive.boolean
             PrefKeys.ALLOW_ANY_HOST -> allowAnyHost.value = value.jsonPrimitive.boolean
