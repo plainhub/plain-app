@@ -62,25 +62,38 @@ internal fun NearbyPairChallenge(attempt: NearbyPairingAttempt, state: PairingVi
             onDismiss = cancel,
             onConfirm = { NearbyViewModel.retryPairing(attempt, it) },
         )
-        PairingStep.TRUST_REQUIRED -> AlertDialog(
-            onDismissRequest = cancel,
-            containerColor = MaterialTheme.colorScheme.dialogSheetBackground,
-            title = { Text(stringResource(Res.string.pair_device)) },
-            text = {
-                Column {
-                    Text(device.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (state.identityChanged) Text(
-                        text = stringResource(if (mode == PairingMode.MANAGE) Res.string.pairing_manage_identity_changed else Res.string.pairing_identity_changed),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                    state.comparisonCode(mode)?.takeIf { it.isNotEmpty() }?.let {
-                        RequestVerificationCodeCard(it, stringResource(Res.string.pairing_compare_code))
+        PairingStep.TRUST_REQUIRED, PairingStep.WAITING_FOR_PEER -> {
+            val code = state.comparisonCode(mode)?.takeIf { it.isNotEmpty() }
+            val waiting = state.step == PairingStep.WAITING_FOR_PEER
+            if (waiting && code == null) return
+            val dismiss = { if (waiting) NearbyViewModel.closePairingCode(state) else cancel() }
+            AlertDialog(
+                onDismissRequest = dismiss,
+                containerColor = MaterialTheme.colorScheme.dialogSheetBackground,
+                title = {
+                    Text(if (waiting) stringResource(Res.string.pair_with_device, device.name) else stringResource(Res.string.pair_device))
+                },
+                text = {
+                    Column {
+                        if (!waiting) Text(device.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (state.identityChanged) Text(
+                            text = stringResource(if (mode == PairingMode.MANAGE) Res.string.pairing_manage_identity_changed else Res.string.pairing_identity_changed),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        code?.let {
+                            RequestVerificationCodeCard(it, stringResource(Res.string.pairing_compare_code))
+                        }
                     }
-                }
-            },
-            confirmButton = { PairingTrustButton(state, mode) { NearbyViewModel.confirmPairing(attempt) } },
-            dismissButton = { PTextButton(text = stringResource(Res.string.cancel), onClick = cancel) },
-        )
+                },
+                confirmButton = {
+                    if (waiting) PTextButton(text = stringResource(Res.string.close), onClick = dismiss)
+                    else PairingTrustButton(state, mode) { NearbyViewModel.confirmPairing(attempt) }
+                },
+                dismissButton = {
+                    if (!waiting) PTextButton(text = stringResource(Res.string.cancel), onClick = cancel)
+                },
+            )
+        }
         else -> Unit
     }
 }

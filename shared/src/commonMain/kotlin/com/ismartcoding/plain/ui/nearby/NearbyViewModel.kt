@@ -72,6 +72,12 @@ object NearbyViewModel {
         submitPairing(attempt) { start(device, mode) }
     }
 
+    internal fun closePairingCode(view: PairingView) {
+        if (pairingViews[view.peerId] === view) {
+            pairingViews[view.peerId] = view.copy(verificationCode = null)
+        }
+    }
+
     internal fun confirmPairing(attempt: NearbyPairingAttempt) {
         val peerId = attempt.device.id
         val view = pairingViews[peerId] ?: return
