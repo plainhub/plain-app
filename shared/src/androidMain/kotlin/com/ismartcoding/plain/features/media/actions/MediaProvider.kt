@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.MediaStore
+import android.util.Log
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.platform.system.DataType
 import com.ismartcoding.plain.app.*
@@ -94,7 +95,10 @@ internal object MediaProvider {
                             count = if (isRPlus()) appContext.contentResolver.update(uri, fields, extras) else appContext.contentResolver.update(uri, fields, selection, args)
                         }
                         after = row(type, id, false)
-                    } catch (_: Exception) { count = 0 }
+                    } catch (error: Exception) {
+                        Log.w("PlainApp", "Media provider write failed for $id", error)
+                        count = 0
+                    }
                     MediaProviderWriteResult(id, count, after)
                 })
             }
