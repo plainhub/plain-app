@@ -51,6 +51,8 @@ fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
 
     Column {
         PListItem(
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            verticalPadding = 0.dp,
             title = stringResource(Res.string.home_remote_access),
             subtitle = stringResource(if (accessible) Res.string.desktop_access_instructions else Res.string.desktop_access_desc),
             titleTrailing = {
