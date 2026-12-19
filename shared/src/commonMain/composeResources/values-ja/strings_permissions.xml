@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">電話番号の読み取り</string>
     <string name="feature_QUERY_ALL_PACKAGES">アプリの管理</string>
     <string name="notification_filter_settings">通知フィルター設定</string>
-    <string name="filter_mode">フィルターモード</string>
-    <string name="notification_filter_mode_desc">許可リスト（選択したアプリのみ）またはブロックリスト（選択したアプリのみを除外）モードを選択してください</string>
-    <string name="allowlist_mode">許可リスト</string>
-    <string name="blacklist_mode">ブロックリスト</string>
-    <string name="allowed_apps">許可アプリ</string>
-    <string name="blocked_apps">ブロックアプリ</string>
+    <string name="notification_filter_all_apps">すべてのアプリの通知を同期</string>
+    <string name="notification_filter_selected_apps">選択したアプリのみ同期</string>
+    <string name="exclude_app">アプリを除外</string>
+    <string name="notification_filter_empty_allowlist">アプリを追加するまで通知は同期されません。</string>
     <string name="add_app">アプリを追加</string>
     <string name="system_permission_granted">システムの許可が与えられました</string>
     <string name="system_permission_not_granted">システムの許可が与えられていません</string>

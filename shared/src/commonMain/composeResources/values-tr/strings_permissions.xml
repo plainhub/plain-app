@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">Telefon numaralarını oku</string>
     <string name="feature_QUERY_ALL_PACKAGES">Uygulamaları yönet</string>
     <string name="notification_filter_settings">Bildirim filtre ayarları</string>
-    <string name="filter_mode">Filtre modu</string>
-    <string name="notification_filter_mode_desc">İzin verilen liste (seçilen uygulamalar yalnızca) veya engellenen liste (seçilen uygulamalar hariç) modunu seçin</string>
-    <string name="allowlist_mode">İzin verilen liste</string>
-    <string name="blacklist_mode">Engellenen liste</string>
-    <string name="allowed_apps">İzin verilen uygulamalar</string>
-    <string name="blocked_apps">Engellenen uygulamalar</string>
+    <string name="notification_filter_all_apps">Tüm uygulamaların bildirimlerini senkronize et</string>
+    <string name="notification_filter_selected_apps">Yalnızca seçilen uygulamaları senkronize et</string>
+    <string name="exclude_app">Uygulamayı hariç tut</string>
+    <string name="notification_filter_empty_allowlist">En az bir uygulama ekleyene kadar hiçbir bildirim senkronize edilmez.</string>
     <string name="add_app">Uygulama ekle</string>
     <string name="system_permission_granted">Sistem izni verildi</string>
     <string name="system_permission_not_granted">Sistem izni verilmedi</string>

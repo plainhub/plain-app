@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">Leer números de teléfono</string>
     <string name="feature_QUERY_ALL_PACKAGES">Gestionar aplicaciones</string>
     <string name="notification_filter_settings">Configuración de filtro de notificaciones</string>
-    <string name="filter_mode">Modo de filtro</string>
-    <string name="notification_filter_mode_desc">Elige entre lista de permitidos (solo aplicaciones seleccionadas) o lista de bloqueados (excluye aplicaciones seleccionadas) modo</string>
-    <string name="allowlist_mode">Lista de permitidos</string>
-    <string name="blacklist_mode">Lista de bloqueados</string>
-    <string name="allowed_apps">Aplicaciones permitidas</string>
-    <string name="blocked_apps">Aplicaciones bloqueadas</string>
+    <string name="notification_filter_all_apps">Sincronizar notificaciones de todas las apps</string>
+    <string name="notification_filter_selected_apps">Sincronizar solo las apps seleccionadas</string>
+    <string name="exclude_app">Excluir app</string>
+    <string name="notification_filter_empty_allowlist">No se sincronizará ninguna notificación hasta que añadas al menos una app.</string>
     <string name="add_app">Agregar aplicación</string>
     <string name="system_permission_granted">Permiso del sistema concedido</string>
     <string name="system_permission_not_granted">Permiso del sistema no concedido</string>

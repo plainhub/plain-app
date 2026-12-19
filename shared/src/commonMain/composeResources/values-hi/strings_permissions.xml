@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">फ़ोन नंबर पढ़ें</string>
     <string name="feature_QUERY_ALL_PACKAGES">ऐप्स प्रबंधित करें</string>
     <string name="notification_filter_settings">सूचना फ़िल्टर सेटिंग्स</string>
-    <string name="filter_mode">फ़िल्टर मोड</string>
-    <string name="notification_filter_mode_desc">अनुमति दें या दें नहीं दें चुनें</string>
-    <string name="allowlist_mode">अनुमति दें</string>
-    <string name="blacklist_mode">अनुमति दें नहीं</string>
-    <string name="allowed_apps">अनुमति दें दिए गए एप्प्स</string>
-    <string name="blocked_apps">अनुमति दें नहीं दिए गए एप्प्स</string>
+    <string name="notification_filter_all_apps">सभी ऐप्लिकेशन की सूचनाएँ सिंक करें</string>
+    <string name="notification_filter_selected_apps">केवल चुने गए ऐप्लिकेशन सिंक करें</string>
+    <string name="exclude_app">ऐप्लिकेशन बाहर रखें</string>
+    <string name="notification_filter_empty_allowlist">कम से कम एक ऐप्लिकेशन जोड़ने तक कोई सूचना सिंक नहीं होगी।</string>
     <string name="add_app">एप्प जोड़ें</string>
     <string name="system_permission_granted">सिस्टम अनुमति प्रदान की गई है</string>
     <string name="system_permission_not_granted">सिस्टम अनुमति प्रदान नहीं की गई है</string>

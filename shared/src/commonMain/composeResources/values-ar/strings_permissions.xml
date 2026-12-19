@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">قراءة أرقام الهواتف</string>
     <string name="feature_QUERY_ALL_PACKAGES">إدارة التطبيقات</string>
     <string name="notification_filter_settings">إعدادات تصفية الإشعارات</string>
-    <string name="filter_mode">وضع التصفية</string>
-    <string name="notification_filter_mode_desc">اختر بين وضع قائمة السماح (التطبيقات المحددة فقط) أو وضع قائمة الحظر (استثناء التطبيقات المحددة)</string>
-    <string name="allowlist_mode">قائمة السماح</string>
-    <string name="blacklist_mode">قائمة الحظر</string>
-    <string name="allowed_apps">التطبيقات المسموح بها</string>
-    <string name="blocked_apps">التطبيقات المحظورة</string>
+    <string name="notification_filter_all_apps">مزامنة إشعارات جميع التطبيقات</string>
+    <string name="notification_filter_selected_apps">مزامنة التطبيقات المحددة فقط</string>
+    <string name="exclude_app">استبعاد تطبيق</string>
+    <string name="notification_filter_empty_allowlist">لن تتم مزامنة أي إشعارات حتى تضيف تطبيقًا واحدًا على الأقل.</string>
     <string name="add_app">إضافة تطبيق</string>
     <string name="system_permission_granted">تم منح إذن النظام</string>
     <string name="system_permission_not_granted">لم يتم منح إذن النظام</string>

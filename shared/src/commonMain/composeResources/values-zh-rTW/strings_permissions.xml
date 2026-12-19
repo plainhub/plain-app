@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">讀取電話號碼</string>
     <string name="feature_QUERY_ALL_PACKAGES">管理應用程式</string>
     <string name="notification_filter_settings">通知過濾設置</string>
-    <string name="filter_mode">過濾模式</string>
-    <string name="notification_filter_mode_desc">選擇允許列表（僅選定的應用程序）或阻止列表（排除選定的應用程序）模式</string>
-    <string name="allowlist_mode">允許列表</string>
-    <string name="blacklist_mode">阻止列表</string>
-    <string name="allowed_apps">允許的應用程序</string>
-    <string name="blocked_apps">阻止的應用程序</string>
+    <string name="notification_filter_all_apps">同步所有應用程式的通知</string>
+    <string name="notification_filter_selected_apps">僅同步選取的應用程式</string>
+    <string name="exclude_app">排除應用程式</string>
+    <string name="notification_filter_empty_allowlist">未選擇應用程式時不會同步任何通知</string>
     <string name="add_app">添加應用程序</string>
     <string name="system_permission_granted">已獲取系統權限</string>
     <string name="system_permission_not_granted">未獲取系統權限</string>

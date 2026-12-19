@@ -37,12 +37,10 @@
     <string name="feature_WRITE_CONTACTS">管理联系人</string>
     <string name="feature_NOTIFICATION_LISTENER">管理通知</string>
     <string name="notification_filter_settings">通知过滤设置</string>
-    <string name="filter_mode">过滤模式</string>
-    <string name="notification_filter_mode_desc">选择白名单（仅选中的应用）或黑名单（排除选中的应用）模式</string>
-    <string name="allowlist_mode">白名单</string>
-    <string name="blacklist_mode">黑名单</string>
-    <string name="allowed_apps">允许的应用</string>
-    <string name="blocked_apps">阻止的应用</string>
+    <string name="notification_filter_all_apps">同步所有应用的通知</string>
+    <string name="notification_filter_selected_apps">仅同步选中的应用</string>
+    <string name="exclude_app">排除应用</string>
+    <string name="notification_filter_empty_allowlist">未选择应用时不会同步任何通知</string>
     <string name="add_app">添加应用</string>
     <string name="feature_READ_PHONE_NUMBERS">读取话号码</string>
     <string name="feature_QUERY_ALL_PACKAGES">管理应用</string>

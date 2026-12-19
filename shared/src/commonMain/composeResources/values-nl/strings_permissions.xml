@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">Telefoonnummers lezen</string>
     <string name="feature_QUERY_ALL_PACKAGES">Apps beheren</string>
     <string name="notification_filter_settings">Notificatiefilterinstellingen</string>
-    <string name="filter_mode">Filtermodus</string>
-    <string name="notification_filter_mode_desc">Kies tussen toegestane lijst (alleen geselecteerde apps) of geblokkeerde lijst (uitsluit geselecteerde apps) modus</string>
-    <string name="allowlist_mode">Toegestane lijst</string>
-    <string name="blacklist_mode">Geblokkeerde lijst</string>
-    <string name="allowed_apps">Toegestane apps</string>
-    <string name="blocked_apps">Geblokkeerde apps</string>
+    <string name="notification_filter_all_apps">Meldingen van alle apps synchroniseren</string>
+    <string name="notification_filter_selected_apps">Alleen geselecteerde apps synchroniseren</string>
+    <string name="exclude_app">App uitsluiten</string>
+    <string name="notification_filter_empty_allowlist">Er worden geen meldingen gesynchroniseerd totdat je ten minste één app toevoegt.</string>
     <string name="add_app">App toevoegen</string>
     <string name="system_permission_granted">Systeemtoestemming verleend</string>
     <string name="system_permission_not_granted">Systeemtoestemming niet verleend</string>

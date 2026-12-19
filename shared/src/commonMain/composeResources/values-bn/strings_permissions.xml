@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">ফোন নম্বর পড়ুন</string>
     <string name="feature_QUERY_ALL_PACKAGES">অ্যাপ্স পরিচালনা করুন</string>
     <string name="notification_filter_settings">বিজ্ঞপ্তি ফিল্টার সেটিংস</string>
-    <string name="filter_mode">ফিল্টার মোড</string>
-    <string name="notification_filter_mode_desc">অনুমতি দেওয়া হয়েছে বা দেওয়া হয়নি তা নির্বাচন করুন</string>
-    <string name="allowlist_mode">অনুমতি দেওয়া হয়েছে</string>
-    <string name="blacklist_mode">অনুমতি দেওয়া হয়নি</string>
-    <string name="allowed_apps">অনুমতি দেওয়া হয়েছে অ্যাপস</string>
-    <string name="blocked_apps">অনুমতি দেওয়া হয়নি অ্যাপস</string>
+    <string name="notification_filter_all_apps">সব অ্যাপের বিজ্ঞপ্তি সিঙ্ক করুন</string>
+    <string name="notification_filter_selected_apps">শুধু নির্বাচিত অ্যাপ সিঙ্ক করুন</string>
+    <string name="exclude_app">অ্যাপ বাদ দিন</string>
+    <string name="notification_filter_empty_allowlist">অন্তত একটি অ্যাপ যোগ না করা পর্যন্ত কোনো বিজ্ঞপ্তি সিঙ্ক হবে না।</string>
     <string name="add_app">অ্যাপ যোগ করুন</string>
     <string name="system_permission_granted">সিস্টেম অনুমতি দেওয়া হয়েছে</string>
     <string name="system_permission_not_granted">সিস্টেম অনুমতি দেওয়া হয়নি</string>

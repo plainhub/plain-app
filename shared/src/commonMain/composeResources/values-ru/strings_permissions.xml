@@ -39,12 +39,10 @@
     <string name="feature_READ_PHONE_NUMBERS">Чтение телефонных номеров</string>
     <string name="feature_QUERY_ALL_PACKAGES">Управление приложениями</string>
     <string name="notification_filter_settings">Настройки фильтра уведомлений</string>
-    <string name="filter_mode">Режим фильтра</string>
-    <string name="notification_filter_mode_desc">Выберите режим списка разрешенных (только выбранные приложения) или списка запрещенных (исключая выбранные приложения)</string>
-    <string name="allowlist_mode">Список разрешенных</string>
-    <string name="blacklist_mode">Список запрещенных</string>
-    <string name="allowed_apps">Разрешенные приложения</string>
-    <string name="blocked_apps">Заблокированные приложения</string>
+    <string name="notification_filter_all_apps">Синхронизировать уведомления всех приложений</string>
+    <string name="notification_filter_selected_apps">Синхронизировать только выбранные приложения</string>
+    <string name="exclude_app">Исключить приложение</string>
+    <string name="notification_filter_empty_allowlist">Уведомления не будут синхронизироваться, пока не добавлено хотя бы одно приложение.</string>
     <string name="add_app">Добавить приложение</string>
     <string name="system_permission_granted">Разрешение системы предоставлено</string>
     <string name="system_permission_not_granted">Разрешение системы не предоставлено</string>
