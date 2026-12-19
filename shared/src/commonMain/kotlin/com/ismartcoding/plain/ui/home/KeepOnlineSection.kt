@@ -1,12 +1,8 @@
 package com.ismartcoding.plain.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +24,6 @@ import com.ismartcoding.plain.ui.base.POutlinedButton
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.ButtonSize
 import com.ismartcoding.plain.ui.components.ButtonType
-import com.ismartcoding.plain.ui.theme.greenDot
 import com.ismartcoding.plain.ui.theme.tipsText
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,28 +45,25 @@ internal fun HttpServiceSection(
     PListItem(
         title = stringResource(title),
         subtitle = stringResource(if (running || state.isProcessing()) Res.string.http_service_features else Res.string.http_service_features_off),
-        start = {
-            val color = if (running) MaterialTheme.colorScheme.greenDot else MaterialTheme.colorScheme.outline
-            Box(Modifier.size(8.dp).background(color, CircleShape))
+        titleTrailing = {
+            if (running || state == ServiceState.STOPPING) {
+                POutlinedButton(
+                    text = stringResource(Res.string.stop_service),
+                    type = ButtonType.DANGER,
+                    buttonSize = ButtonSize.SMALL,
+                    enabled = running,
+                    onClick = onChange,
+                )
+            } else {
+                PFilledButton(
+                    text = stringResource(Res.string.start_service),
+                    buttonSize = ButtonSize.SMALL,
+                    enabled = !state.isProcessing(),
+                    onClick = onChange,
+                )
+            }
         },
-    ) {
-        if (running || state == ServiceState.STOPPING) {
-            POutlinedButton(
-                text = stringResource(Res.string.stop_service),
-                type = ButtonType.DANGER,
-                buttonSize = ButtonSize.SMALL,
-                enabled = running,
-                onClick = onChange,
-            )
-        } else {
-            PFilledButton(
-                text = stringResource(Res.string.start_service),
-                buttonSize = ButtonSize.SMALL,
-                enabled = !state.isProcessing(),
-                onClick = onChange,
-            )
-        }
-    }
+    )
     if (errorMessage.isNotEmpty()) {
         PAlert(description = errorMessage, type = AlertType.ERROR, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
             if (onRetry != null) {
