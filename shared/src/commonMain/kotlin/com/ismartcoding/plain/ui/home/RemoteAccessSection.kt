@@ -40,10 +40,7 @@ import com.ismartcoding.plain.ui.settings.DesktopAccessSettingsViewModel
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.web.components.WebAddressPager
 import kotlinx.coroutines.flow.map
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.chevron_right as ui_drawable_chevron_right
 
 @Composable
 fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
@@ -92,7 +89,6 @@ fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
             }
             PTextButton(
                 text = stringResource(Res.string.access_settings),
-                trailingIcon = painterResource(UiRes.drawable.ui_drawable_chevron_right),
                 onClick = { navController.navigate(Routing.DesktopAccessSettings) },
             )
         }

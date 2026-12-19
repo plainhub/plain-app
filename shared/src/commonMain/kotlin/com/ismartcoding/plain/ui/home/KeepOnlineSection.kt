@@ -43,6 +43,8 @@ internal fun HttpServiceSection(
         ServiceState.ERROR -> Res.string.http_server_state_error
     }
     PListItem(
+        modifier = Modifier.padding(bottom = 8.dp),
+        verticalPadding = 0.dp,
         title = stringResource(title),
         subtitle = stringResource(if (running || state.isProcessing()) Res.string.http_service_features else Res.string.http_service_features_off),
         titleTrailing = {
