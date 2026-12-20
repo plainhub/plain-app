@@ -16,7 +16,10 @@ import com.ismartcoding.plain.models.mediaSortBy
 import com.ismartcoding.plain.models.MediaSortBy
 import com.ismartcoding.plain.models.Tag
 import com.ismartcoding.plain.lib.withIO
-import com.ismartcoding.plain.ui.components.DialogHelper
+import com.ismartcoding.plain.ui.files.Removal
+import com.ismartcoding.plain.ui.files.RemovalState
+import com.ismartcoding.plain.features.media.actions.mediaActionSelection
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +50,6 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
         }
     var hasPermission = mutableStateOf(source is ContentSource.Remote && accessFeature in source.info.access)
     var total = mutableIntStateOf(0)
-    var totalTrash = mutableIntStateOf(0)
     val noMore = mutableStateOf(false)
     val sortBy = mutableStateOf(mediaSortBy(dataType, "UPDATED_AT_DESC"))
     var selectedItem = mutableStateOf<T?>(null)
@@ -61,8 +63,6 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     internal open val fileExtension: String get() = ""
 
     internal fun getTotalQuery(): String = mediaSearchQuery(bucketId = bucketId.value)
-
-    internal fun getTrashQuery(): String = mediaSearchQuery(trash = true, bucketId = bucketId.value)
 
     internal suspend fun getQuery(extension: String = fileExtension): String = mediaSearchQuery(
         trash = trash.value,
@@ -96,8 +96,7 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
         _itemsFlow.value = items
         onInitialRows(query, sort, items)
         tagsVM.loadAsync(items.map { it.id }.toSet())
-        total.intValue = countMediaAsync(getTotalQuery())
-        totalTrash.intValue = countMediaAsync(getTrashQuery())
+        refreshCounts()
         showLoading.value = false
     }
 
@@ -124,32 +123,69 @@ abstract class BaseMediaViewModel<T : IData> internal constructor(
     }
 
     open fun delete(tagsVM: TagsViewModel, ids: Set<String>) {
-        viewModelScope.launchSafe { applyMediaAction(tagsVM) { source.mediaActions.run(dataType, MediaAction.DELETE, ids) } }
+        applyMediaAction(tagsVM, Removal.DELETE, ids) { ids ->
+            source.mediaActions.run(dataType, MediaAction.DELETE, ids)
+        }
     }
 
     fun trashItems(tagsVM: TagsViewModel, ids: Set<String>) {
-        viewModelScope.launchSafe { applyMediaAction(tagsVM) { source.mediaActions.run(dataType, MediaAction.TRASH, ids) } }
+        applyMediaAction(tagsVM, Removal.TRASH, ids) { ids ->
+            source.mediaActions.run(dataType, MediaAction.TRASH, ids)
+        }
     }
 
     fun restoreItems(tagsVM: TagsViewModel, ids: Set<String>) {
-        viewModelScope.launchSafe { applyMediaAction(tagsVM) { source.mediaActions.run(dataType, MediaAction.RESTORE, ids) } }
+        applyMediaAction(tagsVM, Removal.RESTORE, ids) { ids ->
+            source.mediaActions.run(dataType, MediaAction.RESTORE, ids)
+        }
     }
 
     internal suspend fun reloadAfterMediaChange(tagsVM: TagsViewModel) {
         reloadResults?.invoke() ?: loadAsync(tagsVM)
     }
 
-    private suspend fun applyMediaAction(tagsVM: TagsViewModel, action: suspend () -> Unit) {
-        DialogHelper.showLoading()
-        try { action() }
-        finally {
-            try { reloadAfterMediaChange(tagsVM) }
-            finally {
-                DialogHelper.hideLoading()
-                onMediaChanged?.invoke()
+    internal val removals = RemovalState(viewModelScope)
+    private var metadataRefresh: Job? = null
+
+    private fun applyMediaAction(
+        tagsVM: TagsViewModel,
+        action: Removal,
+        ids: Set<String>,
+        execute: suspend (Set<String>) -> Int,
+    ) {
+        val fromTrash = action != Removal.TRASH
+        removals.submit(action, ids, execute, remaining = { selected ->
+            val query = mediaActionSelection(selected, fromTrash)
+            searchMediaAsync(query, limit = selected.size).mapTo(mutableSetOf()) { it.id }
+        }) { removed ->
+            val reload = reloadResults
+            if (reload != null) {
+                viewModelScope.launchSafe { reload() }
+            } else if (trash.value != fromTrash) {
+                // The user switched to the destination while this operation was running.
+                viewModelScope.launchSafe { loadAsync(tagsVM) }
+            } else {
+                _itemsFlow.update { rows -> rows.filterNot { it.id in removed } }
+                onRowsRemoved?.invoke(removed)
+                if (_itemsFlow.value.isEmpty() && !noMore.value) {
+                    viewModelScope.launchSafe { moreAsync(tagsVM) }
+                }
+                metadataRefresh?.cancel()
+                metadataRefresh = viewModelScope.launchSafe {
+                    if (source is ContentSource.Remote && tag.value == null && !trash.value && bucketId.value.isEmpty()) {
+                        withIO { onInitialRows(getQuery(), sortBy.value, _itemsFlow.value.take(initialPageSize)) }
+                    }
+                    launchSafe { tagsVM.loadAsync() }
+                    launchSafe { refreshCounts() }
+                    onMediaChanged?.invoke()
+                }
             }
         }
     }
+
+    internal var onRowsRemoved: ((Set<String>) -> Unit)? = null
+
+    protected open suspend fun refreshCounts() = Unit
 
     suspend fun countMediaAsync(
         query: String,

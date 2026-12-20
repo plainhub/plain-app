@@ -35,13 +35,12 @@ import com.ismartcoding.plain.platform.files.getInternalStorageName
 import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.platform.files.systemStorageRoot
-import com.ismartcoding.plain.ui.components.DialogHelper
+import com.ismartcoding.plain.ui.state.exitSelectMode
 import com.ismartcoding.plain.ui.components.confirmActionAsync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -267,38 +266,42 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
         }
     }
 
+    internal val removals = RemovalState(viewModelScope)
     val deletesPermanently get() = type == FilesType.APP
 
     fun requestRemoval(paths: Set<String>, onAccepted: () -> Unit) {
-        val permanent = deletesPermanently
-        fun remove() {
-            onAccepted()
-            removeFiles(paths, permanent)
-        }
-        if (permanent) {
+        if (deletesPermanently) {
             viewModelScope.launchSafe {
-                confirmActionAsync(Res.string.permanently_delete_file, Res.string.confirm_to_delete,
-                    callback = ::remove, danger = true)
+                confirmActionAsync(Res.string.permanently_delete_file, Res.string.confirm_to_delete, callback = {
+                    onAccepted()
+                    applyRemoval(paths, Removal.DELETE)
+                }, danger = true)
             }
         } else {
-            remove()
+            onAccepted()
+            applyRemoval(paths, Removal.TRASH)
         }
     }
 
-    private fun removeFiles(paths: Set<String>, permanent: Boolean) {
-        viewModelScope.launch {
-            DialogHelper.showLoading()
-            try {
-                withIO {
-                    if (permanent) source.files.deleteMany(paths.toList())
-                    else source.files.trash(paths)
-                }
-            } catch (canceled: CancellationException) { throw canceled }
-            catch (error: Exception) { DialogHelper.showMessage(error) }
-            finally {
-                DialogHelper.hideLoading()
-                loadAsync()
+    internal fun applyTrashAction(paths: Set<String>, action: Removal) {
+        exitSelectMode()
+        applyRemoval(paths, action, fromTrash = true)
+    }
+
+    private fun applyRemoval(paths: Set<String>, action: Removal, fromTrash: Boolean = false) {
+        removals.submit(action, paths, execute = { ids ->
+            when (action) {
+                Removal.DELETE -> source.files.deleteMany(ids.toList())
+                Removal.TRASH -> source.files.trash(ids)
+                Removal.RESTORE -> source.files.restore(ids)
             }
+        }, remaining = { ids ->
+            if (fromTrash) source.files.trashed().mapTo(mutableSetOf()) { it.path }
+            else withIO { ids.filterTo(mutableSetOf()) { source.exists(it) } }
+        }) { removed ->
+            // Trash rows follow the existing file-task subscription.
+            if (!fromTrash) _itemsFlow.update { rows -> rows.filterNot { it.path in removed } }
+            if (action == Removal.RESTORE) viewModelScope.launchSafe { loadAsync() }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.media
 
+import com.ismartcoding.plain.ui.files.RemovalFeedback
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.platform.permissions.requestSystemAccess
@@ -223,7 +224,12 @@ fun <T : IData> MediaTopBar(
                         },
                     )
                 },
-                bottomBar = { if (canBrowse) bottomBar?.invoke() },
+                bottomBar = {
+                    if (canBrowse) {
+                        if (!dragSelectState.selectMode) RemovalFeedback(mediaVM.removals)
+                        bottomBar?.invoke()
+                    }
+                },
             ) { paddingValues ->
                 if (showSidebar && !canBrowse) {
                     Box(Modifier.padding(top = paddingValues.calculateTopPadding())) {

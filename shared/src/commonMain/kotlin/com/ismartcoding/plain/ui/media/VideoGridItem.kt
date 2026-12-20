@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.media
 
+import com.ismartcoding.plain.ui.files.RemovalBadge
 import com.ismartcoding.plain.models.DlnaCastType
 import androidx.compose.runtime.getValue
 
@@ -51,6 +52,7 @@ internal fun VideoGridItem(
     Box(
         modifier = modifier
             .combinedClickable(
+                enabled = !videosVM.removals.busy(m.id),
                 onClick = {
                     if (castVM.castMode.value) {
                         castVM.cast(m.path, DlnaCastType.VIDEO)
@@ -74,7 +76,7 @@ internal fun VideoGridItem(
                 },
             )
             .then(
-                if (!inSelectionMode) {
+                if (!inSelectionMode || videosVM.removals.busy(m.id)) {
                     Modifier
                 } else {
                     Modifier.toggleable(
@@ -109,11 +111,12 @@ internal fun VideoGridItem(
             CastModeOverlay()
         }
 
-        if (inSelectionMode) {
+        if (inSelectionMode && !videosVM.removals.busy(m.id)) {
             Box(modifier = Modifier.align(Alignment.TopStart).padding(2.dp)) {
                 SelectionCheckbox(selected = selected, onClick = { dragSelectState.select(m.id) })
             }
         }
+        RemovalBadge(videosVM.removals, m.id, Modifier.align(Alignment.TopEnd))
         if (showSize) {
             Box(modifier = Modifier.align(Alignment.BottomEnd)) {
                 SizeLabel(

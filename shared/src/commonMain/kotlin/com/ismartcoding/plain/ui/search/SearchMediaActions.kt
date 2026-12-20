@@ -19,10 +19,19 @@ import com.ismartcoding.plain.ui.files.documents.DocFilesSelectModeBottomActions
 import com.ismartcoding.plain.ui.files.documents.ViewDocBottomSheet
 import com.ismartcoding.plain.ui.images.ViewImageBottomSheet
 import com.ismartcoding.plain.ui.media.previewTrashActions
+import com.ismartcoding.plain.ui.files.RemovalFeedback
 import com.ismartcoding.plain.ui.platform.media.MediaPreviewer
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.videos.ViewVideoBottomSheet
 import kotlinx.coroutines.launch
+
+private fun GlobalSearchRowContext.mediaViewModel(domain: GlobalSearchDomain) = when (domain) {
+    GlobalSearchDomain.AUDIO -> audioVM
+    GlobalSearchDomain.DOCS -> docsVM
+    GlobalSearchDomain.IMAGES -> imagesVM
+    GlobalSearchDomain.VIDEOS -> videosVM
+    else -> error("Unsupported media search domain: ${domain.name}")
+}
 
 @Composable
 internal fun SearchMediaMenus(
@@ -32,13 +41,7 @@ internal fun SearchMediaMenus(
     items: List<IData>,
 ) {
     val domain = search.route.domain
-    val media = when (domain) {
-        GlobalSearchDomain.AUDIO -> context.audioVM
-        GlobalSearchDomain.DOCS -> context.docsVM
-        GlobalSearchDomain.IMAGES -> context.imagesVM
-        GlobalSearchDomain.VIDEOS -> context.videosVM
-        else -> error("Unsupported media search domain: ${domain.name}")
-    }
+    val media = context.mediaViewModel(domain)
     val tags = context.tagsVM
     val selection = context.dragSelectState
     val ids = items.map { it.id }.toSet()
@@ -65,6 +68,7 @@ internal fun SearchMediaMenus(
         GlobalSearchDomain.DOCS -> ViewDocBottomSheet(context.docsVM, tags, tagRelations, tagItems, selection)
         GlobalSearchDomain.IMAGES -> ViewImageBottomSheet(context.imagesVM, tags, tagRelations, tagItems, selection)
         GlobalSearchDomain.VIDEOS -> ViewVideoBottomSheet(context.videosVM, tags, tagRelations, tagItems, selection)
+        else -> Unit
     }
     MediaPreviewer(
         state = context.previewerState,
@@ -85,6 +89,7 @@ internal fun SearchMediaSelectionActions(search: SearchScope, context: GlobalSea
     val tags = context.tagsVM
     val selection = context.dragSelectState
     val tagItems by tags.itemsFlow.collectAsState()
+    if (!selection.selectMode) RemovalFeedback(context.mediaViewModel(search.route.domain).removals)
     AnimatedBottomAction(visible = selection.showBottomActions()) {
         when (search.route.domain) {
             GlobalSearchDomain.AUDIO -> AudioFilesSelectModeBottomActions(

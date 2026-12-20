@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.components
 
+import com.ismartcoding.plain.ui.files.RemovalBadge
 import com.ismartcoding.plain.models.Doc as Document
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -61,6 +62,7 @@ fun DocItem(
             PlainTheme
                 .getCardModifier(selected = docsVM.selectedItem.value?.id == m.id || dragSelectState.isSelected(m.id))
                 .combinedClickable(
+                    enabled = !docsVM.removals.busy(m.id),
                     onClick = {
                         if (dragSelectState.selectMode) {
                             dragSelectState.select(m.id)
@@ -133,6 +135,7 @@ fun DocItem(
                         }
                     }
                 }
+                RemovalBadge(docsVM.removals, m.id)
             }
         }
     }

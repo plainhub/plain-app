@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.audio.components
 
+import com.ismartcoding.plain.ui.files.RemovalBadge
 import com.ismartcoding.plain.ui.theme.listItemPadding
 import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.system.has
@@ -60,6 +61,7 @@ fun AudioListItem(
     Surface(
         modifier = PlainTheme.getCardModifier(selected = selected)
             .combinedClickable(
+                enabled = !audioVM.removals.busy(item.id),
                 onClick = {
                     if (dragSelectState.selectMode) { dragSelectState.select(item.id) }
                     else if (castVM.castMode.value) { castVM.cast(item) }
@@ -113,7 +115,8 @@ fun AudioListItem(
                     }
                 }
             }
-            if (!dragSelectState.selectMode) {
+            RemovalBadge(audioVM.removals, item.id)
+            if (!dragSelectState.selectMode && !audioVM.removals.busy(item.id)) {
                 AudioListItemActions(
                     item = item, castMode = castVM.castMode.value,
                     castItems = castItems, isInQueue = isInQueue,

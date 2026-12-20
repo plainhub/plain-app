@@ -230,8 +230,9 @@ fun FilesPage(
             }
             })
     }, bottomBar = {
+        if (!filesVM.selectMode.value && !filesVM.showPasteBar.value) RemovalFeedback(filesVM.removals)
         if (showTrash) {
-            if (canBrowse && filesVM.showBottomActions()) FilesTrashActions(source, filesVM.selectedIds.toSet())
+            if (canBrowse && filesVM.showBottomActions()) FilesTrashActions(filesVM, filesVM.selectedIds.toSet())
         } else AnimatedVisibility(
             visible = !needsFolderSelection && canBrowse && filesVM.showBottomActions() && !ZipBrowserHelper.isZipPath(filesVM.selectedPath),
             enter = slideInVertically { it } + fadeIn(),

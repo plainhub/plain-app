@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +103,11 @@ fun AudioArtistPage(
 
     LaunchedEffect(Unit) {
         tagsVM.dataType.value = audioVM.dataType
+    }
+    DisposableEffect(audioVM) {
+        val remove: (Set<String>) -> Unit = { ids -> items = items.filterNot { it.id in ids } }
+        audioVM.onRowsRemoved = remove
+        onDispose { if (audioVM.onRowsRemoved === remove) audioVM.onRowsRemoved = null }
     }
     // Reload on sort changes so the shared sort dialog re-sorts the tracks.
     val sortBy = audioVM.sortBy.value

@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.ui.files.components
 
 import com.ismartcoding.plain.features.files.extension
+import com.ismartcoding.plain.ui.files.RemovalBadge
 
 import com.ismartcoding.plain.models.File as FileEntry
 
@@ -69,11 +70,13 @@ fun FileListContent(
         }
         FileListItem(
             file = file,
+            trailing = { RemovalBadge(filesVM.removals, file.path) },
             isSelected = filesVM.selectedIds.contains(file.path),
             isSelectMode = filesVM.selectMode.value,
             itemState = itemState,
             previewerState = previewerState,
             onClick = {
+                if (filesVM.removals.busy(file.path)) return@FileListItem
                 when {
                     filesVM.selectMode.value -> toggleSelection()
                     file.isDir && showingTrash -> filesVM.selectedFile.value = file
@@ -86,6 +89,7 @@ fun FileListContent(
                 }
             },
             onLongClick = {
+                if (filesVM.removals.busy(file.path)) return@FileListItem
                 // Disable select-mode for entries inside a zip archive (read-only)
                 if (ZipBrowserHelper.isZipPath(file.path)) return@FileListItem
                 if (!filesVM.selectMode.value) {
