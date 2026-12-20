@@ -1,5 +1,8 @@
 package com.ismartcoding.plain.ui.app
 
+import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.preferences.PrefKeys
+import kotlinx.serialization.json.JsonPrimitive
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.features.chat.peer.ManagedDeviceClient
 import com.ismartcoding.plain.features.nearby.PeerStatus
@@ -20,6 +23,16 @@ class SelectedDeviceTest {
         MainViewModel.selectDevice(null)
         MainViewModel.pendingSearchHit.value = null
         MainViewModel.currentRootTab.intValue = 1
+        Prefs.update(PrefKeys.LAST_ROOT_TAB, JsonPrimitive(1))
+    }
+
+    @Test
+    fun startup_restores_each_saved_tab_and_uses_chat_for_unknown_tabs() {
+        for (tab in listOf(0, 1, 2, 3, -1, 4)) {
+            Prefs.update(PrefKeys.LAST_ROOT_TAB, JsonPrimitive(tab))
+            MainViewModel.restoreNavigationOnStartup()
+            assertEquals(if (tab in 0..3) tab else 1, MainViewModel.currentRootTab.intValue)
+        }
     }
 
     @Test
@@ -85,8 +98,10 @@ class SelectedDeviceTest {
         assertEquals(selected, MainViewModel.selectedDevice.value)
 
         MainViewModel.selectDevice(null)
+        MainViewModel.currentRootTab.intValue = 3
         MainViewModel.restoreDeviceSelection(saved, findPeer = { id -> peer.takeIf { it.id == id } },
             save = { fail("Restoring an authorized peer should not write the preference") })
+        assertEquals(3, MainViewModel.currentRootTab.intValue)
         assertFalse(peer.online)
         assertEquals(selected, MainViewModel.selectedDevice.value)
 

@@ -31,9 +31,8 @@ internal fun MainRootPage(
     audioQueueVM: AudioQueueViewModel,
     globalSearchVM: GlobalSearchViewModel,
 ) {
-    val requestedTab by MainViewModel.currentRootTab
-    val selectedTab = requestedTab.takeIf { tab -> mainNavItems.any { it.index == tab } } ?: 1
-    val onTabSelected: (Int) -> Unit = { MainViewModel.currentRootTab.intValue = it }
+    val selectedTab by MainViewModel.currentRootTab
+    val onTabSelected = MainViewModel::selectRootTab
     if (selectedTab == 0 || selectedTab == 3) {
         CompositionLocalProvider(LocalContentSource provides ContentSource.Local) {
             when (selectedTab) {

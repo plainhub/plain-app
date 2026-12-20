@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.sessions.WebLoginRequestFacts
 import com.ismartcoding.plain.models.WebAccessRequest
 import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.ui.navigation.mainNavItems
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.ui.search.GlobalSearchHit
@@ -27,21 +28,29 @@ object MainViewModel {
     internal val selectedDevice = mutableStateOf<DeviceIdentity?>(null)
     internal val pendingSearchHit = mutableStateOf<GlobalSearchHit?>(null)
     internal val restoringDeviceSelection = mutableStateOf(false)
-    private val deviceSelectionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val deviceSwitch = Mutex()
+    private val navigationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val navigationWrites = Mutex()
 
-    internal fun restoreDeviceSelectionOnStartup() {
+    internal fun restoreNavigationOnStartup() {
+        currentRootTab.intValue = Prefs.lastRootTab.takeIf { tab -> mainNavItems.any { it.index == tab } } ?: 1
         val peerId = Prefs.selectedDeviceId.value
         if (peerId.isEmpty()) return
         restoringDeviceSelection.value = true
-        deviceSelectionScope.launchSafe(
+        navigationScope.launchSafe(
             onError = { LogCat.e(it) },
             onDone = { restoringDeviceSelection.value = false },
         ) { restoreDeviceSelection(peerId) }
     }
 
+    internal fun selectRootTab(tab: Int) {
+        currentRootTab.intValue = tab
+        navigationScope.launchSafe {
+            navigationWrites.withLock { Prefs.set(PrefKeys.LAST_ROOT_TAB, tab) }
+        }
+    }
+
     internal fun requestDeviceSwitch(device: DeviceIdentity?) {
-        deviceSelectionScope.launchSafe { switchDevice(device) }
+        navigationScope.launchSafe { switchDevice(device) }
     }
 
     internal suspend fun restoreDeviceSelection(
@@ -55,19 +64,19 @@ object MainViewModel {
         if (peer == null || !peer.managed || peer.publicKey.isEmpty()) {
             save("")
         } else if (pendingLauncherShortcut.value == null) {
-            selectDevice(DeviceIdentity(peer.id, peer.publicKey))
+            selectDevice(DeviceIdentity(peer.id, peer.publicKey), rootTab = currentRootTab.intValue)
         }
     }
 
     internal suspend fun switchDevice(
         device: DeviceIdentity?,
         save: suspend (String) -> Unit = ::saveDeviceSelection,
-    ) = deviceSwitch.withLock {
+    ) = navigationWrites.withLock {
         save(device?.peerId.orEmpty())
         selectDevice(device)
     }
 
-    internal suspend fun forgetUnpairedDevice(peerId: String) = deviceSwitch.withLock {
+    internal suspend fun forgetUnpairedDevice(peerId: String) = navigationWrites.withLock {
         if (selectedDevice.value?.peerId == peerId) selectDevice(null)
         if (Prefs.selectedDeviceId.value == peerId) saveDeviceSelection("")
     }

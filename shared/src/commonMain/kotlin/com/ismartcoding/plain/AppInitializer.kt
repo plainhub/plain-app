@@ -18,7 +18,7 @@ fun initializeApp() {
     SingletonImageLoader.setSafe(::newImageLoader)
     RustRuntime.start()
     initDiskLogging()
-    MainViewModel.restoreDeviceSelectionOnStartup()
+    MainViewModel.restoreNavigationOnStartup()
     AppEvents.register()
     initializePlatformApp()
     Language.observeLocale()
