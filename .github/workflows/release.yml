@@ -111,7 +111,7 @@ jobs:
           fi
 
   persist-published-version:
-    if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') }}
+    if: ${{ github.event_name == 'release' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -126,7 +126,8 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            exit 0
+            echo "Invalid Android release tag: $RELEASE_TAG" >&2
+            exit 1
           fi
           git merge-base --is-ancestor "${GITHUB_SHA}" HEAD
           python3 - <<'PY'
@@ -244,7 +245,9 @@ jobs:
             exit 1
           fi
           refs=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$tag" "refs/tags/$tag^{}")
-          if [[ -n "$refs" && "$(printf '%s\n' "$refs" | sort -k2 | tail -n1 | cut -f1)" != "$GITHUB_SHA" ]]; then
+          if [[ -z "$refs" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
+          elif [[ "$(printf '%s\n' "$refs" | sort -k2 | tail -n1 | cut -f1)" != "$GITHUB_SHA" ]]; then
             echo "Tag $tag points to a different commit." >&2
             exit 1
           fi
@@ -269,7 +272,7 @@ jobs:
           > VirusTotal scans are running; the results table is appended here automatically. <!-- VT-PENDING -->
           NOTES
           } > release-notes.md
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "Release $VERSION" --notes-file release-notes.md -- \
             "PlainApp-$VERSION-64bit-Recommended.apk" "PlainApp-$VERSION-Old-32bit.apk" \
             release-provenance.jsonl release-manifest.txt release-manifest.sig mapping-github-release.txt

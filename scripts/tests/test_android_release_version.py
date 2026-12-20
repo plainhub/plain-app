@@ -131,3 +131,44 @@ class AndroidReleaseVersionTest(unittest.TestCase):
         newer = self.git("rev-parse", "HEAD")
         self.assertEqual(self.run_published_step("v4.0.5", published).returncode, 0)
         self.assertEqual(self.git("rev-parse", "HEAD"), newer)
+
+    def run_draft(self):
+        step = WORKFLOW.read_text().split("      - name: Create GitHub Release draft\n", 1)[1]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("\n  #", 1)[0])
+        self.git("config", f"url.{self.repo.parent / 'remote'}.insteadOf", "https://github.com/fixture/app.git")
+        (self.repo.parent / "gh").write_text("""#!/bin/bash
+set -eu
+case "$1 $2" in
+    'release view') exit 1 ;;
+    'api repos/fixture/app/git/refs')
+        [[ "$*" == *"ref=refs/tags/v4.0.5"* && "$*" == *"sha=$GITHUB_SHA"* ]]
+        git push origin "$GITHUB_SHA:refs/tags/v4.0.5" ;;
+    'release create')
+        [[ "$3" == v4.0.5 && "$*" == *--verify-tag* && "$*" == *--draft* ]]
+        test "$(git ls-remote origin refs/tags/v4.0.5 | cut -f1)" = "$GITHUB_SHA"
+        touch "$DISPATCH_LOG" ;;
+    *) exit 2 ;;
+esac
+""")
+        env = dict(os.environ, GITHUB_REPOSITORY="fixture/app", GITHUB_SHA=self.git("rev-parse", "HEAD"),
+                   VERSION="4.0.5", DISPATCH_LOG=str(self.dispatch), PATH=f"{self.dispatch.parent}:{os.environ['PATH']}")
+        return subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=self.repo, env=env, capture_output=True, text=True)
+
+    def test_draft_requires_the_build_tag_and_can_reuse_it(self):
+        for _ in range(2):
+            result = self.run_draft()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(self.dispatch.exists())
+            self.dispatch.unlink()
+
+    def test_draft_rejects_tag_on_other_commit(self):
+        self.git("push", "origin", "HEAD:refs/tags/v4.0.5")
+        self.write_version("4.0.5", 721)
+        self.commit()
+        self.assertNotEqual(self.run_draft().returncode, 0)
+        self.assertFalse(self.dispatch.exists())
+
+    def test_temporary_published_tag_fails_the_workflow(self):
+        result = self.run_published_step("untagged-7822c6e003a6d9e00ebd", self.git("rev-parse", "HEAD"))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("startsWith(github.event.release.tag_name", WORKFLOW.read_text())
