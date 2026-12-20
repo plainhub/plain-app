@@ -12,7 +12,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.platform.system.shareFiles
 import com.ismartcoding.plain.ui.base.BottomActionButtons
-import com.ismartcoding.plain.ui.base.PIconTextSmallButton
 import com.ismartcoding.plain.ui.components.IconTextSmallButtonCopy
 import com.ismartcoding.plain.ui.components.IconTextSmallButtonCut
 import com.ismartcoding.plain.ui.components.IconTextSmallButtonRename
@@ -24,11 +23,10 @@ import com.ismartcoding.plain.ui.base.PBottomAppBar
 import com.ismartcoding.plain.ui.components.FileRenameDialog
 import com.ismartcoding.plain.ui.files.FilesViewModel
 import com.ismartcoding.plain.ui.components.DialogHelper
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.trash_2
+import com.ismartcoding.plain.ui.components.IconTextSmallButtonDelete
+import com.ismartcoding.plain.ui.components.IconTextSmallButtonTrash
 import com.ismartcoding.plain.ui.state.exitSelectMode
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -78,10 +76,11 @@ fun FilesSelectModeBottomActions(
                 filesVM.shareItems.addAll(selectedFiles)
                 filesVM.showCreateShareDialog.value = true
             }
-            PIconTextSmallButton(UiRes.drawable.trash_2, text = stringResource(Res.string.trash)) {
-                filesVM.trashFiles(filesVM.selectedIds.toSet())
-                filesVM.exitSelectMode()
+            val removeSelected = {
+                filesVM.requestRemoval(filesVM.selectedIds.toSet()) { filesVM.exitSelectMode() }
             }
+            if (filesVM.deletesPermanently) IconTextSmallButtonDelete(onClick = removeSelected)
+            else IconTextSmallButtonTrash(onClick = removeSelected)
             IconTextSmallButtonZip {
                 performZipFiles(scope, filesVM, selectedFiles) { filesVM.exitSelectMode() }
             }

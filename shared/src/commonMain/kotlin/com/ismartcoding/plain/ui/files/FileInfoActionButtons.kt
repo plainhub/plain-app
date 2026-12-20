@@ -65,9 +65,8 @@ internal fun FileInfoPrimaryActions(
         PSheetPrimaryAction(UiRes.drawable.ui_drawable_copy, stringResource(Res.string.copy)) {
             performCopyFiles(filesVM, listOf(file), onShowPasteBar) { onDismiss() }
         }
-        PSheetPrimaryDeleteAction(stringResource(Res.string.trash)) {
-            filesVM.trashFiles(setOf(file.path))
-            onDismiss()
+        PSheetPrimaryDeleteAction(stringResource(if (filesVM.deletesPermanently) Res.string.delete else Res.string.trash)) {
+            filesVM.requestRemoval(setOf(file.path), onDismiss)
         }
     }
 }

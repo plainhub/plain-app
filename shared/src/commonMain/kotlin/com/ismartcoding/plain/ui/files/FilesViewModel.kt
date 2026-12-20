@@ -36,6 +36,7 @@ import com.ismartcoding.plain.platform.files.isInStorageDirectory
 import com.ismartcoding.plain.platform.files.systemStorageDirectories
 import com.ismartcoding.plain.platform.files.systemStorageRoot
 import com.ismartcoding.plain.ui.components.DialogHelper
+import com.ismartcoding.plain.ui.components.confirmActionAsync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -266,12 +267,31 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
         }
     }
 
-    fun trashFiles(paths: Set<String>) {
+    val deletesPermanently get() = type == FilesType.APP
+
+    fun requestRemoval(paths: Set<String>, onAccepted: () -> Unit) {
+        val permanent = deletesPermanently
+        fun remove() {
+            onAccepted()
+            removeFiles(paths, permanent)
+        }
+        if (permanent) {
+            viewModelScope.launchSafe {
+                confirmActionAsync(Res.string.permanently_delete_file, Res.string.confirm_to_delete,
+                    callback = ::remove, danger = true)
+            }
+        } else {
+            remove()
+        }
+    }
+
+    private fun removeFiles(paths: Set<String>, permanent: Boolean) {
         viewModelScope.launch {
             DialogHelper.showLoading()
             try {
                 withIO {
-                    source.files.trash(paths)
+                    if (permanent) source.files.deleteMany(paths.toList())
+                    else source.files.trash(paths)
                 }
             } catch (canceled: CancellationException) { throw canceled }
             catch (error: Exception) { DialogHelper.showMessage(error) }
