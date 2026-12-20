@@ -17,7 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.platform.permissions.Permission
+import com.ismartcoding.plain.HttpServerManager
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.rust.native.RustNativeApi
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -54,6 +56,10 @@ class ApiFixtureRustHttpTest {
         withIO { RustRuntime.start() }
         val oldPermissions = Prefs.apiAccessFeatures.value
         try {
+            withTimeout(30_000) {
+                HttpServerManager.startOnAppOpen()
+                while (!RustNativeApi.checkHttp()) delay(100)
+            }
             Prefs.setApiAccessFeatures(setOf(com.ismartcoding.plain.features.web.AccessFeature.IMAGES, com.ismartcoding.plain.features.web.AccessFeature.VIDEOS, com.ismartcoding.plain.features.web.AccessFeature.AUDIO, com.ismartcoding.plain.features.web.AccessFeature.DOCS, com.ismartcoding.plain.features.web.AccessFeature.FILES, com.ismartcoding.plain.features.web.AccessFeature.CONTACTS, com.ismartcoding.plain.features.web.AccessFeature.CALLS, com.ismartcoding.plain.features.web.AccessFeature.SMS, com.ismartcoding.plain.features.web.AccessFeature.APPS, com.ismartcoding.plain.features.web.AccessFeature.NOTIFICATIONS))
             assertTrue(root.mkdirs())
             rootCreated = true
@@ -81,6 +87,9 @@ class ApiFixtureRustHttpTest {
             check(GraphqlApi.execute(GraphqlRequest<JsonObject>("query { peers { id } }")).getValue("peers").jsonArray.count { it.jsonObject.getValue("id").jsonPrimitive.content == peerId } == 1)
             channelId = GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { createChatChannel(name: \"API fixture channel\") { id } }")).getValue("createChatChannel").jsonObject.getValue("id").jsonPrimitive.content
             val app = GraphqlApi.execute(GraphqlRequest<JsonObject>("query { app { httpPort capabilities } }")).getValue("app").jsonObject
+            check(app.getValue("httpPort").jsonPrimitive.int in 1..65535) {
+                "API fixture did not expose an active HTTP listener"
+            }
             val credentials = JsonHelper.jsonEncode(mapOf(
                 "clientId" to JsonPrimitive(clientId),
                 "token" to JsonPrimitive(session.token),
