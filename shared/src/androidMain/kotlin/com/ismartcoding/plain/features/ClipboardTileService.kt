@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.features
 
+import android.app.PendingIntent
+import android.os.Build
 import android.service.quicksettings.TileService
 
 /**
@@ -9,9 +11,14 @@ import android.service.quicksettings.TileService
  * without READ_LOGS), the capture broadcasts to connected desktops.
  */
 class ClipboardTileService : TileService() {
-    @Suppress("DEPRECATION")
     override fun onClick() {
         super.onClick()
-        startActivityAndCollapse(ClipboardFloatingActivity.getIntentWithToast(this))
+        val intent = ClipboardFloatingActivity.getIntentWithToast(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
     }
 }
