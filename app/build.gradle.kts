@@ -46,9 +46,9 @@ android {
                 else -> 0
             }
 
-        val vCode = 736
+        val vCode = 739
         versionCode = vCode - singleAbiNum
-        versionName = "4.0.10"
+        versionName = "4.0.11"
 
         ndk {
             //noinspection ChromeOsAbiSupport
