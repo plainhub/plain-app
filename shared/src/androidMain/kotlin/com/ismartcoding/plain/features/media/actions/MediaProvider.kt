@@ -90,8 +90,6 @@ internal object MediaProvider {
                                 check(isRPlus()) { "MediaProvider trash column unavailable" }
                                 fields.put(MediaStore.MediaColumns.IS_TRASHED, if (it) 1 else 0)
                             }
-                            write.relativePath?.let { fields.put(MediaStore.MediaColumns.RELATIVE_PATH, it) }
-                            write.displayName?.let { fields.put(MediaStore.MediaColumns.DISPLAY_NAME, it) }
                             count = if (isRPlus()) appContext.contentResolver.update(uri, fields, extras) else appContext.contentResolver.update(uri, fields, selection, args)
                         }
                         after = row(type, id, false)
@@ -184,8 +182,6 @@ private data class MediaProviderWrite(
     val expectedTrash: Boolean,
     val delete: Boolean,
     val setTrash: Boolean? = null,
-    val relativePath: String? = null,
-    val displayName: String? = null,
 )
 
 @Serializable
