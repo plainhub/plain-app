@@ -10,5 +10,5 @@
     <string name="shortcut_videos">مقاطع الفيديو</string>
     <string name="shortcut_audio">الصوتيات</string>
     <string name="shortcut_files">الملفات</string>
-    <string name="desktop_access">الوصول من سطح المكتب</string>
+    <string name="http_server">خادم HTTP</string>
 </resources>
