@@ -137,6 +137,8 @@
     <string name="delivery_status">ডেলিভারি স্ট্যাটাস</string>
     <string name="delivery_status_summary">%1$d / %2$d ডেলিভারি হয়েছে</string>
     <string name="resend_selected">নির্বাচিত পুনরায় পাঠান</string>
+    <string name="pairing_check_other_device">অন্য ডিভাইসে PlainApp খুলে দুটি ডিভাইসের পেয়ারিং কোড মিলিয়ে দেখুন।</string>
+    <string name="pairing_allow_matching_code">কোড দুটি মিললেই “%1$s” চাপুন।</string>
     <string name="pairing_compare_code">কোড দুটি মিললেই পেয়ারিংয়ের অনুমতি দিন।</string>
     <string name="share_folder">ফোল্ডার শেয়ার করুন</string>
     <string name="share_this_folder">এই ফোল্ডারটি শেয়ার করুন</string>

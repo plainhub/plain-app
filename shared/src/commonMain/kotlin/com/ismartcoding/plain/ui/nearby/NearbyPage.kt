@@ -83,6 +83,7 @@ import kotlinx.coroutines.CancellationException
 fun NearbyPage(
     navController: NavHostController,
     peerVM: PeerViewModel,
+    observeDiscovery: suspend (Boolean) -> Unit = RustNearbyDevices::observeDiscovery,
 ) {
     val nearbyDevices by NearbyViewModel.nearbyDevices.collectAsState()
     val isDiscovering by NearbyViewModel.isDiscovering
@@ -121,7 +122,7 @@ fun NearbyPage(
     LaunchedEffect(peerVM) { peerVM.observe() }
 
     LaunchedEffect(lanAllowed) {
-        try { RustNearbyDevices.observeDiscovery(lanAllowed) }
+        try { observeDiscovery(lanAllowed) }
         catch (canceled: CancellationException) { throw canceled }
         catch (error: Exception) { LogCat.e("Nearby discovery failed", error) }
     }

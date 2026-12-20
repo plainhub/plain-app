@@ -1,6 +1,10 @@
 package com.ismartcoding.plain.ui.nearby
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,17 +13,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.features.nearby.PairingMode
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.models.NearbyDevice
 import com.ismartcoding.plain.models.PairingErrorCode
 import com.ismartcoding.plain.ui.base.POutlinedButton
 import com.ismartcoding.plain.ui.base.PTextButton
 import com.ismartcoding.plain.ui.components.RadioDialog
 import com.ismartcoding.plain.ui.components.RadioDialogOption
 import com.ismartcoding.plain.ui.components.RequestVerificationCodeCard
+import com.ismartcoding.plain.ui.components.TapPhone
 import com.ismartcoding.plain.ui.components.TextFieldDialog
 import com.ismartcoding.plain.ui.theme.dialogSheetBackground
 import org.jetbrains.compose.resources.stringResource
@@ -64,18 +71,34 @@ internal fun NearbyPairChallenge(attempt: NearbyPairingAttempt, state: PairingVi
         )
         PairingStep.TRUST_REQUIRED, PairingStep.WAITING_FOR_PEER -> {
             val code = state.comparisonCode(mode)?.takeIf { it.isNotEmpty() }
-            val waiting = state.step == PairingStep.WAITING_FOR_PEER
-            if (waiting && code == null) return
-            val dismiss = { if (waiting) NearbyViewModel.closePairingCode(state) else cancel() }
+            val waitingCode = if (state.step == PairingStep.WAITING_FOR_PEER) code ?: return else null
+            val dismiss = { if (waitingCode != null) NearbyViewModel.closePairingCode(state) else cancel() }
             AlertDialog(
                 onDismissRequest = dismiss,
                 containerColor = MaterialTheme.colorScheme.dialogSheetBackground,
                 title = {
-                    Text(if (waiting) stringResource(Res.string.pair_with_device, device.name) else stringResource(Res.string.pair_device))
+                    Text(if (waitingCode != null) stringResource(Res.string.pair_with_device, device.name) else stringResource(Res.string.pair_device))
                 },
                 text = {
-                    Column {
-                        if (!waiting) Text(device.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (waitingCode != null) {
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            TapPhone(Modifier.size(144.dp))
+                            Text(
+                                text = stringResource(Res.string.pairing_check_other_device),
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                            RequestVerificationCodeCard(
+                                code = waitingCode,
+                                hint = stringResource(Res.string.pairing_allow_matching_code, stringResource(Res.string.allow)),
+                            )
+                        }
+                    } else Column {
+                        Text(device.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (state.identityChanged) Text(
                             text = stringResource(if (mode == PairingMode.MANAGE) Res.string.pairing_manage_identity_changed else Res.string.pairing_identity_changed),
                             color = MaterialTheme.colorScheme.error,
@@ -86,11 +109,11 @@ internal fun NearbyPairChallenge(attempt: NearbyPairingAttempt, state: PairingVi
                     }
                 },
                 confirmButton = {
-                    if (waiting) PTextButton(text = stringResource(Res.string.close), onClick = dismiss)
+                    if (waitingCode != null) PTextButton(text = stringResource(Res.string.close), onClick = dismiss)
                     else PairingTrustButton(state, mode) { NearbyViewModel.confirmPairing(attempt) }
                 },
                 dismissButton = {
-                    if (!waiting) PTextButton(text = stringResource(Res.string.cancel), onClick = cancel)
+                    if (waitingCode == null) PTextButton(text = stringResource(Res.string.cancel), onClick = cancel)
                 },
             )
         }

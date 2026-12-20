@@ -137,6 +137,8 @@
     <string name="delivery_status">전송 상태</string>
     <string name="delivery_status_summary">%1$d / %2$d 전달됨</string>
     <string name="resend_selected">선택 항목 재전송</string>
+    <string name="pairing_check_other_device">다른 기기에서 PlainApp을 열고 두 기기의 페어링 코드를 비교하세요.</string>
+    <string name="pairing_allow_matching_code">코드가 일치할 때만 ‘%1$s’을 누르세요.</string>
     <string name="pairing_compare_code">코드가 일치할 때만 페어링을 허용하세요.</string>
     <string name="share_folder">폴더 공유</string>
     <string name="share_this_folder">이 폴더 공유</string>

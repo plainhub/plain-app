@@ -72,6 +72,8 @@
     <string name="pairing_request">طلب الإقران</string>
     <string name="pairing_request_message">هل تريد الإقران مع الجهاز %1$s؟</string>
     <string name="pairing_request_hint">بعد الإقران، يمكنك تبادل الرسائل بين الجهازين.</string>
+    <string name="pairing_check_other_device">افتح PlainApp على الجهاز الآخر وقارن رمزي الاقتران على الجهازين.</string>
+    <string name="pairing_allow_matching_code">اضغط على «%1$s» فقط إذا تطابق الرمزان.</string>
     <string name="pairing_compare_code">اسمح فقط إذا تطابقت الرموز.</string>
     <string name="allow">السماح</string>
     <string name="deny">رفض</string>

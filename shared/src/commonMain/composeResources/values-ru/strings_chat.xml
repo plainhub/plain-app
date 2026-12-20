@@ -137,6 +137,8 @@
     <string name="delivery_status">Статус доставки</string>
     <string name="delivery_status_summary">%1$d / %2$d доставлено</string>
     <string name="resend_selected">Повторить выбранные</string>
+    <string name="pairing_check_other_device">Откройте PlainApp на другом устройстве и сравните коды сопряжения на обоих устройствах.</string>
+    <string name="pairing_allow_matching_code">Нажмите «%1$s», только если коды совпадают.</string>
     <string name="pairing_compare_code">Разрешайте сопряжение, только если коды совпадают.</string>
     <string name="share_folder">Поделиться папкой</string>
     <string name="share_this_folder">Поделиться этой папкой</string>

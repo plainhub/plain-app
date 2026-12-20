@@ -137,6 +137,8 @@
     <string name="delivery_status">配信状況</string>
     <string name="delivery_status_summary">%1$d / %2$d 配信済み</string>
     <string name="resend_selected">選択項目を再送</string>
+    <string name="pairing_check_other_device">もう一方の端末で PlainApp を開き、両方の端末のペア設定コードを確認してください。</string>
+    <string name="pairing_allow_matching_code">コードが一致する場合のみ「%1$s」をタップしてください。</string>
     <string name="pairing_compare_code">コードが一致する場合のみ、ペア設定を許可してください。</string>
     <string name="share_folder">フォルダを共有</string>
     <string name="share_this_folder">このフォルダを共有</string>

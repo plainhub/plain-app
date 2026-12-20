@@ -13,12 +13,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun TapPhone() {
+internal fun TapPhone(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val phase = rememberInfiniteTransition(label = "Tap phone").animateFloat(
         0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "Tap",
     )
-    Canvas(Modifier.size(216.dp)) {
+    Canvas(modifier.size(216.dp)) {
         val unit = size.width / 144
         val t = phase.value
         fun rect(x: Int, y: Int, w: Int, h: Int, r: Int, color: androidx.compose.ui.graphics.Color) {

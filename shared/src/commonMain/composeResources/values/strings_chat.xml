@@ -72,6 +72,8 @@
     <string name="pairing_request">Pairing request</string>
     <string name="pairing_request_message">Do you want to pair with device %1$s?</string>
     <string name="pairing_request_hint">After pairing, you can exchange messages between both devices.</string>
+    <string name="pairing_check_other_device">Open PlainApp on the other device and compare the pairing codes on both devices.</string>
+    <string name="pairing_allow_matching_code">Tap “%1$s” only if the codes match.</string>
     <string name="pairing_compare_code">Only allow if the codes match.</string>
     <string name="allow">Allow</string>
     <string name="deny">Deny</string>

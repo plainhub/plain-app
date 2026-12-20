@@ -71,6 +71,8 @@
     <string name="pairing_request">配对请求</string>
     <string name="pairing_request_message">是否要与设备%1$s配对？</string>
     <string name="pairing_request_hint">配对后，你们可以互发消息和文件。</string>
+    <string name="pairing_check_other_device">请在另一台设备上打开 PlainApp，\n核对两台设备的配对码。</string>
+    <string name="pairing_allow_matching_code">仅当配对码一致时，才点「%1$s」。</string>
     <string name="pairing_compare_code">两台设备的配对码一致才允许配对。</string>
     <string name="allow">允许</string>
     <string name="deny">拒绝</string>
