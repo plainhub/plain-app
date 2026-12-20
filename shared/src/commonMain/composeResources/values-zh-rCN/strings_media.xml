@@ -58,6 +58,9 @@
     <string name="in_playlist">在播放列表中</string>
     <string name="empty_playlist">您的播放列表为空</string>
     <string name="remove_from_playlist">从播放列表中移除</string>
+    <string name="cast_service_title">开启投屏服务</string>
+    <string name="cast_service_description">需要启动 HTTP 服务，才能将媒体投放到同一 Wi-Fi 下的设备。</string>
+    <string name="cast_start_and_search">启动服务并搜索设备</string>
     <string name="cast_select_screen">选择屏幕</string>
     <string name="cast_looking_for_devices">正在搜索附近设备...</string>
     <string name="enter_fullscreen">进入全屏</string>

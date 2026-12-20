@@ -10,6 +10,9 @@
     <string name="exit_cast_mode">الخروج من وضع البث</string>
     <string name="rotate">تدوير</string>
     <string name="select_a_device">تحديد جهاز</string>
+    <string name="cast_service_title">تفعيل البث</string>
+    <string name="cast_service_description">ابدأ خدمة HTTP لبث الوسائط إلى أجهزة على شبكة Wi-Fi نفسها.</string>
+    <string name="cast_start_and_search">بدء الخدمة والبحث عن أجهزة</string>
     <string name="cast_select_screen">تحديد شاشة</string>
     <string name="cast_looking_for_devices">جارٍ البحث عن الأجهزة القريبة...</string>
     <string name="add_videos_to_playlist">يرجى إضافة مقاطع فيديو إلى قائمة التشغيل أولًا.</string>

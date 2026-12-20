@@ -58,6 +58,9 @@
     <string name="empty_playlist">Votre liste de lecture est vide</string>
     <string name="remove_from_playlist">Supprimer de la liste</string>
     <string name="image">Image</string>
+    <string name="cast_service_title">Activer la diffusion</string>
+    <string name="cast_service_description">Démarrez le service HTTP pour diffuser des médias sur les appareils du même réseau Wi-Fi.</string>
+    <string name="cast_start_and_search">Démarrer et rechercher des appareils</string>
     <string name="cast_select_screen">Sélectionner un écran</string>
     <string name="cast_looking_for_devices">Recherche d'appareils à proximité...</string>
     <string name="enter_fullscreen">Entrer en plein écran</string>

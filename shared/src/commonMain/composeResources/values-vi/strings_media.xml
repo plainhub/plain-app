@@ -58,6 +58,9 @@
     <string name="empty_playlist">Danh sách phát của bạn trống</string>
     <string name="remove_from_playlist">Xóa khỏi danh sách phát</string>
     <string name="image">Hình ảnh</string>
+    <string name="cast_service_title">Bật tính năng truyền</string>
+    <string name="cast_service_description">Khởi động dịch vụ HTTP để truyền nội dung đến các thiết bị trên cùng mạng Wi-Fi.</string>
+    <string name="cast_start_and_search">Khởi động dịch vụ và tìm thiết bị</string>
     <string name="cast_select_screen">Chọn màn hình</string>
     <string name="cast_looking_for_devices">Đang tìm kiếm thiết bị lân cận...</string>
     <string name="enter_fullscreen">Vào chế độ toàn màn hình</string>

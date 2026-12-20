@@ -58,6 +58,9 @@
     <string name="empty_playlist">プレイリストが空です</string>
     <string name="remove_from_playlist">プレイリストから削除</string>
     <string name="image">画像</string>
+    <string name="cast_service_title">キャストを有効にする</string>
+    <string name="cast_service_description">同じ Wi-Fi 上のデバイスにメディアをキャストするには、HTTP サービスを起動してください。</string>
+    <string name="cast_start_and_search">サービスを起動してデバイスを検索</string>
     <string name="cast_select_screen">画面を選択</string>
     <string name="cast_looking_for_devices">近くのデバイスを検索中...</string>
     <string name="enter_fullscreen">フルスクリーンに入る</string>

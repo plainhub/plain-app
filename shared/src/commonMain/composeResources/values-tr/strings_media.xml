@@ -58,6 +58,9 @@
     <string name="empty_playlist">Çalma listeniz boş</string>
     <string name="remove_from_playlist">Çalma listesinden kaldır</string>
     <string name="image">Görüntü</string>
+    <string name="cast_service_title">Yayını etkinleştir</string>
+    <string name="cast_service_description">Aynı Wi-Fi ağındaki cihazlara medya yayınlamak için HTTP hizmetini başlatın.</string>
+    <string name="cast_start_and_search">Hizmeti başlat ve cihaz ara</string>
     <string name="cast_select_screen">Bir ekran seçin</string>
     <string name="cast_looking_for_devices">Yakın cihazlar aranıyor...</string>
     <string name="enter_fullscreen">Tam ekrana gir</string>

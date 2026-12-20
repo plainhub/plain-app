@@ -58,6 +58,9 @@
     <string name="empty_playlist">आपकी प्लेलिस्ट खाली है</string>
     <string name="remove_from_playlist">प्लेलिस्ट से हटाएं</string>
     <string name="image">छवि</string>
+    <string name="cast_service_title">कास्ट करना चालू करें</string>
+    <string name="cast_service_description">उसी वाई-फ़ाई नेटवर्क के डिवाइस पर मीडिया कास्ट करने के लिए HTTP सेवा शुरू करें।</string>
+    <string name="cast_start_and_search">सेवा शुरू करें और डिवाइस खोजें</string>
     <string name="cast_select_screen">स्क्रीन चुनें</string>
     <string name="cast_looking_for_devices">पास के डिवाइस खोज रहा है...</string>
     <string name="enter_fullscreen">फुल स्क्रीन में जाएं</string>

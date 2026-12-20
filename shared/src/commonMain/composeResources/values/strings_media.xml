@@ -10,6 +10,9 @@
     <string name="exit_cast_mode">Exit cast mode</string>
     <string name="rotate">Rotate</string>
     <string name="select_a_device">Select a device</string>
+    <string name="cast_service_title">Enable casting</string>
+    <string name="cast_service_description">Start the HTTP service to cast media to devices on the same Wi-Fi network.</string>
+    <string name="cast_start_and_search">Start service and find devices</string>
     <string name="cast_select_screen">Select a Screen</string>
     <string name="cast_looking_for_devices">Looking for nearby devices...</string>
     <string name="add_videos_to_playlist">Please add videos to the playlist first.</string>

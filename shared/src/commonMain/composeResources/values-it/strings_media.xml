@@ -58,6 +58,9 @@
     <string name="empty_playlist">La tua playlist è vuota</string>
     <string name="remove_from_playlist">Rimuovi dalla playlist</string>
     <string name="image">Immagine</string>
+    <string name="cast_service_title">Attiva la trasmissione</string>
+    <string name="cast_service_description">Avvia il servizio HTTP per trasmettere contenuti ai dispositivi sulla stessa rete Wi-Fi.</string>
+    <string name="cast_start_and_search">Avvia il servizio e cerca dispositivi</string>
     <string name="cast_select_screen">Seleziona uno schermo</string>
     <string name="cast_looking_for_devices">Ricerca dispositivi nelle vicinanze...</string>
     <string name="enter_fullscreen">Entra in schermo intero</string>

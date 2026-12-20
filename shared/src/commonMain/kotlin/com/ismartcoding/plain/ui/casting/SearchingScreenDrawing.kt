@@ -1,9 +1,14 @@
 package com.ismartcoding.plain.ui.casting
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 
@@ -66,3 +71,34 @@ internal fun DrawScope.drawPhone(phoneLeft: Float, phoneTop: Float, phoneW: Floa
 }
 
 internal fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t.coerceIn(0f, 1f)
+
+@Composable
+internal fun CastServiceIllustration(modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Canvas(modifier) {
+        val unit = minOf(size.width / 236f, size.height / 128f)
+        val left = center.x - 118f * unit
+        val y = center.y - 4f * unit
+        drawMonitor(left, y - 40f * unit, 128f * unit, 80f * unit)
+        drawPhone(left + 202f * unit, y - 36f * unit, 34f * unit, 72f * unit)
+        for (row in -1..1) {
+            val top = y + (row * 16f - 6f) * unit
+            drawRoundRect(
+                colors.primary, Offset(left + 40f * unit, top),
+                Size(48f * unit, 12f * unit), CornerRadius(3f * unit),
+            )
+            drawCircle(colors.onPrimary, 2f * unit, Offset(left + 47f * unit, top + 6f * unit))
+        }
+        val badge = Offset(left + 165f * unit, y)
+        for (side in listOf(-1f, 1f)) {
+            for (distance in listOf(21f, 29f)) {
+                drawCircle(colors.outline, 1.8f * unit, badge + Offset(side * distance * unit, 0f))
+            }
+        }
+        drawCircle(colors.errorContainer, 14f * unit, badge)
+        for (i in listOf(-1f, 1f)) {
+            val delta = Offset(5f * unit, i * 5f * unit)
+            drawLine(colors.onErrorContainer, badge - delta, badge + delta, 2.5f * unit, StrokeCap.Round)
+        }
+    }
+}

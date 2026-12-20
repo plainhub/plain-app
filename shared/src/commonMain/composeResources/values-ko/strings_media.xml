@@ -58,6 +58,9 @@
     <string name="empty_playlist">재생 목록이 비어 있습니다</string>
     <string name="remove_from_playlist">재생 목록에서 제거</string>
     <string name="image">이미지</string>
+    <string name="cast_service_title">전송 서비스 켜기</string>
+    <string name="cast_service_description">같은 Wi-Fi에 연결된 기기로 미디어를 전송하려면 HTTP 서비스를 시작하세요.</string>
+    <string name="cast_start_and_search">서비스 시작 및 기기 검색</string>
     <string name="cast_select_screen">화면 선택</string>
     <string name="cast_looking_for_devices">주변 기기 검색 중...</string>
     <string name="enter_fullscreen">전체 화면 들어가기</string>

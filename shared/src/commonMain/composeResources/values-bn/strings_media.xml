@@ -58,6 +58,9 @@
     <string name="empty_playlist">আপনার প্লেলিস্ট খালি</string>
     <string name="remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
     <string name="image">ছবি</string>
+    <string name="cast_service_title">কাস্ট চালু করুন</string>
+    <string name="cast_service_description">একই Wi-Fi নেটওয়ার্কের ডিভাইসে মিডিয়া কাস্ট করতে HTTP পরিষেবা চালু করুন।</string>
+    <string name="cast_start_and_search">পরিষেবা চালু করে ডিভাইস খুঁজুন</string>
     <string name="cast_select_screen">একটি স্ক্রিন বেছে নিন</string>
     <string name="cast_looking_for_devices">কাছাকাছি ডিভাইস খোঁজা হচ্ছে...</string>
     <string name="enter_fullscreen">পূর্ণ স্ক্রিনে প্রবেশ করুন</string>

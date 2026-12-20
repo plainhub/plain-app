@@ -58,6 +58,9 @@
     <string name="empty_playlist">Ваш плейлист пуст</string>
     <string name="remove_from_playlist">Удалить из плейлиста</string>
     <string name="image">Изображение</string>
+    <string name="cast_service_title">Включить трансляцию</string>
+    <string name="cast_service_description">Запустите HTTP-сервис для трансляции на устройства в той же сети Wi-Fi.</string>
+    <string name="cast_start_and_search">Запустить сервис и найти устройства</string>
     <string name="cast_select_screen">Выбрать экран</string>
     <string name="cast_looking_for_devices">Поиск ближайших устройств...</string>
     <string name="enter_fullscreen">Полноэкранный режим</string>

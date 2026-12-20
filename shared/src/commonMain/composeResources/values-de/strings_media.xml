@@ -58,6 +58,9 @@
     <string name="empty_playlist">Ihre Playlist ist leer</string>
     <string name="remove_from_playlist">Aus Playlist entfernen</string>
     <string name="image">Bild</string>
+    <string name="cast_service_title">Übertragung aktivieren</string>
+    <string name="cast_service_description">Starte den HTTP-Dienst, um Medien auf Geräte im selben WLAN zu übertragen.</string>
+    <string name="cast_start_and_search">Dienst starten und Geräte suchen</string>
     <string name="cast_select_screen">Bildschirm auswählen</string>
     <string name="cast_looking_for_devices">Suche nach Geräten in der Nähe...</string>
     <string name="enter_fullscreen">Vollbildmodus</string>

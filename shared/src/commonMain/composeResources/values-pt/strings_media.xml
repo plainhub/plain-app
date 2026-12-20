@@ -58,6 +58,9 @@
     <string name="empty_playlist">Sua lista de reprodução está vazia</string>
     <string name="remove_from_playlist">Remover da lista</string>
     <string name="image">Imagem</string>
+    <string name="cast_service_title">Ativar transmissão</string>
+    <string name="cast_service_description">Inicie o serviço HTTP para transmitir mídia para dispositivos na mesma rede Wi-Fi.</string>
+    <string name="cast_start_and_search">Iniciar serviço e buscar dispositivos</string>
     <string name="cast_select_screen">Selecionar uma tela</string>
     <string name="cast_looking_for_devices">Procurando dispositivos próximos...</string>
     <string name="enter_fullscreen">Entrar em tela cheia</string>

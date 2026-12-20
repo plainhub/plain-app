@@ -58,6 +58,9 @@
     <string name="empty_playlist">您的播放清單為空</string>
     <string name="remove_from_playlist">從播放清單中移除</string>
     <string name="image">圖片</string>
+    <string name="cast_service_title">啟用投放服務</string>
+    <string name="cast_service_description">請啟動 HTTP 服務，才能將媒體投放到同一 Wi-Fi 網路上的裝置。</string>
+    <string name="cast_start_and_search">啟動服務並搜尋裝置</string>
     <string name="cast_select_screen">選擇螢幕</string>
     <string name="cast_looking_for_devices">正在搜尋附近裝置...</string>
     <string name="enter_fullscreen">進入全螢幕</string>

@@ -58,6 +58,9 @@
     <string name="empty_playlist">உங்கள் பாடல் பட்டியல் காலியாக உள்ளது</string>
     <string name="remove_from_playlist">பாடல் பட்டியலிலிருந்து நீக்கு</string>
     <string name="image">படம்</string>
+    <string name="cast_service_title">ஒளிபரப்பை இயக்கு</string>
+    <string name="cast_service_description">ஒரே Wi-Fi வலையமைப்பில் உள்ள சாதனங்களுக்கு ஊடகத்தை அனுப்ப HTTP சேவையைத் தொடங்கவும்.</string>
+    <string name="cast_start_and_search">சேவையைத் தொடங்கி சாதனங்களைத் தேடு</string>
     <string name="cast_select_screen">ஒரு திரையை தேர்ந்தெடுக்கவும்</string>
     <string name="cast_looking_for_devices">அருகில் உள்ள சாதனங்களை தேடுகிறது...</string>
     <string name="enter_fullscreen">முழுத்திரையில் நுழையவும்</string>
