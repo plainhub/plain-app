@@ -28,7 +28,8 @@ object ApiPeerFixtureDatabase {
         val peer = JsonHelper.jsonDecode<ApiPeerFixture>(System.`in`.bufferedReader().readText())
         peer.validate()
         SQLiteDatabase.openDatabase(database.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
-            check(db.version == 1)
+            // The insert checks the peer table itself; unrelated migrations must not invalidate this fixture.
+            check(db.version > 0) { "API fixture database schema is not initialized" }
             check(db.enableWriteAheadLogging())
             val now = Instant.now().toString()
             db.execSQL(
