@@ -33,7 +33,6 @@ import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.extensions.rememberImageResource
 import com.ismartcoding.plain.ui.navigation.LocalContentSource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.close as closeIcon
 import com.ismartcoding.plain.ui.resources.eye
 import com.ismartcoding.plain.ui.resources.more_horiz
 import kotlinx.coroutines.CancellationException
@@ -69,7 +68,7 @@ internal fun ChatLinkPreview(url: String, preview: LinkPreview?, selecting: Bool
                 shadowElevation = 8.dp,
             ) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    PreviewContent(url, preview, saving, onClose = { expanded = false }) {
+                    PreviewContent(url, preview, saving) {
                         saving = true
                         scope.launch {
                             try {
@@ -103,7 +102,7 @@ private object PreviewPosition : PopupPositionProvider {
 }
 
 @Composable
-private fun PreviewContent(url: String, preview: LinkPreview?, saving: Boolean, onClose: () -> Unit, onBookmark: () -> Unit) {
+private fun PreviewContent(url: String, preview: LinkPreview?, saving: Boolean, onBookmark: () -> Unit) {
     var more by remember { mutableStateOf(false) }
     val image = preview?.imageReference
     val large = preview != null && preview.imageWidth >= 200 && preview.imageHeight >= 200
@@ -127,9 +126,6 @@ private fun PreviewContent(url: String, preview: LinkPreview?, saving: Boolean, 
                     onBookmark()
                 })
             }
-        }
-        IconButton(onClick = onClose) {
-            Icon(painterResource(UiRes.drawable.closeIcon), stringResource(Res.string.close))
         }
     }
     Column(Modifier.fillMaxWidth().clickable { launchUrl(url) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
