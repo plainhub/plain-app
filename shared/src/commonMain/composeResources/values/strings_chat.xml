@@ -230,4 +230,5 @@
     <string name="folder_picker_no_subfolders_selectable">No subfolders. You can still choose this folder.</string>
     <string name="folder_picker_no_subfolders">No subfolders</string>
     <string name="folder_picker_title">Choose folder</string>
+    <string name="add_to_bookmarks">Add to Bookmarks</string>
 </resources>

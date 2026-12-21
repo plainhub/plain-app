@@ -17,6 +17,7 @@ import com.ismartcoding.plain.features.media.actions.MediaAction
 import com.ismartcoding.plain.models.ActionResult
 import com.ismartcoding.plain.models.AudioItem
 import com.ismartcoding.plain.models.AudioPlaylist
+import com.ismartcoding.plain.models.Bookmark
 import com.ismartcoding.plain.models.ChatChannel
 import com.ismartcoding.plain.models.ChatItem
 import com.ismartcoding.plain.models.ChatContentInput
@@ -367,6 +368,12 @@ object Mutation {
         $$"mutation($paths: [String!]!) { $$field(paths: $paths) { $${Fragments.FILE_TASK} } }",
         mapOf(variable("paths", paths)),
         field = field,
+    )
+
+    fun addBookmarks(urls: List<String>): GraphqlRequest<List<Bookmark>> = GraphqlRequest(
+        $$"mutation($urls: [String!]!) { addBookmarks(urls: $urls) { $${Fragments.BOOKMARK} } }",
+        mapOf(variable("urls", urls)),
+        field = "addBookmarks",
     )
 
     fun addFavoriteFolder(rootPath: String, fullPath: String): GraphqlRequest<List<FavoriteFolder>> = GraphqlRequest(

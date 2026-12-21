@@ -2,6 +2,7 @@ package com.ismartcoding.plain.ui.base
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ fun PClickableText(
     softWrap: Boolean = true,
     overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE,
+    inlineContent: Map<String, InlineTextContent> = emptyMap(),
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     onClick: ((Int) -> Unit)? = null,
     onDoubleClick: (() -> Unit)? = null,
@@ -44,6 +46,7 @@ fun PClickableText(
         modifier = modifier.then(pressIndicator),
         style = style,
         softWrap = softWrap,
+        inlineContent = inlineContent,
         overflow = overflow,
         maxLines = maxLines,
         onTextLayout = {
