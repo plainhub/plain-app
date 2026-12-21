@@ -136,6 +136,15 @@ bash scripts/check-ui.sh
 
 CI also runs `./gradlew :shared:checkAppFeatureParity` to compare Kotlin's `AppFeatureType` with the Cargo-locked Core enum. The check requires Node.js; normal Android builds do not run it.
 
+### Change a workflow
+
+Actions in `.github/workflows` are pinned by commit and recorded in `actions.lock`, GitHub's [workflow dependency lockfile](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies). After you add or change a `uses:` line, regenerate it with the GitHub CLI extension and commit it with the workflow:
+
+```bash
+gh extension install github/gh-actions-lock
+gh actions-lock --no-narrow
+```
+
 ### Sign a release build
 
 1. Create your own signing key at `app/release.jks`.
