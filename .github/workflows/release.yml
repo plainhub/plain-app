@@ -173,52 +173,17 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
 
-  # Builds the googleRelease AAB and uploads it straight to the Play Store
-  # internal track. The AAB is Play-Store-only: it never becomes a GitHub
-  # release asset. Runs in parallel with the apk job on a separate runner.
   play:
     needs: prepare
     if: ${{ needs.prepare.outputs.build == 'true' && !inputs.verify_only && !inputs.draft_only }}
-    name: Build AAB and publish to Play Store
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
+    uses: ./.github/workflows/play-internal.yml
+    with:
+      prepared_release: true
+    secrets:
       ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      PLAY_STORE_CONFIG_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - run: chmod +x ./gradlew
-
-      - name: Restore keystore
-        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 --decode > ./app/release.jks
-
-      # build-aab.sh patches the manifest (strips Play-restricted permissions),
-      # builds the AAB, and writes play-config.json for the publisher.
-      - name: Build AAB and publish to Play Store
-        run: bash build-aab.sh && ./gradlew publishGoogleReleaseBundle
-
-      # Kept as an internal artifact only (for Play Console deobfuscation);
-      # it is not attached to the GitHub release.
-      - name: Save mapping.txt (googleRelease)
-        run: cp app/build/outputs/mapping/googleRelease/mapping.txt mapping-google-release.txt
-
-      - name: Upload Play mapping artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mapping-google-release
-          path: mapping-google-release.txt
-          if-no-files-found: error
-          retention-days: 30
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
 
   release:
     if: ${{ !inputs.verify_only }}
