@@ -23,8 +23,8 @@ class ContactPageProviderTest {
         for (permission in listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)) {
             assertEquals("Grant $permission to the debug app before running this test", PackageManager.PERMISSION_GRANTED, appContext.checkSelfPermission(permission))
         }
-        val count = InstrumentationRegistry.getArguments().getString("contactFixtureCount")?.toInt() ?: 257
-        require(count >= 257)
+        val count = InstrumentationRegistry.getArguments().getString("contactFixtureCount")?.toInt() ?: 902
+        require(count >= 902)
         val marker = "FixtureContact${UUID.randomUUID().toString().replace("-", "")}"
         val resolver = appContext.contentResolver
         val ids = mutableListOf<String>()
@@ -79,6 +79,8 @@ class ContactPageProviderTest {
             assertPage(1, 1)
             assertPage(128, 1)
             assertPage(129, 1)
+            assertPage(900, 1)
+            assertPage(901, 1)
             assertPage(128, count - 1)
             for (limit in listOf(50, 128, 129, 1000, 10000).filter { it <= count || it == 10000 }) {
                 repeat(2) { assertPage(limit, 0) }

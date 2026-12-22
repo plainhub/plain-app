@@ -20,8 +20,8 @@ class SourceHelperTest {
             batches.add(args.toList())
             null
         }
-        assertEquals(79, batches.size)
-        assertEquals(List(78) { 128 } + 16, batches.map { it.size })
+        assertEquals(12, batches.size)
+        assertEquals(List(11) { 900 } + 100, batches.map { it.size })
         assertEquals(ids, batches.flatten())
     }
 }

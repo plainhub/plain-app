@@ -2,6 +2,7 @@ package com.ismartcoding.plain.platform.contacts
 
 import android.content.ContentProviderOperation
 import android.content.Context
+import android.database.Cursor
 import android.provider.ContactsContract
 import com.ismartcoding.plain.lib.extensions.forEach
 import com.ismartcoding.plain.lib.extensions.getStringValue
@@ -19,13 +20,20 @@ import com.ismartcoding.plain.rust.host.provider.ContactDataFacts
 
 internal object ContactDataHelper {
     fun rows(context: Context, ids: List<String>): List<ContactDataFacts> =
-        ids.distinct().chunked(128).flatMap { selected ->
+        rows(ids) { projection, selection, args ->
+            context.contentResolver.queryCursor(ContactsContract.Data.CONTENT_URI, projection, selection, args)
+        }
+
+    internal fun rows(
+        ids: List<String>,
+        query: (Array<String>, String, Array<String>) -> Cursor?,
+    ): List<ContactDataFacts> =
+        ids.distinct().chunked(CONTACT_QUERY_BATCH_SIZE).flatMap { selected ->
             val projection = arrayOf(ContactsContract.Data.RAW_CONTACT_ID, ContactsContract.Data.MIMETYPE,
                 ContactsContract.Data.DATA1, ContactsContract.Data.DATA2, ContactsContract.Data.DATA3, ContactsContract.Data.DATA4, ContactsContract.Data.DATA5, ContactsContract.Data.DATA6)
             val placeholders = selected.joinToString(",") { "?" }
             val rows = ArrayList<ContactDataFacts>()
-            context.contentResolver.queryCursor(ContactsContract.Data.CONTENT_URI, projection,
-                "${ContactsContract.Data.RAW_CONTACT_ID} IN ($placeholders)", selected.toTypedArray())?.forEach { cursor, cache ->
+            query(projection, "${ContactsContract.Data.RAW_CONTACT_ID} IN ($placeholders)", selected.toTypedArray())?.forEach { cursor, cache ->
                 rows.add(ContactDataFacts(
                     cursor.getStringValue(ContactsContract.Data.RAW_CONTACT_ID, cache),
                     cursor.getStringValue(ContactsContract.Data.MIMETYPE, cache),

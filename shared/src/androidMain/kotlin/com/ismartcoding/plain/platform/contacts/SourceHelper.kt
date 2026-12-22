@@ -21,7 +21,7 @@ internal object SourceHelper {
         ids: List<String>,
         query: (Array<String>, String, Array<String>) -> Cursor?,
     ): Map<String, String> = buildMap {
-        ids.distinct().chunked(128).forEach { selected ->
+        ids.distinct().chunked(CONTACT_QUERY_BATCH_SIZE).forEach { selected ->
             val where = ContentWhere().apply {
                 addIn(ContactsContract.RawContacts._ID, selected)
             }
