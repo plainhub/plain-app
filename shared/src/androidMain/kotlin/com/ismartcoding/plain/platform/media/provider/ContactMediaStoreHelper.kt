@@ -20,6 +20,7 @@ import com.ismartcoding.plain.rust.host.provider.*
 import com.ismartcoding.plain.platform.contacts.ContactDataHelper
 import com.ismartcoding.plain.features.contacts.ContactInput
 import com.ismartcoding.plain.platform.contacts.GroupHelper
+import com.ismartcoding.plain.platform.contacts.SourceHelper
 import com.ismartcoding.plain.platform.contacts.readContactPage
 
 object ContactMediaStoreHelper {
@@ -39,8 +40,6 @@ object ContactMediaStoreHelper {
             ContactsContract.CommonDataKinds.StructuredName.PHOTO_THUMBNAIL_URI,
             ContactsContract.CommonDataKinds.StructuredName.STARRED,
             ContactsContract.CommonDataKinds.StructuredName.CUSTOM_RINGTONE,
-            ContactsContract.RawContacts.ACCOUNT_NAME,
-            ContactsContract.RawContacts.ACCOUNT_TYPE,
         )
     }
 
@@ -221,12 +220,12 @@ object ContactMediaStoreHelper {
                     }
                 }
             } ?: emptyList()
-        }, readDetails = { ids -> ContactDataHelper.rows(context, ids) },
+        }, readSources = { ids -> SourceHelper.namesByRawIds(context, ids) },
+            readDetails = { ids -> ContactDataHelper.rows(context, ids) },
             readGroups = { GroupHelper.getAll(context) })
     }
 
     private fun Cursor.toContactFacts(cache: MutableMap<String, Int>): ContactFacts {
-        val accountName = getStringValue(ContactsContract.RawContacts.ACCOUNT_NAME, cache)
         val rawId = getStringValue(ContactsContract.Data.RAW_CONTACT_ID, cache)
         val prefix = getStringValue(ContactsContract.CommonDataKinds.StructuredName.PREFIX, cache)
         val givenName = getStringValue(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, cache)
@@ -242,7 +241,7 @@ object ContactMediaStoreHelper {
 
         return ContactFacts(
             id = rawId, prefix = prefix, firstName = givenName, middleName = middleName,
-            lastName = familyName, suffix = suffix, photoId = photoUri, source = accountName,
+            lastName = familyName, suffix = suffix, photoId = photoUri, source = "",
             starred = starred != 0, contactId = contactId, thumbnailId = thumbnailUri,
             ringtone = ringtone, updatedAt = updatedAt.toString(),
         )

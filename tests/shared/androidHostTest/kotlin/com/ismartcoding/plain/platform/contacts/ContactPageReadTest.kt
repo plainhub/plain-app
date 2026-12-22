@@ -9,7 +9,7 @@ import kotlin.test.fail
 class ContactPageReadTest {
     @Test
     fun emptyProviderPageDoesNotReadDetailsOrGroups() {
-        val page = readContactPage({ emptyList() }, { fail("empty page read details") }, { fail("empty page read groups") })
+        val page = readContactPage({ emptyList() }, { fail("empty page read sources") }, { fail("empty page read details") }, { fail("empty page read groups") })
         assertEquals(emptyList(), page.rows)
     }
 
@@ -20,11 +20,12 @@ class ContactPageReadTest {
         val detail = ContactDataFacts("a", "vnd.android.cursor.item/note", "text", "", "", "", "", "")
         val page = readContactPage(
             { calls.add("page"); rows },
+            { ids -> calls.add("sources"); assertEquals(listOf("b", "a"), ids); mapOf("a" to "Account A", "b" to "Account B") },
             { ids -> calls.add("details"); assertEquals(listOf("b", "a"), ids); listOf(detail) },
             { calls.add("groups"); emptyList() },
         )
-        assertEquals(listOf("page", "details", "groups"), calls)
-        assertEquals(rows, page.rows)
+        assertEquals(listOf("page", "sources", "details", "groups"), calls)
+        assertEquals(rows.mapIndexed { i, row -> row.copy(source = listOf("Account B", "Account A")[i]) }, page.rows)
         assertEquals(listOf(detail), page.details)
     }
 }

@@ -7,10 +7,13 @@ import com.ismartcoding.plain.rust.host.provider.ContactPageFacts
 
 internal fun readContactPage(
     readRows: () -> List<ContactFacts>,
+    readSources: (List<String>) -> Map<String, String>,
     readDetails: (List<String>) -> List<ContactDataFacts>,
     readGroups: () -> List<ContactGroupFacts>,
 ): ContactPageFacts {
     val rows = readRows()
     if (rows.isEmpty()) return ContactPageFacts()
-    return ContactPageFacts(rows, readDetails(rows.map { it.id }), readGroups())
+    val ids = rows.map { it.id }
+    val sources = readSources(ids)
+    return ContactPageFacts(rows.map { it.copy(source = sources[it.id].orEmpty()) }, readDetails(ids), readGroups())
 }
