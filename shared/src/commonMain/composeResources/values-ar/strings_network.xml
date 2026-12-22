@@ -60,7 +60,7 @@
     <string name="run">تشغيل</string>
     <string name="troubleshoot">استكشاف الأخطاء</string>
     <string name="allow_desktop_access_from_pc">السماح بالوصول عن بُعد من الكمبيوتر</string>
-    <string name="http_port_conflict_error">المنفذ %1$s مشغول. اضغط «إعادة تشغيل التطبيق» لإصلاحه تلقائيًا.</string>
+    <string name="http_port_conflict_error">المنفذ %1$s مشغول.</string>
     <string name="http_port_conflict_errors">المنافذ %1$s مشغولة. اضغط «إعادة تشغيل التطبيق» لإصلاحها تلقائيًا.</string>
     <string name="fix">إصلاح</string>
     <string name="security">الأمان</string>

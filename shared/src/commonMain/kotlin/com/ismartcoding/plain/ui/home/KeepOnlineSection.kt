@@ -14,9 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.features.settings.ServiceState
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.ui.base.AlertType
-import com.ismartcoding.plain.ui.base.PAlert
-import com.ismartcoding.plain.ui.base.PAlertTextButton
 import com.ismartcoding.plain.ui.base.PExpandableSection
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.base.PListItem
@@ -30,8 +27,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun HttpServiceSection(
     state: ServiceState,
-    errorMessage: String,
-    onRetry: (() -> Unit)?,
     onChange: () -> Unit,
 ) {
     val running = state == ServiceState.STARTED
@@ -66,17 +61,6 @@ internal fun HttpServiceSection(
             }
         },
     )
-    if (errorMessage.isNotEmpty()) {
-        PAlert(description = errorMessage, type = AlertType.ERROR, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-            if (onRetry != null) {
-                PAlertTextButton(
-                    text = stringResource(Res.string.retry),
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    onClick = onRetry,
-                )
-            }
-        }
-    }
 }
 
 @Composable

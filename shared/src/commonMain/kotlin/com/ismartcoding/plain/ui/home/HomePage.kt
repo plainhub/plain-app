@@ -25,6 +25,8 @@ import com.ismartcoding.plain.events.PermissionsResultEvent
 import com.ismartcoding.plain.events.RequestPermissionsEvent
 import com.ismartcoding.plain.events.WindowFocusChangedEvent
 import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.http_port_conflict_error
+import com.ismartcoding.plain.i18n.retry
 import com.ismartcoding.plain.i18n.service_notification_prompt
 import com.ismartcoding.plain.i18n.grant_permission
 import com.ismartcoding.plain.i18n.system_alert_window_warning
@@ -56,6 +58,8 @@ import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.platform.system.supportsBackgroundService
 import org.jetbrains.compose.resources.stringResource
 
+private val occupiedPortError = Regex("Port ([0-9]+) is occupied")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomePage(
@@ -74,6 +78,7 @@ fun HomePage(
     val serviceState = HttpServerManager.httpServerState.collectAsStateValue()
     val running = serviceState == ServiceState.STARTED
     val httpServerError = HttpServerManager.httpServerError.collectAsStateValue()
+    val occupiedPort = occupiedPortError.matchEntire(httpServerError)?.groupValues?.get(1)
     val httpServerResourcesError = HttpServerManager.httpServerResourcesError.collectAsStateValue()
     var showStayOnlineOverlay by remember { mutableStateOf(false) }
 
@@ -122,14 +127,27 @@ fun HomePage(
                     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("http-service")) {
                         HttpServiceSection(
                             state = serviceState,
-                            errorMessage = httpServerError.ifEmpty { httpServerResourcesError }.ifEmpty { foregroundServiceError },
-                            onRetry = if (running && (httpServerError.isNotEmpty() || httpServerResourcesError.isNotEmpty())) {
-                                HttpServerManager::restartHttpServer
-                            } else null,
                             onChange = { coIO { HttpServerManager.configure(!running) } },
                         )
                     }
                     VerticalSpace(16.dp)
+                    val serviceError = httpServerError.ifEmpty { httpServerResourcesError }.ifEmpty { foregroundServiceError }
+                    if (serviceError.isNotEmpty()) {
+                        PAlert(
+                            description = if (occupiedPort != null) stringResource(Res.string.http_port_conflict_error, occupiedPort) else serviceError,
+                            type = AlertType.ERROR,
+                            modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN),
+                        ) {
+                            if (running && occupiedPort == null && (httpServerError.isNotEmpty() || httpServerResourcesError.isNotEmpty())) {
+                                PAlertTextButton(
+                                    text = stringResource(Res.string.retry),
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                    onClick = HttpServerManager::restartHttpServer,
+                                )
+                            }
+                        }
+                        VerticalSpace(16.dp)
+                    }
                     if (AppFeatureType.CHECK_UPDATES.has()) {
                         UpdateBanner(updateVM)
                     }
