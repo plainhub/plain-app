@@ -4,6 +4,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.lang.reflect.Proxy
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
+import org.xmlpull.v1.XmlPullParser
 
 class MediaCallerPolicyTest {
     private val self = "com.ismartcoding.plain"
@@ -51,19 +55,40 @@ class MediaCallerPolicyTest {
     }
 
     @Test
-    fun projectAllowlistXmlListsTrustedPackagesWithKeys() {
-        // android.content XmlPullParser is not mocked on the host JVM, so check the
-        // shipped allowlist file contents directly (the runtime parser uses the same format).
-        var dir = File(System.getProperty("user.dir"))
-        while (!File(dir, "settings.gradle.kts").exists() && dir.parentFile != null) dir = dir.parentFile
-        val xml = File(dir, "app/src/main/res/xml/allowed_media_browser_callers.xml")
-        assertTrue("allowlist xml present", xml.isFile)
-        val text = xml.readText()
-        assertTrue(text.contains("package=\"$auto\""))
-        assertTrue(text.lowercase().replace(":", "").contains(autoReleaseKey))
-        assertTrue(text.contains("package=\"com.google.android.wearable.app\""))
-        val keys = Regex("<key[^>]*>\\s*([0-9a-fA-F:\\s]+?)\\s*</key>").findAll(text).toList()
-        assertTrue(keys.isNotEmpty())
-        keys.forEach { assertTrue(it.groupValues[1], MediaCallerPolicy.normalizeDigest(it.groupValues[1]).matches(Regex("[0-9a-f]{64}"))) }
+    fun releaseBuildUsesOnlyReleaseKeysFromShippedAllowlist() {
+        var dir = File(".").canonicalFile
+        while (!File(dir, "settings.gradle.kts").exists()) dir = requireNotNull(dir.parentFile)
+        val xml = File(dir, "shared/src/androidMain/res/xml/allowed_media_browser_callers.xml")
+        fun parse(debug: Boolean): Map<String, Set<String>> {
+            val reader = XMLInputFactory.newFactory().createXMLStreamReader(xml.readText().reader())
+            fun event() = when (reader.eventType) {
+                XMLStreamConstants.START_ELEMENT -> XmlPullParser.START_TAG
+                XMLStreamConstants.END_ELEMENT -> XmlPullParser.END_TAG
+                XMLStreamConstants.CHARACTERS -> XmlPullParser.TEXT
+                XMLStreamConstants.END_DOCUMENT -> XmlPullParser.END_DOCUMENT
+                else -> XmlPullParser.IGNORABLE_WHITESPACE
+            }
+            val parser = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(XmlPullParser::class.java)) { _, method, args ->
+                when (method.name) {
+                    "getEventType" -> event()
+                    "next" -> { reader.next(); event() }
+                    "getName" -> reader.localName
+                    "getText" -> reader.text
+                    "getAttributeValue" -> reader.getAttributeValue(null, args[1] as String)
+                    else -> error(method.name)
+                }
+            } as XmlPullParser
+            return try {
+                MediaCallerPolicy.parseAllowlist(parser, debug)
+            } finally {
+                reader.close()
+            }
+        }
+        val keys = parse(false)
+        val debugKeys = parse(true).getValue(auto)
+        assertTrue(debugKeys.containsAll(keys.getValue(auto)))
+        assertTrue(debugKeys.size > 1)
+        assertTrue(keys.getValue(auto) == setOf(autoReleaseKey))
+        assertTrue(keys.getValue("com.google.android.wearable.app").isNotEmpty())
     }
 }

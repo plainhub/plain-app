@@ -3,6 +3,7 @@ package com.ismartcoding.plain.services
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Process
+import com.ismartcoding.plain.isDebugBuild
 import com.ismartcoding.plain.lib.logcat.LogCat
 import org.xmlpull.v1.XmlPullParser
 import java.security.MessageDigest
@@ -37,8 +38,7 @@ internal object MediaCallerPolicy {
     internal fun normalizeDigest(value: String): String =
         value.replace(":", "").replace(" ", "").trim().lowercase()
 
-    /** Parses the <allowed_callers> XML format: <signature package="..."><key>AA:BB:...</key></signature>. */
-    fun parseAllowlist(parser: XmlPullParser): Map<String, Set<String>> {
+    fun parseAllowlist(parser: XmlPullParser, debug: Boolean): Map<String, Set<String>> {
         val result = mutableMapOf<String, MutableSet<String>>()
         var currentPackage: String? = null
         var inKey = false
@@ -49,7 +49,7 @@ internal object MediaCallerPolicy {
                 XmlPullParser.START_TAG -> when (parser.name) {
                     "signature" -> currentPackage = parser.getAttributeValue(null, "package")
                     "key" -> {
-                        inKey = true
+                        inKey = debug || parser.getAttributeValue(null, "release") == "true"
                         text.setLength(0)
                     }
                 }
@@ -87,14 +87,9 @@ internal class MediaCallerValidator(private val context: Context) {
         )
 
     private fun loadAllowlist(): Map<String, Set<String>> {
-        val id = context.resources.getIdentifier("allowed_media_browser_callers", "xml", context.packageName)
-        if (id == 0) return emptyMap()
         return runCatching {
-            context.resources.getXml(id).use { parser ->
-                // Advance to the first start tag.
-                var event = parser.eventType
-                while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) event = parser.next()
-                MediaCallerPolicy.parseAllowlist(parser)
+            context.resources.getXml(com.ismartcoding.plain.shared.R.xml.allowed_media_browser_callers).use { parser ->
+                MediaCallerPolicy.parseAllowlist(parser, isDebugBuild())
             }
         }.onFailure { LogCat.e("Unable to read media caller allowlist", it) }.getOrDefault(emptyMap())
     }
