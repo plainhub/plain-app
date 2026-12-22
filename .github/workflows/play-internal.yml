@@ -1,33 +1,17 @@
 name: Google Play Internal testing
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing Android release tag (for example, v4.0.14)
-        type: string
-        required: true
-  workflow_call:
-    inputs:
-      prepared_release:
-        type: boolean
-        required: true
-    secrets:
-      ANDROID_STORE_PASSWORD:
-        required: true
-      ANDROID_KEY_PASSWORD:
-        required: true
-      PLAY_SERVICE_ACCOUNT_JSON:
-        required: true
-      KEYSTORE_B64:
-        required: true
 
 permissions:
   contents: read
 
 jobs:
   play:
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ (github.event_name == 'release' && !github.event.release.prerelease)
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     concurrency:
       group: android-play-internal
       cancel-in-progress: false
@@ -38,13 +22,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ inputs.prepared_release && '1' || '0' }}
+          ref: refs/heads/main
+          fetch-depth: 0
 
       - name: Select tagged Android source
-        if: ${{ !inputs.prepared_release }}
         shell: bash
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           commit=$(bash scripts/select-play-tag.sh "$RELEASE_TAG")
           git checkout --detach "$commit"

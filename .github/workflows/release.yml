@@ -173,18 +173,6 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
 
-  play:
-    needs: prepare
-    if: ${{ needs.prepare.outputs.build == 'true' && !inputs.verify_only && !inputs.draft_only }}
-    uses: ./.github/workflows/play-internal.yml
-    with:
-      prepared_release: true
-    secrets:
-      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-
   release:
     if: ${{ !inputs.verify_only }}
     needs: apk

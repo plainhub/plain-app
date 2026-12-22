@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-tag=$1
+if [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]]; then
+  tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+else
+  tag=$1
+fi
 if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
   echo 'Use an exact Android release tag, such as v4.0.14.' >&2
   exit 1
