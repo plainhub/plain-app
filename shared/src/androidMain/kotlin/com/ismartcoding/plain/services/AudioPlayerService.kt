@@ -94,7 +94,18 @@ class AudioPlayerService : MediaLibraryService() {
                 AudioCommands.submit(AudioCommand.NEXT)
             }
         }
+        val callerValidator = MediaCallerValidator(this)
         val s = MediaLibrarySession.Builder(this, forwardingPlayer, object : MediaLibrarySession.Callback {
+            override fun onConnect(
+                session: MediaSession,
+                controller: MediaSession.ControllerInfo,
+            ): MediaSession.ConnectionResult {
+                if (!callerValidator.isAllowed(controller.packageName, controller.uid, controller.isTrusted)) {
+                    LogCat.w("Rejected media session controller: ${controller.packageName}")
+                    return MediaSession.ConnectionResult.reject()
+                }
+                return super.onConnect(session, controller)
+            }
         }).setId(packageName)
         val mainActivityClass = Class.forName("com.ismartcoding.plain.MainActivity")
         val sessionIntent = Intent(this, mainActivityClass).apply {
