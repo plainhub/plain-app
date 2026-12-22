@@ -39,6 +39,12 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install --no-self-update
+          rustc -vV
+          cargo -V
+
       - name: Restore keystore
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
