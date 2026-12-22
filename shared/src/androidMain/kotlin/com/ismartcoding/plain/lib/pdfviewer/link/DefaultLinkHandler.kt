@@ -19,6 +19,10 @@ class DefaultLinkHandler(private val pdfView: PDFView) : LinkHandler {
 
     private fun handleUri(uri: String) {
         val parsedUri = Uri.parse(uri)
+        if (!PdfLinkScheme.isAllowed(uri) || !PdfLinkScheme.isAllowed(parsedUri.scheme?.let { "$it:" })) {
+            LogCat.w("Blocked PDF link with disallowed URI scheme")
+            return
+        }
         val intent = Intent(Intent.ACTION_VIEW, parsedUri)
         val context = pdfView.context
         if (intent.resolveActivity(context.packageManager) != null) {
