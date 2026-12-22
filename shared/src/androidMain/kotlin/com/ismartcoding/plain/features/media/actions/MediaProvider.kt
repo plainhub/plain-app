@@ -71,6 +71,9 @@ internal object MediaProvider {
             is MediaProviderWritesRequest -> {
                 JsonHelper.jsonEncodeToElement(request.writes.map { write ->
                     val id = write.id
+                    if (write.relativePath != null && !isQPlus()) {
+                        return@map MediaProviderWriteResult(id, 0, null)
+                    }
                     var count = 0
                     var after: MediaProviderRow? = null
                     try {
@@ -89,6 +92,10 @@ internal object MediaProvider {
                             write.setTrash?.let {
                                 check(isRPlus()) { "MediaProvider trash column unavailable" }
                                 fields.put(MediaStore.MediaColumns.IS_TRASHED, if (it) 1 else 0)
+                            }
+                            write.relativePath?.let {
+                                fields.put(MediaStore.MediaColumns.RELATIVE_PATH, it)
+                                fields.put(MediaStore.MediaColumns.DISPLAY_NAME, requireNotNull(write.displayName))
                             }
                             count = if (isRPlus()) appContext.contentResolver.update(uri, fields, extras) else appContext.contentResolver.update(uri, fields, selection, args)
                         }
@@ -182,6 +189,8 @@ private data class MediaProviderWrite(
     val expectedTrash: Boolean,
     val delete: Boolean,
     val setTrash: Boolean? = null,
+    val relativePath: String? = null,
+    val displayName: String? = null,
 )
 
 @Serializable
