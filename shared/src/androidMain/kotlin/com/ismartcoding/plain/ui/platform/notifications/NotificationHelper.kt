@@ -24,6 +24,7 @@ import com.ismartcoding.plain.ui.theme.BrandPrimary
 import com.ismartcoding.plain.Constants
 import com.ismartcoding.plain.app.AppIntents
 import com.ismartcoding.plain.app.IntentExtras
+import com.ismartcoding.plain.app.InternalIntentOrigin
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.platform.permissions.Permission
 import com.ismartcoding.plain.platform.permissions.isGranted
@@ -49,6 +50,7 @@ object NotificationHelper {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
             if (!chatTargetId.isNullOrEmpty()) {
                 putExtra(IntentExtras.CHAT_TARGET_ID, chatTargetId)
+                InternalIntentOrigin.attach(context, this)
             }
         }
         return PendingIntent.getActivity(

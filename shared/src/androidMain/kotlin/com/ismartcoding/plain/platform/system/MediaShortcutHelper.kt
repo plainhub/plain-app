@@ -12,6 +12,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.ismartcoding.plain.Constants
 import com.ismartcoding.plain.app.AppIntents
+import com.ismartcoding.plain.app.InternalIntentOrigin
 import com.ismartcoding.plain.ui.platform.media.decodeAudioArtwork
 import com.ismartcoding.plain.lib.extensions.isAudioFast
 import com.ismartcoding.plain.ui.media.thumbnail.ThumbnailGenerator
@@ -53,6 +54,7 @@ object MediaShortcutHelper {
             putExtra(Constants.EXTRA_MEDIA_PATH, path)
             `package` = context.packageName
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            InternalIntentOrigin.attach(context, this)
         }
         val shortcutId = "media_${path.hashCode()}"
         val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)

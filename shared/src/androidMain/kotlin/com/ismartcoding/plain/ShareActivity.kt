@@ -4,6 +4,8 @@ import com.ismartcoding.plain.graphql.Mutation
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
 import com.ismartcoding.plain.app.AppIntents
 import com.ismartcoding.plain.app.IntentExtras
+import com.ismartcoding.plain.app.InternalIntentOrigin
+import com.ismartcoding.plain.platform.files.ExternalUriGuard
 import com.ismartcoding.plain.rust.RustRuntime
 import com.ismartcoding.plain.ui.media.extensions.collectAsStateValue
 import android.content.Intent
@@ -87,7 +89,10 @@ class ShareActivity : ComponentActivity() {
             Intent.ACTION_SEND -> {
                 val stream = intent.parcelable(Intent.EXTRA_STREAM) as? Uri
                 val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-                if (stream != null) {
+                if (stream != null && !ExternalUriGuard.isAllowed(this, stream)) {
+                    LogCat.w("Rejected shared stream pointing at PlainApp private data")
+                    finishWithError()
+                } else if (stream != null) {
                     vm.load(null, listOf(stream.toString()), caption = sharedText.orEmpty())
                 } else if (!sharedText.isNullOrBlank()) {
                     vm.load(sharedText, emptyList())
@@ -96,8 +101,12 @@ class ShareActivity : ComponentActivity() {
                 }
             }
             Intent.ACTION_SEND_MULTIPLE -> {
-                val uris = intent.parcelableArrayList<Uri>(Intent.EXTRA_STREAM).orEmpty().map { it.toString() }
-                if (uris.isEmpty()) finishWithError() else vm.load(null, uris)
+                val streams = intent.parcelableArrayList<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                val uris = streams.map { it.toString() }
+                if (streams.any { !ExternalUriGuard.isAllowed(this, it) }) {
+                    LogCat.w("Rejected shared stream pointing at PlainApp private data")
+                    finishWithError()
+                } else if (uris.isEmpty()) finishWithError() else vm.load(null, uris)
             }
             else -> finish()
         }
@@ -147,6 +156,7 @@ class ShareActivity : ComponentActivity() {
                     startActivity(Intent(this@ShareActivity, MainActivity::class.java).apply {
                         action = AppIntents.ACTION_PLAY_MEDIA
                         putExtra(Constants.EXTRA_MEDIA_PATH, dest.absolutePath)
+                        InternalIntentOrigin.attach(this@ShareActivity, this)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     })
                     finish()
@@ -160,6 +170,7 @@ class ShareActivity : ComponentActivity() {
                     startActivity(Intent(this@ShareActivity, MainActivity::class.java).apply {
                         putExtra(IntentExtras.SHARE_IMAGE_PATH, dest.absolutePath)
                         putExtra(IntentExtras.SHARE_IMAGE_NAME, info.name)
+                        InternalIntentOrigin.attach(this@ShareActivity, this)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     })
                     finish()
@@ -228,6 +239,7 @@ class ShareActivity : ComponentActivity() {
         startActivity(Intent(this, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             setDataAndType(uri, mimeType)
+            InternalIntentOrigin.attach(this@ShareActivity, this)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         })
         finish()
