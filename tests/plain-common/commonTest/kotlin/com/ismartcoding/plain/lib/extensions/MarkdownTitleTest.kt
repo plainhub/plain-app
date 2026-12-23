@@ -49,4 +49,20 @@ class MarkdownTitleTest {
     fun `empty content yields empty title`() {
         assertEquals("", "".getMarkdownTitle())
     }
+
+    @Test
+    fun `formats videos before truncation and in headings`() {
+        val video = "<video src='fid:${"a".repeat(64)}.mp4' width='40%' controls></video>"
+        val prefix = "a".repeat(49)
+        assertEquals(prefix + "🎬", "$prefix${video}后".getMarkdownTitle())
+        assertEquals("前🎬后", "前${video}后".getMarkdownTitle())
+        assertEquals("🖼🎬", "# <img src='a.png'>$video".getMarkdownTitle())
+        assertEquals("🎬", "![video](fid:xxx.mp4){width=40%}".getMarkdownTitle())
+    }
+
+    @Test
+    fun `formats previously truncated sidebar titles`() {
+        assertEquals("前🎬", "前<VIDEO src='fid:123".formatNotePreview())
+        assertEquals("🎬🎬", "<video controls></video><video src='x'/>".formatNotePreview())
+    }
 }

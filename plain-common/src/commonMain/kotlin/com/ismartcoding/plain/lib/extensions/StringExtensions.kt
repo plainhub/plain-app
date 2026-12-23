@@ -12,15 +12,34 @@ fun String.getFilenameWithoutExtension() = substringBeforeLast(".")
 
 fun String.getFilenameExtension() = substring(lastIndexOf(".") + 1).lowercase()
 
+private val noteMediaPattern = Regex(
+    """<video(?=[\s/>])[^<>]*(?:>\s*</video>|>|$)|<img(?=[\s/>])[^<>]*(?:>|$)|!\[([^\]\r\n]*)\](?:\(([^)\r\n]*)\)|\[[^\]\r\n]*\])(?:\{width=\d+%\})?""",
+    RegexOption.IGNORE_CASE,
+)
+
+fun String.formatNotePreview(): String = noteMediaPattern.replace(this) { match ->
+    val link = match.groupValues[2]
+    if (match.value.startsWith("<video", ignoreCase = true) ||
+        (match.groupValues[1] == "video" && link.startsWith("fid:"))
+    ) "🎬" else "🖼"
+}
+
 fun String.getMarkdownTitle(): String {
-    val imageRegex = Regex("!\\[.*?\\]\\(.*?\\)|!\\[.*?\\]\\[.*?\\]|<img.*?>", RegexOption.IGNORE_CASE)
     for (line in lineSequence()) {
         val t = line.trim()
         if (t.startsWith("# ")) {
-            return t.substring(2).trim().replace(imageRegex, "🖼")
+            return t.substring(2).trim().formatNotePreview()
         }
     }
-    return replace(imageRegex, "🖼").replace("\n", "").replaceFirst("^\\s*".toRegex(), "").trim().take(50)
+    // Count Unicode code points so the last media icon stays intact.
+    val preview = formatNotePreview().replace("\n", "").trim()
+    var end = 0
+    repeat(50) {
+        if (end >= preview.length) return preview
+        if (preview[end].isHighSurrogate() && preview.getOrNull(end + 1)?.isLowSurrogate() == true) end++
+        end++
+    }
+    return preview.take(end)
 }
 
 fun String.cut(length: Int): String {

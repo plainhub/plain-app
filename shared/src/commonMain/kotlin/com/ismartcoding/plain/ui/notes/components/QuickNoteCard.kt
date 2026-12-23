@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.lib.extensions.getMarkdownTitle
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.ui.resources.check as ui_drawable_check
 import com.ismartcoding.plain.i18n.edit
@@ -111,7 +112,7 @@ fun QuickNoteCard(
             text = ""
             val id =
                 withIO {
-                    source.notes.save(id = "", title = "", content = content).id
+                    source.notes.save(id = "", title = content.getMarkdownTitle(), content = content).id
                 }
             onSaved(id)
         }

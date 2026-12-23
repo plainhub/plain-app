@@ -61,7 +61,7 @@ internal fun NotePageEffects(
                     DialogHelper.showErrorDialog(it.message ?: it.toString())
                 }) {
                     noteVM.content.value = t
-                    val newItem = notesVM.api.save(id = id.value, title = "", content = t)
+                    val newItem = notesVM.api.save(id = id.value, title = t.getMarkdownTitle(), content = t)
                     noteVM.item.value = newItem
                     id.value = newItem.id
                     if (isNew && tagId.isNotEmpty()) {

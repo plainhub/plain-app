@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.ismartcoding.plain.lib.extensions.formatNotePreview
 import com.ismartcoding.plain.ui.extensions.timeAgo
 import com.ismartcoding.plain.models.Note
 import com.ismartcoding.plain.models.Tag
@@ -66,7 +67,7 @@ fun NoteListItem(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = m.title,
+                    text = m.title.formatNotePreview(),
                     style = MaterialTheme.typography.listItemDescription(),
                 )
                 VerticalSpace(dp = 8.dp)
