@@ -54,11 +54,17 @@ object HttpServerManager {
         coIO { startConfigured(restart = true) }
     }
 
+    internal suspend fun changePort(isHttps: Boolean, port: Int): Boolean =
+        startConfigured(restart = true) {
+            if (isHttps) RustNativeApi.configureHttpServer(true, https = port)
+            else RustNativeApi.configureHttpServer(true, http = port)
+        }
+
     internal suspend fun configure(
         running: Boolean,
         isEnabled: () -> Boolean = { Prefs.httpServerEnabled.value },
         persist: suspend (Boolean) -> Unit = { Prefs.set(PrefKeys.HTTP_SERVER_ENABLED, it) },
-        execute: suspend (Boolean) -> Boolean = RustNativeApi::configureHttpServer,
+        execute: suspend (Boolean) -> Boolean = { RustNativeApi.configureHttpServer(it) },
     ): Boolean = changeServiceState(running) { previous, next ->
         val saveChoice = isEnabled() != running
         if (saveChoice && !running) persist(false)
@@ -70,7 +76,7 @@ object HttpServerManager {
     internal suspend fun startConfigured(
         restart: Boolean = false,
         isEnabled: () -> Boolean = { Prefs.httpServerEnabled.value },
-        execute: suspend (Boolean) -> Boolean = RustNativeApi::configureHttpServer,
+        execute: suspend (Boolean) -> Boolean = { RustNativeApi.configureHttpServer(it) },
     ): Boolean = changeServiceState(true) { previous, _ ->
         val shouldStart = if (restart) previous != ServiceState.STOPPED else previous == ServiceState.STOPPED
         isEnabled() && shouldStart && execute(true)

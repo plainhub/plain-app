@@ -43,7 +43,7 @@ internal expect object RustNativeBindings {
     fun resourceWrite(id: String, bytes: ByteArray): String
     fun resourceFile(id: String, fd: Int, offset: Long, length: Long): String
     fun resourceClose(id: String, failed: Boolean): String
-    fun configureHttpServer(running: Boolean): String
+    fun configureHttpServer(running: Boolean, http: Int, https: Int): String
     fun httpStatus(): String
     fun lanIpv4Addresses(): String
     fun bleIncoming(remoteHost: String, characteristicUuid: String, bytes: ByteArray): ByteArray

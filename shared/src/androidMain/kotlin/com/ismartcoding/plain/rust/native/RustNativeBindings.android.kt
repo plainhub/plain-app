@@ -49,7 +49,7 @@ internal actual object RustNativeBindings {
     actual external fun resourceWrite(id: String, bytes: ByteArray): String
     actual external fun resourceFile(id: String, fd: Int, offset: Long, length: Long): String
     actual external fun resourceClose(id: String, failed: Boolean): String
-    actual external fun configureHttpServer(running: Boolean): String
+    actual external fun configureHttpServer(running: Boolean, http: Int, https: Int): String
     actual external fun httpStatus(): String
     actual external fun lanIpv4Addresses(): String
     actual external fun bleIncoming(remoteHost: String, characteristicUuid: String, bytes: ByteArray): ByteArray

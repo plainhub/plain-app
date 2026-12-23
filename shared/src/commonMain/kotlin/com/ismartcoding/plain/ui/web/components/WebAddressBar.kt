@@ -142,11 +142,8 @@ fun WebAddressBar(
                 mdnsEditDialogVisible = false
                 scope.launch {
                     if (hostnameChanged) Prefs.setMdnsHostname(newHostname)
-                    if (portChanged) {
-                        if (isHttps) Prefs.set(PrefKeys.HTTPS_PORT, newPort)
-                        else Prefs.set(PrefKeys.HTTP_PORT, newPort)
-                    }
-                    if (hostnameChanged || portChanged) HttpServerManager.restartHttpServer()
+                    if (portChanged) HttpServerManager.changePort(isHttps, newPort)
+                    else if (hostnameChanged) HttpServerManager.restartHttpServer()
                 }
             },
         )
@@ -158,9 +155,8 @@ fun WebAddressBar(
             currentPort = port.value,
             onDismiss = { portDialogVisible = false },
             onSelect = {
-                persistPort(scope, isHttps, it)
                 portDialogVisible = false
-                HttpServerManager.restartHttpServer()
+                if (it != port.value) scope.launch { HttpServerManager.changePort(isHttps, it) }
             },
         )
     }

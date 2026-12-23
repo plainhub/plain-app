@@ -58,7 +58,7 @@ char *plain_host_next(void);
 char *plain_host_reply(const char *message);
 char *plain_submit_thumbnail(const char *token, const uint8_t *bytes, size_t len);
 
-char *plain_configure_http_server(bool running);
+char *plain_configure_http_server(bool running, int32_t http, int32_t https);
 // BLE bytes on success (status 1), UTF-8 error bytes on failure (status -1).
 typedef struct { uint8_t *data; size_t len; int32_t status; } PlainBleIncomingBuffer;
 PlainBleIncomingBuffer plain_ble_incoming(const char *remote_host, const char *characteristic_uuid, const uint8_t *bytes, size_t len);

@@ -196,7 +196,7 @@ internal actual object RustNativeBindings {
         readString(plain_resource_close(id.cstr.ptr, failed))
     }
 
-    actual fun configureHttpServer(running: Boolean): String = readString(plain_configure_http_server(running))
+    actual fun configureHttpServer(running: Boolean, http: Int, https: Int): String = readString(plain_configure_http_server(running, http, https))
 
     actual fun httpStatus(): String = memScoped {
         val failure = alloc<CPointerVar<ByteVar>>()

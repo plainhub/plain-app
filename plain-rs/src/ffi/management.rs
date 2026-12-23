@@ -22,14 +22,20 @@ macro_rules! reply {
 
 pub(super) use reply;
 
-fn configure_http_server(running: bool) -> String {
+fn configure_http_server(running: bool, http: i32, https: i32) -> String {
     reply!((|| {
         if !running {
             super::server::with_core(|core| core.runtime.block_on(core.server.stop_public()))?;
             return Ok(true);
         }
         let (runtime, management) = parts()?;
-        let state = runtime.block_on(management.restart_http_server(None, None))?;
+        let requested = |port: i32| {
+            u16::try_from(port)
+                .map(|port| (port != 0).then_some(port))
+                .map_err(|error| error.to_string())
+        };
+        let state = runtime
+            .block_on(management.restart_http_server(requested(http)?, requested(https)?))?;
         if !state.error.is_empty() {
             return Err(state.error);
         }
@@ -38,8 +44,8 @@ fn configure_http_server(running: bool) -> String {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn plain_configure_http_server(running: bool) -> *mut c_char {
-    c_string(configure_http_server(running))
+pub extern "C" fn plain_configure_http_server(running: bool, http: i32, https: i32) -> *mut c_char {
+    c_string(configure_http_server(running, http, https))
 }
 
 fn tls_certificate_signature() -> String {
@@ -325,9 +331,11 @@ mod android {
         mut env: EnvUnowned<'_>,
         _: JObject<'_>,
         running: jboolean,
+        http: i32,
+        https: i32,
     ) -> jstring {
         env.with_env(|env| -> jni::errors::Result<_> {
-            let result = configure_http_server(running);
+            let result = configure_http_server(running, http, https);
             env.new_string(result)
         })
         .resolve::<ThrowRuntimeExAndDefault>()
