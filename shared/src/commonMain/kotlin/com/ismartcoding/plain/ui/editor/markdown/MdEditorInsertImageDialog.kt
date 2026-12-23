@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import com.ismartcoding.plain.ui.base.PTextButton
+import com.ismartcoding.plain.ui.base.PTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,15 +94,14 @@ fun MdEditorInsertMediaDialog(
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
+                    PTextField(
+                        readOnly = false,
                         modifier = Modifier.weight(1f),
                         value = mediaUrl,
-                        onValueChange = {
-                            mediaUrl = it
-                        },
-                        label = {
-                            Text(text = stringResource(if (video) Res.string.url else Res.string.image_url))
-                        }
+                        onValueChange = { mediaUrl = it },
+                        label = stringResource(if (video) Res.string.url else Res.string.image_url),
+                        singleLine = false,
+                        showPasteAction = false,
                     )
                     PFilledButton(
                         isLoading = importing.value,
@@ -120,14 +119,23 @@ fun MdEditorInsertMediaDialog(
                 }
                 if (video) return@Column
                 VerticalSpace(dp = 8.dp)
-                OutlinedTextField(value = description, onValueChange = { description = it },
-                    label = {
-                        Text(text = stringResource(Res.string.image_description))
-                    })
+                PTextField(
+                    readOnly = false,
+                    value = description,
+                    onValueChange = { description = it },
+                    label = stringResource(Res.string.image_description),
+                    singleLine = false,
+                    showPasteAction = false,
+                )
                 VerticalSpace(dp = 8.dp)
-                OutlinedTextField(value = width, onValueChange = { width = it }, label = {
-                    Text(text = stringResource(Res.string.width))
-                })
+                PTextField(
+                    readOnly = false,
+                    value = width,
+                    onValueChange = { width = it },
+                    label = stringResource(Res.string.width),
+                    singleLine = false,
+                    showPasteAction = false,
+                )
             }
         })
 }
