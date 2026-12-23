@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.ui.editor.markdown.blocks
 
+import com.ismartcoding.plain.ui.markdown.utils.WIDTH_SUFFIX
+
 /**
  * Splits markdown text into editing blocks. Regular text lines become TEXT blocks
  * (one per line) while structural units — fenced code, block math, tables and
@@ -85,5 +87,8 @@ object MdBlockParser {
 
     private val SINGLE_MATH = Regex("^\\s*\\$\\$(.+)\\$\\$\\s*$")
     private val TABLE_SEPARATOR = Regex("^ *\\|? *:?-+:? *(?:\\| *:?-+:? *)*\\|? *$")
-    private val IMAGE_LINE = Regex("^\\s*(?:!\\[[^\\]]*]\\([^)]*\\)|<img\\s[^>]*>)\\s*$")
+    private val IMAGE_LINE = Regex(
+        """^\s*(?:!\[[^\]]*]\([^)]*\)(?:$WIDTH_SUFFIX)?|<img\s[^>]*>|<video\s[^>]*>\s*</video>)\s*$""",
+        RegexOption.IGNORE_CASE,
+    )
 }

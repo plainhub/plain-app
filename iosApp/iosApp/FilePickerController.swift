@@ -8,7 +8,7 @@ import UIKit
 ///
 /// Kotlin calls `pickFile(tag:type:multiple:)` (via `IosPlatformRegistry.filePicker`)
 /// when commonMain emits `PickFileEvent`. Depending on the type this presents:
-///  - IMAGE / IMAGE_VIDEO → `PHPickerViewController` (system photo picker)
+///  - IMAGE / VIDEO / IMAGE_VIDEO → `PHPickerViewController` (system photo picker)
 ///  - FILE                → `UIDocumentPickerViewController` (document picker, asCopy)
 ///  - FOLDER              → `UIDocumentPickerViewController` (folder picker)
 ///
@@ -62,7 +62,7 @@ final class FilePickerController: NSObject, IosFilePicker {
                 return
             }
             switch type {
-            case "IMAGE", "IMAGE_VIDEO":
+            case "IMAGE", "VIDEO", "IMAGE_VIDEO":
                 self.presentPhotoPicker(tag: tag, type: type, multiple: multiple, from: rootVC)
             default:
                 self.presentDocumentPicker(tag: tag, type: type, multiple: multiple, from: rootVC)
@@ -74,7 +74,11 @@ final class FilePickerController: NSObject, IosFilePicker {
 
     private func presentPhotoPicker(tag: String, type: String, multiple: Bool, from rootVC: UIViewController) {
         var config = PHPickerConfiguration()
-        config.filter = type == "IMAGE" ? .images : .any(of: [.images, .videos])
+        switch type {
+        case "IMAGE": config.filter = .images
+        case "VIDEO": config.filter = .videos
+        default: config.filter = .any(of: [.images, .videos])
+        }
         config.selectionLimit = multiple ? 0 : 1
         let picker = PHPickerViewController(configuration: config)
         let delegate = PhotoPickerDelegate()

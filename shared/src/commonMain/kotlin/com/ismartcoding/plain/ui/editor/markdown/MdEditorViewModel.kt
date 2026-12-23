@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.editor.markdown
 
+import com.ismartcoding.plain.features.files.PickFileType
 import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +14,7 @@ data class MdAccessoryItem2(val icon: DrawableResource, val click: (MdEditorView
 
 class MdEditorViewModel : ViewModel() {
     val blocks = BlockEditorState()
-    var showInsertImage = mutableStateOf(false)
+    val insertMediaType = mutableStateOf<PickFileType?>(null)
     var showColorPicker = mutableStateOf(false)
 
     init {

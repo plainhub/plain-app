@@ -26,6 +26,7 @@ internal fun MainActivity.handlePickFileEvent(event: PickFileEvent) {
         var type: ActivityResultContracts.PickVisualMedia.VisualMediaType? = null
         when (event.type) {
             PickFileType.IMAGE_VIDEO -> type = ActivityResultContracts.PickVisualMedia.ImageAndVideo
+            PickFileType.VIDEO -> type = ActivityResultContracts.PickVisualMedia.VideoOnly
             PickFileType.IMAGE -> type = ActivityResultContracts.PickVisualMedia.ImageOnly
             else -> {}
         }
@@ -93,6 +94,7 @@ internal fun MainActivity.doPickFile(event: PickFileEvent) {
             else if (isQPlus()) -> FilePickHelper.getPickFileIntent(event.multiple)
             else -> FilePickHelper.getFallbackPickFileIntent(event.multiple)
         }
+        if (event.type == PickFileType.VIDEO) intent.type = "video/*"
         pickFileActivityLauncher.launch(intent)
     } catch (e: ActivityNotFoundException) {
         LogCat.e("No file picker available on this device")

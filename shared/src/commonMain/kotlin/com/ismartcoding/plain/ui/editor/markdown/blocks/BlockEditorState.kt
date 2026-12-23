@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.editor.markdown.blocks
 
+import com.ismartcoding.plain.ui.markdown.utils.withMediaWidth
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
@@ -339,6 +340,15 @@ class BlockEditorState {
         if (b.id != focusedBlockId.value) activate(b, b.content().length)
         buffer.edit { inlineWrap(before, after) }
         armWrapConfirm(after)
+    }
+
+    fun resizeMedia(block: MdEditorBlock, percent: Int) {
+        if (block.kind != MdBlockKind.IMAGE || block.id == focusedBlockId.value || block !in blocks) return
+        val updated = withMediaWidth(block.content(), percent)
+        if (updated == block.content()) return
+        commitSnapshot()
+        block.state.edit { replace(0, length, updated) }
+        commitSnapshot()
     }
 
     fun insertText(s: String) {

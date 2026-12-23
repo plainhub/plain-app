@@ -14,6 +14,7 @@ import com.ismartcoding.plain.ui.markdown.compose.LocalReferenceLinkHandler
 import com.ismartcoding.plain.ui.markdown.utils.resolveImageAlt
 import com.ismartcoding.plain.ui.markdown.utils.resolveImageLink
 import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.ast.getTextInNode
 
 /**
  * Render an `IMAGE` AST node.
@@ -52,24 +53,26 @@ fun MarkdownImage(
         } else {
             Modifier
         }
-        ImageAltTooltip(alt) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(min = 48.dp)
-                    .heightIn(min = 48.dp)
-                    .then(tapModifier)
-                    .then(imageData.modifier)
-            ) {
-                Image(
-                    painter = imageData.painter,
-                    contentDescription = alt ?: imageData.contentDescription,
-                    modifier = Modifier.fillMaxWidth(),
-                    alignment = imageData.alignment,
-                    contentScale = imageData.contentScale,
-                    alpha = imageData.alpha,
-                    colorFilter = imageData.colorFilter
-                )
+        MarkdownMediaFrame(node.getTextInNode(content).toString()) {
+            ImageAltTooltip(alt) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(min = 48.dp)
+                        .heightIn(min = 48.dp)
+                        .then(tapModifier)
+                        .then(imageData.modifier)
+                ) {
+                    Image(
+                        painter = imageData.painter,
+                        contentDescription = alt ?: imageData.contentDescription,
+                        modifier = Modifier.fillMaxWidth(),
+                        alignment = imageData.alignment,
+                        contentScale = imageData.contentScale,
+                        alpha = imageData.alpha,
+                        colorFilter = imageData.colorFilter
+                    )
+                }
             }
         }
     }

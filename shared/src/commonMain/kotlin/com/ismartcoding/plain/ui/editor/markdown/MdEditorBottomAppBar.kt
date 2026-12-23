@@ -62,8 +62,8 @@ fun MdEditorBottomAppBar(
     var activeKey by rememberSaveable { mutableStateOf<String?>(null) }
     val active = mdToolbarCategories.firstOrNull { it.key == activeKey }
 
-    if (mdEditorVM.showInsertImage.value) {
-        MdEditorInsertImageDialog(mdEditorVM = mdEditorVM)
+    mdEditorVM.insertMediaType.value?.let { type ->
+        MdEditorInsertMediaDialog(mdEditorVM, type)
     }
     if (mdEditorVM.showColorPicker.value) {
         ColorPickerDialog(

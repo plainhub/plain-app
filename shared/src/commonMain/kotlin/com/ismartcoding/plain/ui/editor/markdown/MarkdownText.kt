@@ -1,5 +1,14 @@
 package com.ismartcoding.plain.ui.editor.markdown
 
+import com.ismartcoding.plain.ui.markdown.compose.LocalReferenceLinkHandler
+import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownImage
+import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownMediaFrame
+import com.ismartcoding.plain.ui.markdown.utils.resolveImageAlt
+import com.ismartcoding.plain.ui.markdown.utils.htmlVideoSource
+import org.intellij.markdown.MarkdownTokenTypes
+import org.intellij.markdown.MarkdownElementTypes
+import com.ismartcoding.plain.lib.extensions.isUrl
+import com.ismartcoding.plain.ui.markdown.utils.resolveImageLink
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -178,6 +187,17 @@ fun rememberMarkdownTextConfig(
                         annotatorSettings = settings,
                     )
                 },
+                image = { model ->
+                    val previewer = LocalNotePreviewer.current
+                    val link = model.node.resolveImageLink(model.content, LocalReferenceLinkHandler.current)
+                    if (previewer != null && link != null && isNoteVideo(link, model.node.resolveImageAlt(model.content))) {
+                        MarkdownMediaFrame(model.node.getTextInNode(model.content).toString()) {
+                            NoteVideo(link, previewer)
+                        }
+                    } else {
+                        MarkdownImage(model.content, model.node)
+                    }
+                },
                 checkbox = { model ->
                     val checked = model.node.getTextInNode(model.content).contains("[x]")
                     val primary = MaterialTheme.colorScheme.primary
@@ -214,6 +234,13 @@ fun rememberMarkdownTextConfig(
                 custom = { type, model ->
                     if (type == GFMElementTypes.BLOCK_MATH || type == GFMElementTypes.INLINE_MATH) {
                         RenderMathNode(model.content, model.node)
+                    } else if (type == MarkdownTokenTypes.HTML_TAG || type == MarkdownElementTypes.HTML_BLOCK) {
+                        val raw = model.node.getTextInNode(model.content).toString()
+                        val link = htmlVideoSource(raw)
+                        val previewer = LocalNotePreviewer.current
+                        if (previewer != null && link != null && (link.startsWith("fid:") || link.startsWith("app://") || link.isUrl())) {
+                            MarkdownMediaFrame(raw) { NoteVideo(link, previewer) }
+                        }
                     }
                 },
             ),

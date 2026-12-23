@@ -15,15 +15,16 @@ import com.ismartcoding.plain.ui.components.DialogHelper
 import kotlinx.coroutines.CancellationException
 
 @Composable
-fun PickImageEffect(imageUrl: MutableState<String>) {
+fun PickNoteMediaEffect(mediaUrl: MutableState<String>, importing: MutableState<Boolean>) {
     val contentSource = com.ismartcoding.plain.ui.navigation.LocalContentSource.current
     LaunchedEffect(Channel.sharedFlow, contentSource) {
         Channel.sharedFlow.collect { event ->
             if (event is PickFileResultEvent && event.tag == PickFileTag.EDITOR) {
                 val source = event.uris.firstOrNull() ?: return@collect
+                importing.value = true
                 try {
-                    val info = checkNotNull(queryPickedFileInfo(source)) { "Unable to read selected image" }
-                    imageUrl.value = when (contentSource) {
+                    val info = checkNotNull(queryPickedFileInfo(source)) { "Unable to read selected media" }
+                    mediaUrl.value = when (contentSource) {
                         com.ismartcoding.plain.rust.graphql.ContentSource.Local -> RustNativeApi.importNoteImage(source, info.displayName)
                         is com.ismartcoding.plain.rust.graphql.ContentSource.Remote -> {
                             val file = contentSource.client.importAttachment(source, info.displayName, info.mimeType)
@@ -34,6 +35,8 @@ fun PickImageEffect(imageUrl: MutableState<String>) {
                     throw error
                 } catch (error: Exception) {
                     DialogHelper.showMessage(error.message.orEmpty())
+                } finally {
+                    importing.value = false
                 }
             }
         }

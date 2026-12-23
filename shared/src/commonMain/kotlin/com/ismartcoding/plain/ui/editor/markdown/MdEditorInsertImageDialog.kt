@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.ui.editor.markdown
 
 import com.ismartcoding.plain.i18n.*
+import com.ismartcoding.plain.ui.markdown.utils.validMediaWidth
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,7 @@ import com.ismartcoding.plain.features.files.PickFileTag
 import com.ismartcoding.plain.features.files.PickFileType
 import com.ismartcoding.plain.events.PickFileEvent
 import com.ismartcoding.plain.lib.sendEvent
-import com.ismartcoding.plain.ui.platform.media.PickImageEffect
+import com.ismartcoding.plain.ui.platform.media.PickNoteMediaEffect
 import com.ismartcoding.plain.ui.base.PFilledButton
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.theme.dialogSheetBackground
@@ -42,9 +43,11 @@ import com.ismartcoding.plain.ui.web.accessFeatureOf
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun MdEditorInsertImageDialog(
+fun MdEditorInsertMediaDialog(
     mdEditorVM: MdEditorViewModel,
+    type: PickFileType,
 ) {
+    val video = type == PickFileType.VIDEO
     val source = LocalContentSource.current
     val scope = rememberCoroutineScope()
     val permission = Permission.WRITE_EXTERNAL_STORAGE
@@ -53,41 +56,38 @@ fun MdEditorInsertImageDialog(
         is ContentSource.Remote -> com.ismartcoding.plain.features.web.AccessFeature.FILES in source.client.currentInfo.access
     }) }
     if (source is ContentSource.Remote) RemotePermissionEffects(source, com.ismartcoding.plain.features.web.AccessFeature.FILES, canUpload)
-    val imageUrlState = remember { mutableStateOf("") }
-    var imageUrl by imageUrlState
+    val mediaUrlState = remember { mutableStateOf("") }
+    var mediaUrl by mediaUrlState
     var description by remember { mutableStateOf("") }
     var width by remember { mutableStateOf("") }
 
-    PickImageEffect(imageUrl = imageUrlState)
+    val importing = remember { mutableStateOf(false) }
+    PickNoteMediaEffect(mediaUrlState, importing)
 
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.dialogSheetBackground,
         onDismissRequest = {
-            mdEditorVM.showInsertImage.value = false
+            mdEditorVM.insertMediaType.value = null
         },
         confirmButton = {
             PFilledButton(
                 text = stringResource(Res.string.confirm),
                 buttonSize = ButtonSize.MEDIUM,
+                enabled = mediaUrl.isNotBlank() && !importing.value &&
+                    (if (video) isNoteVideo(mediaUrl.trim(), "video") else width.isBlank() || validMediaWidth(width.trim())),
                 onClick = {
-                    var html = "<img src=\"${imageUrl}\""
-                    if (width.isNotEmpty()) {
-                        html += " width=\"${width}\""
-                    }
-                    if (description.isNotEmpty()) {
-                        html += " alt=\"${description}\""
-                    }
-                    mdEditorVM.insertText("$html />")
-                    mdEditorVM.showInsertImage.value = false
+                    val markup = if (video) videoMarkdown(mediaUrl) else "\n\n" + imageMarkup(mediaUrl, description, width) + "\n\n"
+                    mdEditorVM.insertText(markup)
+                    mdEditorVM.insertMediaType.value = null
                 },
             )
         },
         dismissButton = {
-            PTextButton(text = stringResource(Res.string.cancel), onClick = { mdEditorVM.showInsertImage.value = false })
+            PTextButton(text = stringResource(Res.string.cancel), onClick = { mdEditorVM.insertMediaType.value = null })
         },
         title = {
             Text(
-                text = stringResource(Res.string.insert_image),
+                text = stringResource(if (video) Res.string.video else Res.string.insert_image),
                 style = MaterialTheme.typography.titleLarge
             )
         },
@@ -96,26 +96,29 @@ fun MdEditorInsertImageDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         modifier = Modifier.weight(1f),
-                        value = imageUrl,
+                        value = mediaUrl,
                         onValueChange = {
-                            imageUrl = it
+                            mediaUrl = it
                         },
                         label = {
-                            Text(text = stringResource(Res.string.image_url))
+                            Text(text = stringResource(if (video) Res.string.url else Res.string.image_url))
                         }
                     )
                     PFilledButton(
+                        isLoading = importing.value,
+                        enabled = !importing.value,
                         text = stringResource(if (canUpload.value) Res.string.browse else Res.string.request_permission),
                         buttonSize = ButtonSize.MEDIUM,
                         onClick = {
                             if (source is ContentSource.Remote && !canUpload.value) {
                                 scope.launchSafe { com.ismartcoding.plain.ui.permissions.requestAccess(source.api, permission.accessFeatureOf()) }
-                            } else sendEvent(PickFileEvent(PickFileTag.EDITOR, PickFileType.IMAGE, multiple = false))
+                            } else sendEvent(PickFileEvent(PickFileTag.EDITOR, type, multiple = false))
                         },
                         modifier = Modifier
                             .padding(start = 8.dp)
                     )
                 }
+                if (video) return@Column
                 VerticalSpace(dp = 8.dp)
                 OutlinedTextField(value = description, onValueChange = { description = it },
                     label = {

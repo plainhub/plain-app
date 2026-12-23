@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.ismartcoding.plain.ui.markdown.compose.elements.LocalMediaResize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,9 +85,12 @@ internal fun AtomicPreviewBlock(
                 },
             ),
     ) {
-        MarkdownText(
-            text = block.state.text.toString(),
-            isTextSelectable = false,
-        )
+        if (block.kind == MdBlockKind.IMAGE) {
+            CompositionLocalProvider(LocalMediaResize provides { percent -> editor.resizeMedia(block, percent) }) {
+                MarkdownText(text = block.content(), isTextSelectable = false)
+            }
+        } else {
+            MarkdownText(text = block.content(), isTextSelectable = false)
+        }
     }
 }

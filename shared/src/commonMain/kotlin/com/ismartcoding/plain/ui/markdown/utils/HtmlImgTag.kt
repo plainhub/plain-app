@@ -63,7 +63,7 @@ fun ASTNode.extractHtmlImgSrc(content: CharSequence): String? {
     val raw = getTextInNode(content).toString()
     val match = HTML_IMG_TAG_REGEX.find(raw) ?: return null
     // groupValues: 0=full, 1=quoted-raw, 2="...", 3='...', 4=unquoted
-    return match.groupValues.drop(2).firstOrNull { it.isNotEmpty() }
+    return match.groupValues.drop(2).firstOrNull { it.isNotEmpty() }?.let { EntityConverter.replaceEntities(it, true, false) }
 }
 
 /**
@@ -78,7 +78,7 @@ fun ASTNode.extractHtmlImgAlt(content: CharSequence): String? {
     val raw = getTextInNode(content).toString()
     val match = HTML_IMG_ALT_REGEX.find(raw) ?: return null
     // groupValues: 0=full, 1=quoted-raw, 2="...", 3='...'
-    return match.groupValues.drop(2).firstOrNull { it.isNotEmpty() }
+    return match.groupValues.drop(2).firstOrNull { it.isNotEmpty() }?.let { EntityConverter.replaceEntities(it, true, false) }
 }
 
 /**

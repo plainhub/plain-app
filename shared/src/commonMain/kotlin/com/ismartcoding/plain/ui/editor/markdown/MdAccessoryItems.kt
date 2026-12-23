@@ -44,6 +44,9 @@ import com.ismartcoding.plain.ui.resources.subscript as ui_drawable_subscript
 import com.ismartcoding.plain.ui.resources.superscript as ui_drawable_superscript
 import com.ismartcoding.plain.ui.resources.table as ui_drawable_table
 import com.ismartcoding.plain.ui.resources.title as ui_drawable_title
+import com.ismartcoding.plain.features.files.PickFileType
+import com.ismartcoding.plain.ui.resources.video as ui_drawable_video
+import com.ismartcoding.plain.i18n.video
 import com.ismartcoding.plain.i18n.image
 import com.ismartcoding.plain.i18n.select_all
 import com.ismartcoding.plain.i18n.title
@@ -100,7 +103,8 @@ val mdToolbarCategories = listOf(
         key = "insert", tip = Res.string.md_insert, icon = UiRes.drawable.ui_drawable_add,
         items = listOf(
             MdToolbarItem(Res.string.link, caption = Res.string.link, icon = UiRes.drawable.ui_drawable_link, click = { it.insertAtFocused("[Link](", ")") }),
-            MdToolbarItem(Res.string.image, caption = Res.string.image, icon = UiRes.drawable.ui_drawable_image, click = { it.showInsertImage.value = true }),
+            MdToolbarItem(Res.string.image, caption = Res.string.image, icon = UiRes.drawable.ui_drawable_image, click = { it.insertMediaType.value = PickFileType.IMAGE }),
+            MdToolbarItem(Res.string.video, caption = Res.string.video, icon = UiRes.drawable.ui_drawable_video, click = { it.insertMediaType.value = PickFileType.VIDEO }),
             MdToolbarItem(
                 Res.string.md_table,
                 caption = Res.string.md_table,

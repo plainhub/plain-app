@@ -13,6 +13,8 @@ import com.ismartcoding.plain.ui.markdown.compose.elements.MarkdownParagraph
 import com.ismartcoding.plain.ui.markdown.compose.elements.RenderMathNode
 import com.ismartcoding.plain.ui.markdown.model.MarkdownTypography
 import com.ismartcoding.plain.ui.markdown.utils.extractHtmlImgAlt
+import com.ismartcoding.plain.ui.markdown.utils.mediaChildren
+import com.ismartcoding.plain.ui.markdown.utils.htmlVideoSource
 import com.ismartcoding.plain.ui.markdown.utils.extractHtmlImgSrc
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownElementTypes.ATX_1
@@ -151,6 +153,10 @@ internal fun MarkdownElementInternal(
             // nested inside a paragraph are handled by
             // [buildMarkdownAnnotatedString] in the annotator package, which routes
             // them through the inline-content placeholder system.
+            if (htmlVideoSource(node.getTextInNode(model.content).toString()) != null) {
+                components.custom?.invoke(node.type, model)
+                return
+            }
             val src = node.extractHtmlImgSrc(model.content)
             if (!src.isNullOrEmpty()) {
                 val alt = node.extractHtmlImgAlt(model.content)
@@ -185,7 +191,7 @@ private fun hasEscapedBlockChild(children: List<ASTNode>, content: String): Bool
     return children.any { child ->
         child.type == GFMElementTypes.BLOCK_MATH ||
             child.type == MarkdownElementTypes.IMAGE ||
-            (child.type == HTML_TAG && child.isHtmlImg(content))
+            (child.type == HTML_TAG && (child.isHtmlImg(content) || child.isVideoTag(content)))
     }
 }
 
@@ -214,7 +220,7 @@ private fun renderParagraphWithEscapedBlocks(
 ) {
     if (includeSpacer) Spacer(Modifier.height(LocalMarkdownPadding.current.block))
     val typography = LocalMarkdownTypography.current
-    val children = node.children
+    val children = remember(node, content) { mediaChildren(node.children, content) }
     // `pending` is rebuilt every recomposition via `remember(node, content)`,
     // so the column body below does not need to track it across calls.
     val pending = remember(node, content) { mutableListOf<ASTNode>() }
@@ -228,7 +234,13 @@ private fun renderParagraphWithEscapedBlocks(
                 }
                 child.type == MarkdownElementTypes.IMAGE -> {
                     flushRun(pending, node, content, typography)
-                    MarkdownImage(content = content, node = child)
+                    components.image(MarkdownComponentModel(content, child, typography))
+                }
+                child.type == HTML_TAG && child.isVideoTag(content) -> {
+                    flushRun(pending, node, content, typography)
+                    if (!child.getTextInNode(content).startsWith("</")) {
+                        components.custom?.invoke(child.type, MarkdownComponentModel(content, child, typography))
+                    }
                 }
                 child.type == HTML_TAG && child.isHtmlImg(content) -> {
                     flushRun(pending, node, content, typography)
@@ -257,6 +269,11 @@ private fun renderParagraphWithEscapedBlocks(
  */
 private fun ASTNode.isHtmlImg(content: String): Boolean {
     return getTextInNode(content).toString().trimStart().startsWith("<img", ignoreCase = true)
+}
+
+private fun ASTNode.isVideoTag(content: String): Boolean {
+    val raw = getTextInNode(content).toString()
+    return raw.equals("</video>", ignoreCase = true) || htmlVideoSource(raw) != null
 }
 
 @Composable

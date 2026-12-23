@@ -16,6 +16,28 @@ class BlockEditorStateTest {
         return s
     }
 
+    @Test
+    fun resizeMediaPreservesTextAndRecordsOneUndoPerGesture() {
+        val video = "![video](fid:clip.mp4)"
+        val image = """<img src="fid:p.jpg" width="120" alt="p" />"""
+        val editor = stateWith("start", video, image)
+        editor.resizeMedia(editor.blocks[1], 65)
+        editor.resizeMedia(editor.blocks[1], 30)
+        editor.resizeMedia(editor.blocks[2], 85)
+        assertEquals("""start
+<video src="fid:clip.mp4" width="30%" controls></video>
+<img src="fid:p.jpg" width="85%" alt="p" />""", editor.text())
+        editor.undo()
+        assertEquals(image, editor.blocks[2].content())
+        editor.undo()
+        assertEquals("""<video src="fid:clip.mp4" width="65%" controls></video>""", editor.blocks[1].content())
+        editor.undo()
+        assertEquals("start\n$video\n$image", editor.text())
+        editor.redo()
+        assertEquals("start", editor.buffer.text.toString())
+        assertTrue(editor.text().contains("""width="65%""""))
+    }
+
     // ── toolbar actions ───
 
     @Test

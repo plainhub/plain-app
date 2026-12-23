@@ -2,6 +2,7 @@ package com.ismartcoding.plain.features.files
 
 enum class PickFileType {
     IMAGE,
+    VIDEO,
     IMAGE_VIDEO,
     FILE,
     FOLDER,

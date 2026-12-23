@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.ui.notes
 
 import com.ismartcoding.plain.i18n.*
+import androidx.compose.runtime.CompositionLocalProvider
+import com.ismartcoding.plain.ui.editor.markdown.LocalNotePreviewer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -150,28 +152,30 @@ fun NotePage(
             }
         }
     }, content = { paddingValues ->
-        if (noteVM.editMode.value) {
-            MdEditor(modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding(), top = paddingValues.calculateTopPadding()),
-                mdEditorVM = mdEditorVM, scrollState = editorScrollState,
-                shouldRequestFocus = shouldRequestFocus.value, onFocusRequested = { shouldRequestFocus.value = false })
-        } else {
-            LazyColumn(modifier = Modifier.padding(top = paddingValues.calculateTopPadding()).nestedScroll(scrollBehavior.nestedScrollConnection), state = mdListState) {
-                item {
-                    val tags = tagsState.filter { tagIds.contains(it.id) }
-                    if (tags.isNotEmpty()) {
-                        PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
-                            FlowRow(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                tags.forEach { tag ->
-                                    Text(text = AnnotatedString("#" + tag.name), modifier = Modifier.wrapContentHeight().align(Alignment.Bottom),
-                                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, color = MaterialTheme.colorScheme.primary))
+        CompositionLocalProvider(LocalNotePreviewer provides previewerState) {
+            if (noteVM.editMode.value) {
+                MdEditor(modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding(), top = paddingValues.calculateTopPadding()),
+                    mdEditorVM = mdEditorVM, scrollState = editorScrollState,
+                    shouldRequestFocus = shouldRequestFocus.value, onFocusRequested = { shouldRequestFocus.value = false })
+            } else {
+                LazyColumn(modifier = Modifier.padding(top = paddingValues.calculateTopPadding()).nestedScroll(scrollBehavior.nestedScrollConnection), state = mdListState) {
+                    item {
+                        val tags = tagsState.filter { tagIds.contains(it.id) }
+                        if (tags.isNotEmpty()) {
+                            PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
+                                FlowRow(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    tags.forEach { tag ->
+                                        Text(text = AnnotatedString("#" + tag.name), modifier = Modifier.wrapContentHeight().align(Alignment.Bottom),
+                                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, color = MaterialTheme.colorScheme.primary))
+                                    }
                                 }
                             }
+                            VerticalSpace(dp = 16.dp)
                         }
-                        VerticalSpace(dp = 16.dp)
                     }
+                    item { SelectionContainer { MarkdownText(text = noteVM.content.value, modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN), previewerState = previewerState) } }
+                    item { BottomSpace(paddingValues) }
                 }
-                item { SelectionContainer { MarkdownText(text = noteVM.content.value, modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN), previewerState = previewerState) } }
-                item { BottomSpace(paddingValues) }
             }
         }
     })
