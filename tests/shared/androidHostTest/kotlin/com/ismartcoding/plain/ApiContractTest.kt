@@ -82,7 +82,7 @@ class ApiContractTest {
         "deleteSms", "trashSms", "restoreSms", "deleteCalls", "deleteContacts",
         "deleteChatItems", "trashNotes", "restoreNotes", "deleteNotes",
         "deleteFeedEntries", "markFeedEntriesRead", "trashMediaItems",
-        "restoreMediaItems", "moveMediaItems",
+        "restoreMediaItems",
     )
 
     private val bulkQueryMutations = setOf(
@@ -227,6 +227,7 @@ class ApiContractTest {
             assertEquals("ActionResult!", type, "Bulk mutation $op must return ActionResult! (spec §bulk operations).")
         }
         assertEquals("DeleteReceipt!", returns["deleteMediaItems"])
+        assertEquals("MediaMoveResult!", returns["moveMediaItems"])
     }
 
     @Test
@@ -252,7 +253,7 @@ class ApiContractTest {
             .map { it.substringBefore("(").trim() }
             .filter { it in actionResultMutations }
             .toSet()
-        val expected = queryShaped + setOf("deleteMediaItems", "saveFeedEntriesToNotes", "deleteFileTasks")
+        val expected = queryShaped + setOf("deleteMediaItems", "moveMediaItems", "saveFeedEntriesToNotes", "deleteFileTasks")
         assertEquals(expected, bulkQueryMutations,
             "Query-shaped bulk mutations drifted — update bulkQueryMutations and guard the new entry (spec §5).")
     }
