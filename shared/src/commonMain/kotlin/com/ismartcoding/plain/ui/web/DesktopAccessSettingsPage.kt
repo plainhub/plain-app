@@ -19,6 +19,7 @@ import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.features.web.AccessFeature
 import com.ismartcoding.plain.features.permissions.getWebList
 import com.ismartcoding.plain.i18n.*
+import com.ismartcoding.plain.platform.permissions.AccessAction
 import com.ismartcoding.plain.platform.system.Capability
 import com.ismartcoding.plain.platform.system.getDeviceCapabilities
 import com.ismartcoding.plain.platform.system.openAppSettings
@@ -98,10 +99,13 @@ fun DesktopAccessSettingsPage(
                         PSwitch(checked = enabled, enabled = !state.busy, onCheckedChange = { toggle() })
                     }
                     val denied = item.features.any { it in state.deniedFeatures }
-                    if (enabled || denied) {
-                        AccessIssueNotice(item, enabled, denied, state.busy) {
-                            scope.launchSafe { state.setEnabled(item.features, true) }
-                        }
+                    val shizukuRequired = item.issues.any { it.action == AccessAction.WIRELESS_DEBUGGING }
+                    if (enabled || denied || shizukuRequired) {
+                        AccessIssueNotice(
+                            item, enabled, denied, state.busy,
+                            onRequest = { scope.launchSafe { state.setEnabled(item.features, true) } },
+                            onWirelessDebugging = { navController.navigate(Routing.ShizukuSetup) },
+                        )
                     }
                 }
             }

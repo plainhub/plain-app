@@ -26,6 +26,7 @@
     <string name="access_notifications_description">檢視、回覆和清除手機通知</string>
     <string name="access_clipboard_description">在手機和遠端用戶端間同步複製的文字</string>
     <string name="access_permission_denied">未取得系統權限，遠端存取未開啟。</string>
+    <string name="access_shizuku_required">尚未授權 Shizuku。請在「無線偵錯」中設定 Shizuku 後使用此功能。</string>
     <string name="access_permission_unavailable">缺少系統權限，遠端存取暫時無法使用。</string>
     <string name="access_contacts">聯絡人</string>
     <string name="access_sms">簡訊</string>

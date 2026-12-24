@@ -15,6 +15,9 @@ import com.ismartcoding.plain.platform.isRPlus
 import com.ismartcoding.plain.lib.logcat.LogCat
 
 fun ContentResolver.count(uri: Uri, where: ContentWhere): Int {
+    if (com.ismartcoding.plain.platform.system.ShizukuProviderAccess.handles(uri)) {
+        return queryCursor(uri, arrayOf("_id"), where.toSelection(), where.args.toTypedArray(), null)?.use { it.count } ?: 0
+    }
     return try {
         if (isQPlus()) {
             countWithBundle(uri, where)
@@ -216,6 +219,9 @@ fun ContentResolver.getSearchCursor(
     projection: Array<String>,
     where: ContentWhere,
 ): Cursor? {
+    if (com.ismartcoding.plain.platform.system.ShizukuProviderAccess.handles(uri)) {
+        return queryCursor(uri, projection, where.toSelection(), where.args.toTypedArray(), null)
+    }
     return if (isRPlus()) {
         getSearchCursorWithBundle(uri, projection, where)
     } else {
@@ -235,6 +241,9 @@ fun ContentResolver.queryCursor(
     selectionArgs: Array<String>? = null,
     sortOrder: String? = null,
 ): Cursor? {
+    if (com.ismartcoding.plain.platform.system.ShizukuProviderAccess.handles(uri)) {
+        return com.ismartcoding.plain.platform.system.ShizukuProviderAccess.query(uri, projection, selection, selectionArgs, sortOrder)
+    }
     return query(uri, projection, selection, selectionArgs, sortOrder)
 }
 

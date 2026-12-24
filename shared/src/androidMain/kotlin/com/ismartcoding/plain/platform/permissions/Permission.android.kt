@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.permissions
 
+
 import com.ismartcoding.plain.platform.isTPlus
 import com.ismartcoding.plain.platform.system.ShizukuHelper
 
@@ -15,6 +16,13 @@ import android.Manifest
 import android.os.Environment
 import com.ismartcoding.plain.platform.isRPlus
 
+private val shizukuBackedPermissions = setOf(
+    Permission.READ_SMS,
+    Permission.SEND_SMS,
+    Permission.READ_CALL_LOG,
+    Permission.WRITE_CALL_LOG,
+)
+
 private val pNotificationListenerServiceClass: Class<*> by lazy {
     Class.forName("com.ismartcoding.plain.services.PNotificationListenerService")
 }
@@ -22,6 +30,7 @@ private val pNotificationListenerServiceClass: Class<*> by lazy {
 actual fun Permission.isGranted(): Boolean = when {
     this == Permission.QUERY_ALL_PACKAGES -> true
     this == Permission.ADB -> ShizukuHelper.isGranted()
+    this in shizukuBackedPermissions && ShizukuHelper.isGranted() -> true
     // Clipboard access needs no OS runtime permission; the web-side switch
     // (Prefs.apiAccessFeatures) is the sole gate.
     this == Permission.CLIPBOARD -> true

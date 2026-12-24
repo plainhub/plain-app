@@ -19,6 +19,7 @@ import com.ismartcoding.plain.lib.extensions.getTimeSecondsValue
 import com.ismartcoding.plain.lib.extensions.getTimeValue
 import com.ismartcoding.plain.lib.extensions.map
 import com.ismartcoding.plain.lib.extensions.queryCursor
+import com.ismartcoding.plain.platform.permissions.isGranted
 import com.ismartcoding.plain.platform.telephony.getSims
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.lib.JsonHelper
@@ -62,6 +63,12 @@ object SmsHelper {
             PendingIntent.getBroadcast(appContext, (request.requestId.hashCode() * 31) + partIndex, intent,
                 PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
         })
+        if (com.ismartcoding.plain.platform.system.ShizukuSmsDispatch.shouldSendThroughShizuku()) {
+            com.ismartcoding.plain.platform.system.ShizukuSmsDispatch.send(
+                request.number, request.subscriptionId, parts, sentIntents,
+            )
+            return
+        }
         if (parts.size > 1) manager.sendMultipartTextMessage(request.number, null, ArrayList(parts), sentIntents, null)
         else manager.sendTextMessage(request.number, null, parts.single(), sentIntents.single(), null)
     }
@@ -189,10 +196,19 @@ object SmsHelper {
             )
         }.orEmpty()
 
+
+    private fun openMmsPart(context: Context, partId: String): java.io.InputStream? {
+        val uri = Uri.parse("content://mms/part/$partId")
+        if (com.ismartcoding.plain.platform.system.ShizukuProviderAccess.handles(uri)) {
+            return com.ismartcoding.plain.platform.system.ShizukuProviderAccess.openInputStream(uri)
+        }
+        return context.contentResolver.openInputStream(uri)
+    }
+
     private fun readMmsTextPart(context: Context, partId: String, inlineText: String, dataColumn: String): String {
         if (inlineText.isNotEmpty() || dataColumn.isEmpty()) return inlineText
         return runCatching {
-            context.contentResolver.openInputStream(Uri.parse("content://mms/part/$partId"))
+            openMmsPart(context, partId)
                 ?.bufferedReader()
                 ?.use { it.readText() }
                 .orEmpty()
@@ -230,7 +246,9 @@ object SmsHelper {
     }
 
     suspend fun facts(context: Context, method: String, params: JsonObject): JsonElement = withIO {
-        if (context.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+        if (context.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED &&
+            !com.ismartcoding.plain.platform.permissions.Permission.READ_SMS.isGranted()
+        ) {
             throw SecurityException("READ_SMS permission revoked")
         }
         if (method == "systemMmsTextFacts") return@withIO JsonHelper.jsonEncodeToElement(mmsTextFacts(context))

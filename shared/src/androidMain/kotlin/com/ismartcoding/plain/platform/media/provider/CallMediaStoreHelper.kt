@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.CallLog
 import com.ismartcoding.plain.helpers.ContentWhere
 import com.ismartcoding.plain.lib.extensions.getIntValue
+import com.ismartcoding.plain.lib.extensions.queryCursor
 import com.ismartcoding.plain.lib.extensions.getStringValue
 import com.ismartcoding.plain.lib.extensions.getTimeValue
 import com.ismartcoding.plain.lib.extensions.map
@@ -40,7 +41,7 @@ object CallMediaStoreHelper : BaseContentHelper() {
             return@withIO emptyList()
         }
 
-        context.contentResolver.query(
+        context.contentResolver.queryCursor(
             uriExternal.withCallLogPaging(limit, offset),
             getProjection(),
             where.toSelection(),

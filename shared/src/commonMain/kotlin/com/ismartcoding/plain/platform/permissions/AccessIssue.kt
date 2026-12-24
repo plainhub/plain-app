@@ -3,7 +3,7 @@ package com.ismartcoding.plain.platform.permissions
 import com.ismartcoding.plain.features.web.AccessFeature
 import org.jetbrains.compose.resources.StringResource
 
-internal enum class AccessAction { REQUEST, SETTINGS, FOLDER }
+internal enum class AccessAction { REQUEST, SETTINGS, FOLDER, WIRELESS_DEBUGGING }
 
 internal data class AccessIssue(
     val description: StringResource,

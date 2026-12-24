@@ -9,6 +9,10 @@ import com.ismartcoding.plain.lib.sendEvent
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onSubscription
+import com.ismartcoding.plain.platform.system.ShizukuHelper
+import android.content.pm.PackageManager
+import android.Manifest
+import com.ismartcoding.plain.appContext
 
 actual val supportsDirectorySelection: Boolean = false
 
@@ -33,6 +37,7 @@ actual fun AccessFeature.systemPermissions(): Set<Permission> = when (this) {
 }
 
 internal actual suspend fun Set<AccessFeature>.requestSystemAccess(): Boolean {
+    if (usesShizukuAccess() && ShizukuHelper.isGranted()) return true
     val permissions = flatMap { it.systemPermissions() }.distinct().filter { !it.isGranted() }
     if (permissions.isNotEmpty()) {
         Channel.sharedFlow
@@ -44,6 +49,14 @@ internal actual suspend fun Set<AccessFeature>.requestSystemAccess(): Boolean {
 }
 
 internal actual fun Set<AccessFeature>.accessIssues(): List<AccessIssue> {
+    if (usesShizukuAccess()) {
+        if (ShizukuHelper.isGranted()) return emptyList()
+        if (!declaresSmsAndCallLogPermissions()) {
+            return listOf(AccessIssue(
+                Res.string.access_shizuku_required, this, AccessAction.WIRELESS_DEBUGGING, Res.string.wireless_debugging,
+            ))
+        }
+    }
     val missing = filterNot { it.isGranted() }.toSet()
     if (missing.isEmpty()) return emptyList()
     val files = missing.any { it in setOf(AccessFeature.IMAGES, AccessFeature.VIDEOS, AccessFeature.AUDIO, AccessFeature.DOCS, AccessFeature.FILES) }
@@ -51,4 +64,13 @@ internal actual fun Set<AccessFeature>.accessIssues(): List<AccessIssue> {
         if (files) Res.string.access_files_help else Res.string.access_feature_help,
         missing, AccessAction.REQUEST, Res.string.access_allow,
     ))
+}
+
+private fun declaresSmsAndCallLogPermissions(): Boolean {
+    val requested = appContext.packageManager
+        .getPackageInfo(appContext.packageName, PackageManager.GET_PERMISSIONS)
+        .requestedPermissions
+        ?.toSet()
+        .orEmpty()
+    return Manifest.permission.READ_SMS in requested && Manifest.permission.READ_CALL_LOG in requested
 }

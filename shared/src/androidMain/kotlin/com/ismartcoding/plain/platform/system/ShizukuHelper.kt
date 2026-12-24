@@ -17,13 +17,44 @@ object ShizukuHelper {
             false
         }
 
-    fun isGranted(): Boolean =
+    fun isGranted(): Boolean {
+        if (isGrantedOnCurrentBinder()) return true
+        return adoptGrantedBinder()
+    }
+
+    private fun isGrantedOnCurrentBinder(): Boolean =
         isAvailable() &&
             try {
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             } catch (_: Throwable) {
                 false
             }
+
+    // Two Shizuku servers can be running at once. The app keeps the first binder
+    // it receives, but the permission dialog reports the result to the server the
+    // Shizuku manager is bound to. If those differ, Allow is saved on the other
+    // server and this process stays unauthorized. Try the other binders that were
+    // delivered to our provider, and keep the one that already has the grant.
+    private val adopting = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun adoptGrantedBinder(): Boolean {
+        if (!adopting.compareAndSet(false, true)) return false
+        val original = Shizuku.getBinder()
+        val packageName = com.ismartcoding.plain.appContext.packageName
+        try {
+            for (binder in ShizukuBinderProvider.receivedBinders()) {
+                if (binder === original || !binder.pingBinder()) continue
+                Shizuku.onBinderReceived(binder, packageName)
+                if (isGrantedOnCurrentBinder()) return true
+            }
+            if (original != null && original.pingBinder() && Shizuku.getBinder() !== original) {
+                Shizuku.onBinderReceived(original, packageName)
+            }
+            return false
+        } finally {
+            adopting.set(false)
+        }
+    }
 
     fun requestPermission() = Shizuku.requestPermission(REQUEST_CODE)
 

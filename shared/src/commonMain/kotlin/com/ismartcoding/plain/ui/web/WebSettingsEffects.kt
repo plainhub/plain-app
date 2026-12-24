@@ -3,6 +3,7 @@ package com.ismartcoding.plain.ui.web
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.lib.Channel
 import com.ismartcoding.plain.events.PermissionsResultEvent
@@ -15,6 +16,12 @@ internal fun WebSettingsEffects(
 ) {
     LaunchedEffect(Unit) {
         Prefs.apiAccessFeatures.collect { permissionList.value = getWebList() }
+    }
+    // Shizuku authorization can change while this page is open or covered by the
+    // wireless debugging page, without a window focus change.
+    LifecycleResumeEffect(Unit) {
+        permissionList.value = getWebList()
+        onPauseOrDispose { }
     }
     val sharedFlow = Channel.sharedFlow
 
