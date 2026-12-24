@@ -3,7 +3,6 @@ import SwiftUI
 import PlainShared
 import Photos
 import Contacts
-import CoreLocation
 import AVFoundation
 import UserNotifications
 import Network
@@ -196,7 +195,6 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
     private var localBrowser: NWBrowser?
     private var localListener: NWListener?
     private var localNetworkGranted: Bool?
-    private let locationDelegate = LocationPermissionDelegate()
     private var cachedNotificationStatus: UNAuthorizationStatus = .notDetermined
 
     override init() {
@@ -278,8 +276,6 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
             return status == .authorized || status == .limited
         case "READ_CONTACTS", "WRITE_CONTACTS":
             return CNContactStore.authorizationStatus(for: .contacts) == .authorized
-        case "ACCESS_FINE_LOCATION":
-            return locationDelegate.isGranted()
         case "CAMERA":
             return AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         case "RECORD_AUDIO":
@@ -305,8 +301,6 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
                 CNContactStore().requestAccess(for: .contacts) { granted, _ in
                     IosPermissionCallback.shared.onPermissionResult(permissionName: permission, granted: granted)
                 }
-            case "ACCESS_FINE_LOCATION":
-                self.locationDelegate.request()
             case "CAMERA":
                 AVCaptureDevice.requestAccess(for: .video) { granted in
                     IosPermissionCallback.shared.onPermissionResult(permissionName: permission, granted: granted)
@@ -324,49 +318,6 @@ final class PermissionChecker: NSObject, IosPermissionChecker {
             default:
                 IosPermissionCallback.shared.onPermissionResult(permissionName: permission, granted: true)
             }
-        }
-    }
-}
-
-final class LocationPermissionDelegate: NSObject, CLLocationManagerDelegate {
-    private let manager = CLLocationManager()
-    private let statusLock = NSLock()
-    private var status: CLAuthorizationStatus = .notDetermined
-    private var waitingForResult = false
-
-    override init() {
-        precondition(Thread.isMainThread)
-        super.init()
-        manager.delegate = self
-    }
-
-    func isGranted() -> Bool {
-        statusLock.lock()
-        defer { statusLock.unlock() }
-        return status == .authorizedAlways || status == .authorizedWhenInUse
-    }
-
-    func request() {
-        precondition(Thread.isMainThread)
-        statusLock.lock()
-        let current = status
-        statusLock.unlock()
-        if current != .notDetermined {
-            IosPermissionCallback.shared.onPermissionResult(permissionName: "ACCESS_FINE_LOCATION", granted: isGranted())
-            return
-        }
-        waitingForResult = true
-        manager.requestWhenInUseAuthorization()
-    }
-
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        let current = manager.authorizationStatus
-        statusLock.lock()
-        status = current
-        statusLock.unlock()
-        if waitingForResult && current != .notDetermined {
-            waitingForResult = false
-            IosPermissionCallback.shared.onPermissionResult(permissionName: "ACCESS_FINE_LOCATION", granted: isGranted())
         }
     }
 }

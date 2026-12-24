@@ -17,7 +17,6 @@ actual fun Permission.isGranted(): Boolean = when (this) {
     Permission.ADB -> false
     Permission.READ_MEDIA_IMAGES, Permission.READ_MEDIA_VIDEOS, Permission.READ_MEDIA_AUDIO,
     Permission.READ_CONTACTS, Permission.WRITE_CONTACTS,
-    Permission.ACCESS_FINE_LOCATION,
     Permission.CAMERA, Permission.RECORD_AUDIO,
     Permission.POST_NOTIFICATIONS,
     -> IosPlatformRegistry.isPermissionGranted(this.name)
