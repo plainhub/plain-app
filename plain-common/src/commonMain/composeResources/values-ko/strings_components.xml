@@ -15,4 +15,10 @@
 <string name="password">비밀번호</string>
 <string name="clear">지우기</string>
 <string name="copy_text">텍스트 복사</string>
+    <string name="srl_header_last_refresh_just_now">방금 새로고침함</string>
+    <string name="srl_header_last_refresh_minutes">%1$d분 전에 새로고침함</string>
+    <string name="srl_header_last_refresh_hours">%1$d시간 전에 새로고침함</string>
+    <string name="srl_header_last_refresh_days">%1$d일 전에 새로고침함</string>
+    <string name="show_password">비밀번호 표시</string>
+    <string name="hide_password">비밀번호 숨기기</string>
 </resources>

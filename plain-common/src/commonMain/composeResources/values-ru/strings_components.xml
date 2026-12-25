@@ -15,4 +15,10 @@
 <string name="password">Пароль</string>
 <string name="clear">Очистить</string>
 <string name="copy_text">Копировать текст</string>
+    <string name="srl_header_last_refresh_just_now">Обновлено только что</string>
+    <string name="srl_header_last_refresh_minutes">Обновлено %1$d мин назад</string>
+    <string name="srl_header_last_refresh_hours">Обновлено %1$d ч назад</string>
+    <string name="srl_header_last_refresh_days">Обновлено %1$d дн назад</string>
+    <string name="show_password">Показать пароль</string>
+    <string name="hide_password">Скрыть пароль</string>
 </resources>

@@ -15,4 +15,10 @@
 <string name="password">Mật khẩu</string>
 <string name="clear">Xóa</string>
 <string name="copy_text">Sao chép văn bản</string>
+    <string name="srl_header_last_refresh_just_now">Vừa làm mới</string>
+    <string name="srl_header_last_refresh_minutes">Làm mới %1$d phút trước</string>
+    <string name="srl_header_last_refresh_hours">Làm mới %1$d giờ trước</string>
+    <string name="srl_header_last_refresh_days">Làm mới %1$d ngày trước</string>
+    <string name="show_password">Hiện mật khẩu</string>
+    <string name="hide_password">Ẩn mật khẩu</string>
 </resources>

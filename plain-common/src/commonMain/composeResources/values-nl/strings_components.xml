@@ -15,4 +15,10 @@
 <string name="password">Wachtwoord</string>
 <string name="clear">Leegmaken</string>
 <string name="copy_text">Tekst kopiëren</string>
+    <string name="srl_header_last_refresh_just_now">Zojuist vernieuwd</string>
+    <string name="srl_header_last_refresh_minutes">%1$d min geleden vernieuwd</string>
+    <string name="srl_header_last_refresh_hours">%1$d uur geleden vernieuwd</string>
+    <string name="srl_header_last_refresh_days">%1$d d geleden vernieuwd</string>
+    <string name="show_password">Wachtwoord tonen</string>
+    <string name="hide_password">Wachtwoord verbergen</string>
 </resources>

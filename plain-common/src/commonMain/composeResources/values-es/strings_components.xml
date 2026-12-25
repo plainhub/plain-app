@@ -15,4 +15,10 @@
 <string name="password">Contraseña</string>
 <string name="clear">Limpiar</string>
 <string name="copy_text">Copiar texto</string>
+    <string name="srl_header_last_refresh_just_now">Actualizado ahora mismo</string>
+    <string name="srl_header_last_refresh_minutes">Actualizado hace %1$d min</string>
+    <string name="srl_header_last_refresh_hours">Actualizado hace %1$d h</string>
+    <string name="srl_header_last_refresh_days">Actualizado hace %1$d d</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
 </resources>

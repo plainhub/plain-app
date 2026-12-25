@@ -15,4 +15,10 @@
 <string name="password">密碼</string>
 <string name="clear">清空</string>
 <string name="copy_text">複製文本</string>
+    <string name="srl_header_last_refresh_just_now">剛剛重新整理</string>
+    <string name="srl_header_last_refresh_minutes">%1$d 分鐘前重新整理</string>
+    <string name="srl_header_last_refresh_hours">%1$d 小時前重新整理</string>
+    <string name="srl_header_last_refresh_days">%1$d 天前重新整理</string>
+    <string name="show_password">顯示密碼</string>
+    <string name="hide_password">隱藏密碼</string>
 </resources>

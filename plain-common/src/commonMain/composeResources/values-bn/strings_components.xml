@@ -15,4 +15,10 @@
 <string name="password">পাসওয়ার্ড</string>
 <string name="clear">পরিষ্কার</string>
 <string name="copy_text">মূল কাগজ অনুলিপি করুন</string>
+    <string name="srl_header_last_refresh_just_now">এইমাত্র রিফ্রেশ করা হয়েছে</string>
+    <string name="srl_header_last_refresh_minutes">%1$d মিনিট আগে রিফ্রেশ করা হয়েছে</string>
+    <string name="srl_header_last_refresh_hours">%1$d ঘণ্টা আগে রিফ্রেশ করা হয়েছে</string>
+    <string name="srl_header_last_refresh_days">%1$d দিন আগে রিফ্রেশ করা হয়েছে</string>
+    <string name="show_password">পাসওয়ার্ড দেখান</string>
+    <string name="hide_password">পাসওয়ার্ড লুকান</string>
 </resources>

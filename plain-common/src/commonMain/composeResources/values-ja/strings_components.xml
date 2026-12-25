@@ -15,4 +15,10 @@
 <string name="password">パスワード</string>
 <string name="clear">クリア</string>
 <string name="copy_text">テキストをコピー</string>
+    <string name="srl_header_last_refresh_just_now">たった今更新</string>
+    <string name="srl_header_last_refresh_minutes">%1$d分前に更新</string>
+    <string name="srl_header_last_refresh_hours">%1$d時間前に更新</string>
+    <string name="srl_header_last_refresh_days">%1$d日前に更新</string>
+    <string name="show_password">パスワードを表示</string>
+    <string name="hide_password">パスワードを非表示</string>
 </resources>

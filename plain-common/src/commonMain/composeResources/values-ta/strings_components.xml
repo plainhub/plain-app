@@ -15,4 +15,10 @@
 <string name="password">கடவுச்சொல்</string>
 <string name="clear">அழி</string>
 <string name="copy_text">உரையை நகல் எடு</string>
+    <string name="srl_header_last_refresh_just_now">இப்போதுதான் புதுப்பிக்கப்பட்டது</string>
+    <string name="srl_header_last_refresh_minutes">%1$d நிமிடங்களுக்கு முன் புதுப்பிக்கப்பட்டது</string>
+    <string name="srl_header_last_refresh_hours">%1$d மணிநேரத்திற்கு முன் புதுப்பிக்கப்பட்டது</string>
+    <string name="srl_header_last_refresh_days">%1$d நாட்களுக்கு முன் புதுப்பிக்கப்பட்டது</string>
+    <string name="show_password">கடவுச்சொல்லைக் காட்டவும்</string>
+    <string name="hide_password">கடவுச்சொல்லை மறைக்கவும்</string>
 </resources>

@@ -15,4 +15,10 @@
 <string name="password">पासवर्ड</string>
 <string name="clear">साफ़</string>
 <string name="copy_text">पाठ की प्रतिलिपि बनाएँ</string>
+    <string name="srl_header_last_refresh_just_now">अभी रीफ़्रेश किया गया</string>
+    <string name="srl_header_last_refresh_minutes">%1$d मिनट पहले रीफ़्रेश किया गया</string>
+    <string name="srl_header_last_refresh_hours">%1$d घंटे पहले रीफ़्रेश किया गया</string>
+    <string name="srl_header_last_refresh_days">%1$d दिन पहले रीफ़्रेश किया गया</string>
+    <string name="show_password">पासवर्ड दिखाएँ</string>
+    <string name="hide_password">पासवर्ड छिपाएँ</string>
 </resources>

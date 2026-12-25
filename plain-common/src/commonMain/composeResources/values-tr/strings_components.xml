@@ -15,4 +15,10 @@
 <string name="password">Şifre</string>
 <string name="clear">Temizle</string>
 <string name="copy_text">Metni kopyala</string>
+    <string name="srl_header_last_refresh_just_now">Az önce yenilendi</string>
+    <string name="srl_header_last_refresh_minutes">%1$d dk önce yenilendi</string>
+    <string name="srl_header_last_refresh_hours">%1$d sa önce yenilendi</string>
+    <string name="srl_header_last_refresh_days">%1$d gün önce yenilendi</string>
+    <string name="show_password">Parolayı göster</string>
+    <string name="hide_password">Parolayı gizle</string>
 </resources>
