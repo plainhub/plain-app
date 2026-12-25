@@ -7,6 +7,8 @@
     <string name="access_photos_settings_help">اسمح لـ PlainApp بالوصول إلى الصور ومقاطع الفيديو من إعدادات النظام.</string>
     <string name="access_photos_restricted_help">يقيّد وقت الشاشة أو إدارة الجهاز الوصول إلى الصور. اطلب من مسؤول الجهاز السماح بذلك.</string>
     <string name="access_photos_limited_help">لا يمكن لـ PlainApp عرض سوى بعض صورك ومقاطع الفيديو. لعرض المزيد، اسمح بالوصول من الإعدادات.</string>
+    <string name="photo_access_settings">إعدادات الوصول إلى الصور</string>
+    <string name="photo_full_access_hint">لعرض كل الصور ومقاطع الفيديو، اختر «الوصول الكامل» من الإعدادات.</string>
     <string name="access_add_folder_help">اختر المجلد لعرض موسيقاه ومقاطع الفيديو والمستندات الموجودة فيه دون نسخ الملفات.</string>
     <string name="access_folder_unavailable_help">ربما تم نقل المجلد أو انتهت صلاحية الوصول إليه. اختره مرة أخرى من الملفات.</string>
     <string name="access_files_help">اسمح لـ PlainApp بإدارة الملفات من إعدادات النظام لعرض الصور ومقاطع الفيديو والموسيقى والمستندات.</string>
@@ -32,7 +34,18 @@
     <string name="files_choose_folder">اختيار المجلد</string>
     <string name="files_choose_folder_help">اختر مجلدًا من «على iPhone الخاص بي» أو من iCloud Drive.</string>
     <string name="files_local_storage">الملفات المحلية</string>
-    <string name="hardware_sharing">مشاركة الأجهزة</string>
+    <string name="hardware_sharing">مشاركة مكونات الجهاز</string>
     <string name="hardware_speaker">مكبر الصوت</string>
     <string name="hardware_speaker_access_description">السماح للأجهزة المقترنة بتشغيل الصوت على هذا الجهاز.</string>
+    <string name="hardware_microphone">الميكروفون</string>
+    <string name="hardware_camera">الكاميرا</string>
+    <string name="hardware_microphone_description">السماح للأجهزة المقترنة باستخدام هذا الميكروفون.</string>
+    <string name="hardware_camera_description">السماح للأجهزة المقترنة باستخدام هذه الكاميرا.</string>
+    <string name="camera_switch_lens">تبديل الكاميرا</string>
+    <string name="camera_unavailable">الكاميرا غير متاحة</string>
+    <string name="camera_retry_hint">اترك PlainApp مفتوحًا على %1$s، وتأكد من إذن الكاميرا واتصال الشبكة.</string>
+    <string name="camera_photo">صورة</string>
+    <string name="camera_video">فيديو</string>
+    <string name="camera_save_failed">تعذّر الحفظ في مكتبة الصور. تحقق من الأذونات ومساحة التخزين المتاحة.</string>
+    <string name="camera_control_failed">التحكم في الكاميرا غير متاح</string>
 </resources>
