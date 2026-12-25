@@ -34,7 +34,7 @@ class IosL2capLink private constructor(
     private val channel: CBL2CAPChannel,
     private val input: NSInputStream,
     private val output: NSOutputStream,
-) : BleL2capLink {
+) : BleL2capRawLink {
     private val lock = PlatformLock()
     private val incoming = Channel<ByteArray>(Channel.UNLIMITED)
     private val decoder = BleStream.Decoder()
@@ -46,6 +46,7 @@ class IosL2capLink private constructor(
     private var delegate: Delegate? = null
 
     override val isOpen: Boolean get() = lock.withLock { !closed }
+    override val remoteAddress: String get() = channel.peer?.identifier?.UUIDString.orEmpty()
 
     override suspend fun send(channel: Int, payload: ByteArray) {
         check(sendRaw(BleStream.encode(channel, payload))) { "BLE link closed" }
@@ -63,7 +64,9 @@ class IosL2capLink private constructor(
         }
     }
 
-    suspend fun readChunk(): ByteArray? = incoming.receiveCatching().getOrNull()
+    override suspend fun readChunk(): ByteArray? = incoming.receiveCatching().getOrNull()
+
+    override suspend fun writeRaw(bytes: ByteArray): Boolean = sendRaw(bytes)
 
     fun sendRaw(bytes: ByteArray): Boolean {
         val accepted = lock.withLock {

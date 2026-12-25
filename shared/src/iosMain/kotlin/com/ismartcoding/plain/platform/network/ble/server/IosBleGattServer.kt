@@ -4,6 +4,7 @@ package com.ismartcoding.plain.platform.network.ble.server
 
 import com.ismartcoding.plain.platform.network.ble.BleUuids
 import com.ismartcoding.plain.platform.network.ble.IosL2capLink
+import com.ismartcoding.plain.platform.network.ble.L2capSession
 import com.ismartcoding.plain.lib.toByteArray
 import com.ismartcoding.plain.lib.toNSData
 import com.ismartcoding.plain.lib.logcat.LogCat
@@ -66,8 +67,7 @@ class IosBleGattServer(
     private data class Advertising(val revision: Long = 0, val serviceUuid: String? = null, val closed: Boolean = false)
     private val desired = MutableStateFlow(Advertising())
     private val linkLock = PlatformLock()
-    private class Holder(val session: BleServerSession, val link: IosL2capLink)
-    private val links = mutableMapOf<String, Holder>()
+    private val links = mutableMapOf<String, L2capSession>()
 
     override fun start(serviceUuid: String, revision: Long) {
         var next: Advertising
@@ -120,9 +120,7 @@ class IosBleGattServer(
 
     override fun sendNearby(mac: String, body: ByteArray): Boolean {
         if (desired.value.closed) return false
-        linkLock.withLock { links[mac] }?.let { holder ->
-            holder.session.nearbyNotification(body)?.let { return holder.link.sendRaw(it) }
-        }
+        if (linkLock.withLock { links[mac] }?.nearbyNotification(body) == true) return true
         val peer = linkLock.withLock { fragments[mac] } ?: return false
         val message = peer.session.nearbyNotification(body) ?: return false
         sendFragments(mac, peer, message)
@@ -257,29 +255,14 @@ class IosBleGattServer(
             LogCat.e("BLE L2CAP channel has no streams")
             return
         }
-        val session = BleServerSession(protocol, address)
-        val holder = Holder(session, link)
-        linkLock.withLock { links.put(address, holder)?.link?.close() }
+        val session = L2capSession(link, accepted = true, protocol = protocol)
+        linkLock.withLock { links.put(address, session) }?.close()
         scope.launch {
             try {
-                while (true) {
-                    val chunk = link.readChunk() ?: break
-                    val replies = try {
-                        session.push(chunk)
-                    } catch (canceled: CancellationException) {
-                        throw canceled
-                    } catch (failure: Exception) {
-                        LogCat.e("BLE exchange failed: ${failure.message}")
-                        break
-                    }
-                    for (reply in replies) {
-                        if (!link.sendRaw(reply)) break
-                    }
-                }
+                session.awaitClosed()
             } finally {
-                link.close()
                 session.close()
-                linkLock.withLock { if (links[address] === holder) links.remove(address) }
+                linkLock.withLock { if (links[address] === session) links.remove(address) }
             }
         }
     }
@@ -374,7 +357,7 @@ class IosBleGattServer(
 
     private fun closeLinks() {
         val open = linkLock.withLock { links.values.toList().also { links.clear() } }
-        open.forEach { it.link.close() }
+        open.forEach { it.close() }
         linkLock.withLock { fragments.values.toList().also { fragments.clear() } }.forEach { it.session.close() }
     }
 }

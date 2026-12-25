@@ -3,7 +3,7 @@ package com.ismartcoding.plain.platform.network.ble.client
 import android.bluetooth.BluetoothSocket
 import com.ismartcoding.plain.platform.network.ble.BleInbox
 import com.ismartcoding.plain.platform.network.ble.BleStream
-import com.ismartcoding.plain.platform.network.ble.BleL2capLink
+import com.ismartcoding.plain.platform.network.ble.BleL2capRawLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 import kotlin.time.TimeSource
 import kotlinx.coroutines.runBlocking
 
-class AndroidL2capLink(private val socket: BluetoothSocket) : BleL2capLink {
+class AndroidL2capLink(private val socket: BluetoothSocket) : BleL2capRawLink {
     private val incoming = Channel<ByteArray>(64)
     private val decoder = BleStream.Decoder()
     private val inbox = BleInbox()
@@ -31,14 +31,23 @@ class AndroidL2capLink(private val socket: BluetoothSocket) : BleL2capLink {
     }
 
     override val isOpen: Boolean get() = reader.isAlive && socket.isConnected
+    override val remoteAddress: String get() = socket.remoteDevice.address
+
+    override suspend fun readChunk(): ByteArray? = incoming.receiveCatching().getOrNull()
 
     override suspend fun send(channel: Int, payload: ByteArray) {
-        val bytes = BleStream.encode(channel, payload)
-        withContext(Dispatchers.IO) {
+        check(writeRaw(BleStream.encode(channel, payload))) { "BLE link closed" }
+    }
+
+    override suspend fun writeRaw(bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        try {
             synchronized(socket) {
                 socket.outputStream.write(bytes)
                 socket.outputStream.flush()
             }
+            true
+        } catch (_: java.io.IOException) {
+            false
         }
     }
 

@@ -21,8 +21,20 @@ internal object RustNativeApi {
 
     suspend fun lanIpv4Addresses(): List<String> = nativeCall { RustNativeBindings.lanIpv4Addresses() }
 
+    data class BleIncomingResult(val response: ByteArray, val authenticatedPeerId: String?)
+
     suspend fun bleIncoming(remoteHost: String, characteristicUuid: String, bytes: ByteArray): ByteArray =
-        withContext(Dispatchers.IO) { RustNativeBindings.bleIncoming(remoteHost, characteristicUuid, bytes) }
+        bleIncomingVerified(remoteHost, characteristicUuid, bytes).response
+
+    suspend fun bleIncomingVerified(remoteHost: String, characteristicUuid: String, bytes: ByteArray): BleIncomingResult =
+        withContext(Dispatchers.IO) {
+            val value = RustNativeBindings.bleIncoming(remoteHost, characteristicUuid, bytes)
+            check(value.size >= 2) { "Missing BLE incoming result" }
+            val length = (value[0].toInt() and 0xff) or ((value[1].toInt() and 0xff) shl 8)
+            check(value.size >= length + 2) { "Invalid BLE incoming result" }
+            val peer = if (length == 0) null else value.copyOfRange(2, length + 2).decodeToString(throwOnInvalidSequence = true)
+            BleIncomingResult(value.copyOfRange(length + 2, value.size), peer)
+        }
 
     suspend fun checkHttp(): Boolean = nativeCall { RustNativeBindings.checkHttp() }
 

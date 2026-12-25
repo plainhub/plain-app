@@ -16,6 +16,7 @@ import com.ismartcoding.plain.platform.telephony.phoneLocaleFacts
 import com.ismartcoding.plain.platform.media.handleImageCatalogHost
 import com.ismartcoding.plain.platform.media.observeImageCatalog
 import com.ismartcoding.plain.platform.network.ble.PairingTransport
+import com.ismartcoding.plain.platform.network.ble.L2capSessions
 import com.ismartcoding.plain.platform.network.ble.PeerBleExchange
 import com.ismartcoding.plain.platform.network.isBleReady
 import com.ismartcoding.plain.platform.network.isWifiAwareSupported
@@ -103,6 +104,7 @@ internal object RustHostApiHandler {
                 withContext(NonCancellable) {
                     clipboardObservation.cancelAndJoin()
                     advertisingObservation.cancelAndJoin()
+                    cleanup("BLE sockets") { L2capSessions.closeAll() }
                     cleanup("BLE advertising") { bleAdvertising.close() }
                     disconnect()
                 }

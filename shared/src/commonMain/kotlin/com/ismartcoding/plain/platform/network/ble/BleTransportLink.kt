@@ -9,3 +9,9 @@ interface BleTransportLink {
 interface BleL2capLink : BleTransportLink {
     val isOpen: Boolean
 }
+
+interface BleL2capRawLink : BleL2capLink {
+    val remoteAddress: String
+    suspend fun readChunk(): ByteArray?
+    suspend fun writeRaw(bytes: ByteArray): Boolean
+}

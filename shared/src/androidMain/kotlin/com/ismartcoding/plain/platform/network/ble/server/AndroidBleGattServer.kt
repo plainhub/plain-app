@@ -1,5 +1,8 @@
 package com.ismartcoding.plain.platform.network.ble.server
 
+import com.ismartcoding.plain.platform.network.ble.L2capSession
+import com.ismartcoding.plain.platform.network.ble.client.AndroidL2capLink
+
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
@@ -56,13 +59,12 @@ class AndroidBleGattServer : BleGattServer {
     private var listener: BluetoothServerSocket? = null
     private var psmValue = ByteArray(0)
     private val psmUuid = UUID.fromString(BleUuids.PSM_CHAR_UUID)
-    private val links = ConcurrentHashMap<String, Link>()
+    private val links = ConcurrentHashMap<String, L2capSession>()
     private val fragments = ConcurrentHashMap<String, FragmentPeer>()
     private val notifying = Mutex()
     private val pendingNotificationAcks = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private val negotiatedMtu = ConcurrentHashMap<String, Int>()
 
-    private class Link(val socket: BluetoothSocket, val session: BleServerSession)
     private class FragmentPeer(val device: BluetoothDevice, val session: BleFragmentSession) {
         val sending = Mutex()
     }
@@ -108,9 +110,7 @@ class AndroidBleGattServer : BleGattServer {
             catch (error: Exception) { LogCat.e("BLE GATT close", error) }
             gattServer = null
         }
-        links.values.forEach {
-            runCatching { it.socket.close() }.onFailure { LogCat.e("BLE L2CAP close", it) }
-        }
+        links.values.forEach { it.close() }
         links.clear()
         fragments.values.forEach { it.session.close() }
         fragments.clear()
@@ -120,25 +120,12 @@ class AndroidBleGattServer : BleGattServer {
 
     override fun sendNearby(mac: String, body: ByteArray): Boolean {
         if (closed) return false
-        links[mac]?.let { link ->
-            link.session.nearbyNotification(body)?.let { return write(link.socket, it) }
-        }
+        links[mac]?.let { if (it.nearbyNotification(body)) return true }
         val peer = fragments[mac] ?: return false
         val message = peer.session.nearbyNotification(body) ?: return false
         val characteristic = nearbyCharacteristic() ?: return false
         sendFragments(peer, characteristic, message)
         return true
-    }
-
-    private fun write(socket: BluetoothSocket, bytes: ByteArray): Boolean = try {
-        synchronized(socket) {
-            socket.outputStream.write(bytes)
-            socket.outputStream.flush()
-        }
-        true
-    } catch (error: Exception) {
-        LogCat.e("BLE L2CAP write failed: ${error.message}")
-        false
     }
 
     private suspend fun acceptLoop(serverSocket: BluetoothServerSocket) {
@@ -155,28 +142,14 @@ class AndroidBleGattServer : BleGattServer {
 
     private fun serve(socket: BluetoothSocket) {
         val mac = socket.remoteDevice.address
-        val link = Link(socket, BleServerSession(protocol, mac))
-        links.put(mac, link)?.socket?.close()
+        val session = L2capSession(AndroidL2capLink(socket), accepted = true, protocol = protocol)
+        links.put(mac, session)?.close()
         scope.launch {
-            val buffer = ByteArray(4096)
             try {
-                while (!closed && links[mac] === link) {
-                    val size = socket.inputStream.read(buffer)
-                    if (size < 0) break
-                    if (size == 0) continue
-                    val replies = link.session.push(buffer.copyOf(size))
-                    for (reply in replies) {
-                        if (!write(socket, reply)) break
-                    }
-                }
-            } catch (canceled: CancellationException) {
-                throw canceled
-            } catch (error: Exception) {
-                LogCat.e("BLE exchange failed: ${error.message}")
+                session.awaitClosed()
             } finally {
-                links.remove(mac, link)
-                link.session.close()
-                try { socket.close() } catch (_: Exception) {}
+                links.remove(mac, session)
+                session.close()
             }
         }
     }
@@ -306,7 +279,7 @@ class AndroidBleGattServer : BleGattServer {
             if (closed) return
             LogCat.d("[GATT] onConnectionStateChange mac=${device.address} status=$status newState=$newState")
             if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                links.remove(device.address)?.socket?.close()
+                links.remove(device.address)?.close()
                 fragments.remove(device.address)?.session?.close()
                 negotiatedMtu.remove(device.address)
                 pendingNotificationAcks.remove(device.address)?.complete(false)

@@ -8,7 +8,13 @@ fn ble_incoming(
     bytes: Vec<u8>,
 ) -> Result<Vec<u8>, String> {
     let (runtime, management) = parts()?;
-    runtime.block_on(management.ble_incoming(remote_host, characteristic_uuid, bytes))
+    let result = runtime.block_on(management.ble_incoming(remote_host, characteristic_uuid, bytes))?;
+    let peer = result.authenticated_peer_id.as_deref().unwrap_or("").as_bytes();
+    let length = u16::try_from(peer.len()).map_err(|_| "Invalid BLE peer identity")?;
+    let mut encoded = length.to_le_bytes().to_vec();
+    encoded.extend_from_slice(peer);
+    encoded.extend(result.response);
+    Ok(encoded)
 }
 
 #[repr(C)]
