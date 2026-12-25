@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">이벤트</string>
+    <string name="event_client">클라이언트</string>
+    <string name="events_empty">이벤트 없음</string>
+    <string name="events_load_more">더 불러오기</string>
+    <string name="event_login">로그인됨</string>
+    <string name="event_login_failed">로그인 실패</string>
+    <string name="event_logout">로그아웃됨</string>
+    <string name="event_revoke">세션 취소됨</string>
+    <string name="event_update_device_name">기기 이름 변경됨</string>
+    <string name="event_mount">디스크 마운트됨</string>
+    <string name="event_mount_failed">디스크 마운트 실패</string>
+    <string name="event_unmount">디스크 마운트 해제됨</string>
+    <string name="event_format_disk">디스크 포맷됨</string>
+    <string name="event_format_disk_failed">디스크 포맷 실패</string>
+    <string name="event_reason_invalid_password">잘못된 비밀번호</string>
+    <string name="event_reason_invalid_login_request">잘못된 로그인 요청</string>
+    <string name="event_reason_remote_access_disabled">원격 접근이 비활성화됨</string>
+    <string name="event_reason_login_expired">로그인 요청 만료됨</string>
+    <string name="event_reason_too_many_login_attempts">로그인 시도 횟수 초과</string>
+    <string name="event_reason_rejected">로그인 요청 거부됨</string>
+    <string name="event_reason_canceled">로그인 요청 취소됨</string>
+    <string name="event_reason_peer_identity_changed">클라이언트 식별 정보가 변경되었습니다</string>
+    <string name="event_reason_password_setup_required">로그인 비밀번호가 설정되지 않았습니다</string>
+    <string name="event_reason_internal_error">서버 내부 오류</string>
+    <string name="event_view_raw">원본 데이터 보기</string>
+</resources>

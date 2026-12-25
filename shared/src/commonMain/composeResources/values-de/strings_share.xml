@@ -15,6 +15,7 @@
     <string name="share_link_desc">Jeder mit diesem Link kann bis zum Ablauf auf die freigegebenen Dateien zugreifen</string>
     <string name="share_links">Freigabelinks</string>
     <string name="share_links_desc">Links, die Sie für Dateien und Ordner erstellt haben</string>
+    <string name="edit_share_link">Freigabelink bearbeiten</string>
     <string name="share_name_placeholder">Name</string>
     <string name="share_no_links">Keine Freigabelinks</string>
     <string name="share_read_only">Schreibgeschützt</string>

@@ -157,4 +157,14 @@
     <string name="clipboard_history">கிளிப்போர்டு வரலாறு</string>
     <string name="clipboard_source_local">இந்த சாதனம்</string>
     <string name="clipboard_sync_tips_dir">ஒவ்வொரு டெஸ்க்டாப் எதை ஒத்திசைக்கும் என்பதை டெஸ்க்டாப் அமைப்புகளில் தேர்ந்தெடுக்கவும்.</string>
+    <string name="app_restore_ready">காப்புப்பிரதி மீட்டெடுக்கத் தயாராக உள்ளது. அதைப் பயன்படுத்த செயலியை மூடி மீண்டும் திறக்கவும்.</string>
+    <string name="legacy_data_upgrade">தரவு மேம்படுத்தல்</string>
+    <string name="legacy_data_upgrade_prompt">உங்கள் பழைய செயலித் தரவை இறக்குமதி செய்யவும். பின்னர் அமைப்புகளிலிருந்தும் இதைச் செய்யலாம்.</string>
+    <string name="legacy_data_upgrade_skip">தாண்டிவிடு</string>
+    <string name="legacy_data_upgrade_retained">உங்கள் தரவு இறக்குமதி செய்யப்பட்டது. பழைய தரவின் ஒரு நகல் இன்னும் இந்தச் சாதனத்தில் உள்ளது.</string>
+    <string name="legacy_data_upgrade_cleared">இறக்குமதி செய்யப்பட்ட பழைய தரவு அதன் முந்தைய இடத்திலிருந்து அகற்றப்பட்டது.</string>
+    <string name="legacy_data_upgrade_unavailable">இந்தச் சாதனத்தில் இறக்குமதி செய்யப் பழைய தரவு இல்லை.</string>
+    <string name="legacy_data_upgrade_error">செயல்பாட்டை முடிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="legacy_data_upgrade_delete">பழைய தரவை நீக்கவும்</string>
+    <string name="legacy_data_upgrade_delete_prompt">இறக்குமதி செய்த தரவின் பழைய நகல்களை நீக்கவா? இறக்குமதி செய்த தரவு செயலியில் தொடர்ந்து கிடைக்கும்.</string>
 </resources>

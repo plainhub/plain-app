@@ -15,6 +15,7 @@
     <string name="share_link_desc">Любой, у кого есть ссылка, может получить доступ к файлам до истечения срока</string>
     <string name="share_links">Ссылки</string>
     <string name="share_links_desc">Ссылки, созданные для файлов и папок</string>
+    <string name="edit_share_link">Изменить ссылку для общего доступа</string>
     <string name="share_name_placeholder">Название</string>
     <string name="share_no_links">Нет ссылок</string>
     <string name="share_read_only">Только чтение</string>

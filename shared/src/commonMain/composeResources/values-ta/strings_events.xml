@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">நிகழ்வுகள்</string>
+    <string name="event_client">கிளையன்ட்</string>
+    <string name="events_empty">நிகழ்வுகள் இல்லை</string>
+    <string name="events_load_more">மேலும் ஏற்றவும்</string>
+    <string name="event_login">உள்நுழைந்தது</string>
+    <string name="event_login_failed">உள்நுழைவு தோல்வியடைந்தது</string>
+    <string name="event_logout">வெளியேறியது</string>
+    <string name="event_revoke">அமர்வு ரத்து செய்யப்பட்டது</string>
+    <string name="event_update_device_name">சாதனத்தின் பெயர் மாற்றப்பட்டது</string>
+    <string name="event_mount">வட்டு ஏற்றப்பட்டது</string>
+    <string name="event_mount_failed">வட்டை ஏற்ற முடியவில்லை</string>
+    <string name="event_unmount">வட்டு இறக்கப்பட்டது</string>
+    <string name="event_format_disk">வட்டு வடிவமைக்கப்பட்டது</string>
+    <string name="event_format_disk_failed">வட்டை வடிவமைக்க முடியவில்லை</string>
+    <string name="event_reason_invalid_password">தவறான கடவுச்சொல்</string>
+    <string name="event_reason_invalid_login_request">செல்லாத உள்நுழைவுக் கோரிக்கை</string>
+    <string name="event_reason_remote_access_disabled">தொலைநிலை அணுகல் முடக்கப்பட்டுள்ளது</string>
+    <string name="event_reason_login_expired">உள்நுழைவுக் கோரிக்கை காலாவதியானது</string>
+    <string name="event_reason_too_many_login_attempts">அதிகமான உள்நுழைவு முயற்சிகள்</string>
+    <string name="event_reason_rejected">உள்நுழைவுக் கோரிக்கை நிராகரிக்கப்பட்டது</string>
+    <string name="event_reason_canceled">உள்நுழைவுக் கோரிக்கை ரத்து செய்யப்பட்டது</string>
+    <string name="event_reason_peer_identity_changed">கிளையன்ட் அடையாளம் மாறியுள்ளது</string>
+    <string name="event_reason_password_setup_required">உள்நுழைவு கடவுச்சொல் அமைக்கப்படவில்லை</string>
+    <string name="event_reason_internal_error">சேவையக உள் பிழை</string>
+    <string name="event_view_raw">மூலத் தரவைக் காணவும்</string>
+</resources>

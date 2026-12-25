@@ -90,6 +90,7 @@
     <string name="loading">Cargando...</string>
     <string name="searching">Buscando...</string>
     <string name="searching_devices">Buscando dispositivos...</string>
+    <string name="no_paired_devices_hint">Vincula un dispositivo para gestionarlo de forma remota.</string>
     <string name="no_devices_found">Buscando dispositivos...\n\nAsegúrate de que el reproductor y tu teléfono estén conectados a la misma red Wi-Fi.</string>
     <string name="no_data">Sin datos</string>
     <string name="load_failed">Error al cargar</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">¿Qué es la pantalla de inicio?</string>
     <string name="home_screen_help_text">La pantalla de inicio es la pantalla principal del teléfono, donde están los iconos de las aplicaciones. Esto añade allí un acceso directo al archivo, para abrirlo cuando quieras como una app.</string>
     <string name="help">Ayuda</string>
+    <string name="markdown_guide">Guía de Markdown</string>
     <string name="bluetooth_permission_denied">Se denegó el permiso de Bluetooth. Activa el Bluetooth para PlainApp en Ajustes.</string>
     <string name="bluetooth_off">El Bluetooth está apagado. Actívalo en el Centro de control o en Ajustes.</string>
     <string name="open_settings">Abrir ajustes</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Prueba una palabra clave más corta o vuelve a "Todo".</string>
     <string name="recent_searches">Búsquedas recientes</string>
     <string name="clear_search_term">Borrar término de búsqueda</string>
+    <string name="delete_from_system_photos">Eliminar de Fotos de Apple</string>
 </resources>

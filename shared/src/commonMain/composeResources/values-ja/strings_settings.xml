@@ -157,4 +157,14 @@
     <string name="clipboard_history">クリップボード履歴</string>
     <string name="clipboard_source_local">この端末</string>
     <string name="clipboard_sync_tips_dir">各デスクトップが同期する内容は、デスクトップ側の設定で選べます。</string>
+    <string name="app_restore_ready">バックアップを復元できる状態になりました。アプリを閉じて開き直すと適用されます。</string>
+    <string name="legacy_data_upgrade">データのアップグレード</string>
+    <string name="legacy_data_upgrade_prompt">古いアプリデータをインポートできます。後から設定で行うこともできます。</string>
+    <string name="legacy_data_upgrade_skip">スキップ</string>
+    <string name="legacy_data_upgrade_retained">データがインポートされました。古いデータのコピーはこのデバイスに残っています。</string>
+    <string name="legacy_data_upgrade_cleared">インポートした古いデータは元の場所から削除されました。</string>
+    <string name="legacy_data_upgrade_unavailable">このデバイスにインポート可能な古いデータはありません。</string>
+    <string name="legacy_data_upgrade_error">処理を完了できませんでした。再試行してください。</string>
+    <string name="legacy_data_upgrade_delete">古いデータを削除</string>
+    <string name="legacy_data_upgrade_delete_prompt">インポートしたデータの古いコピーを削除しますか？インポート済みのデータは引き続きアプリで利用できます。</string>
 </resources>

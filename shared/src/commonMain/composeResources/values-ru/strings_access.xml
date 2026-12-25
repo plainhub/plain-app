@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Выбрать папку заново</string>
+    <string name="access_photos_request_help">Разрешите доступ, чтобы здесь отображались фотографии и видео из системы.</string>
+    <string name="access_photos_settings_help">Разрешите PlainApp доступ к фотографиям и видео в системных настройках.</string>
+    <string name="access_photos_restricted_help">Экранное время или управление устройством ограничивает доступ к фото. Попросите администратора устройства разрешить его.</string>
+    <string name="access_photos_limited_help">PlainApp может показать только часть ваших фотографий и видео. Чтобы увидеть больше, разрешите доступ в настройках.</string>
+    <string name="photo_access_settings">Настройки доступа к фото</string>
+    <string name="photo_full_access_hint">Чтобы увидеть все фотографии и видео, выберите полный доступ в настройках.</string>
+    <string name="access_add_folder_help">Выберите папку, чтобы показать музыку, видео и документы без копирования файлов.</string>
+    <string name="access_folder_unavailable_help">Возможно, папка перемещена или срок доступа истёк. Выберите её заново в приложении «Файлы».</string>
+    <string name="access_files_help">Разрешите PlainApp управлять файлами в системных настройках для отображения изображений, видео, музыки и документов.</string>
     <string name="access_feature_help">Требуется системное разрешение. Включите переключатель, чтобы предоставить его.</string>
     <string name="access_settings_title">Настройки удалённого доступа</string>
     <string name="access_settings_description">Выберите данные и функции телефона, доступные удалённым клиентам.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Просмотр уведомлений телефона, ответы на них и их закрытие</string>
     <string name="access_clipboard_description">Синхронизация скопированного текста между телефоном и удалёнными клиентами</string>
     <string name="access_permission_denied">Системное разрешение не предоставлено. Удалённый доступ не включён.</string>
+    <string name="access_shizuku_required">Нет разрешения для Shizuku. Настройте Shizuku через беспроводную отладку, чтобы использовать эту функцию.</string>
     <string name="access_permission_unavailable">Нет системного разрешения. Удалённый доступ недоступен.</string>
     <string name="access_contacts">Контакты</string>
     <string name="access_sms">SMS</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Номера телефона</string>
     <string name="access_go_to_settings">Открыть системные настройки</string>
     <string name="access_allow">Разрешить доступ</string>
+    <string name="files_choose_folder">Выбрать папку</string>
+    <string name="files_choose_folder_help">Выберите папку в разделе «На iPhone» или iCloud Drive.</string>
+    <string name="files_local_storage">Локальные файлы</string>
     <string name="hardware_sharing">Общий доступ к оборудованию</string>
     <string name="hardware_speaker">Динамик</string>
     <string name="hardware_speaker_access_description">Разрешите сопряжённым устройствам воспроизводить звук на этом устройстве.</string>
+    <string name="hardware_microphone">Микрофон</string>
+    <string name="hardware_camera">Камера</string>
+    <string name="hardware_microphone_description">Разрешить сопряжённым устройствам использовать этот микрофон.</string>
+    <string name="hardware_camera_description">Разрешить сопряжённым устройствам использовать эту камеру.</string>
+    <string name="camera_switch_lens">Переключить камеру</string>
+    <string name="camera_unavailable">Камера недоступна</string>
+    <string name="camera_retry_hint">Оставьте PlainApp открытым на %1$s и проверьте разрешение на доступ к камере и подключение к сети.</string>
+    <string name="camera_photo">Фото</string>
+    <string name="camera_video">Видео</string>
+    <string name="camera_save_failed">Не удалось сохранить в медиатеку. Проверьте разрешения и свободное место.</string>
+    <string name="camera_control_failed">Управление камерой недоступно</string>
 </resources>

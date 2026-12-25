@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">폴더 다시 선택</string>
+    <string name="access_photos_request_help">시스템 사진과 동영상을 여기에 표시하려면 접근을 허용하세요.</string>
+    <string name="access_photos_settings_help">시스템 설정에서 PlainApp이 사진과 동영상에 접근하도록 허용하세요.</string>
+    <string name="access_photos_restricted_help">스크린 타임 또는 기기 관리에서 사진 접근을 제한하고 있습니다. 기기 관리자에게 허용을 요청하세요.</string>
+    <string name="access_photos_limited_help">PlainApp은 일부 사진과 동영상만 표시할 수 있습니다. 더 많이 표시하려면 설정에서 접근을 허용하세요.</string>
+    <string name="photo_access_settings">사진 접근 설정</string>
+    <string name="photo_full_access_hint">모든 사진과 동영상을 보려면 설정에서 전체 접근을 선택하세요.</string>
+    <string name="access_add_folder_help">파일을 복사하지 않고 음악, 동영상 및 문서를 표시할 폴더를 선택하세요.</string>
+    <string name="access_folder_unavailable_help">폴더가 이동되었거나 접근 권한이 만료되었을 수 있습니다. 파일 앱에서 다시 선택하세요.</string>
+    <string name="access_files_help">이미지, 동영상, 음악 및 문서를 표시하려면 시스템 설정에서 PlainApp의 파일 관리를 허용하세요.</string>
     <string name="access_feature_help">시스템 권한이 필요합니다. 스위치를 켜서 권한을 허용하세요.</string>
     <string name="access_settings_title">원격 접근 설정</string>
     <string name="access_settings_description">원격 클라이언트가 접근할 수 있는 휴대전화 데이터와 기능을 선택하세요.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">휴대전화 알림 보기, 답장 및 지우기</string>
     <string name="access_clipboard_description">휴대전화와 원격 클라이언트 간에 복사한 텍스트 동기화</string>
     <string name="access_permission_denied">시스템 권한이 허용되지 않아 원격 접근이 켜지지 않았습니다.</string>
+    <string name="access_shizuku_required">Shizuku 사용 권한이 없습니다. 이 기능을 사용하려면 무선 디버깅에서 Shizuku를 설정하세요.</string>
     <string name="access_permission_unavailable">시스템 권한이 없어 원격 접근을 사용할 수 없습니다.</string>
     <string name="access_contacts">연락처</string>
     <string name="access_sms">문자 메시지</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">전화번호</string>
     <string name="access_go_to_settings">시스템 설정 열기</string>
     <string name="access_allow">접근 허용</string>
+    <string name="files_choose_folder">폴더 선택</string>
+    <string name="files_choose_folder_help">‘나의 iPhone’ 또는 iCloud Drive에서 폴더를 선택하세요.</string>
+    <string name="files_local_storage">로컬 파일</string>
     <string name="hardware_sharing">하드웨어 공유</string>
     <string name="hardware_speaker">스피커</string>
     <string name="hardware_speaker_access_description">페어링된 기기가 이 기기에서 소리를 재생하도록 허용합니다.</string>
+    <string name="hardware_microphone">마이크</string>
+    <string name="hardware_camera">카메라</string>
+    <string name="hardware_microphone_description">페어링된 기기에서 이 마이크를 사용할 수 있게 합니다.</string>
+    <string name="hardware_camera_description">페어링된 기기에서 이 카메라를 사용할 수 있게 합니다.</string>
+    <string name="camera_switch_lens">카메라 전환</string>
+    <string name="camera_unavailable">카메라를 사용할 수 없음</string>
+    <string name="camera_retry_hint">%1$s에서 PlainApp을 열어 두고 카메라 권한 및 네트워크 연결을 확인하세요.</string>
+    <string name="camera_photo">사진</string>
+    <string name="camera_video">비디오</string>
+    <string name="camera_save_failed">사진 보관함에 저장하지 못했습니다. 권한과 남은 저장 공간을 확인하세요.</string>
+    <string name="camera_control_failed">카메라를 제어할 수 없음</string>
 </resources>

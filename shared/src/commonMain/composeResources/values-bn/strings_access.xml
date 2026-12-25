@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">ফোল্ডার আবার বেছে নিন</string>
+    <string name="access_photos_request_help">সিস্টেমের ছবি ও ভিডিও এখানে দেখাতে অ্যাক্সেসের অনুমতি দিন।</string>
+    <string name="access_photos_settings_help">সিস্টেম সেটিংসে PlainApp-কে ছবি ও ভিডিও অ্যাক্সেস করার অনুমতি দিন।</string>
+    <string name="access_photos_restricted_help">স্ক্রিন টাইম বা ডিভাইস ব্যবস্থাপনা ছবির অ্যাক্সেস সীমিত করেছে। ডিভাইস প্রশাসকের কাছে অনুমতি চান।</string>
+    <string name="access_photos_limited_help">PlainApp আপনার কিছু ছবি ও ভিডিও দেখাতে পারে। আরও দেখতে সেটিংসে অ্যাক্সেসের অনুমতি দিন।</string>
+    <string name="photo_access_settings">ছবির অ্যাক্সেস সেটিংস</string>
+    <string name="photo_full_access_hint">সব ছবি ও ভিডিও দেখতে সেটিংসে সম্পূর্ণ অ্যাক্সেস নির্বাচন করুন।</string>
+    <string name="access_add_folder_help">ফাইল কপি না করে সংগীত, ভিডিও ও ডকুমেন্ট দেখাতে একটি ফোল্ডার নির্বাচন করুন।</string>
+    <string name="access_folder_unavailable_help">ফোল্ডারটি সরানো হয়েছে বা অ্যাক্সেসের মেয়াদ শেষ হয়ে থাকতে পারে। ফাইলস অ্যাপে আবার নির্বাচন করুন।</string>
+    <string name="access_files_help">ছবি, ভিডিও, সংগীত ও ডকুমেন্ট দেখাতে সিস্টেম সেটিংসে PlainApp-কে ফাইল পরিচালনা করার অনুমতি দিন।</string>
     <string name="access_feature_help">সিস্টেমের অনুমতি প্রয়োজন। অনুমতি দিতে সুইচ চালু করুন।</string>
     <string name="access_settings_title">দূরবর্তী অ্যাক্সেস সেটিংস</string>
     <string name="access_settings_description">দূরবর্তী ক্লায়েন্ট ফোনের কোন ডেটা ও বৈশিষ্ট্য ব্যবহার করতে পারবে তা বেছে নিন।</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">ফোনের বিজ্ঞপ্তি দেখুন, উত্তর দিন ও সরান</string>
     <string name="access_clipboard_description">এই ফোন ও দূরবর্তী ক্লায়েন্টের মধ্যে কপি করা টেক্সট সিঙ্ক করুন</string>
     <string name="access_permission_denied">সিস্টেমের অনুমতি পাওয়া যায়নি। দূরবর্তী অ্যাক্সেস চালু হয়নি।</string>
+    <string name="access_shizuku_required">Shizuku অনুমোদিত নয়। এই সুবিধা ব্যবহার করতে ওয়্যারলেস ডিবাগিংয়ে Shizuku সেট আপ করুন।</string>
     <string name="access_permission_unavailable">সিস্টেমের অনুমতি নেই। দূরবর্তী অ্যাক্সেস উপলভ্য নয়।</string>
     <string name="access_contacts">পরিচিতি</string>
     <string name="access_sms">টেক্সট মেসেজ</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">ফোন নম্বর</string>
     <string name="access_go_to_settings">সিস্টেম সেটিংস খুলুন</string>
     <string name="access_allow">অ্যাক্সেসের অনুমতি দিন</string>
+    <string name="files_choose_folder">ফোল্ডার নির্বাচন করুন</string>
+    <string name="files_choose_folder_help">“On My iPhone” বা iCloud Drive-এ একটি ফোল্ডার নির্বাচন করুন।</string>
+    <string name="files_local_storage">স্থানীয় ফাইল</string>
     <string name="hardware_sharing">হার্ডওয়্যার শেয়ারিং</string>
     <string name="hardware_speaker">স্পিকার</string>
     <string name="hardware_speaker_access_description">পেয়ার করা ডিভাইসগুলোকে এই ডিভাইসে শব্দ বাজাতে দিন।</string>
+    <string name="hardware_microphone">মাইক্রোফোন</string>
+    <string name="hardware_camera">ক্যামেরা</string>
+    <string name="hardware_microphone_description">পেয়ার করা ডিভাইসগুলোকে এই মাইক্রোফোন ব্যবহারের অনুমতি দিন।</string>
+    <string name="hardware_camera_description">পেয়ার করা ডিভাইসগুলোকে এই ক্যামেরা ব্যবহারের অনুমতি দিন।</string>
+    <string name="camera_switch_lens">ক্যামেরা বদলান</string>
+    <string name="camera_unavailable">ক্যামেরা অনুপলব্ধ</string>
+    <string name="camera_retry_hint">%1$s-এ PlainApp খোলা রাখুন এবং ক্যামেরার অনুমতি ও নেটওয়ার্ক সংযোগ পরীক্ষা করুন।</string>
+    <string name="camera_photo">ছবি</string>
+    <string name="camera_video">ভিডিও</string>
+    <string name="camera_save_failed">ফটো লাইব্রেরিতে সংরক্ষণ করা যায়নি। অনুমতি ও খালি স্টোরেজ পরীক্ষা করুন।</string>
+    <string name="camera_control_failed">ক্যামেরা নিয়ন্ত্রণ অনুপলব্ধ</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">システムとアプリ</string>
     <string name="video_save_to">%1$s にビデオが保存されました</string>
     <string name="video_save_to_failed">ビデオの保存に失敗しました</string>
     <string name="image_save_to">%1$s に画像が保存されました</string>
@@ -54,4 +55,9 @@
     <string name="app_files">アプリファイル</string>
     <string name="app_files_desc">チャットで共有されたファイル</string>
     <string name="no_app_files">まだファイルがありません</string>
+    <string name="add_folder">フォルダーを追加</string>
+    <string name="manage_files">ファイルの管理</string>
+    <string name="title_asc">タイトル（昇順）</string>
+    <string name="title_desc">タイトル（降順）</string>
+    <string name="permanently_delete_file">完全に削除</string>
 </resources>

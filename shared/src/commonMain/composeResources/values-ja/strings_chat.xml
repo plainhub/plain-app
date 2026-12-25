@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">別のデバイスとペアリング</string>
     <string name="confirm_to_send_files_to_file_assistant">これらのファイルをファイル転送アシスタントに送信しますか？</string>
     <string name="confirm_to_send_file_to_file_assistant">これらのファイルをファイル転送アシスタントに送信しますか？</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">もう一方の端末で PlainApp を開き、両方の端末のペア設定コードを確認してください。</string>
     <string name="pairing_allow_matching_code">コードが一致する場合のみ「%1$s」をタップしてください。</string>
     <string name="pairing_compare_code">コードが一致する場合のみ、ペア設定を許可してください。</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">フォルダを共有</string>
     <string name="share_this_folder">このフォルダを共有</string>
     <string name="folder_card_items">%1$d個のアイテム</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">完了したダウンロードはありません</string>
     <string name="saved_n_of_m">%2$d 件中 %1$d 件を保存しました</string>
     <string name="saved_to_x">%1$s に保存しました</string>
+    <string name="pair_chat_only">チャットのみ</string>
+    <string name="peer_manage_access">管理可能</string>
+    <string name="remote_management">リモート管理</string>
+    <string name="managed_authorization_changed">管理権限またはデバイスの識別情報が変更されました。デバイスメニューから選び直してください。</string>
+    <string name="managed_permission_denied">アクセスが許可されていません。接続先のリモートアクセス設定と権限を確認してください。</string>
+    <string name="web_access_request">アクセスリクエスト</string>
+    <string name="web_access_request_message">このデバイスで %1$s へのリモートアクセスを許可しますか？</string>
+    <string name="request_permission">権限をリクエスト</string>
+    <string name="remote_permission_request_sent">権限のリクエストを送信しました。もう一方のデバイスで確認してください。</string>
+    <string name="remote_permission_required">このデバイスはアクセスを許可していません。続行するには権限をリクエストしてください。</string>
+    <string name="pairing_failed">ペアリングに失敗しました。</string>
+    <string name="pairing_expired">期限切れ</string>
+    <string name="pairing_qr_expired">ペアリング用 QR コードの有効期限が切れました。もう一方のデバイスで QR コードを開き直してスキャンしてください。</string>
     <string name="confirm_unpair_device">%1$sとのペアリングを解除しますか？</string>
     <string name="delete_chat_history">チャット履歴を削除</string>
     <string name="nearby_my_devices">自分のデバイス</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Bluetooth デバイスを検出できません</string>
     <string name="nearby_search_lan_only">ローカルネットワークのみ検索中</string>
     <string name="nearby_bluetooth_enable">Bluetooth を有効にする</string>
+    <string name="pairing_scan_qrcode">別のスマートフォンでスキャンして、このスマートフォンとペアリングしてください。</string>
+    <string name="pairing_manage_identity_changed">デバイスの公開鍵が変更されました。デバイスに心当たりがあり、変更が予定されていた場合のみ信頼してください。</string>
+    <string name="nearby_lan_permission_hint">Wi-Fi 上のデバイスを見つけて接続するには、ローカルネットワークへのアクセスを許可してください。</string>
+    <string name="nearby_lan_allow">アクセスを許可</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">ルーターを介さず、Wi-Fi でメッセージとファイルを直接転送できます。</string>
     <string name="unpair_device_hint">チャット履歴は保持されます。このデバイスを使うには、もう一度ペアリングしてください。</string>
+    <string name="pair_choose_connection">このデバイスへの接続方法を選択してください</string>
+    <string name="pair_chat_description">メッセージとファイルを送受信</string>
+    <string name="pair_control_description">このデバイスを管理し、メッセージとファイルを送受信</string>
+    <string name="pair_continue">続行</string>
+    <string name="pairing_rejected">ペアリング要求が拒否されました。</string>
+    <string name="pairing_too_many_attempts">ペアリングの試行回数が多すぎます。1分後にもう一度お試しください。</string>
+    <string name="pairing_waiting_for_confirmation">もう一方のデバイスの PlainApp でこのリクエストを許可してください。</string>
+    <string name="choose_storage_location">保存先を選択</string>
+    <string name="folder_picker_root">ルートフォルダー</string>
+    <string name="folder_picker_no_subfolders_selectable">サブフォルダーがありません。このフォルダーは選択できます。</string>
+    <string name="folder_picker_no_subfolders">サブフォルダーなし</string>
+    <string name="folder_picker_title">フォルダーを選択</string>
+    <string name="add_to_bookmarks">ブックマークに追加</string>
 </resources>

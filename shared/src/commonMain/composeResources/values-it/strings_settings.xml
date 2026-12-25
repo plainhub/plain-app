@@ -157,4 +157,14 @@
     <string name="clipboard_history">Cronologia appunti</string>
     <string name="clipboard_source_local">Questo dispositivo</string>
     <string name="clipboard_sync_tips_dir">Scegli cosa sincronizza ogni desktop nelle impostazioni del desktop.</string>
+    <string name="app_restore_ready">Il backup è pronto per il ripristino. Chiudi e riapri l’app per applicarlo.</string>
+    <string name="legacy_data_upgrade">Aggiornamento dei dati</string>
+    <string name="legacy_data_upgrade_prompt">Importa i vecchi dati dell’app. Puoi farlo anche più tardi da Impostazioni.</string>
+    <string name="legacy_data_upgrade_skip">Salta</string>
+    <string name="legacy_data_upgrade_retained">I tuoi dati sono stati importati. Una copia dei vecchi dati è ancora su questo dispositivo.</string>
+    <string name="legacy_data_upgrade_cleared">I vecchi dati importati sono stati rimossi dalla posizione precedente.</string>
+    <string name="legacy_data_upgrade_unavailable">Non ci sono vecchi dati da importare su questo dispositivo.</string>
+    <string name="legacy_data_upgrade_error">Impossibile completare l’operazione. Riprova.</string>
+    <string name="legacy_data_upgrade_delete">Elimina vecchi dati</string>
+    <string name="legacy_data_upgrade_delete_prompt">Eliminare le vecchie copie dei dati importati? I dati importati restano disponibili nell’app.</string>
 </resources>

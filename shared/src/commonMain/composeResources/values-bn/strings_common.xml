@@ -90,6 +90,7 @@
     <string name="loading">লোড হচ্ছে...</string>
     <string name="searching">অনুসন্ধান করা হচ্ছে...</string>
     <string name="searching_devices">ডিভাইস অনুসন্ধান করা হচ্ছে...</string>
+    <string name="no_paired_devices_hint">দূর থেকে পরিচালনা করতে একটি ডিভাইস পেয়ার করুন।</string>
     <string name="no_devices_found">ডিভাইস অনুসন্ধান করা হচ্ছে...\n\nনিশ্চিত করুন যে প্লেয়ার এবং আপনার ফোন একই Wi-Fi তে সংযুক্ত।</string>
     <string name="no_data">কোন তথ্য নেই</string>
     <string name="load_failed">লোড ব্যর্থ হয়েছে</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">হোম স্ক্রিন কী?</string>
     <string name="home_screen_help_text">হোম স্ক্রিন হলো আপনার ফোনের মূল স্ক্রিন, যেখানে অ্যাপ আইকন থাকে। এটি সেখানে ফাইলের শর্টকাট যোগ করে, যাতে আপনি যেকোনো সময় অ্যাপের মতো খুলতে পারেন।</string>
     <string name="help">সাহায্য</string>
+    <string name="markdown_guide">Markdown নির্দেশিকা</string>
     <string name="bluetooth_permission_denied">ব্লুটুথ অনুমতি অস্বীকৃত হয়েছে। সেটিংসে PlainApp-এর জন্য ব্লুটুথ চালু করুন।</string>
     <string name="bluetooth_off">ব্লুটুথ বন্ধ আছে। কন্ট্রোল সেন্টার বা সেটিংসে এটি চালু করুন।</string>
     <string name="open_settings">সেটিংস খুলুন</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">ছোট কীওয়ার্ড চেষ্টা করুন বা "সব"-এ ফিরে যান</string>
     <string name="recent_searches">সাম্প্রতিক খোঁজ</string>
     <string name="clear_search_term">অনুসন্ধান শব্দ মুছুন</string>
+    <string name="delete_from_system_photos">Apple ফটো থেকে মুছুন</string>
 </resources>

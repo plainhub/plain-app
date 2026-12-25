@@ -75,4 +75,12 @@
     <string name="feed_err_server">Ошибка сервера</string>
     <string name="feed_err_ssl">Ошибка сертификата</string>
     <string name="feed_err_parse">Не удалось разобрать формат канала</string>
+    <string name="n_unread">Непрочитанных: %1$d</string>
+    <string name="all_read">Всё прочитано</string>
+    <string name="mark_all_read">Отметить всё как прочитанное</string>
+    <string name="latest_entry">Последнее: %1$s</string>
+    <string name="mark_as_read">Отметить как прочитанное</string>
+    <string name="mark_as_unread">Отметить как непрочитанное</string>
+    <string name="read">Прочитано</string>
+    <string name="unread">Не прочитано</string>
 </resources>

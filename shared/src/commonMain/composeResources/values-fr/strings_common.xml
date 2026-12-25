@@ -90,6 +90,7 @@
     <string name="loading">Chargement en cours…</string>
     <string name="searching">Recherche en cours…</string>
     <string name="searching_devices">Recherche d'appareils en cours…</string>
+    <string name="no_paired_devices_hint">Associez un appareil pour le gérer à distance.</string>
     <string name="no_devices_found">Recherche d'appareils en cours…\n\nAssurez-vous que le lecteur et votre téléphone sont connectés au même réseau Wi-Fi.</string>
     <string name="no_data">Aucune donnée</string>
     <string name="load_failed">Échec du chargement</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">Qu'est-ce que l'écran d'accueil ?</string>
     <string name="home_screen_help_text">L'écran d'accueil est l'écran principal de votre téléphone, celui où se trouvent les icônes des applications. Cette action y ajoute un raccourci vers le fichier, à ouvrir à tout moment comme une application.</string>
     <string name="help">Aide</string>
+    <string name="markdown_guide">Guide Markdown</string>
     <string name="bluetooth_permission_denied">L\'autorisation Bluetooth a été refusée. Activez le Bluetooth pour PlainApp dans les réglages.</string>
     <string name="bluetooth_off">Le Bluetooth est désactivé. Activez-le dans le centre de contrôle ou dans les réglages.</string>
     <string name="open_settings">Ouvrir les réglages</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Essayez un mot-clé plus court ou revenez à « Tout ».</string>
     <string name="recent_searches">Recherches récentes</string>
     <string name="clear_search_term">Effacer le terme de recherche</string>
+    <string name="delete_from_system_photos">Supprimer de Photos d’Apple</string>
 </resources>

@@ -15,6 +15,7 @@
     <string name="share_link_desc">Qualquer pessoa com este link pode acessar os arquivos compartilhados até expirar</string>
     <string name="share_links">Links compartilhados</string>
     <string name="share_links_desc">Links criados para arquivos e pastas</string>
+    <string name="edit_share_link">Editar link de compartilhamento</string>
     <string name="share_name_placeholder">Nome</string>
     <string name="share_no_links">Nenhum link compartilhado</string>
     <string name="share_read_only">Somente leitura</string>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">Hệ thống và ứng dụng</string>
     <string name="video_save_to">Video đã được lưu vào %1$s</string>
     <string name="video_save_to_failed">Không thể lưu video</string>
     <string name="image_save_to">Hình ảnh đã được lưu vào %1$s</string>
@@ -54,4 +55,9 @@
     <string name="app_files">Tệp ứng dụng</string>
     <string name="app_files_desc">Tệp được chia sẻ trong trò chuyện</string>
     <string name="no_app_files">Chưa có tệp nào</string>
+    <string name="add_folder">Thêm thư mục</string>
+    <string name="manage_files">Quản lý tập tin</string>
+    <string name="title_asc">Tiêu đề (A–Z)</string>
+    <string name="title_desc">Tiêu đề (Z–A)</string>
+    <string name="permanently_delete_file">Xóa vĩnh viễn</string>
 </resources>

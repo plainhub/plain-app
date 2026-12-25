@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">イベント</string>
+    <string name="event_client">クライアント</string>
+    <string name="events_empty">イベントなし</string>
+    <string name="events_load_more">もっと読み込む</string>
+    <string name="event_login">ログインしました</string>
+    <string name="event_login_failed">ログインに失敗しました</string>
+    <string name="event_logout">ログアウトしました</string>
+    <string name="event_revoke">セッションが取り消されました</string>
+    <string name="event_update_device_name">デバイス名が変更されました</string>
+    <string name="event_mount">ディスクがマウントされました</string>
+    <string name="event_mount_failed">ディスクのマウントに失敗しました</string>
+    <string name="event_unmount">ディスクのマウントが解除されました</string>
+    <string name="event_format_disk">ディスクがフォーマットされました</string>
+    <string name="event_format_disk_failed">ディスクのフォーマットに失敗しました</string>
+    <string name="event_reason_invalid_password">パスワードが正しくありません</string>
+    <string name="event_reason_invalid_login_request">無効なログインリクエスト</string>
+    <string name="event_reason_remote_access_disabled">リモートアクセスが無効です</string>
+    <string name="event_reason_login_expired">ログインリクエストの有効期限が切れました</string>
+    <string name="event_reason_too_many_login_attempts">ログイン試行回数が多すぎます</string>
+    <string name="event_reason_rejected">ログインリクエストが拒否されました</string>
+    <string name="event_reason_canceled">ログインリクエストがキャンセルされました</string>
+    <string name="event_reason_peer_identity_changed">クライアントの識別情報が変更されました</string>
+    <string name="event_reason_password_setup_required">ログインパスワードが設定されていません</string>
+    <string name="event_reason_internal_error">サーバー内部エラー</string>
+    <string name="event_view_raw">生データを表示</string>
+</resources>

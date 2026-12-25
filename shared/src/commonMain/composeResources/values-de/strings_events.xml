@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Ereignisse</string>
+    <string name="event_client">Client</string>
+    <string name="events_empty">Keine Ereignisse</string>
+    <string name="events_load_more">Mehr laden</string>
+    <string name="event_login">Angemeldet</string>
+    <string name="event_login_failed">Anmeldung fehlgeschlagen</string>
+    <string name="event_logout">Abgemeldet</string>
+    <string name="event_revoke">Sitzung widerrufen</string>
+    <string name="event_update_device_name">Gerätename geändert</string>
+    <string name="event_mount">Datenträger eingebunden</string>
+    <string name="event_mount_failed">Einbinden des Datenträgers fehlgeschlagen</string>
+    <string name="event_unmount">Datenträger ausgehängt</string>
+    <string name="event_format_disk">Datenträger formatiert</string>
+    <string name="event_format_disk_failed">Formatieren des Datenträgers fehlgeschlagen</string>
+    <string name="event_reason_invalid_password">Falsches Passwort</string>
+    <string name="event_reason_invalid_login_request">Ungültige Anmeldeanfrage</string>
+    <string name="event_reason_remote_access_disabled">Fernzugriff ist deaktiviert</string>
+    <string name="event_reason_login_expired">Anmeldeanfrage abgelaufen</string>
+    <string name="event_reason_too_many_login_attempts">Zu viele Anmeldeversuche</string>
+    <string name="event_reason_rejected">Anmeldeanfrage abgelehnt</string>
+    <string name="event_reason_canceled">Anmeldeanfrage abgebrochen</string>
+    <string name="event_reason_peer_identity_changed">Client-Identität geändert</string>
+    <string name="event_reason_password_setup_required">Anmeldepasswort ist nicht eingerichtet</string>
+    <string name="event_reason_internal_error">Interner Serverfehler</string>
+    <string name="event_view_raw">Rohdaten anzeigen</string>
+</resources>

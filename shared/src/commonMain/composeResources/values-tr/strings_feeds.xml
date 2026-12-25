@@ -75,4 +75,12 @@
     <string name="feed_err_server">Sunucu hatası</string>
     <string name="feed_err_ssl">Sertifika hatası</string>
     <string name="feed_err_parse">Akış biçimi çözümlenemedi</string>
+    <string name="n_unread">%1$d okunmamış</string>
+    <string name="all_read">Tümü okundu</string>
+    <string name="mark_all_read">Tümünü okundu olarak işaretle</string>
+    <string name="latest_entry">En son: %1$s</string>
+    <string name="mark_as_read">Okundu olarak işaretle</string>
+    <string name="mark_as_unread">Okunmadı olarak işaretle</string>
+    <string name="read">Okundu</string>
+    <string name="unread">Okunmadı</string>
 </resources>

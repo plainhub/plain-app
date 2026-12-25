@@ -157,4 +157,14 @@
     <string name="clipboard_history">ক্লিপবোর্ড ইতিহাস</string>
     <string name="clipboard_source_local">এই ডিভাইস</string>
     <string name="clipboard_sync_tips_dir">কোন ডেস্কটপ কী সিঙ্ক করবে তা ডেস্কটপের সেটিংসে বেছে নিন।</string>
+    <string name="app_restore_ready">ব্যাকআপ পুনরুদ্ধারের জন্য প্রস্তুত। এটি প্রয়োগ করতে অ্যাপ বন্ধ করে আবার খুলুন।</string>
+    <string name="legacy_data_upgrade">ডেটা আপগ্রেড</string>
+    <string name="legacy_data_upgrade_prompt">পুরোনো অ্যাপের ডেটা ইমপোর্ট করুন। পরে সেটিংস থেকেও করতে পারবেন।</string>
+    <string name="legacy_data_upgrade_skip">এড়িয়ে যান</string>
+    <string name="legacy_data_upgrade_retained">আপনার ডেটা ইমপোর্ট করা হয়েছে। পুরোনো ডেটার একটি কপি এখনও এই ডিভাইসে আছে।</string>
+    <string name="legacy_data_upgrade_cleared">ইমপোর্ট করা পুরোনো ডেটা আগের অবস্থান থেকে সরানো হয়েছে।</string>
+    <string name="legacy_data_upgrade_unavailable">এই ডিভাইসে ইমপোর্ট করার মতো পুরোনো ডেটা নেই।</string>
+    <string name="legacy_data_upgrade_error">কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="legacy_data_upgrade_delete">পুরোনো ডেটা মুছুন</string>
+    <string name="legacy_data_upgrade_delete_prompt">ইমপোর্ট করা ডেটার পুরোনো কপিগুলো মুছে ফেলবেন? ইমপোর্ট করা ডেটা অ্যাপে থাকবে।</string>
 </resources>

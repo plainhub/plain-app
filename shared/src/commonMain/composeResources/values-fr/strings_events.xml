@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Événements</string>
+    <string name="event_client">Client</string>
+    <string name="events_empty">Aucun événement</string>
+    <string name="events_load_more">Charger plus</string>
+    <string name="event_login">Connexion réussie</string>
+    <string name="event_login_failed">Échec de la connexion</string>
+    <string name="event_logout">Déconnecté</string>
+    <string name="event_revoke">Session révoquée</string>
+    <string name="event_update_device_name">Nom de l’appareil modifié</string>
+    <string name="event_mount">Disque monté</string>
+    <string name="event_mount_failed">Échec du montage du disque</string>
+    <string name="event_unmount">Disque démonté</string>
+    <string name="event_format_disk">Disque formaté</string>
+    <string name="event_format_disk_failed">Échec du formatage du disque</string>
+    <string name="event_reason_invalid_password">Mot de passe incorrect</string>
+    <string name="event_reason_invalid_login_request">Demande de connexion non valide</string>
+    <string name="event_reason_remote_access_disabled">L’accès à distance est désactivé</string>
+    <string name="event_reason_login_expired">Demande de connexion expirée</string>
+    <string name="event_reason_too_many_login_attempts">Trop de tentatives de connexion</string>
+    <string name="event_reason_rejected">Demande de connexion refusée</string>
+    <string name="event_reason_canceled">Demande de connexion annulée</string>
+    <string name="event_reason_peer_identity_changed">L’identité du client a changé</string>
+    <string name="event_reason_password_setup_required">Le mot de passe de connexion n’est pas configuré</string>
+    <string name="event_reason_internal_error">Erreur interne du serveur</string>
+    <string name="event_view_raw">Voir les données brutes</string>
+</resources>

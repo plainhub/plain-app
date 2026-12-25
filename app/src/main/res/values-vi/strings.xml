@@ -10,4 +10,5 @@
     <string name="shortcut_videos">Video</string>
     <string name="shortcut_audio">Âm thanh</string>
     <string name="shortcut_files">Tập tin</string>
+    <string name="http_server">Máy chủ HTTP</string>
 </resources>

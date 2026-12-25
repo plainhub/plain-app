@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">Systeem en apps</string>
     <string name="video_save_to">Video opgeslagen in %1$s</string>
     <string name="video_save_to_failed">Mislukt om video op te slaan</string>
     <string name="image_save_to">Afbeelding opgeslagen in %1$s</string>
@@ -54,4 +55,9 @@
     <string name="app_files">App-bestanden</string>
     <string name="app_files_desc">In chat gedeelde bestanden</string>
     <string name="no_app_files">Nog geen bestanden</string>
+    <string name="add_folder">Map toevoegen</string>
+    <string name="manage_files">Bestanden beheren</string>
+    <string name="title_asc">Titel (A tot Z)</string>
+    <string name="title_desc">Titel (Z tot A)</string>
+    <string name="permanently_delete_file">Definitief verwijderen</string>
 </resources>

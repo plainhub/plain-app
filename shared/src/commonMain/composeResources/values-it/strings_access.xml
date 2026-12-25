@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Scegli di nuovo la cartella</string>
+    <string name="access_photos_request_help">Consenti l’accesso per mostrare qui le foto e i video di sistema.</string>
+    <string name="access_photos_settings_help">Consenti a PlainApp di accedere a foto e video nelle impostazioni di sistema.</string>
+    <string name="access_photos_restricted_help">Tempo di utilizzo o la gestione del dispositivo limita l’accesso alle foto. Chiedi all’amministratore del dispositivo di consentirlo.</string>
+    <string name="access_photos_limited_help">PlainApp può mostrare solo alcune delle tue foto e dei tuoi video. Per vederne di più, consenti l’accesso in Impostazioni.</string>
+    <string name="photo_access_settings">Impostazioni di accesso alle foto</string>
+    <string name="photo_full_access_hint">Per vedere tutte le foto e i video, scegli Accesso completo in Impostazioni.</string>
+    <string name="access_add_folder_help">Scegli una cartella per mostrarne musica, video e documenti senza copiare i file.</string>
+    <string name="access_folder_unavailable_help">La cartella potrebbe essere stata spostata o il suo accesso potrebbe essere scaduto. Sceglila di nuovo in File.</string>
+    <string name="access_files_help">Consenti a PlainApp di gestire i file nelle impostazioni di sistema per mostrare immagini, video, musica e documenti.</string>
     <string name="access_feature_help">È necessaria un’autorizzazione di sistema. Attiva l’interruttore per concederla.</string>
     <string name="access_settings_title">Impostazioni di accesso remoto</string>
     <string name="access_settings_description">Scegli a quali dati e funzioni del telefono possono accedere i client remoti.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Visualizza le notifiche del telefono, rispondi e rimuovile</string>
     <string name="access_clipboard_description">Sincronizza il testo copiato tra questo telefono e i client remoti</string>
     <string name="access_permission_denied">L’autorizzazione di sistema non è stata concessa. L’accesso remoto non è stato attivato.</string>
+    <string name="access_shizuku_required">Shizuku non è autorizzato. Configura Shizuku in Debug wireless per usare questa funzione.</string>
     <string name="access_permission_unavailable">Manca l’autorizzazione di sistema. L’accesso remoto non è disponibile.</string>
     <string name="access_contacts">Contatti</string>
     <string name="access_sms">SMS</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Numeri di telefono</string>
     <string name="access_go_to_settings">Apri le impostazioni di sistema</string>
     <string name="access_allow">Consenti accesso</string>
+    <string name="files_choose_folder">Scegli cartella</string>
+    <string name="files_choose_folder_help">Scegli una cartella in «Su iPhone» o iCloud Drive.</string>
+    <string name="files_local_storage">File locali</string>
     <string name="hardware_sharing">Condivisione hardware</string>
     <string name="hardware_speaker">Altoparlante</string>
     <string name="hardware_speaker_access_description">Consenti ai dispositivi associati di riprodurre audio su questo dispositivo.</string>
+    <string name="hardware_microphone">Microfono</string>
+    <string name="hardware_camera">Fotocamera</string>
+    <string name="hardware_microphone_description">Consenti ai dispositivi associati di usare questo microfono.</string>
+    <string name="hardware_camera_description">Consenti ai dispositivi associati di usare questa fotocamera.</string>
+    <string name="camera_switch_lens">Cambia fotocamera</string>
+    <string name="camera_unavailable">Fotocamera non disponibile</string>
+    <string name="camera_retry_hint">Mantieni PlainApp aperto su %1$s e verifica l’autorizzazione della fotocamera e la connessione di rete.</string>
+    <string name="camera_photo">Foto</string>
+    <string name="camera_video">Video</string>
+    <string name="camera_save_failed">Impossibile salvare nella libreria foto. Verifica le autorizzazioni e lo spazio disponibile.</string>
+    <string name="camera_control_failed">Controllo della fotocamera non disponibile</string>
 </resources>

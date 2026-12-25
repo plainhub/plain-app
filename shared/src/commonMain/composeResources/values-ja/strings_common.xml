@@ -90,6 +90,7 @@
     <string name="loading">ロード中...</string>
     <string name="searching">検索中...</string>
     <string name="searching_devices">デバイスを検索中...</string>
+    <string name="no_paired_devices_hint">デバイスをペアリングして、リモートで管理できます。</string>
     <string name="no_devices_found">デバイスが見つかりません\n\nプレーヤーと携帯電話が同じWi-Fiに接続されていることを確認してください。</string>
     <string name="no_data">データなし</string>
     <string name="load_failed">ロードに失敗しました</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">ホーム画面とは？</string>
     <string name="home_screen_help_text">ホーム画面はスマートフォンのメイン画面（アプリのアイコンが並ぶ画面）です。この操作でファイルへのショートカットが作成され、アプリのようにいつでも開けます。</string>
     <string name="help">ヘルプ</string>
+    <string name="markdown_guide">Markdown ガイド</string>
     <string name="bluetooth_permission_denied">Bluetooth権限が拒否されました。設定でPlainAppのBluetoothを許可してください。</string>
     <string name="bluetooth_off">Bluetoothがオフになっています。コントロールセンターまたは設定でオンにしてください。</string>
     <string name="open_settings">設定を開く</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">もっと短いキーワードを試すか、「すべて」に戻ってください</string>
     <string name="recent_searches">最近の検索</string>
     <string name="clear_search_term">検索語を消去</string>
+    <string name="delete_from_system_photos">Apple の「写真」から削除</string>
 </resources>

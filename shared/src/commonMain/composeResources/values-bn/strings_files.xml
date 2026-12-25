@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">সিস্টেম ও অ্যাপ</string>
     <string name="video_save_to">%1$s এ ভিডিও সংরক্ষিত হয়েছে</string>
     <string name="video_save_to_failed">ভিডিও সংরক্ষণ করা ব্যর্থ হয়েছে</string>
     <string name="image_save_to">চিত্র %1$s-এ সংরক্ষিত হয়েছে</string>
@@ -54,4 +55,9 @@
     <string name="app_files">অ্যাপ ফাইল</string>
     <string name="app_files_desc">চ্যাটে শেয়ার করা ফাইল</string>
     <string name="no_app_files">এখনও কোনও ফাইল নেই</string>
+    <string name="add_folder">ফোল্ডার যোগ করুন</string>
+    <string name="manage_files">ফাইল পরিচালনা</string>
+    <string name="title_asc">শিরোনাম (A থেকে Z)</string>
+    <string name="title_desc">শিরোনাম (Z থেকে A)</string>
+    <string name="permanently_delete_file">স্থায়ীভাবে মুছুন</string>
 </resources>

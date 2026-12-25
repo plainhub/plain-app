@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">다른 기기 페어링</string>
     <string name="confirm_to_send_files_to_file_assistant">이 파일을 파일 전송 보조 프로그램에 보내시겠습니까?</string>
     <string name="confirm_to_send_file_to_file_assistant">이 파일을 파일 전송 보조 프로그램에 보내시겠습니까?</string>
     <string name="bluetooth">블루투스</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">다른 기기에서 PlainApp을 열고 두 기기의 페어링 코드를 비교하세요.</string>
     <string name="pairing_allow_matching_code">코드가 일치할 때만 ‘%1$s’을 누르세요.</string>
     <string name="pairing_compare_code">코드가 일치할 때만 페어링을 허용하세요.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">폴더 공유</string>
     <string name="share_this_folder">이 폴더 공유</string>
     <string name="folder_card_items">항목 %1$d개</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">완료된 다운로드가 없습니다</string>
     <string name="saved_n_of_m">%2$d개 중 %1$d개 저장됨</string>
     <string name="saved_to_x">%1$s에 저장됨</string>
+    <string name="pair_chat_only">채팅만</string>
+    <string name="peer_manage_access">관리 가능</string>
+    <string name="remote_management">원격 관리</string>
+    <string name="managed_authorization_changed">관리 권한 또는 기기 ID가 변경되었습니다. 기기 메뉴에서 다시 선택하세요.</string>
+    <string name="managed_permission_denied">접근이 허용되지 않습니다. 대상 기기의 원격 접근 설정과 권한을 확인하세요.</string>
+    <string name="web_access_request">접근 요청</string>
+    <string name="web_access_request_message">이 기기의 %1$s에 원격으로 접근하도록 허용하시겠습니까?</string>
+    <string name="request_permission">권한 요청</string>
+    <string name="remote_permission_request_sent">권한 요청을 보냈습니다. 다른 기기에서 확인하세요.</string>
+    <string name="remote_permission_required">이 기기가 접근을 허용하지 않았습니다. 계속하려면 권한을 요청하세요.</string>
+    <string name="pairing_failed">페어링에 실패했습니다.</string>
+    <string name="pairing_expired">만료됨</string>
+    <string name="pairing_qr_expired">페어링 QR 코드가 만료되었습니다. 다른 기기에서 QR 코드를 다시 열고 스캔하세요.</string>
     <string name="confirm_unpair_device">%1$s 기기의 페어링을 해제할까요?</string>
     <string name="delete_chat_history">채팅 기록 삭제</string>
     <string name="nearby_my_devices">내 기기</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">블루투스 기기를 찾을 수 없음</string>
     <string name="nearby_search_lan_only">로컬 네트워크에서만 검색 중</string>
     <string name="nearby_bluetooth_enable">블루투스 사용</string>
+    <string name="pairing_scan_qrcode">다른 휴대폰으로 스캔하여 이 휴대폰과 페어링하세요.</string>
+    <string name="pairing_manage_identity_changed">기기의 공개 키가 변경되었습니다. 알고 있는 기기이고 예상한 변경인 경우에만 신뢰하세요.</string>
+    <string name="nearby_lan_permission_hint">Wi-Fi에 연결된 기기를 찾고 연결하려면 로컬 네트워크 접근을 허용하세요.</string>
+    <string name="nearby_lan_allow">접근 허용</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">라우터 없이 Wi-Fi로 메시지와 파일을 직접 전송합니다.</string>
     <string name="unpair_device_hint">채팅 기록은 유지됩니다. 이 기기를 다시 사용하려면 페어링하세요.</string>
+    <string name="pair_choose_connection">이 기기에 연결할 방법을 선택하세요</string>
+    <string name="pair_chat_description">메시지와 파일 주고받기</string>
+    <string name="pair_control_description">이 기기를 관리하고 메시지와 파일 주고받기</string>
+    <string name="pair_continue">계속</string>
+    <string name="pairing_rejected">페어링 요청이 거부되었습니다.</string>
+    <string name="pairing_too_many_attempts">페어링 시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요.</string>
+    <string name="pairing_waiting_for_confirmation">다른 기기의 PlainApp에서 이 요청을 허용하세요.</string>
+    <string name="choose_storage_location">저장 위치 선택</string>
+    <string name="folder_picker_root">루트 폴더</string>
+    <string name="folder_picker_no_subfolders_selectable">하위 폴더가 없습니다. 이 폴더를 선택할 수 있습니다.</string>
+    <string name="folder_picker_no_subfolders">하위 폴더 없음</string>
+    <string name="folder_picker_title">폴더 선택</string>
+    <string name="add_to_bookmarks">북마크에 추가</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Сопрячь другое устройство</string>
     <string name="confirm_to_send_files_to_file_assistant">Хотите отправить эти файлы в помощник передачи файлов?</string>
     <string name="confirm_to_send_file_to_file_assistant">Хотите отправить эти файлы в помощник передачи файлов?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Откройте PlainApp на другом устройстве и сравните коды сопряжения на обоих устройствах.</string>
     <string name="pairing_allow_matching_code">Нажмите «%1$s», только если коды совпадают.</string>
     <string name="pairing_compare_code">Разрешайте сопряжение, только если коды совпадают.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Поделиться папкой</string>
     <string name="share_this_folder">Поделиться этой папкой</string>
     <string name="folder_card_items">Элементов: %1$d</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Нет завершённых загрузок</string>
     <string name="saved_n_of_m">Сохранено %1$d из %2$d</string>
     <string name="saved_to_x">Сохранено в %1$s</string>
+    <string name="pair_chat_only">Только чат</string>
+    <string name="peer_manage_access">Можно управлять</string>
+    <string name="remote_management">Удалённое управление</string>
+    <string name="managed_authorization_changed">Разрешение на управление или идентификатор устройства изменились. Выберите устройство заново в меню.</string>
+    <string name="managed_permission_denied">Доступ не разрешён. Проверьте настройки удалённого доступа и разрешения на целевом устройстве.</string>
+    <string name="web_access_request">Запрос доступа</string>
+    <string name="web_access_request_message">Разрешить удалённый доступ к %1$s на этом устройстве?</string>
+    <string name="request_permission">Запросить разрешение</string>
+    <string name="remote_permission_request_sent">Запрос разрешения отправлен. Подтвердите его на другом устройстве.</string>
+    <string name="remote_permission_required">Это устройство не предоставило доступ. Запросите разрешение, чтобы продолжить.</string>
+    <string name="pairing_failed">Не удалось выполнить сопряжение.</string>
+    <string name="pairing_expired">Срок истёк</string>
+    <string name="pairing_qr_expired">Срок действия QR-кода сопряжения истёк. Снова откройте QR-код на другом устройстве и отсканируйте его.</string>
     <string name="confirm_unpair_device">Разорвать сопряжение с %1$s?</string>
     <string name="delete_chat_history">Удалить историю чата</string>
     <string name="nearby_my_devices">Мои устройства</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Не удаётся обнаружить устройства Bluetooth</string>
     <string name="nearby_search_lan_only">Поиск только в локальной сети</string>
     <string name="nearby_bluetooth_enable">Включить Bluetooth</string>
+    <string name="pairing_scan_qrcode">Отсканируйте код другим телефоном, чтобы выполнить сопряжение с этим телефоном.</string>
+    <string name="pairing_manage_identity_changed">Открытый ключ устройства изменился. Доверяйте ему только в том случае, если вы узнаёте устройство и ожидали это изменение.</string>
+    <string name="nearby_lan_permission_hint">Разрешите доступ к локальной сети для поиска устройств в вашей сети Wi-Fi и подключения к ним.</string>
+    <string name="nearby_lan_allow">Разрешить доступ</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Передача сообщений и файлов напрямую по Wi-Fi без маршрутизатора.</string>
     <string name="unpair_device_hint">История чата сохранится. Чтобы снова использовать это устройство, выполните сопряжение ещё раз.</string>
+    <string name="pair_choose_connection">Выберите способ подключения к этому устройству</string>
+    <string name="pair_chat_description">Обмен сообщениями и файлами</string>
+    <string name="pair_control_description">Управление устройством и обмен сообщениями и файлами</string>
+    <string name="pair_continue">Продолжить</string>
+    <string name="pairing_rejected">Запрос на сопряжение отклонён.</string>
+    <string name="pairing_too_many_attempts">Слишком много попыток сопряжения. Повторите попытку через минуту.</string>
+    <string name="pairing_waiting_for_confirmation">Разрешите этот запрос в PlainApp на другом устройстве.</string>
+    <string name="choose_storage_location">Выбрать место хранения</string>
+    <string name="folder_picker_root">Корневая папка</string>
+    <string name="folder_picker_no_subfolders_selectable">Вложенных папок нет. Вы можете выбрать эту папку.</string>
+    <string name="folder_picker_no_subfolders">Нет вложенных папок</string>
+    <string name="folder_picker_title">Выбрать папку</string>
+    <string name="add_to_bookmarks">Добавить в закладки</string>
 </resources>

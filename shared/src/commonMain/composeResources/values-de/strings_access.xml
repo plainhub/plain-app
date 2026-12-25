@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Ordner erneut auswählen</string>
+    <string name="access_photos_request_help">Erlaube den Zugriff, um deine Systemfotos und -videos hier anzuzeigen.</string>
+    <string name="access_photos_settings_help">Erlaube PlainApp in den Systemeinstellungen den Zugriff auf Fotos und Videos.</string>
+    <string name="access_photos_restricted_help">Bildschirmzeit oder Geräteverwaltung schränken den Fotozugriff ein. Bitte den Geräteadministrator, ihn zu erlauben.</string>
+    <string name="access_photos_limited_help">PlainApp kann nur einige deiner Fotos und Videos anzeigen. Erlaube in den Einstellungen den vollständigen Zugriff, um mehr zu sehen.</string>
+    <string name="photo_access_settings">Einstellungen für Fotozugriff</string>
+    <string name="photo_full_access_hint">Wähle in den Einstellungen „Vollständiger Zugriff“, um alle Fotos und Videos zu sehen.</string>
+    <string name="access_add_folder_help">Wähle einen Ordner, um seine Musik, Videos und Dokumente anzuzeigen, ohne die Dateien zu kopieren.</string>
+    <string name="access_folder_unavailable_help">Der Ordner wurde möglicherweise verschoben oder die Zugriffsberechtigung ist abgelaufen. Wähle ihn unter Dateien erneut aus.</string>
+    <string name="access_files_help">Erlaube PlainApp in den Systemeinstellungen die Dateiverwaltung, um Bilder, Videos, Musik und Dokumente anzuzeigen.</string>
     <string name="access_feature_help">Eine Systemberechtigung ist erforderlich. Aktiviere den Schalter, um sie zu erteilen.</string>
     <string name="access_settings_title">Fernzugriffseinstellungen</string>
     <string name="access_settings_description">Wähle, auf welche Telefondaten und Funktionen entfernte Clients zugreifen dürfen.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Telefonbenachrichtigungen ansehen, beantworten und entfernen</string>
     <string name="access_clipboard_description">Kopierten Text zwischen diesem Telefon und entfernten Clients synchronisieren</string>
     <string name="access_permission_denied">Die Systemberechtigung wurde nicht erteilt. Der Fernzugriff wurde nicht aktiviert.</string>
+    <string name="access_shizuku_required">Shizuku ist nicht autorisiert. Richte Shizuku unter „Drahtloses Debugging“ ein, um diese Funktion zu nutzen.</string>
     <string name="access_permission_unavailable">Die Systemberechtigung fehlt. Der Fernzugriff ist nicht verfügbar.</string>
     <string name="access_contacts">Kontakte</string>
     <string name="access_sms">SMS</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Telefonnummern</string>
     <string name="access_go_to_settings">Systemeinstellungen öffnen</string>
     <string name="access_allow">Zugriff erlauben</string>
+    <string name="files_choose_folder">Ordner auswählen</string>
+    <string name="files_choose_folder_help">Wähle einen Ordner unter „Auf meinem iPhone“ oder in iCloud Drive.</string>
+    <string name="files_local_storage">Lokale Dateien</string>
     <string name="hardware_sharing">Hardwarefreigabe</string>
     <string name="hardware_speaker">Lautsprecher</string>
     <string name="hardware_speaker_access_description">Gekoppelte Geräte dürfen Ton auf diesem Gerät abspielen.</string>
+    <string name="hardware_microphone">Mikrofon</string>
+    <string name="hardware_camera">Kamera</string>
+    <string name="hardware_microphone_description">Erlaube gekoppelten Geräten, dieses Mikrofon zu verwenden.</string>
+    <string name="hardware_camera_description">Erlaube gekoppelten Geräten, diese Kamera zu verwenden.</string>
+    <string name="camera_switch_lens">Kamera wechseln</string>
+    <string name="camera_unavailable">Kamera nicht verfügbar</string>
+    <string name="camera_retry_hint">Lass PlainApp auf %1$s geöffnet und prüfe die Kameraberechtigung und die Netzwerkverbindung.</string>
+    <string name="camera_photo">Foto</string>
+    <string name="camera_video">Video</string>
+    <string name="camera_save_failed">Speichern in der Fotomediathek fehlgeschlagen. Prüfe die Berechtigungen und den verfügbaren Speicherplatz.</string>
+    <string name="camera_control_failed">Kamerasteuerung nicht verfügbar</string>
 </resources>

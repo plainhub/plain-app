@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Map opnieuw kiezen</string>
+    <string name="access_photos_request_help">Sta toegang toe om hier je systeemfoto’s en -video’s te tonen.</string>
+    <string name="access_photos_settings_help">Geef PlainApp in de systeeminstellingen toegang tot foto’s en video’s.</string>
+    <string name="access_photos_restricted_help">Schermtijd of apparaatbeheer beperkt de toegang tot foto’s. Vraag de apparaatbeheerder om toegang toe te staan.</string>
+    <string name="access_photos_limited_help">PlainApp kan slechts een deel van je foto’s en video’s tonen. Sta toegang toe in Instellingen om meer te zien.</string>
+    <string name="photo_access_settings">Instellingen voor fototoegang</string>
+    <string name="photo_full_access_hint">Kies Volledige toegang in Instellingen om alle foto’s en video’s te zien.</string>
+    <string name="access_add_folder_help">Kies een map om muziek, video’s en documenten erin te tonen zonder de bestanden te kopiëren.</string>
+    <string name="access_folder_unavailable_help">De map is mogelijk verplaatst of de toegang is verlopen. Selecteer de map opnieuw in Bestanden.</string>
+    <string name="access_files_help">Sta PlainApp in de systeeminstellingen toe bestanden te beheren om afbeeldingen, video’s, muziek en documenten te tonen.</string>
     <string name="access_feature_help">Systeemtoestemming is nodig. Zet de schakelaar aan om toestemming te geven.</string>
     <string name="access_settings_title">Instellingen voor externe toegang</string>
     <string name="access_settings_description">Kies welke telefoongegevens en functies externe clients mogen gebruiken.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Telefoonmeldingen bekijken, beantwoorden en wissen</string>
     <string name="access_clipboard_description">Gekopieerde tekst synchroniseren tussen deze telefoon en externe clients</string>
     <string name="access_permission_denied">De systeemtoestemming is niet verleend. Externe toegang is niet ingeschakeld.</string>
+    <string name="access_shizuku_required">Shizuku is niet geautoriseerd. Stel Shizuku in via Draadloos debuggen om deze functie te gebruiken.</string>
     <string name="access_permission_unavailable">De systeemtoestemming ontbreekt. Externe toegang is niet beschikbaar.</string>
     <string name="access_contacts">Contacten</string>
     <string name="access_sms">Sms-berichten</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Telefoonnummers</string>
     <string name="access_go_to_settings">Systeeminstellingen openen</string>
     <string name="access_allow">Toegang toestaan</string>
+    <string name="files_choose_folder">Map kiezen</string>
+    <string name="files_choose_folder_help">Kies een map in ‘Op mijn iPhone’ of iCloud Drive.</string>
+    <string name="files_local_storage">Lokale bestanden</string>
     <string name="hardware_sharing">Hardware delen</string>
     <string name="hardware_speaker">Luidspreker</string>
     <string name="hardware_speaker_access_description">Laat gekoppelde apparaten geluid afspelen op dit apparaat.</string>
+    <string name="hardware_microphone">Microfoon</string>
+    <string name="hardware_camera">Camera</string>
+    <string name="hardware_microphone_description">Sta gekoppelde apparaten toe deze microfoon te gebruiken.</string>
+    <string name="hardware_camera_description">Sta gekoppelde apparaten toe deze camera te gebruiken.</string>
+    <string name="camera_switch_lens">Van camera wisselen</string>
+    <string name="camera_unavailable">Camera niet beschikbaar</string>
+    <string name="camera_retry_hint">Houd PlainApp geopend op %1$s en controleer de cameratoestemming en netwerkverbinding.</string>
+    <string name="camera_photo">Foto</string>
+    <string name="camera_video">Video</string>
+    <string name="camera_save_failed">Opslaan in je fotobibliotheek mislukt. Controleer de toestemmingen en beschikbare opslagruimte.</string>
+    <string name="camera_control_failed">Camerabediening niet beschikbaar</string>
 </resources>

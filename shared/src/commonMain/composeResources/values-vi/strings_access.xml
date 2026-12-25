@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Chọn lại thư mục</string>
+    <string name="access_photos_request_help">Cho phép truy cập để hiển thị ảnh và video của hệ thống tại đây.</string>
+    <string name="access_photos_settings_help">Cho phép PlainApp truy cập ảnh và video trong cài đặt hệ thống.</string>
+    <string name="access_photos_restricted_help">Thời gian sử dụng hoặc tính năng quản lý thiết bị đang hạn chế quyền truy cập ảnh. Hãy yêu cầu quản trị viên thiết bị cấp quyền.</string>
+    <string name="access_photos_limited_help">PlainApp chỉ có thể hiển thị một số ảnh và video của bạn. Để xem thêm, hãy cấp quyền trong Cài đặt.</string>
+    <string name="photo_access_settings">Cài đặt quyền truy cập ảnh</string>
+    <string name="photo_full_access_hint">Để xem tất cả ảnh và video, hãy chọn Quyền truy cập đầy đủ trong Cài đặt.</string>
+    <string name="access_add_folder_help">Chọn thư mục để hiển thị nhạc, video và tài liệu mà không cần sao chép tệp.</string>
+    <string name="access_folder_unavailable_help">Thư mục có thể đã được di chuyển hoặc quyền truy cập đã hết hạn. Hãy chọn lại trong ứng dụng Tệp.</string>
+    <string name="access_files_help">Cho phép PlainApp quản lý tệp trong cài đặt hệ thống để hiển thị ảnh, video, nhạc và tài liệu.</string>
     <string name="access_feature_help">Cần có quyền hệ thống. Bật công tắc để cấp quyền.</string>
     <string name="access_settings_title">Cài đặt truy cập từ xa</string>
     <string name="access_settings_description">Chọn dữ liệu và tính năng trên điện thoại mà máy khách từ xa được phép truy cập.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Xem, trả lời và xóa thông báo trên điện thoại</string>
     <string name="access_clipboard_description">Đồng bộ văn bản đã sao chép giữa điện thoại này và máy khách từ xa</string>
     <string name="access_permission_denied">Chưa được cấp quyền hệ thống. Truy cập từ xa chưa được bật.</string>
+    <string name="access_shizuku_required">Shizuku chưa được cấp quyền. Hãy thiết lập Shizuku trong Gỡ lỗi không dây để sử dụng tính năng này.</string>
     <string name="access_permission_unavailable">Thiếu quyền hệ thống. Không thể truy cập từ xa.</string>
     <string name="access_contacts">Danh bạ</string>
     <string name="access_sms">Tin nhắn SMS</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Số điện thoại</string>
     <string name="access_go_to_settings">Mở cài đặt hệ thống</string>
     <string name="access_allow">Cho phép truy cập</string>
+    <string name="files_choose_folder">Chọn thư mục</string>
+    <string name="files_choose_folder_help">Chọn một thư mục trong “Trên iPhone của tôi” hoặc iCloud Drive.</string>
+    <string name="files_local_storage">Tệp cục bộ</string>
     <string name="hardware_sharing">Chia sẻ phần cứng</string>
     <string name="hardware_speaker">Loa</string>
     <string name="hardware_speaker_access_description">Cho phép các thiết bị đã ghép nối phát âm thanh trên thiết bị này.</string>
+    <string name="hardware_microphone">Micrô</string>
+    <string name="hardware_camera">Máy ảnh</string>
+    <string name="hardware_microphone_description">Cho phép các thiết bị đã ghép nối sử dụng micrô này.</string>
+    <string name="hardware_camera_description">Cho phép các thiết bị đã ghép nối sử dụng camera này.</string>
+    <string name="camera_switch_lens">Chuyển đổi camera</string>
+    <string name="camera_unavailable">Không thể sử dụng camera</string>
+    <string name="camera_retry_hint">Giữ PlainApp mở trên %1$s và kiểm tra quyền truy cập camera cũng như kết nối mạng.</string>
+    <string name="camera_photo">Chụp ảnh</string>
+    <string name="camera_video">Quay video</string>
+    <string name="camera_save_failed">Không thể lưu vào thư viện ảnh. Hãy kiểm tra quyền truy cập và dung lượng còn trống.</string>
+    <string name="camera_control_failed">Không thể điều khiển camera</string>
 </resources>

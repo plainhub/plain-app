@@ -158,4 +158,14 @@
     <string name="clipboard_history">क्लिपबोर्ड इतिहास</string>
     <string name="clipboard_source_local">यह डिवाइस</string>
     <string name="clipboard_sync_tips_dir">हर डेस्कटॉप क्या सिंक करे, यह डेस्कटॉप सेटिंग्स में चुनें।</string>
+    <string name="app_restore_ready">बैकअप बहाल करने के लिए तैयार है। इसे लागू करने के लिए ऐप बंद करके दोबारा खोलें।</string>
+    <string name="legacy_data_upgrade">डेटा अपग्रेड</string>
+    <string name="legacy_data_upgrade_prompt">अपने पुराने ऐप का डेटा इंपोर्ट करें। आप बाद में सेटिंग्स से भी कर सकते हैं।</string>
+    <string name="legacy_data_upgrade_skip">छोड़ें</string>
+    <string name="legacy_data_upgrade_retained">आपका डेटा इंपोर्ट हो गया है। पुराने डेटा की एक प्रतिलिपि अभी भी इस डिवाइस पर है।</string>
+    <string name="legacy_data_upgrade_cleared">इंपोर्ट किया गया पुराना डेटा उसके पिछले स्थान से हटा दिया गया।</string>
+    <string name="legacy_data_upgrade_unavailable">इस डिवाइस पर इंपोर्ट करने के लिए कोई पुराना डेटा नहीं है।</string>
+    <string name="legacy_data_upgrade_error">कार्रवाई पूरी नहीं हो सकी। फिर से कोशिश करें।</string>
+    <string name="legacy_data_upgrade_delete">पुराना डेटा हटाएँ</string>
+    <string name="legacy_data_upgrade_delete_prompt">इंपोर्ट किए गए डेटा की पुरानी प्रतिलिपियाँ हटाएँ? इंपोर्ट किया गया डेटा ऐप में उपलब्ध रहेगा।</string>
 </resources>

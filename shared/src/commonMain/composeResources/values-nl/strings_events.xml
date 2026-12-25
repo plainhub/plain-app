@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Gebeurtenissen</string>
+    <string name="event_client">Client</string>
+    <string name="events_empty">Geen gebeurtenissen</string>
+    <string name="events_load_more">Meer laden</string>
+    <string name="event_login">Aangemeld</string>
+    <string name="event_login_failed">Aanmelden mislukt</string>
+    <string name="event_logout">Afgemeld</string>
+    <string name="event_revoke">Sessie ingetrokken</string>
+    <string name="event_update_device_name">Apparaatnaam gewijzigd</string>
+    <string name="event_mount">Schijf aangekoppeld</string>
+    <string name="event_mount_failed">Aankoppelen van schijf mislukt</string>
+    <string name="event_unmount">Schijf ontkoppeld</string>
+    <string name="event_format_disk">Schijf geformatteerd</string>
+    <string name="event_format_disk_failed">Formatteren van schijf mislukt</string>
+    <string name="event_reason_invalid_password">Onjuist wachtwoord</string>
+    <string name="event_reason_invalid_login_request">Ongeldig aanmeldverzoek</string>
+    <string name="event_reason_remote_access_disabled">Externe toegang is uitgeschakeld</string>
+    <string name="event_reason_login_expired">Aanmeldverzoek verlopen</string>
+    <string name="event_reason_too_many_login_attempts">Te veel aanmeldpogingen</string>
+    <string name="event_reason_rejected">Aanmeldverzoek geweigerd</string>
+    <string name="event_reason_canceled">Aanmeldverzoek geannuleerd</string>
+    <string name="event_reason_peer_identity_changed">Clientidentiteit is gewijzigd</string>
+    <string name="event_reason_password_setup_required">Aanmeldwachtwoord is niet ingesteld</string>
+    <string name="event_reason_internal_error">Interne serverfout</string>
+    <string name="event_view_raw">Ruwe gegevens bekijken</string>
+</resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">மற்றொரு சாதனத்தை இணைக்கவும்</string>
     <string name="confirm_to_send_files_to_file_assistant">இந்த கோப்புகளை கோப்பு இடைமாற்றக் குழுவிற்கு அனுப்ப விரும்புகின்றீர்களா?</string>
     <string name="confirm_to_send_file_to_file_assistant">இந்த கோப்புகளை கோப்பு இடைமாற்றக் குழுவிற்கு அனுப்ப விரும்புகின்றீர்களா?</string>
     <string name="bluetooth">புளூடூது</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">மற்ற சாதனத்தில் PlainApp செயலியைத் திறந்து இரு சாதனங்களின் இணைப்புக் குறியீடுகளையும் ஒப்பிடுங்கள்.</string>
     <string name="pairing_allow_matching_code">குறியீடுகள் பொருந்தினால் மட்டுமே “%1$s” என்பதைத் தட்டவும்.</string>
     <string name="pairing_compare_code">குறியீடுகள் பொருந்தினால் மட்டுமே இணைக்க அனுமதிக்கவும்.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">கோப்புறையைப் பகிர்</string>
     <string name="share_this_folder">இந்த கோப்புறையைப் பகிர்</string>
     <string name="folder_card_items">%1$d பொருட்கள்</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">முடிந்த பதிவிறக்கம் இல்லை</string>
     <string name="saved_n_of_m">%2$d-இல் %1$d சேமிக்கப்பட்டது</string>
     <string name="saved_to_x">%1$s-இல் சேமிக்கப்பட்டது</string>
+    <string name="pair_chat_only">அரட்டை மட்டும்</string>
+    <string name="peer_manage_access">நிர்வகிக்க முடியும்</string>
+    <string name="remote_management">தொலைநிலை மேலாண்மை</string>
+    <string name="managed_authorization_changed">மேலாண்மை அணுகல் அல்லது சாதன அடையாளம் மாறிவிட்டது. சாதனப் பட்டியலிலிருந்து சாதனத்தை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="managed_permission_denied">அணுக அனுமதி இல்லை. இலக்கு சாதனத்தில் தொலைநிலை அணுகலையும் அனுமதிகளையும் சரிபார்க்கவும்.</string>
+    <string name="web_access_request">அணுகல் கோரிக்கை</string>
+    <string name="web_access_request_message">இந்தச் சாதனத்தில் %1$s-ஐ தொலைவிலிருந்து அணுக அனுமதிக்கவா?</string>
+    <string name="request_permission">அனுமதி கோரவும்</string>
+    <string name="remote_permission_request_sent">அனுமதிக் கோரிக்கை அனுப்பப்பட்டது. மற்ற சாதனத்தில் உறுதிப்படுத்தவும்.</string>
+    <string name="remote_permission_required">இந்தச் சாதனம் அணுகலை அனுமதிக்கவில்லை. தொடர அனுமதி கோரவும்.</string>
+    <string name="pairing_failed">இணைத்தல் தோல்வியடைந்தது.</string>
+    <string name="pairing_expired">காலாவதியானது</string>
+    <string name="pairing_qr_expired">இந்த இணைப்பு QR குறியீடு காலாவதியாகிவிட்டது. மற்ற சாதனத்தில் QR குறியீட்டை மீண்டும் திறந்து ஸ்கேன் செய்யவும்.</string>
     <string name="confirm_unpair_device">%1$s சாதனத்தின் இணைப்பை நீக்கவா?</string>
     <string name="delete_chat_history">அரட்டை வரலாற்றை நீக்கு</string>
     <string name="nearby_my_devices">எனது சாதனங்கள்</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">புளூடூத் சாதனங்களைக் கண்டறிய முடியவில்லை</string>
     <string name="nearby_search_lan_only">உள்ளூர் நெட்வொர்க்கில் மட்டும் தேடுகிறது</string>
     <string name="nearby_bluetooth_enable">புளூடூத்தை இயக்கவும்</string>
+    <string name="pairing_scan_qrcode">இந்தத் தொலைபேசியுடன் இணைக்க மற்றொரு தொலைபேசியைப் பயன்படுத்தி ஸ்கேன் செய்யவும்.</string>
+    <string name="pairing_manage_identity_changed">சாதனத்தின் பொதுச் சாவி மாறிவிட்டது. சாதனத்தை நீங்கள் அறிந்திருந்தால், இந்த மாற்றத்தை எதிர்பார்த்திருந்தால் மட்டுமே நம்பவும்.</string>
+    <string name="nearby_lan_permission_hint">உங்கள் Wi-Fi பிணையத்தில் சாதனங்களைக் கண்டறிந்து இணைக்க உள்ளூர் பிணைய அணுகலை அனுமதிக்கவும்.</string>
+    <string name="nearby_lan_allow">அணுகலை அனுமதி</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">ரவுட்டர் இல்லாமல் நேரடியாக Wi-Fi வழியாக செய்திகளையும் கோப்புகளையும் பரிமாறவும்.</string>
     <string name="unpair_device_hint">அரட்டை வரலாறு தக்கவைக்கப்படும். இந்தச் சாதனத்தைப் பயன்படுத்த மீண்டும் இணைக்கவும்.</string>
+    <string name="pair_choose_connection">இந்தச் சாதனத்துடன் இணையும் முறையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="pair_chat_description">செய்திகளையும் கோப்புகளையும் பரிமாறவும்</string>
+    <string name="pair_control_description">இந்தச் சாதனத்தை நிர்வகித்து செய்திகளையும் கோப்புகளையும் பரிமாறவும்</string>
+    <string name="pair_continue">தொடரவும்</string>
+    <string name="pairing_rejected">இணைத்தல் கோரிக்கை நிராகரிக்கப்பட்டது.</string>
+    <string name="pairing_too_many_attempts">இணைக்கப் பல முறை முயற்சிக்கப்பட்டது. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.</string>
+    <string name="pairing_waiting_for_confirmation">மற்ற சாதனத்தில் PlainApp மூலம் இந்தக் கோரிக்கையை அனுமதிக்கவும்.</string>
+    <string name="choose_storage_location">சேமிப்பிடத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="folder_picker_root">மூலக் கோப்புறை</string>
+    <string name="folder_picker_no_subfolders_selectable">துணைக் கோப்புறைகள் இல்லை. இந்தக் கோப்புறையைத் தேர்ந்தெடுக்கலாம்.</string>
+    <string name="folder_picker_no_subfolders">துணைக் கோப்புறைகள் இல்லை</string>
+    <string name="folder_picker_title">கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="add_to_bookmarks">புக்மார்க்குகளில் சேர்க்கவும்</string>
 </resources>

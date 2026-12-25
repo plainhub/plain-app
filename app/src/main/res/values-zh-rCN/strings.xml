@@ -10,4 +10,5 @@
     <string name="shortcut_videos">视频</string>
     <string name="shortcut_audio">音频</string>
     <string name="shortcut_files">文件</string>
+    <string name="http_server">HTTP 服务器</string>
 </resources>

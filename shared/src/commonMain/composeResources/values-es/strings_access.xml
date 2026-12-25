@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Volver a elegir una carpeta</string>
+    <string name="access_photos_request_help">Permite el acceso para mostrar aquí las fotos y los vídeos del sistema.</string>
+    <string name="access_photos_settings_help">Permite que PlainApp acceda a las fotos y los vídeos en los ajustes del sistema.</string>
+    <string name="access_photos_restricted_help">Tiempo de uso o la gestión del dispositivo restringen el acceso a las fotos. Pide al administrador del dispositivo que lo permita.</string>
+    <string name="access_photos_limited_help">PlainApp solo puede mostrar algunas de tus fotos y vídeos. Para ver más, permite el acceso en Ajustes.</string>
+    <string name="photo_access_settings">Ajustes de acceso a fotos</string>
+    <string name="photo_full_access_hint">Para ver todas las fotos y vídeos, elige Acceso completo en Ajustes.</string>
+    <string name="access_add_folder_help">Elige una carpeta para mostrar su música, vídeos y documentos sin copiar los archivos.</string>
+    <string name="access_folder_unavailable_help">Es posible que la carpeta se haya movido o que su permiso de acceso haya caducado. Vuelve a elegirla en Archivos.</string>
+    <string name="access_files_help">Permite que PlainApp gestione los archivos en los ajustes del sistema para mostrar imágenes, vídeos, música y documentos.</string>
     <string name="access_feature_help">Se necesita un permiso del sistema. Activa el interruptor para concederlo.</string>
     <string name="access_settings_title">Ajustes de acceso remoto</string>
     <string name="access_settings_description">Elige a qué datos y funciones del teléfono pueden acceder los clientes remotos.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Ver, responder y descartar notificaciones del teléfono</string>
     <string name="access_clipboard_description">Sincronizar el texto copiado entre este teléfono y los clientes remotos</string>
     <string name="access_permission_denied">No se concedió el permiso del sistema. El acceso remoto no se activó.</string>
+    <string name="access_shizuku_required">Shizuku no está autorizado. Configúralo en Depuración inalámbrica para usar esta función.</string>
     <string name="access_permission_unavailable">Falta el permiso del sistema. El acceso remoto no está disponible.</string>
     <string name="access_contacts">Contactos</string>
     <string name="access_sms">Mensajes de texto</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Números de teléfono</string>
     <string name="access_go_to_settings">Abrir ajustes del sistema</string>
     <string name="access_allow">Permitir acceso</string>
+    <string name="files_choose_folder">Elegir carpeta</string>
+    <string name="files_choose_folder_help">Elige una carpeta en «En mi iPhone» o iCloud Drive.</string>
+    <string name="files_local_storage">Archivos locales</string>
     <string name="hardware_sharing">Compartir hardware</string>
     <string name="hardware_speaker">Altavoz</string>
     <string name="hardware_speaker_access_description">Permite que los dispositivos emparejados reproduzcan sonido en este dispositivo.</string>
+    <string name="hardware_microphone">Micrófono</string>
+    <string name="hardware_camera">Cámara</string>
+    <string name="hardware_microphone_description">Permite que los dispositivos vinculados usen este micrófono.</string>
+    <string name="hardware_camera_description">Permite que los dispositivos vinculados usen esta cámara.</string>
+    <string name="camera_switch_lens">Cambiar cámara</string>
+    <string name="camera_unavailable">Cámara no disponible</string>
+    <string name="camera_retry_hint">Mantén PlainApp abierto en %1$s y comprueba el permiso de cámara y la conexión de red.</string>
+    <string name="camera_photo">Foto</string>
+    <string name="camera_video">Vídeo</string>
+    <string name="camera_save_failed">No se pudo guardar en tu fototeca. Comprueba los permisos y el espacio disponible.</string>
+    <string name="camera_control_failed">Control de cámara no disponible</string>
 </resources>

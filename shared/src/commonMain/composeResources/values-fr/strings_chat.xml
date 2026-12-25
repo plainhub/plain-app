@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Associer un autre appareil</string>
     <string name="confirm_to_send_files_to_file_assistant">Souhaitez-vous envoyer ces fichiers à l'assistant de transfert de fichiers?</string>
     <string name="confirm_to_send_file_to_file_assistant">Souhaitez-vous envoyer ces fichiers à l'assistant de transfert de fichiers?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Ouvrez PlainApp sur l’autre appareil et comparez les codes d’association des deux appareils.</string>
     <string name="pairing_allow_matching_code">Appuyez sur « %1$s » uniquement si les codes correspondent.</string>
     <string name="pairing_compare_code">N’autorisez l’association que si les codes correspondent.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Partager le dossier</string>
     <string name="share_this_folder">Partager ce dossier</string>
     <string name="folder_card_items">%1$d éléments</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Aucun téléchargement terminé</string>
     <string name="saved_n_of_m">%1$d éléments sur %2$d enregistrés</string>
     <string name="saved_to_x">Enregistré dans %1$s</string>
+    <string name="pair_chat_only">Discussion uniquement</string>
+    <string name="peer_manage_access">Peut gérer</string>
+    <string name="remote_management">Gestion à distance</string>
+    <string name="managed_authorization_changed">L’accès de gestion ou l’identité de l’appareil a changé. Sélectionnez à nouveau l’appareil dans le menu des appareils.</string>
+    <string name="managed_permission_denied">L’accès n’est pas autorisé. Vérifiez l’accès à distance et les autorisations sur l’appareil cible.</string>
+    <string name="web_access_request">Demande d’accès</string>
+    <string name="web_access_request_message">Autoriser l’accès à distance à %1$s sur cet appareil ?</string>
+    <string name="request_permission">Demander une autorisation</string>
+    <string name="remote_permission_request_sent">Demande d’autorisation envoyée. Confirmez-la sur l’autre appareil.</string>
+    <string name="remote_permission_required">Cet appareil n’a pas accordé l’accès. Demandez une autorisation pour continuer.</string>
+    <string name="pairing_failed">Échec de l’association.</string>
+    <string name="pairing_expired">Expiré</string>
+    <string name="pairing_qr_expired">Ce code QR d’association a expiré. Rouvrez le code QR sur l’autre appareil et scannez-le à nouveau.</string>
     <string name="confirm_unpair_device">Dissocier %1$s ?</string>
     <string name="delete_chat_history">Supprimer l’historique des discussions</string>
     <string name="nearby_my_devices">Mes appareils</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Détection Bluetooth indisponible</string>
     <string name="nearby_search_lan_only">Recherche sur le réseau local uniquement</string>
     <string name="nearby_bluetooth_enable">Activer le Bluetooth</string>
+    <string name="pairing_scan_qrcode">Scannez avec un autre téléphone pour l’associer à celui-ci.</string>
+    <string name="pairing_manage_identity_changed">La clé publique de l’appareil a changé. Ne lui faites confiance que si vous reconnaissez l’appareil et attendiez ce changement.</string>
+    <string name="nearby_lan_permission_hint">Autorisez l’accès au réseau local pour trouver les appareils sur votre Wi-Fi et vous y connecter.</string>
+    <string name="nearby_lan_allow">Autoriser l’accès</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Transférez directement des messages et fichiers par Wi-Fi, sans routeur.</string>
     <string name="unpair_device_hint">Votre historique de discussion est conservé. Associez de nouveau cet appareil pour l’utiliser.</string>
+    <string name="pair_choose_connection">Choisissez comment vous connecter à cet appareil</string>
+    <string name="pair_chat_description">Échanger des messages et des fichiers</string>
+    <string name="pair_control_description">Gérer cet appareil et échanger des messages et des fichiers</string>
+    <string name="pair_continue">Continuer</string>
+    <string name="pairing_rejected">La demande d’association a été refusée.</string>
+    <string name="pairing_too_many_attempts">Trop de tentatives d’association. Réessayez dans une minute.</string>
+    <string name="pairing_waiting_for_confirmation">Autorisez cette demande dans PlainApp sur l’autre appareil.</string>
+    <string name="choose_storage_location">Choisir l’emplacement de stockage</string>
+    <string name="folder_picker_root">Dossier racine</string>
+    <string name="folder_picker_no_subfolders_selectable">Aucun sous-dossier. Vous pouvez tout de même choisir ce dossier.</string>
+    <string name="folder_picker_no_subfolders">Aucun sous-dossier</string>
+    <string name="folder_picker_title">Choisir un dossier</string>
+    <string name="add_to_bookmarks">Ajouter aux favoris</string>
 </resources>

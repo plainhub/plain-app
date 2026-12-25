@@ -10,4 +10,5 @@
     <string name="shortcut_videos">Videos</string>
     <string name="shortcut_audio">Audio</string>
     <string name="shortcut_files">Dateien</string>
+    <string name="http_server">HTTP-Server</string>
 </resources>

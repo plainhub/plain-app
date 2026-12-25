@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Parear outro dispositivo</string>
     <string name="confirm_to_send_files_to_file_assistant">Gostaria de enviar esses arquivos para o Assistente de Transferência de Arquivos?</string>
     <string name="confirm_to_send_file_to_file_assistant">Gostaria de enviar esses arquivos para o Assistente de Transferência de Arquivos?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Abra o PlainApp no outro dispositivo e compare os códigos de emparelhamento dos dois dispositivos.</string>
     <string name="pairing_allow_matching_code">Toque em “%1$s” apenas se os códigos coincidirem.</string>
     <string name="pairing_compare_code">Só permita o emparelhamento se os códigos coincidirem.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Compartilhar pasta</string>
     <string name="share_this_folder">Compartilhar esta pasta</string>
     <string name="folder_card_items">%1$d itens</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Nenhum download concluído</string>
     <string name="saved_n_of_m">%1$d de %2$d itens salvos</string>
     <string name="saved_to_x">Salvo em %1$s</string>
+    <string name="pair_chat_only">Apenas chat</string>
+    <string name="peer_manage_access">Pode gerenciar</string>
+    <string name="remote_management">Gerenciamento remoto</string>
+    <string name="managed_authorization_changed">O acesso de gerenciamento ou a identidade do dispositivo mudou. Selecione o dispositivo novamente no menu de dispositivos.</string>
+    <string name="managed_permission_denied">O acesso não é permitido. Verifique o acesso remoto e as permissões no dispositivo de destino.</string>
+    <string name="web_access_request">Solicitação de acesso</string>
+    <string name="web_access_request_message">Permitir acesso remoto a %1$s neste dispositivo?</string>
+    <string name="request_permission">Solicitar permissão</string>
+    <string name="remote_permission_request_sent">Solicitação de permissão enviada. Confirme no outro dispositivo.</string>
+    <string name="remote_permission_required">Este dispositivo não concedeu acesso. Solicite permissão para continuar.</string>
+    <string name="pairing_failed">Falha no emparelhamento.</string>
+    <string name="pairing_expired">Expirado</string>
+    <string name="pairing_qr_expired">Este código QR de pareamento expirou. Abra novamente o código QR no outro dispositivo e escaneie-o.</string>
     <string name="confirm_unpair_device">Desemparelhar %1$s?</string>
     <string name="delete_chat_history">Excluir histórico de conversas</string>
     <string name="nearby_my_devices">Meus dispositivos</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Não é possível detectar dispositivos Bluetooth</string>
     <string name="nearby_search_lan_only">Buscando apenas na rede local</string>
     <string name="nearby_bluetooth_enable">Ativar Bluetooth</string>
+    <string name="pairing_scan_qrcode">Escaneie com outro celular para pareá-lo com este.</string>
+    <string name="pairing_manage_identity_changed">A chave pública do dispositivo mudou. Só confie nele se reconhecer o dispositivo e esperava essa alteração.</string>
+    <string name="nearby_lan_permission_hint">Permita o acesso à rede local para encontrar dispositivos no seu Wi-Fi e se conectar a eles.</string>
+    <string name="nearby_lan_allow">Permitir acesso</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Transfira mensagens e arquivos diretamente por Wi-Fi, sem roteador.</string>
     <string name="unpair_device_hint">Seu histórico de conversas será mantido. Pareie o dispositivo novamente para usá-lo.</string>
+    <string name="pair_choose_connection">Escolha como se conectar a este dispositivo</string>
+    <string name="pair_chat_description">Trocar mensagens e arquivos</string>
+    <string name="pair_control_description">Gerenciar este dispositivo e trocar mensagens e arquivos</string>
+    <string name="pair_continue">Continuar</string>
+    <string name="pairing_rejected">A solicitação de emparelhamento foi recusada.</string>
+    <string name="pairing_too_many_attempts">Muitas tentativas de emparelhamento. Tente novamente em um minuto.</string>
+    <string name="pairing_waiting_for_confirmation">Permita esta solicitação no PlainApp no outro dispositivo.</string>
+    <string name="choose_storage_location">Escolher local de armazenamento</string>
+    <string name="folder_picker_root">Pasta raiz</string>
+    <string name="folder_picker_no_subfolders_selectable">Nenhuma subpasta. Você ainda pode escolher esta pasta.</string>
+    <string name="folder_picker_no_subfolders">Nenhuma subpasta</string>
+    <string name="folder_picker_title">Escolher pasta</string>
+    <string name="add_to_bookmarks">Adicionar aos favoritos</string>
 </resources>

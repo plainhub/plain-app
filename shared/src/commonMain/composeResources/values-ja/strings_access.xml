@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">フォルダーを選び直す</string>
+    <string name="access_photos_request_help">ここに端末の写真や動画を表示するには、アクセスを許可してください。</string>
+    <string name="access_photos_settings_help">システム設定で PlainApp に写真と動画へのアクセスを許可してください。</string>
+    <string name="access_photos_restricted_help">スクリーンタイムまたはデバイス管理によって写真へのアクセスが制限されています。デバイスの管理者に許可を求めてください。</string>
+    <string name="access_photos_limited_help">PlainApp は一部の写真と動画のみ表示できます。さらに表示するには、設定でアクセスを許可してください。</string>
+    <string name="photo_access_settings">写真へのアクセス設定</string>
+    <string name="photo_full_access_hint">すべての写真と動画を表示するには、設定で「フルアクセス」を選択してください。</string>
+    <string name="access_add_folder_help">フォルダーを選ぶと、ファイルをコピーせずに音楽、動画、書類を表示できます。</string>
+    <string name="access_folder_unavailable_help">フォルダーが移動されたか、アクセス権限の期限が切れた可能性があります。「ファイル」で選び直してください。</string>
+    <string name="access_files_help">画像、動画、音楽、書類を表示するには、システム設定で PlainApp にファイルの管理を許可してください。</string>
     <string name="access_feature_help">システム権限が必要です。スイッチをオンにして許可してください。</string>
     <string name="access_settings_title">リモートアクセス設定</string>
     <string name="access_settings_description">リモートクライアントがアクセスできるスマートフォンのデータと機能を選択します。</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">スマートフォンの通知を表示・返信・消去</string>
     <string name="access_clipboard_description">スマートフォンとリモートクライアント間でコピーしたテキストを同期</string>
     <string name="access_permission_denied">システム権限が許可されなかったため、リモートアクセスは有効になっていません。</string>
+    <string name="access_shizuku_required">Shizuku が許可されていません。この機能を使うには、ワイヤレスデバッグで Shizuku を設定してください。</string>
     <string name="access_permission_unavailable">システム権限がないため、リモートアクセスは利用できません。</string>
     <string name="access_contacts">連絡先</string>
     <string name="access_sms">SMS</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">電話番号</string>
     <string name="access_go_to_settings">システム設定を開く</string>
     <string name="access_allow">アクセスを許可</string>
+    <string name="files_choose_folder">フォルダーを選択</string>
+    <string name="files_choose_folder_help">「このiPhone内」または iCloud Drive のフォルダーを選択してください。</string>
+    <string name="files_local_storage">ローカルファイル</string>
     <string name="hardware_sharing">ハードウェア共有</string>
     <string name="hardware_speaker">スピーカー</string>
     <string name="hardware_speaker_access_description">ペアリング済みのデバイスからこの端末で音を再生できます。</string>
+    <string name="hardware_microphone">マイク</string>
+    <string name="hardware_camera">カメラ</string>
+    <string name="hardware_microphone_description">ペアリングしたデバイスがこのマイクを使用することを許可します。</string>
+    <string name="hardware_camera_description">ペアリングしたデバイスがこのカメラを使用することを許可します。</string>
+    <string name="camera_switch_lens">カメラを切り替える</string>
+    <string name="camera_unavailable">カメラを利用できません</string>
+    <string name="camera_retry_hint">%1$s で PlainApp を開いたまま、カメラの権限とネットワーク接続を確認してください。</string>
+    <string name="camera_photo">写真</string>
+    <string name="camera_video">ビデオ</string>
+    <string name="camera_save_failed">写真ライブラリに保存できませんでした。アクセス権限と空き容量を確認してください。</string>
+    <string name="camera_control_failed">カメラを制御できません</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">Sistema y aplicaciones</string>
     <string name="video_save_to">Video guardado en %1$s</string>
     <string name="video_save_to_failed">Error al guardar el video</string>
     <string name="image_save_to">Imagen guardada en %1$s</string>
@@ -54,4 +55,9 @@
     <string name="app_files">Archivos de la app</string>
     <string name="app_files_desc">Archivos compartidos en el chat</string>
     <string name="no_app_files">Aún no hay archivos</string>
+    <string name="add_folder">Añadir carpeta</string>
+    <string name="manage_files">Gestionar archivos</string>
+    <string name="title_asc">Título (A a Z)</string>
+    <string name="title_desc">Título (Z a A)</string>
+    <string name="permanently_delete_file">Eliminar permanentemente</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Başka bir cihaz eşleştir</string>
     <string name="confirm_to_send_files_to_file_assistant">Bu dosyaları Dosya Transfer Asistanı'na göndermek ister misiniz?</string>
     <string name="confirm_to_send_file_to_file_assistant">Bu dosyayı Dosya Transfer Asistanı'na göndermek ister misiniz?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Diğer cihazda PlainApp uygulamasını açın ve iki cihazın eşleştirme kodlarını karşılaştırın.</string>
     <string name="pairing_allow_matching_code">Yalnızca kodlar eşleşiyorsa “%1$s” düğmesine dokunun.</string>
     <string name="pairing_compare_code">Yalnızca kodlar eşleşirse eşleştirmeye izin verin.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Klasörü Paylaş</string>
     <string name="share_this_folder">Bu Klasörü Paylaş</string>
     <string name="folder_card_items">%1$d öğe</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Tamamlanan indirme yok</string>
     <string name="saved_n_of_m">%2$d öğeden %1$d kaydedildi</string>
     <string name="saved_to_x">%1$s konumuna kaydedildi</string>
+    <string name="pair_chat_only">Yalnızca sohbet</string>
+    <string name="peer_manage_access">Yönetebilir</string>
+    <string name="remote_management">Uzaktan yönetim</string>
+    <string name="managed_authorization_changed">Yönetim izni veya cihaz kimliği değişti. Cihaz menüsünden cihazı yeniden seçin.</string>
+    <string name="managed_permission_denied">Erişime izin verilmiyor. Hedef cihazdaki uzaktan erişimi ve izinleri kontrol edin.</string>
+    <string name="web_access_request">Erişim isteği</string>
+    <string name="web_access_request_message">Bu cihazdaki %1$s için uzaktan erişime izin verilsin mi?</string>
+    <string name="request_permission">İzin iste</string>
+    <string name="remote_permission_request_sent">İzin isteği gönderildi. Diğer cihazda onaylayın.</string>
+    <string name="remote_permission_required">Bu cihaz erişim izni vermedi. Devam etmek için izin isteyin.</string>
+    <string name="pairing_failed">Eşleştirme başarısız oldu.</string>
+    <string name="pairing_expired">Süresi doldu</string>
+    <string name="pairing_qr_expired">Eşleştirme QR kodunun süresi doldu. Diğer cihazda QR kodunu yeniden açıp tarayın.</string>
     <string name="confirm_unpair_device">%1$s ile eşleşme kaldırılsın mı?</string>
     <string name="delete_chat_history">Sohbet geçmişini sil</string>
     <string name="nearby_my_devices">Cihazlarım</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Bluetooth cihazları bulunamıyor</string>
     <string name="nearby_search_lan_only">Yalnızca yerel ağda aranıyor</string>
     <string name="nearby_bluetooth_enable">Bluetooth’u etkinleştir</string>
+    <string name="pairing_scan_qrcode">Bu telefonla eşleştirmek için başka bir telefonla tarayın.</string>
+    <string name="pairing_manage_identity_changed">Cihazın açık anahtarı değişti. Yalnızca cihazı tanıyorsanız ve bu değişikliği bekliyorsanız güvenin.</string>
+    <string name="nearby_lan_permission_hint">Wi-Fi ağınızdaki cihazları bulmak ve bağlanmak için yerel ağ erişimine izin verin.</string>
+    <string name="nearby_lan_allow">Erişime izin ver</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Mesajları ve dosyaları yönlendirici olmadan doğrudan Wi-Fi üzerinden aktarın.</string>
     <string name="unpair_device_hint">Sohbet geçmişiniz saklanır. Bu cihazı kullanmak için yeniden eşleştirin.</string>
+    <string name="pair_choose_connection">Bu cihaza nasıl bağlanacağınızı seçin</string>
+    <string name="pair_chat_description">Mesaj ve dosya alışverişi yapın</string>
+    <string name="pair_control_description">Bu cihazı yönetin, mesaj ve dosya alışverişi yapın</string>
+    <string name="pair_continue">Devam et</string>
+    <string name="pairing_rejected">Eşleştirme isteği reddedildi.</string>
+    <string name="pairing_too_many_attempts">Çok fazla eşleştirme denemesi yapıldı. Bir dakika sonra tekrar deneyin.</string>
+    <string name="pairing_waiting_for_confirmation">Diğer cihazda PlainApp üzerinden bu isteğe izin verin.</string>
+    <string name="choose_storage_location">Depolama konumu seç</string>
+    <string name="folder_picker_root">Kök klasör</string>
+    <string name="folder_picker_no_subfolders_selectable">Alt klasör yok. Yine de bu klasörü seçebilirsiniz.</string>
+    <string name="folder_picker_no_subfolders">Alt klasör yok</string>
+    <string name="folder_picker_title">Klasör seç</string>
+    <string name="add_to_bookmarks">Yer imlerine ekle</string>
 </resources>

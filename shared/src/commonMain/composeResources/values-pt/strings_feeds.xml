@@ -75,4 +75,12 @@
     <string name="feed_err_server">Erro do servidor</string>
     <string name="feed_err_ssl">Erro de certificado</string>
     <string name="feed_err_parse">Formato de feed inválido</string>
+    <string name="n_unread">%1$d não lidos</string>
+    <string name="all_read">Todos lidos</string>
+    <string name="mark_all_read">Marcar todos como lidos</string>
+    <string name="latest_entry">Mais recente: %1$s</string>
+    <string name="mark_as_read">Marcar como lido</string>
+    <string name="mark_as_unread">Marcar como não lido</string>
+    <string name="read">Lido</string>
+    <string name="unread">Não lido</string>
 </resources>

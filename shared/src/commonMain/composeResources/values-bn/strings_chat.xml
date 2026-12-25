@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">অন্য ডিভাইস পেয়ার করুন</string>
     <string name="confirm_to_send_files_to_file_assistant">আপনি কি এই ফাইলগুলি ফাইল ট্রান্সফার এসিস্ট্যান্টে প্রেরণ করতে চান?</string>
     <string name="confirm_to_send_file_to_file_assistant">আপনি কি এই ফাইলগুলি ফাইল ট্রান্সফার এসিস্ট্যান্টে প্রেরণ করতে চান?</string>
     <string name="bluetooth">ব্লুটুথ</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">অন্য ডিভাইসে PlainApp খুলে দুটি ডিভাইসের পেয়ারিং কোড মিলিয়ে দেখুন।</string>
     <string name="pairing_allow_matching_code">কোড দুটি মিললেই “%1$s” চাপুন।</string>
     <string name="pairing_compare_code">কোড দুটি মিললেই পেয়ারিংয়ের অনুমতি দিন।</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">ফোল্ডার শেয়ার করুন</string>
     <string name="share_this_folder">এই ফোল্ডারটি শেয়ার করুন</string>
     <string name="folder_card_items">%1$dটি আইটেম</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">কোনো সম্পন্ন ডাউনলোড নেই</string>
     <string name="saved_n_of_m">%2$dটির মধ্যে %1$dটি সংরক্ষিত</string>
     <string name="saved_to_x">%1$s-এ সংরক্ষিত</string>
+    <string name="pair_chat_only">শুধু চ্যাট</string>
+    <string name="peer_manage_access">পরিচালনা করতে পারে</string>
+    <string name="remote_management">দূরবর্তী ব্যবস্থাপনা</string>
+    <string name="managed_authorization_changed">ব্যবস্থাপনার অনুমতি বা ডিভাইসের পরিচয় বদলেছে। ডিভাইস মেনু থেকে আবার ডিভাইসটি নির্বাচন করুন।</string>
+    <string name="managed_permission_denied">অ্যাক্সেসের অনুমতি নেই। লক্ষ্য ডিভাইসে দূরবর্তী অ্যাক্সেস ও অনুমতি পরীক্ষা করুন।</string>
+    <string name="web_access_request">অ্যাক্সেসের অনুরোধ</string>
+    <string name="web_access_request_message">এই ডিভাইসে %1$s-এর দূরবর্তী অ্যাক্সেসের অনুমতি দেবেন?</string>
+    <string name="request_permission">অনুমতি চান</string>
+    <string name="remote_permission_request_sent">অনুমতির অনুরোধ পাঠানো হয়েছে। অন্য ডিভাইসে নিশ্চিত করুন।</string>
+    <string name="remote_permission_required">এই ডিভাইস অ্যাক্সেসের অনুমতি দেয়নি। চালিয়ে যেতে অনুমতি চান।</string>
+    <string name="pairing_failed">পেয়ারিং ব্যর্থ হয়েছে।</string>
+    <string name="pairing_expired">মেয়াদ শেষ</string>
+    <string name="pairing_qr_expired">এই পেয়ারিং QR কোডের মেয়াদ শেষ। অন্য ডিভাইসে QR কোড আবার খুলে স্ক্যান করুন।</string>
     <string name="confirm_unpair_device">%1$s এর সঙ্গে জোড়া খুলবেন?</string>
     <string name="delete_chat_history">চ্যাটের ইতিহাস মুছুন</string>
     <string name="nearby_my_devices">আমার ডিভাইস</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">ব্লুটুথ ডিভাইস খুঁজে পাওয়া যাচ্ছে না</string>
     <string name="nearby_search_lan_only">শুধু স্থানীয় নেটওয়ার্কে খোঁজা হচ্ছে</string>
     <string name="nearby_bluetooth_enable">ব্লুটুথ চালু করুন</string>
+    <string name="pairing_scan_qrcode">এই ফোনের সঙ্গে পেয়ার করতে অন্য ফোন দিয়ে স্ক্যান করুন।</string>
+    <string name="pairing_manage_identity_changed">ডিভাইসের পাবলিক কী বদলেছে। ডিভাইসটি চিনলে এবং এই পরিবর্তন প্রত্যাশিত হলেই শুধু বিশ্বাস করুন।</string>
+    <string name="nearby_lan_permission_hint">আপনার Wi-Fi নেটওয়ার্কে ডিভাইস খুঁজে সংযোগ করতে স্থানীয় নেটওয়ার্ক অ্যাক্সেসের অনুমতি দিন।</string>
+    <string name="nearby_lan_allow">অ্যাক্সেসের অনুমতি দিন</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">রাউটার ছাড়াই সরাসরি Wi-Fi দিয়ে বার্তা ও ফাইল পাঠান।</string>
     <string name="unpair_device_hint">চ্যাটের ইতিহাস সংরক্ষিত থাকবে। ডিভাইসটি ব্যবহার করতে আবার জোড়া লাগান।</string>
+    <string name="pair_choose_connection">এই ডিভাইসের সাথে কীভাবে সংযুক্ত হবেন তা বেছে নিন</string>
+    <string name="pair_chat_description">বার্তা ও ফাইল আদান-প্রদান করুন</string>
+    <string name="pair_control_description">ডিভাইস পরিচালনা করুন এবং বার্তা ও ফাইল আদান-প্রদান করুন</string>
+    <string name="pair_continue">চালিয়ে যান</string>
+    <string name="pairing_rejected">পেয়ারিংয়ের অনুরোধ প্রত্যাখ্যান করা হয়েছে।</string>
+    <string name="pairing_too_many_attempts">অনেকবার পেয়ার করার চেষ্টা করা হয়েছে। ১ মিনিট পরে আবার চেষ্টা করুন।</string>
+    <string name="pairing_waiting_for_confirmation">অন্য ডিভাইসের PlainApp-এ এই অনুরোধের অনুমতি দিন।</string>
+    <string name="choose_storage_location">স্টোরেজের অবস্থান নির্বাচন করুন</string>
+    <string name="folder_picker_root">রুট ফোল্ডার</string>
+    <string name="folder_picker_no_subfolders_selectable">কোনো সাবফোল্ডার নেই। তবুও আপনি এই ফোল্ডার নির্বাচন করতে পারেন।</string>
+    <string name="folder_picker_no_subfolders">কোনো সাবফোল্ডার নেই</string>
+    <string name="folder_picker_title">ফোল্ডার নির্বাচন করুন</string>
+    <string name="add_to_bookmarks">বুকমার্কে যোগ করুন</string>
 </resources>

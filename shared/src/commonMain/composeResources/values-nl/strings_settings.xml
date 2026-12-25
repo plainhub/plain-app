@@ -157,4 +157,14 @@
     <string name="clipboard_history">Klembordgeschiedenis</string>
     <string name="clipboard_source_local">Dit apparaat</string>
     <string name="clipboard_sync_tips_dir">Kies wat elke desktop synchroniseert in de desktopinstellingen.</string>
+    <string name="app_restore_ready">De back-up is klaar om te herstellen. Sluit de app en open die opnieuw om de back-up toe te passen.</string>
+    <string name="legacy_data_upgrade">Gegevensupgrade</string>
+    <string name="legacy_data_upgrade_prompt">Importeer je oude appgegevens. Je kunt dit ook later doen via Instellingen.</string>
+    <string name="legacy_data_upgrade_skip">Overslaan</string>
+    <string name="legacy_data_upgrade_retained">Je gegevens zijn geïmporteerd. Een kopie van de oude gegevens staat nog op dit apparaat.</string>
+    <string name="legacy_data_upgrade_cleared">De geïmporteerde oude gegevens zijn verwijderd van hun vorige locatie.</string>
+    <string name="legacy_data_upgrade_unavailable">Er zijn geen oude gegevens om te importeren op dit apparaat.</string>
+    <string name="legacy_data_upgrade_error">De bewerking kon niet worden voltooid. Probeer het opnieuw.</string>
+    <string name="legacy_data_upgrade_delete">Oude gegevens verwijderen</string>
+    <string name="legacy_data_upgrade_delete_prompt">De oude kopieën van de geïmporteerde gegevens verwijderen? Je geïmporteerde gegevens blijven beschikbaar in de app.</string>
 </resources>

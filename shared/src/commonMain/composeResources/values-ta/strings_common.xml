@@ -90,6 +90,7 @@
     <string name="loading">ஏற்றுகிறது...</string>
     <string name="searching">தேடுகிறது...</string>
     <string name="searching_devices">கருவிகளை தேடுகிறது...</string>
+    <string name="no_paired_devices_hint">சாதனத்தைத் தொலைவில் இருந்து நிர்வகிக்க அதை இணைக்கவும்.</string>
     <string name="no_devices_found">கருவி மற்றும் உங்கள் கைபேசியை ஒரே வாரியாக இணைந்திருக்கும்போது கருவிகளை தேடுகின்றது...</string>
     <string name="no_data">கொருக்கவில்லை</string>
     <string name="load_failed">ஏற்றுத்தான் தோல்வி</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">முகப்புத் திரை என்றால் என்ன?</string>
     <string name="home_screen_help_text">முகப்புத் திரை என்பது உங்கள் ஃபோனின் முதன்மைத் திரை, ஆப்ஸ் ஐகான்கள் இருக்கும் திரை. இது அங்கு கோப்பின் குறுக்குவழியைச் சேர்க்கும், எப்போது வேண்டுமானாலும் ஆப்ஸ் போல திறக்கலாம்.</string>
     <string name="help">உதவி</string>
+    <string name="markdown_guide">Markdown வழிகாட்டி</string>
     <string name="bluetooth_permission_denied">புளூடூத் அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் PlainApp-க்கு புளூடூத்தை இயக்கவும்.</string>
     <string name="bluetooth_off">புளூடூத் முடக்கப்பட்டுள்ளது. கட்டுப்பாட்டு மையம் அல்லது அமைப்புகளில் இயக்கவும்.</string>
     <string name="open_settings">அமைப்புகளைத் திறக்கவும்</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">சிறிய முக்கிய வார்த்தையை முயற்சிக்கவும் அல்லது "அனைத்து"க்கு திரும்பவும்.</string>
     <string name="recent_searches">சமீபத்திய தேடல்கள்</string>
     <string name="clear_search_term">தேடல் வார்த்தையை அழிக்கவும்</string>
+    <string name="delete_from_system_photos">Apple Photos-இலிருந்து நீக்கவும்</string>
 </resources>

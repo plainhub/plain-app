@@ -90,6 +90,7 @@
     <string name="loading">Yükleniyor…</string>
     <string name="searching">Aranıyor…</string>
     <string name="searching_devices">Cihazlar aranıyor…</string>
+    <string name="no_paired_devices_hint">Uzaktan yönetmek için bir cihaz eşleştirin.</string>
     <string name="no_devices_found">Cihazlar aranıyor…\n\nOynatıcının ve telefonunuzun aynı Wi-Fi'ye bağlı olduğundan emin olun.</string>
     <string name="no_data">Veri yok</string>
     <string name="load_failed">Yükleme başarısız</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">Ana ekran nedir?</string>
     <string name="home_screen_help_text">Ana ekran, telefonun uygulama simgelerinin bulunduğu ana ekranıdır. Bu işlem dosyanın kısayolunu oraya ekler; dilediğinizde bir uygulama gibi açabilirsiniz.</string>
     <string name="help">Yardım</string>
+    <string name="markdown_guide">Markdown kılavuzu</string>
     <string name="bluetooth_permission_denied">Bluetooth izni reddedildi. Ayarlar\'dan PlainApp için Bluetooth\'a izin verin.</string>
     <string name="bluetooth_off">Bluetooth kapalı. Kontrol Merkezi\'nden veya Ayarlar\'dan açın.</string>
     <string name="open_settings">Ayarları aç</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Daha kısa bir anahtar kelime deneyin veya "Tümü"ne geri dönün</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="clear_search_term">Arama terimini temizle</string>
+    <string name="delete_from_system_photos">Apple Fotoğraflar\'dan sil</string>
 </resources>

@@ -75,4 +75,12 @@
     <string name="feed_err_server">서버 오류</string>
     <string name="feed_err_ssl">인증서 오류</string>
     <string name="feed_err_parse">피드 형식을 해석할 수 없음</string>
+    <string name="n_unread">읽지 않음 %1$d개</string>
+    <string name="all_read">모두 읽음</string>
+    <string name="mark_all_read">모두 읽음으로 표시</string>
+    <string name="latest_entry">최신: %1$s</string>
+    <string name="mark_as_read">읽음으로 표시</string>
+    <string name="mark_as_unread">읽지 않음으로 표시</string>
+    <string name="read">읽음</string>
+    <string name="unread">읽지 않음</string>
 </resources>

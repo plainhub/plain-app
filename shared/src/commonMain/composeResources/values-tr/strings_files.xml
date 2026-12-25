@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">Sistem ve uygulamalar</string>
     <string name="video_save_to">Video %1$s konumuna kaydedildi</string>
     <string name="video_save_to_failed">Video kaydedilemedi</string>
     <string name="image_save_to">Görüntü %1$s konumuna kaydedildi</string>
@@ -54,4 +55,9 @@
     <string name="app_files">Uygulama dosyaları</string>
     <string name="app_files_desc">Sohbette paylaşılan dosyalar</string>
     <string name="no_app_files">Henüz dosya yok</string>
+    <string name="add_folder">Klasör ekle</string>
+    <string name="manage_files">Dosyaları yönet</string>
+    <string name="title_asc">Başlık (A–Z)</string>
+    <string name="title_desc">Başlık (Z–A)</string>
+    <string name="permanently_delete_file">Kalıcı olarak sil</string>
 </resources>

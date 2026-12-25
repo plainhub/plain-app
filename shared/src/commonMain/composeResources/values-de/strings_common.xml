@@ -90,6 +90,7 @@
     <string name="loading">Lade…</string>
     <string name="searching">Suchen…</string>
     <string name="searching_devices">Geräte werden gesucht…</string>
+    <string name="no_paired_devices_hint">Kopple ein Gerät, um es aus der Ferne zu verwalten.</string>
     <string name="no_devices_found">Geräte werden gesucht…\n\nStelle sicher, dass der Player und dein Handy mit demselben Wi-Fi-Netzwerk verbunden sind.</string>
     <string name="no_data">Keine Daten</string>
     <string name="load_failed">Laden fehlgeschlagen</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">Was ist der Startbildschirm?</string>
     <string name="home_screen_help_text">Der Startbildschirm ist die Hauptseite Ihres Telefons mit den App-Symbolen. Damit wird dort eine Verknüpfung zur Datei erstellt, die Sie jederzeit wie eine App öffnen können.</string>
     <string name="help">Hilfe</string>
+    <string name="markdown_guide">Markdown-Anleitung</string>
     <string name="bluetooth_permission_denied">Bluetooth-Berechtigung wurde verweigert. Aktivieren Sie Bluetooth für PlainApp in den Einstellungen.</string>
     <string name="bluetooth_off">Bluetooth ist ausgeschaltet. Aktivieren Sie es im Kontrollzentrum oder in den Einstellungen.</string>
     <string name="open_settings">Einstellungen öffnen</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Versuche ein kürzeres Stichwort oder wechsle zurück zu "Alle".</string>
     <string name="recent_searches">Letzte Suchanfragen</string>
     <string name="clear_search_term">Suchbegriff löschen</string>
+    <string name="delete_from_system_photos">Aus Apple Fotos löschen</string>
 </resources>

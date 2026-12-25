@@ -10,4 +10,5 @@
     <string name="shortcut_videos">காணொளிகள்</string>
     <string name="shortcut_audio">ஒலிகள்</string>
     <string name="shortcut_files">கோப்புகள்</string>
+    <string name="http_server">HTTP சேவையகம்</string>
 </resources>

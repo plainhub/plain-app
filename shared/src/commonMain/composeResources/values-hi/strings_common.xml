@@ -90,6 +90,7 @@
     <string name="loading">लोड हो रहा है...</string>
     <string name="searching">खोज रहा है...</string>
     <string name="searching_devices">डिवाइस खोज रहा है...</string>
+    <string name="no_paired_devices_hint">किसी डिवाइस को दूर से प्रबंधित करने के लिए पेयर करें।</string>
     <string name="no_devices_found">डिवाइस खोज रहा है...\n\nसुनिश्चित करें कि प्लेयर और आपका फोन समान Wi-Fi से कनेक्ट हैं।</string>
     <string name="no_data">कोई डेटा नहीं</string>
     <string name="load_failed">लोड विफल</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">होम स्क्रीन क्या है?</string>
     <string name="home_screen_help_text">होम स्क्रीन आपके फ़ोन की मुख्य स्क्रीन है, जहाँ ऐप्लिकेशन आइकन होते हैं। यह वहाँ फ़ाइल का शॉर्टकट जोड़ता है, जिससे आप उसे कभी भी ऐप की तरह खोल सकते हैं।</string>
     <string name="help">सहायता</string>
+    <string name="markdown_guide">Markdown गाइड</string>
     <string name="bluetooth_permission_denied">ब्लूटूथ अनुमति अस्वीकार कर दी गई थी। सेटिंग में PlainApp के लिए ब्लूटूथ चालू करें।</string>
     <string name="bluetooth_off">ब्लूटूथ बंद है। इसे कंट्रोल सेंटर या सेटिंग में चालू करें।</string>
     <string name="open_settings">सेटिंग खोलें</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">छोटा कीवर्ड आज़माएं या "सभी" पर वापस जाएं</string>
     <string name="recent_searches">हाल की खोजें</string>
     <string name="clear_search_term">खोज शब्द साफ़ करें</string>
+    <string name="delete_from_system_photos">Apple फ़ोटो से हटाएँ</string>
 </resources>

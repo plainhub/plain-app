@@ -157,4 +157,14 @@
     <string name="clipboard_history">Zwischenablage-Verlauf</string>
     <string name="clipboard_source_local">Dieses Gerät</string>
     <string name="clipboard_sync_tips_dir">Was jeder Desktop synchronisiert, wählst du in den Desktop-Einstellungen.</string>
+    <string name="app_restore_ready">Die Sicherung ist zur Wiederherstellung bereit. Schließe die App und öffne sie erneut, um sie anzuwenden.</string>
+    <string name="legacy_data_upgrade">Datenupgrade</string>
+    <string name="legacy_data_upgrade_prompt">Importiere deine alten App-Daten. Du kannst dies auch später in den Einstellungen tun.</string>
+    <string name="legacy_data_upgrade_skip">Überspringen</string>
+    <string name="legacy_data_upgrade_retained">Deine Daten wurden importiert. Eine Kopie der alten Daten befindet sich noch auf diesem Gerät.</string>
+    <string name="legacy_data_upgrade_cleared">Die importierten alten Daten wurden von ihrem bisherigen Speicherort entfernt.</string>
+    <string name="legacy_data_upgrade_unavailable">Auf diesem Gerät sind keine alten Daten zum Importieren vorhanden.</string>
+    <string name="legacy_data_upgrade_error">Der Vorgang konnte nicht abgeschlossen werden. Versuche es erneut.</string>
+    <string name="legacy_data_upgrade_delete">Alte Daten löschen</string>
+    <string name="legacy_data_upgrade_delete_prompt">Die alten Kopien der importierten Daten löschen? Deine importierten Daten bleiben in der App verfügbar.</string>
 </resources>

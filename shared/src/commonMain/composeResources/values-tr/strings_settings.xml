@@ -157,4 +157,14 @@
     <string name="clipboard_history">Pano geçmişi</string>
     <string name="clipboard_source_local">Bu cihaz</string>
     <string name="clipboard_sync_tips_dir">Her masaüstünün neyi senkronize edeceğini masaüstü ayarlarından seçin.</string>
+    <string name="app_restore_ready">Yedek geri yüklemeye hazır. Uygulamak için uygulamayı kapatıp yeniden açın.</string>
+    <string name="legacy_data_upgrade">Veri yükseltme</string>
+    <string name="legacy_data_upgrade_prompt">Eski uygulama verilerinizi içe aktarın. Bunu daha sonra Ayarlar\'dan da yapabilirsiniz.</string>
+    <string name="legacy_data_upgrade_skip">Atla</string>
+    <string name="legacy_data_upgrade_retained">Verileriniz içe aktarıldı. Eski verilerin bir kopyası hâlâ bu cihazda bulunuyor.</string>
+    <string name="legacy_data_upgrade_cleared">İçe aktarılan eski veriler önceki konumundan kaldırıldı.</string>
+    <string name="legacy_data_upgrade_unavailable">Bu cihazda içe aktarılacak eski veri yok.</string>
+    <string name="legacy_data_upgrade_error">İşlem tamamlanamadı. Tekrar deneyin.</string>
+    <string name="legacy_data_upgrade_delete">Eski verileri sil</string>
+    <string name="legacy_data_upgrade_delete_prompt">İçe aktardığınız verilerin eski kopyaları silinsin mi? İçe aktarılan veriler uygulamada kullanılabilir kalır.</string>
 </resources>

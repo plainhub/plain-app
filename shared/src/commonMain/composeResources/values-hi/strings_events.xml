@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">इवेंट</string>
+    <string name="event_client">क्लाइंट</string>
+    <string name="events_empty">कोई इवेंट नहीं</string>
+    <string name="events_load_more">और लोड करें</string>
+    <string name="event_login">साइन इन किया गया</string>
+    <string name="event_login_failed">साइन इन विफल</string>
+    <string name="event_logout">साइन आउट किया गया</string>
+    <string name="event_revoke">सत्र रद्द किया गया</string>
+    <string name="event_update_device_name">डिवाइस का नाम बदला गया</string>
+    <string name="event_mount">डिस्क माउंट की गई</string>
+    <string name="event_mount_failed">डिस्क माउंट नहीं हो सकी</string>
+    <string name="event_unmount">डिस्क अनमाउंट की गई</string>
+    <string name="event_format_disk">डिस्क फ़ॉर्मैट की गई</string>
+    <string name="event_format_disk_failed">डिस्क फ़ॉर्मैट नहीं हो सकी</string>
+    <string name="event_reason_invalid_password">गलत पासवर्ड</string>
+    <string name="event_reason_invalid_login_request">अमान्य साइन इन अनुरोध</string>
+    <string name="event_reason_remote_access_disabled">दूरस्थ पहुँच बंद है</string>
+    <string name="event_reason_login_expired">साइन इन अनुरोध की अवधि समाप्त</string>
+    <string name="event_reason_too_many_login_attempts">साइन इन के बहुत अधिक प्रयास</string>
+    <string name="event_reason_rejected">साइन इन अनुरोध अस्वीकार</string>
+    <string name="event_reason_canceled">साइन इन अनुरोध रद्द</string>
+    <string name="event_reason_peer_identity_changed">क्लाइंट की पहचान बदल गई है</string>
+    <string name="event_reason_password_setup_required">साइन-इन पासवर्ड सेट नहीं है</string>
+    <string name="event_reason_internal_error">सर्वर की आंतरिक त्रुटि</string>
+    <string name="event_view_raw">मूल डेटा देखें</string>
+</resources>

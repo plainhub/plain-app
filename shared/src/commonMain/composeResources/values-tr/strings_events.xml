@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Olaylar</string>
+    <string name="event_client">İstemci</string>
+    <string name="events_empty">Olay yok</string>
+    <string name="events_load_more">Daha fazla yükle</string>
+    <string name="event_login">Oturum açıldı</string>
+    <string name="event_login_failed">Oturum açılamadı</string>
+    <string name="event_logout">Oturum kapatıldı</string>
+    <string name="event_revoke">Oturum iptal edildi</string>
+    <string name="event_update_device_name">Cihaz adı değiştirildi</string>
+    <string name="event_mount">Disk bağlandı</string>
+    <string name="event_mount_failed">Disk bağlanamadı</string>
+    <string name="event_unmount">Disk bağlantısı kaldırıldı</string>
+    <string name="event_format_disk">Disk biçimlendirildi</string>
+    <string name="event_format_disk_failed">Disk biçimlendirilemedi</string>
+    <string name="event_reason_invalid_password">Yanlış parola</string>
+    <string name="event_reason_invalid_login_request">Geçersiz oturum açma isteği</string>
+    <string name="event_reason_remote_access_disabled">Uzaktan erişim devre dışı</string>
+    <string name="event_reason_login_expired">Oturum açma isteğinin süresi doldu</string>
+    <string name="event_reason_too_many_login_attempts">Çok fazla oturum açma denemesi</string>
+    <string name="event_reason_rejected">Oturum açma isteği reddedildi</string>
+    <string name="event_reason_canceled">Oturum açma isteği iptal edildi</string>
+    <string name="event_reason_peer_identity_changed">İstemci kimliği değişti</string>
+    <string name="event_reason_password_setup_required">Oturum açma parolası yapılandırılmadı</string>
+    <string name="event_reason_internal_error">Dahili sunucu hatası</string>
+    <string name="event_view_raw">Ham verileri görüntüle</string>
+</resources>

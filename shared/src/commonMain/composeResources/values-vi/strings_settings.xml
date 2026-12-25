@@ -157,4 +157,14 @@
     <string name="clipboard_history">Lịch sử clipboard</string>
     <string name="clipboard_source_local">Thiết bị này</string>
     <string name="clipboard_sync_tips_dir">Chọn mỗi desktop đồng bộ nội dung gì trong phần cài đặt phía desktop.</string>
+    <string name="app_restore_ready">Bản sao lưu đã sẵn sàng để khôi phục. Đóng và mở lại ứng dụng để áp dụng.</string>
+    <string name="legacy_data_upgrade">Nâng cấp dữ liệu</string>
+    <string name="legacy_data_upgrade_prompt">Nhập dữ liệu ứng dụng cũ của bạn. Bạn cũng có thể thực hiện sau trong Cài đặt.</string>
+    <string name="legacy_data_upgrade_skip">Bỏ qua</string>
+    <string name="legacy_data_upgrade_retained">Đã nhập dữ liệu. Một bản sao dữ liệu cũ vẫn còn trên thiết bị này.</string>
+    <string name="legacy_data_upgrade_cleared">Dữ liệu cũ đã nhập được xóa khỏi vị trí trước đó.</string>
+    <string name="legacy_data_upgrade_unavailable">Không có dữ liệu cũ để nhập trên thiết bị này.</string>
+    <string name="legacy_data_upgrade_error">Không thể hoàn tất thao tác. Hãy thử lại.</string>
+    <string name="legacy_data_upgrade_delete">Xóa dữ liệu cũ</string>
+    <string name="legacy_data_upgrade_delete_prompt">Xóa các bản sao cũ của dữ liệu đã nhập? Dữ liệu đã nhập vẫn khả dụng trong ứng dụng.</string>
 </resources>

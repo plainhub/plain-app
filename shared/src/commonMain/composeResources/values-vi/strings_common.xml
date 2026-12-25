@@ -90,6 +90,7 @@
     <string name="loading">Đang tải...</string>
     <string name="searching">Đang tìm kiếm...</string>
     <string name="searching_devices">Đang tìm kiếm thiết bị...</string>
+    <string name="no_paired_devices_hint">Ghép nối thiết bị để quản lý từ xa.</string>
     <string name="no_devices_found">Không tìm thấy thiết bị...\n\nĐảm bảo máy phát và điện thoại của bạn đang kết nối với cùng một mạng Wi-Fi.</string>
     <string name="no_data">Không có dữ liệu</string>
     <string name="load_failed">Load thất bại</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">Màn hình chính là gì?</string>
     <string name="home_screen_help_text">Màn hình chính là màn hình chính của điện thoại, nơi có các biểu tượng ứng dụng. Thao tác này sẽ thêm phím tắt của tệp vào đó để bạn có thể mở bất cứ lúc nào như một ứng dụng.</string>
     <string name="help">Trợ giúp</string>
+    <string name="markdown_guide">Hướng dẫn Markdown</string>
     <string name="bluetooth_permission_denied">Quyền Bluetooth bị từ chối. Hãy bật Bluetooth cho PlainApp trong Cài đặt.</string>
     <string name="bluetooth_off">Bluetooth đang tắt. Hãy bật trong Trung tâm điều khiển hoặc Cài đặt.</string>
     <string name="open_settings">Mở Cài đặt</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Thử từ khóa ngắn hơn hoặc quay lại "Tất cả".</string>
     <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="clear_search_term">Xóa từ khóa tìm kiếm</string>
+    <string name="delete_from_system_photos">Xóa khỏi Ảnh Apple</string>
 </resources>

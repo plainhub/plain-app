@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Ghép nối thiết bị khác</string>
     <string name="confirm_to_send_files_to_file_assistant">Bạn có muốn gửi các tập tin này đến Trợ lý Truyền tệp không?</string>
     <string name="confirm_to_send_file_to_file_assistant">Bạn có muốn gửi tập tin này đến Trợ lý Truyền tệp không?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Mở PlainApp trên thiết bị kia và so sánh mã ghép đôi trên hai thiết bị.</string>
     <string name="pairing_allow_matching_code">Chỉ nhấn “%1$s” nếu hai mã trùng nhau.</string>
     <string name="pairing_compare_code">Chỉ cho phép ghép đôi nếu hai mã trùng nhau.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Chia sẻ thư mục</string>
     <string name="share_this_folder">Chia sẻ thư mục này</string>
     <string name="folder_card_items">%1$d mục</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Không có tải xuống nào hoàn tất</string>
     <string name="saved_n_of_m">Đã lưu %1$d/%2$d mục</string>
     <string name="saved_to_x">Đã lưu vào %1$s</string>
+    <string name="pair_chat_only">Chỉ trò chuyện</string>
+    <string name="peer_manage_access">Có quyền quản lý</string>
+    <string name="remote_management">Quản lý từ xa</string>
+    <string name="managed_authorization_changed">Quyền quản lý hoặc danh tính thiết bị đã thay đổi. Hãy chọn lại thiết bị từ menu thiết bị.</string>
+    <string name="managed_permission_denied">Không được phép truy cập. Hãy kiểm tra quyền và cài đặt truy cập từ xa trên thiết bị đích.</string>
+    <string name="web_access_request">Yêu cầu truy cập</string>
+    <string name="web_access_request_message">Cho phép truy cập từ xa vào %1$s trên thiết bị này?</string>
+    <string name="request_permission">Yêu cầu cấp quyền</string>
+    <string name="remote_permission_request_sent">Đã gửi yêu cầu cấp quyền. Hãy xác nhận trên thiết bị kia.</string>
+    <string name="remote_permission_required">Thiết bị này chưa cấp quyền truy cập. Hãy yêu cầu cấp quyền để tiếp tục.</string>
+    <string name="pairing_failed">Ghép đôi không thành công.</string>
+    <string name="pairing_expired">Đã hết hạn</string>
+    <string name="pairing_qr_expired">Mã QR ghép nối đã hết hạn. Hãy mở lại mã QR trên thiết bị kia và quét lại.</string>
     <string name="confirm_unpair_device">Hủy ghép nối với %1$s?</string>
     <string name="delete_chat_history">Xóa lịch sử trò chuyện</string>
     <string name="nearby_my_devices">Thiết bị của tôi</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Không thể tìm thiết bị Bluetooth</string>
     <string name="nearby_search_lan_only">Chỉ tìm trong mạng cục bộ</string>
     <string name="nearby_bluetooth_enable">Bật Bluetooth</string>
+    <string name="pairing_scan_qrcode">Quét bằng điện thoại khác để ghép nối với điện thoại này.</string>
+    <string name="pairing_manage_identity_changed">Khóa công khai của thiết bị đã thay đổi. Chỉ tin cậy nếu bạn nhận ra thiết bị và dự kiến có thay đổi này.</string>
+    <string name="nearby_lan_permission_hint">Cho phép truy cập mạng cục bộ để tìm và kết nối với thiết bị trên mạng Wi-Fi của bạn.</string>
+    <string name="nearby_lan_allow">Cho phép truy cập</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Truyền tin nhắn và tệp trực tiếp qua Wi-Fi mà không cần bộ định tuyến.</string>
     <string name="unpair_device_hint">Lịch sử trò chuyện được giữ lại. Hãy ghép nối lại để sử dụng thiết bị này.</string>
+    <string name="pair_choose_connection">Chọn cách kết nối với thiết bị này</string>
+    <string name="pair_chat_description">Trao đổi tin nhắn và tệp</string>
+    <string name="pair_control_description">Quản lý thiết bị này và trao đổi tin nhắn, tệp</string>
+    <string name="pair_continue">Tiếp tục</string>
+    <string name="pairing_rejected">Yêu cầu ghép đôi đã bị từ chối.</string>
+    <string name="pairing_too_many_attempts">Đã thử ghép đôi quá nhiều lần. Vui lòng thử lại sau một phút.</string>
+    <string name="pairing_waiting_for_confirmation">Hãy cho phép yêu cầu này trong PlainApp trên thiết bị kia.</string>
+    <string name="choose_storage_location">Chọn vị trí lưu trữ</string>
+    <string name="folder_picker_root">Thư mục gốc</string>
+    <string name="folder_picker_no_subfolders_selectable">Không có thư mục con. Bạn vẫn có thể chọn thư mục này.</string>
+    <string name="folder_picker_no_subfolders">Không có thư mục con</string>
+    <string name="folder_picker_title">Chọn thư mục</string>
+    <string name="add_to_bookmarks">Thêm vào dấu trang</string>
 </resources>

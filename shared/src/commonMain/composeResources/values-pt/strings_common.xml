@@ -90,6 +90,7 @@
     <string name="loading">Carregando...</string>
     <string name="searching">Pesquisando...</string>
     <string name="searching_devices">Pesquisando dispositivos...</string>
+    <string name="no_paired_devices_hint">Pareie um dispositivo para gerenciá-lo remotamente.</string>
     <string name="no_devices_found">Pesquisando dispositivos...\n\nCertifique-se de que o player e seu telefone estão conectados à mesma rede Wi-Fi.</string>
     <string name="no_data">Sem dados</string>
     <string name="load_failed">Falha no carregamento</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">O que é a tela inicial?</string>
     <string name="home_screen_help_text">A tela inicial é a tela principal do telefone, onde ficam os ícones dos aplicativos. Isso adiciona ali um atalho para o arquivo, para abri-lo a qualquer momento como um app.</string>
     <string name="help">Ajuda</string>
+    <string name="markdown_guide">Guia do Markdown</string>
     <string name="bluetooth_permission_denied">Permissão do Bluetooth negada. Ative o Bluetooth para o PlainApp nos Ajustes.</string>
     <string name="bluetooth_off">O Bluetooth está desligado. Ative-o na Central de Controle ou nos Ajustes.</string>
     <string name="open_settings">Abrir ajustes</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Tente uma palavra-chave mais curta ou volte para "Tudo".</string>
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="clear_search_term">Limpar termo de pesquisa</string>
+    <string name="delete_from_system_photos">Excluir do app Fotos da Apple</string>
 </resources>

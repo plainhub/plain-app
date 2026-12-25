@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">시스템 및 앱</string>
     <string name="video_save_to">비디오가 %1$s에 저장되었습니다</string>
     <string name="video_save_to_failed">비디오 저장 실패</string>
     <string name="image_save_to">이미지가 %1$s에 저장되었습니다</string>
@@ -54,4 +55,9 @@
     <string name="app_files">앱 파일</string>
     <string name="app_files_desc">채팅에서 공유된 파일</string>
     <string name="no_app_files">아직 파일이 없습니다</string>
+    <string name="add_folder">폴더 추가</string>
+    <string name="manage_files">파일 관리</string>
+    <string name="title_asc">제목 (오름차순)</string>
+    <string name="title_desc">제목 (내림차순)</string>
+    <string name="permanently_delete_file">영구 삭제</string>
 </resources>

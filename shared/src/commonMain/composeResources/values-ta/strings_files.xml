@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">அமைப்பு மற்றும் செயலிகள்</string>
     <string name="video_save_to">வீடியோ %1$s க்கு சேமிக்கப்பட்டது</string>
     <string name="video_save_to_failed">வீடியோ சேமிக்க முடியவில்லை</string>
     <string name="image_save_to">படம் %1$s இல் சேமிக்கப்பட்டது</string>
@@ -54,4 +55,9 @@
     <string name="app_files">ஆப் கோப்புகள்</string>
     <string name="app_files_desc">அரட்டையில் பகிரப்பட்ட கோப்புகள்</string>
     <string name="no_app_files">இன்னும் கோப்புகள் இல்லை</string>
+    <string name="add_folder">கோப்புறையைச் சேர்க்கவும்</string>
+    <string name="manage_files">கோப்புகளை நிர்வகிக்கவும்</string>
+    <string name="title_asc">தலைப்பு (A முதல் Z)</string>
+    <string name="title_desc">தலைப்பு (Z முதல் A)</string>
+    <string name="permanently_delete_file">நிரந்தரமாக நீக்கு</string>
 </resources>

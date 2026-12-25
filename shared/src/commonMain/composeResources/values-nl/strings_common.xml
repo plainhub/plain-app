@@ -90,6 +90,7 @@
     <string name="loading">Laden…</string>
     <string name="searching">Zoeken…</string>
     <string name="searching_devices">Apparaten zoeken…</string>
+    <string name="no_paired_devices_hint">Koppel een apparaat om het op afstand te beheren.</string>
     <string name="no_devices_found">Apparaten zoeken…\n\nZorg ervoor dat de speler en uw telefoon zijn verbonden met hetzelfde Wi-Fi-netwerk.</string>
     <string name="no_data">Geen gegevens</string>
     <string name="load_failed">Laden mislukt</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">Wat is het startscherm?</string>
     <string name="home_screen_help_text">Het startscherm is het hoofdscherm van je telefoon, met de app-pictogrammen. Hiermee wordt daar een snelkoppeling naar het bestand toegevoegd, die je altijd als een app kunt openen.</string>
     <string name="help">Help</string>
+    <string name="markdown_guide">Markdown-handleiding</string>
     <string name="bluetooth_permission_denied">Bluetooth-toestemming geweigerd. Schakel Bluetooth voor PlainApp in bij Instellingen.</string>
     <string name="bluetooth_off">Bluetooth is uitgeschakeld. Zet het aan in het Bedieningscentrum of in Instellingen.</string>
     <string name="open_settings">Instellingen openen</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">Probeer een korter trefwoord of ga terug naar "Alles".</string>
     <string name="recent_searches">Recente zoekopdrachten</string>
     <string name="clear_search_term">Zoekterm wissen</string>
+    <string name="delete_from_system_photos">Verwijderen uit Apple Foto’s</string>
 </resources>

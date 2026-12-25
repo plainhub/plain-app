@@ -10,4 +10,5 @@
     <string name="shortcut_videos">비디오</string>
     <string name="shortcut_audio">오디오</string>
     <string name="shortcut_files">파일</string>
+    <string name="http_server">HTTP 서버</string>
 </resources>

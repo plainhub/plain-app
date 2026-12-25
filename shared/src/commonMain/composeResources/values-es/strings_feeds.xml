@@ -75,4 +75,12 @@
     <string name="feed_err_server">Error del servidor</string>
     <string name="feed_err_ssl">Error de certificado</string>
     <string name="feed_err_parse">Formato de fuente no válido</string>
+    <string name="n_unread">%1$d sin leer</string>
+    <string name="all_read">Todo leído</string>
+    <string name="mark_all_read">Marcar todo como leído</string>
+    <string name="latest_entry">Último: %1$s</string>
+    <string name="mark_as_read">Marcar como leído</string>
+    <string name="mark_as_unread">Marcar como no leído</string>
+    <string name="read">Leído</string>
+    <string name="unread">Sin leer</string>
 </resources>

@@ -132,6 +132,7 @@
     <string name="background_online_failed">無法保持背景執行，可以嘗試下方的 Stay Online。</string>
     <string name="enable_desktop_access">開啟桌面存取</string>
     <string name="disable_desktop_access">關閉桌面存取</string>
+    <string name="login_compare_code">允許登入之前，請確認兩台裝置上的驗證碼相同。</string>
     <string name="home_try_other_addresses">嘗試其他位址</string>
     <string name="home_remote_access">遠端存取</string>
     <string name="services">服務</string>
@@ -193,4 +194,21 @@
     <string name="check_root_access">授權 Root</string>
     <string name="root_terminal_access_hint">僅用於遠端終端機，不需要 Shizuku。</string>
     <string name="terminal_setup_shizuku_hint">若要使用終端機，請先在「無線偵錯」中設定 Shizuku。</string>
+    <string name="screen_mirror">螢幕鏡像</string>
+    <string name="mirror_view">檢視螢幕</string>
+    <string name="mirror_title">檢視 %1$s 的螢幕</string>
+    <string name="mirror_intro">對方裝置允許分享後，你就可以檢視其螢幕並啟用遠端控制。</string>
+    <string name="mirror_wait">請拿起 %1$s。在系統提示中選擇要分享的內容，然後確認螢幕分享。</string>
+    <string name="mirror_failed">螢幕分享已結束或無法啟動。請檢查連線，並在 %1$s 上確認分享。</string>
+    <string name="mirror_view_only">僅檢視</string>
+    <string name="mirror_control">遠端控制</string>
+    <string name="mirror_controlling">控制中</string>
+    <string name="mirror_control_permission">若要改用無障礙功能，請在 %1$s 的無障礙設定中啟用 PlainApp，然後再次點選遠端控制。</string>
+    <string name="mirror_stop_control">停止控制</string>
+    <string name="mirror_quality">品質</string>
+    <string name="mirror_hd">HD</string>
+    <string name="mirror_smooth">流暢</string>
+    <string name="mirror_checking">正在檢查 Shizuku…</string>
+    <string name="mirror_unavailable">Shizuku 無法使用</string>
+    <string name="mirror_accessibility">使用無障礙功能</string>
 </resources>

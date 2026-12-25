@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">События</string>
+    <string name="event_client">Клиент</string>
+    <string name="events_empty">Нет событий</string>
+    <string name="events_load_more">Загрузить ещё</string>
+    <string name="event_login">Вход выполнен</string>
+    <string name="event_login_failed">Ошибка входа</string>
+    <string name="event_logout">Выход выполнен</string>
+    <string name="event_revoke">Сеанс отозван</string>
+    <string name="event_update_device_name">Имя устройства изменено</string>
+    <string name="event_mount">Диск подключён</string>
+    <string name="event_mount_failed">Ошибка подключения диска</string>
+    <string name="event_unmount">Диск отключён</string>
+    <string name="event_format_disk">Диск отформатирован</string>
+    <string name="event_format_disk_failed">Ошибка форматирования диска</string>
+    <string name="event_reason_invalid_password">Неверный пароль</string>
+    <string name="event_reason_invalid_login_request">Недействительный запрос входа</string>
+    <string name="event_reason_remote_access_disabled">Удалённый доступ отключён</string>
+    <string name="event_reason_login_expired">Срок запроса входа истёк</string>
+    <string name="event_reason_too_many_login_attempts">Слишком много попыток входа</string>
+    <string name="event_reason_rejected">Запрос входа отклонён</string>
+    <string name="event_reason_canceled">Запрос входа отменён</string>
+    <string name="event_reason_peer_identity_changed">Идентификатор клиента изменился</string>
+    <string name="event_reason_password_setup_required">Пароль для входа не настроен</string>
+    <string name="event_reason_internal_error">Внутренняя ошибка сервера</string>
+    <string name="event_view_raw">Просмотреть исходные данные</string>
+</resources>

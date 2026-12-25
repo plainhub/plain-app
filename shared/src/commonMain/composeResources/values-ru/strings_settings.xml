@@ -157,4 +157,14 @@
     <string name="clipboard_history">История буфера обмена</string>
     <string name="clipboard_source_local">Это устройство</string>
     <string name="clipboard_sync_tips_dir">Что синхронизирует каждый десктоп, выбирается в его настройках.</string>
+    <string name="app_restore_ready">Резервная копия готова к восстановлению. Закройте и снова откройте приложение, чтобы применить её.</string>
+    <string name="legacy_data_upgrade">Обновление данных</string>
+    <string name="legacy_data_upgrade_prompt">Импортируйте старые данные приложения. Это можно сделать позже в настройках.</string>
+    <string name="legacy_data_upgrade_skip">Пропустить</string>
+    <string name="legacy_data_upgrade_retained">Данные импортированы. Копия старых данных осталась на этом устройстве.</string>
+    <string name="legacy_data_upgrade_cleared">Импортированные старые данные удалены из прежнего места хранения.</string>
+    <string name="legacy_data_upgrade_unavailable">На этом устройстве нет старых данных для импорта.</string>
+    <string name="legacy_data_upgrade_error">Не удалось завершить операцию. Попробуйте снова.</string>
+    <string name="legacy_data_upgrade_delete">Удалить старые данные</string>
+    <string name="legacy_data_upgrade_delete_prompt">Удалить старые копии импортированных данных? Импортированные данные останутся доступны в приложении.</string>
 </resources>

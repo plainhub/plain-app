@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">ইভেন্ট</string>
+    <string name="event_client">ক্লায়েন্ট</string>
+    <string name="events_empty">কোনো ইভেন্ট নেই</string>
+    <string name="events_load_more">আরো লোড করুন</string>
+    <string name="event_login">সাইন ইন হয়েছে</string>
+    <string name="event_login_failed">সাইন ইন ব্যর্থ</string>
+    <string name="event_logout">সাইন আউট হয়েছে</string>
+    <string name="event_revoke">সেশন প্রত্যাহার করা হয়েছে</string>
+    <string name="event_update_device_name">ডিভাইসের নাম পরিবর্তন হয়েছে</string>
+    <string name="event_mount">ডিস্ক মাউন্ট হয়েছে</string>
+    <string name="event_mount_failed">ডিস্ক মাউন্ট ব্যর্থ</string>
+    <string name="event_unmount">ডিস্ক আনমাউন্ট হয়েছে</string>
+    <string name="event_format_disk">ডিস্ক ফরম্যাট হয়েছে</string>
+    <string name="event_format_disk_failed">ডিস্ক ফরম্যাট ব্যর্থ</string>
+    <string name="event_reason_invalid_password">ভুল পাসওয়ার্ড</string>
+    <string name="event_reason_invalid_login_request">অবৈধ সাইন ইন অনুরোধ</string>
+    <string name="event_reason_remote_access_disabled">দূরবর্তী অ্যাক্সেস বন্ধ আছে</string>
+    <string name="event_reason_login_expired">সাইন ইন অনুরোধের মেয়াদ শেষ</string>
+    <string name="event_reason_too_many_login_attempts">সাইন ইনের অনেক বেশি চেষ্টা করা হয়েছে</string>
+    <string name="event_reason_rejected">সাইন ইন অনুরোধ প্রত্যাখ্যান করা হয়েছে</string>
+    <string name="event_reason_canceled">সাইন ইন অনুরোধ বাতিল করা হয়েছে</string>
+    <string name="event_reason_peer_identity_changed">ক্লায়েন্টের পরিচয় পরিবর্তিত হয়েছে</string>
+    <string name="event_reason_password_setup_required">সাইন-ইন পাসওয়ার্ড সেট করা নেই</string>
+    <string name="event_reason_internal_error">সার্ভারের অভ্যন্তরীণ ত্রুটি</string>
+    <string name="event_view_raw">মূল ডেটা দেখুন</string>
+</resources>

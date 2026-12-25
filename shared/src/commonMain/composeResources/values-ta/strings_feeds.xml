@@ -75,4 +75,12 @@
     <string name="feed_err_server">சேவையக பிழை</string>
     <string name="feed_err_ssl">சான்றிதழ் பிழை</string>
     <string name="feed_err_parse">ஊட்ட வடிவம் தவறானது</string>
+    <string name="n_unread">%1$d படிக்காதவை</string>
+    <string name="all_read">அனைத்தும் படிக்கப்பட்டன</string>
+    <string name="mark_all_read">அனைத்தையும் படித்ததாகக் குறிக்கவும்</string>
+    <string name="latest_entry">சமீபத்தியது: %1$s</string>
+    <string name="mark_as_read">படித்ததாகக் குறிக்கவும்</string>
+    <string name="mark_as_unread">படிக்காததாகக் குறிக்கவும்</string>
+    <string name="read">படித்தவை</string>
+    <string name="unread">படிக்காதவை</string>
 </resources>

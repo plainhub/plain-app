@@ -75,4 +75,12 @@
     <string name="feed_err_server">সার্ভার ত্রুটি</string>
     <string name="feed_err_ssl">সার্টিফিকেট ত্রুটি</string>
     <string name="feed_err_parse">ফিড ফরম্যাট অবৈধ</string>
+    <string name="n_unread">%1$dটি অপঠিত</string>
+    <string name="all_read">সব পড়া হয়েছে</string>
+    <string name="mark_all_read">সব পড়া হয়েছে বলে চিহ্নিত করুন</string>
+    <string name="latest_entry">সর্বশেষ: %1$s</string>
+    <string name="mark_as_read">পড়া হয়েছে বলে চিহ্নিত করুন</string>
+    <string name="mark_as_unread">অপঠিত হিসেবে চিহ্নিত করুন</string>
+    <string name="read">পঠিত</string>
+    <string name="unread">অপঠিত</string>
 </resources>

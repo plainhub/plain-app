@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">Klasörü tekrar seç</string>
+    <string name="access_photos_request_help">Sistem fotoğraflarınızı ve videolarınızı burada göstermek için erişime izin verin.</string>
+    <string name="access_photos_settings_help">Sistem ayarlarında PlainApp\'in fotoğraflara ve videolara erişmesine izin verin.</string>
+    <string name="access_photos_restricted_help">Ekran Süresi veya aygıt yönetimi fotoğraf erişimini kısıtlıyor. Aygıt yöneticisinden izin vermesini isteyin.</string>
+    <string name="access_photos_limited_help">PlainApp fotoğraf ve videolarınızın yalnızca bir kısmını gösterebilir. Daha fazlası için Ayarlar\'dan erişime izin verin.</string>
+    <string name="photo_access_settings">Fotoğraf erişim ayarları</string>
+    <string name="photo_full_access_hint">Tüm fotoğraf ve videoları görmek için Ayarlar\'da Tam Erişim\'i seçin.</string>
+    <string name="access_add_folder_help">Dosyaları kopyalamadan müzik, video ve belgeleri göstermek için bir klasör seçin.</string>
+    <string name="access_folder_unavailable_help">Klasör taşınmış veya erişim süresi dolmuş olabilir. Dosyalar uygulamasından tekrar seçin.</string>
+    <string name="access_files_help">Görüntüleri, videoları, müzikleri ve belgeleri göstermek için sistem ayarlarından PlainApp\'e dosyaları yönetme izni verin.</string>
     <string name="access_feature_help">Sistem izni gerekiyor. İzin vermek için anahtarı açın.</string>
     <string name="access_settings_title">Uzaktan erişim ayarları</string>
     <string name="access_settings_description">Uzaktaki istemcilerin erişebileceği telefon verilerini ve özelliklerini seçin.</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">Telefon bildirimlerini görüntüle, yanıtla ve temizle</string>
     <string name="access_clipboard_description">Kopyalanan metni bu telefon ile uzaktaki istemciler arasında eşitle</string>
     <string name="access_permission_denied">Sistem izni verilmedi. Uzaktan erişim açılmadı.</string>
+    <string name="access_shizuku_required">Shizuku yetkilendirilmemiş. Bu özelliği kullanmak için Kablosuz hata ayıklama üzerinden Shizuku\'yu ayarlayın.</string>
     <string name="access_permission_unavailable">Sistem izni eksik. Uzaktan erişim kullanılamıyor.</string>
     <string name="access_contacts">Kişiler</string>
     <string name="access_sms">Kısa mesajlar</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">Telefon numaraları</string>
     <string name="access_go_to_settings">Sistem ayarlarını aç</string>
     <string name="access_allow">Erişime izin ver</string>
+    <string name="files_choose_folder">Klasör seç</string>
+    <string name="files_choose_folder_help">“iPhone\'umda” veya iCloud Drive\'da bir klasör seçin.</string>
+    <string name="files_local_storage">Yerel dosyalar</string>
     <string name="hardware_sharing">Donanım paylaşımı</string>
     <string name="hardware_speaker">Hoparlör</string>
     <string name="hardware_speaker_access_description">Eşleştirilmiş cihazların bu cihazda ses çalmasına izin verin.</string>
+    <string name="hardware_microphone">Mikrofon</string>
+    <string name="hardware_camera">Kamera</string>
+    <string name="hardware_microphone_description">Eşleştirilen cihazların bu mikrofonu kullanmasına izin verin.</string>
+    <string name="hardware_camera_description">Eşleştirilen cihazların bu kamerayı kullanmasına izin verin.</string>
+    <string name="camera_switch_lens">Kamerayı değiştir</string>
+    <string name="camera_unavailable">Kamera kullanılamıyor</string>
+    <string name="camera_retry_hint">%1$s üzerinde PlainApp\'i açık tutun; kamera iznini ve ağ bağlantısını kontrol edin.</string>
+    <string name="camera_photo">Fotoğraf</string>
+    <string name="camera_video">Video</string>
+    <string name="camera_save_failed">Fotoğraf arşivinize kaydedilemedi. İzinleri ve kullanılabilir depolama alanını kontrol edin.</string>
+    <string name="camera_control_failed">Kamera kontrolü kullanılamıyor</string>
 </resources>

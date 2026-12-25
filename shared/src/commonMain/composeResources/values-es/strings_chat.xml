@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Vincular otro dispositivo</string>
     <string name="confirm_to_send_files_to_file_assistant">¿Le gustaría enviar estos archivos al Asistente de Transferencia de Archivos?</string>
     <string name="confirm_to_send_file_to_file_assistant">¿Le gustaría enviar estos archivos al Asistente de Transferencia de Archivos?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Abre PlainApp en el otro dispositivo y compara los códigos de emparejamiento de ambos dispositivos.</string>
     <string name="pairing_allow_matching_code">Toca «%1$s» solo si los códigos coinciden.</string>
     <string name="pairing_compare_code">Permite el emparejamiento solo si coinciden los códigos.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Compartir carpeta</string>
     <string name="share_this_folder">Compartir esta carpeta</string>
     <string name="folder_card_items">%1$d elementos</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">No hay descargas terminadas</string>
     <string name="saved_n_of_m">%1$d de %2$d elementos guardados</string>
     <string name="saved_to_x">Guardado en %1$s</string>
+    <string name="pair_chat_only">Solo chat</string>
+    <string name="peer_manage_access">Puede gestionar</string>
+    <string name="remote_management">Gestión remota</string>
+    <string name="managed_authorization_changed">El acceso de gestión o la identidad del dispositivo han cambiado. Vuelve a elegir el dispositivo en el menú de dispositivos.</string>
+    <string name="managed_permission_denied">El acceso no está permitido. Comprueba el acceso remoto y los permisos en el dispositivo de destino.</string>
+    <string name="web_access_request">Solicitud de acceso</string>
+    <string name="web_access_request_message">¿Permitir el acceso remoto a %1$s en este dispositivo?</string>
+    <string name="request_permission">Solicitar permiso</string>
+    <string name="remote_permission_request_sent">Solicitud de permiso enviada. Confírmala en el otro dispositivo.</string>
+    <string name="remote_permission_required">Este dispositivo no ha concedido acceso. Solicita permiso para continuar.</string>
+    <string name="pairing_failed">No se pudieron vincular los dispositivos.</string>
+    <string name="pairing_expired">Caducado</string>
+    <string name="pairing_qr_expired">Este código QR de vinculación ha caducado. Vuelve a abrir el código QR en el otro dispositivo y escanéalo de nuevo.</string>
     <string name="confirm_unpair_device">¿Desemparejar %1$s?</string>
     <string name="delete_chat_history">Eliminar historial de chat</string>
     <string name="nearby_my_devices">Mis dispositivos</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">No se pueden detectar dispositivos Bluetooth</string>
     <string name="nearby_search_lan_only">Buscando solo en la red local</string>
     <string name="nearby_bluetooth_enable">Activar Bluetooth</string>
+    <string name="pairing_scan_qrcode">Escanea con otro teléfono para vincularlo con este.</string>
+    <string name="pairing_manage_identity_changed">La clave pública del dispositivo ha cambiado. Confía en él solo si lo reconoces y esperabas este cambio.</string>
+    <string name="nearby_lan_permission_hint">Permite el acceso a la red local para encontrar dispositivos en tu red Wi-Fi y conectarte a ellos.</string>
+    <string name="nearby_lan_allow">Permitir acceso</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Transfiere mensajes y archivos directamente por Wi-Fi, sin un router.</string>
     <string name="unpair_device_hint">Se conserva el historial de chat. Vuelve a emparejar este dispositivo para usarlo.</string>
+    <string name="pair_choose_connection">Elige cómo conectarte a este dispositivo</string>
+    <string name="pair_chat_description">Intercambiar mensajes y archivos</string>
+    <string name="pair_control_description">Administrar este dispositivo e intercambiar mensajes y archivos</string>
+    <string name="pair_continue">Continuar</string>
+    <string name="pairing_rejected">Se ha rechazado la solicitud de vinculación.</string>
+    <string name="pairing_too_many_attempts">Demasiados intentos de vinculación. Inténtalo de nuevo en un minuto.</string>
+    <string name="pairing_waiting_for_confirmation">Permite esta solicitud en PlainApp en el otro dispositivo.</string>
+    <string name="choose_storage_location">Elegir ubicación de almacenamiento</string>
+    <string name="folder_picker_root">Carpeta raíz</string>
+    <string name="folder_picker_no_subfolders_selectable">No hay subcarpetas. Aún puedes elegir esta carpeta.</string>
+    <string name="folder_picker_no_subfolders">No hay subcarpetas</string>
+    <string name="folder_picker_title">Elegir carpeta</string>
+    <string name="add_to_bookmarks">Añadir a marcadores</string>
 </resources>

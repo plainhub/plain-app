@@ -90,6 +90,7 @@
     <string name="loading">로딩 중…</string>
     <string name="searching">검색 중…</string>
     <string name="searching_devices">기기 검색 중…</string>
+    <string name="no_paired_devices_hint">기기를 페어링하여 원격으로 관리하세요.</string>
     <string name="no_devices_found">기기 검색 중…\n\n플레이어와 휴대폰이 동일한 Wi-Fi에 연결되어 있는지 확인하세요.</string>
     <string name="no_data">데이터 없음</string>
     <string name="load_failed">로드 실패</string>
@@ -165,6 +166,7 @@
     <string name="home_screen_help_title">홈 화면이란?</string>
     <string name="home_screen_help_text">홈 화면은 앱 아이콘이 있는 휴대전화의 기본 화면입니다. 이 작업을 하면 파일 바로 가기가 홈 화면에 추가되어 앱처럼 언제든 열 수 있습니다.</string>
     <string name="help">도움말</string>
+    <string name="markdown_guide">Markdown 사용 안내</string>
     <string name="bluetooth_permission_denied">블루투스 권한이 거부되었습니다. 설정에서 PlainApp의 블루투스를 허용해 주세요.</string>
     <string name="bluetooth_off">블루투스가 꺼져 있습니다. 제어 센터 또는 설정에서 켜 주세요.</string>
     <string name="open_settings">설정 열기</string>
@@ -189,4 +191,5 @@
     <string name="no_results_hint_scope">더 짧은 키워드를 시도하거나 "전체"로 전환하세요</string>
     <string name="recent_searches">최근 검색</string>
     <string name="clear_search_term">검색어 지우기</string>
+    <string name="delete_from_system_photos">Apple 사진에서 삭제</string>
 </resources>

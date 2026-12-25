@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="system_and_apps">Система и приложения</string>
     <string name="video_save_to">Видео сохранено в %1$s</string>
     <string name="video_save_to_failed">Не удалось сохранить видео</string>
     <string name="image_save_to">Изображение сохранено в %1$s</string>
@@ -54,4 +55,9 @@
     <string name="app_files">Файлы приложения</string>
     <string name="app_files_desc">Файлы, которыми поделились в чате</string>
     <string name="no_app_files">Пока нет файлов</string>
+    <string name="add_folder">Добавить папку</string>
+    <string name="manage_files">Управление файлами</string>
+    <string name="title_asc">Название (А–Я)</string>
+    <string name="title_desc">Название (Я–А)</string>
+    <string name="permanently_delete_file">Удалить навсегда</string>
 </resources>

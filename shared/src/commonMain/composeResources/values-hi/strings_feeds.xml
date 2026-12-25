@@ -75,4 +75,12 @@
     <string name="feed_err_server">सर्वर त्रुटि</string>
     <string name="feed_err_ssl">प्रमाणपत्र त्रुटि</string>
     <string name="feed_err_parse">फ़ीड प्रारूप अमान्य</string>
+    <string name="n_unread">%1$d अपठित</string>
+    <string name="all_read">सभी पढ़े गए</string>
+    <string name="mark_all_read">सभी को पढ़ा हुआ चिह्नित करें</string>
+    <string name="latest_entry">नवीनतम: %1$s</string>
+    <string name="mark_as_read">पढ़ा हुआ चिह्नित करें</string>
+    <string name="mark_as_unread">अपठित चिह्नित करें</string>
+    <string name="read">पढ़ा गया</string>
+    <string name="unread">अपठित</string>
 </resources>

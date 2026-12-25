@@ -15,6 +15,7 @@
     <string name="share_link_desc">Bất kỳ ai có liên kết này đều có thể truy cập tệp được chia sẻ đến khi hết hạn</string>
     <string name="share_links">Liên kết đã chia sẻ</string>
     <string name="share_links_desc">Liên kết bạn tạo cho tệp và thư mục</string>
+    <string name="edit_share_link">Chỉnh sửa liên kết chia sẻ</string>
     <string name="share_name_placeholder">Tên</string>
     <string name="share_no_links">Không có liên kết chia sẻ</string>
     <string name="share_read_only">Chỉ đọc</string>

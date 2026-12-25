@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">Ander apparaat koppelen</string>
     <string name="confirm_to_send_files_to_file_assistant">Wilt u deze bestanden naar de Bestandsoverdrachtassistent sturen?</string>
     <string name="confirm_to_send_file_to_file_assistant">Wilt u deze bestanden naar de Bestandsoverdrachtassistent sturen?</string>
     <string name="bluetooth">Bluetooth</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">Open PlainApp op het andere apparaat en vergelijk de koppelingscodes van beide apparaten.</string>
     <string name="pairing_allow_matching_code">Tik alleen op ‘%1$s’ als de codes overeenkomen.</string>
     <string name="pairing_compare_code">Sta koppelen alleen toe als de codes overeenkomen.</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">Map delen</string>
     <string name="share_this_folder">Deze map delen</string>
     <string name="folder_card_items">%1$d items</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">Geen voltooide downloads</string>
     <string name="saved_n_of_m">%1$d van %2$d items opgeslagen</string>
     <string name="saved_to_x">Opgeslagen in %1$s</string>
+    <string name="pair_chat_only">Alleen chat</string>
+    <string name="peer_manage_access">Mag beheren</string>
+    <string name="remote_management">Beheer op afstand</string>
+    <string name="managed_authorization_changed">De beheertoegang of apparaatidentiteit is gewijzigd. Selecteer het apparaat opnieuw in het apparaatmenu.</string>
+    <string name="managed_permission_denied">Toegang is niet toegestaan. Controleer de externe toegang en toestemmingen op het doelapparaat.</string>
+    <string name="web_access_request">Toegangsverzoek</string>
+    <string name="web_access_request_message">Externe toegang tot %1$s op dit apparaat toestaan?</string>
+    <string name="request_permission">Toestemming aanvragen</string>
+    <string name="remote_permission_request_sent">Toestemmingsverzoek verzonden. Bevestig het op het andere apparaat.</string>
+    <string name="remote_permission_required">Dit apparaat heeft geen toegang verleend. Vraag toestemming aan om verder te gaan.</string>
+    <string name="pairing_failed">Koppelen mislukt.</string>
+    <string name="pairing_expired">Verlopen</string>
+    <string name="pairing_qr_expired">Deze QR-code voor koppelen is verlopen. Open de QR-code opnieuw op het andere apparaat en scan opnieuw.</string>
     <string name="confirm_unpair_device">%1$s ontkoppelen?</string>
     <string name="delete_chat_history">Chatgeschiedenis verwijderen</string>
     <string name="nearby_my_devices">Mijn apparaten</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">Geen Bluetooth-apparaten vindbaar</string>
     <string name="nearby_search_lan_only">Alleen zoeken op het lokale netwerk</string>
     <string name="nearby_bluetooth_enable">Bluetooth inschakelen</string>
+    <string name="pairing_scan_qrcode">Scan met een andere telefoon om die aan deze telefoon te koppelen.</string>
+    <string name="pairing_manage_identity_changed">De openbare sleutel van het apparaat is gewijzigd. Vertrouw het apparaat alleen als je het herkent en deze wijziging verwachtte.</string>
+    <string name="nearby_lan_permission_hint">Sta toegang tot het lokale netwerk toe om apparaten op je wifi te vinden en ermee te verbinden.</string>
+    <string name="nearby_lan_allow">Toegang toestaan</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">Verstuur berichten en bestanden direct via wifi, zonder router.</string>
     <string name="unpair_device_hint">Je chatgeschiedenis blijft bewaard. Koppel dit apparaat opnieuw om het te gebruiken.</string>
+    <string name="pair_choose_connection">Kies hoe u verbinding wilt maken met dit apparaat</string>
+    <string name="pair_chat_description">Berichten en bestanden uitwisselen</string>
+    <string name="pair_control_description">Dit apparaat beheren en berichten en bestanden uitwisselen</string>
+    <string name="pair_continue">Doorgaan</string>
+    <string name="pairing_rejected">Het koppelverzoek is geweigerd.</string>
+    <string name="pairing_too_many_attempts">Te veel koppelpogingen. Probeer het over een minuut opnieuw.</string>
+    <string name="pairing_waiting_for_confirmation">Sta dit verzoek toe in PlainApp op het andere apparaat.</string>
+    <string name="choose_storage_location">Opslaglocatie kiezen</string>
+    <string name="folder_picker_root">Hoofdmap</string>
+    <string name="folder_picker_no_subfolders_selectable">Geen submappen. Je kunt deze map nog wel kiezen.</string>
+    <string name="folder_picker_no_subfolders">Geen submappen</string>
+    <string name="folder_picker_title">Map kiezen</string>
+    <string name="add_to_bookmarks">Toevoegen aan bladwijzers</string>
 </resources>

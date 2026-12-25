@@ -15,6 +15,7 @@
     <string name="share_link_desc">このリンクを知る人は、期限まで共有ファイルにアクセスできます</string>
     <string name="share_links">共有リンク</string>
     <string name="share_links_desc">ファイルやフォルダー用に作成したリンク</string>
+    <string name="edit_share_link">共有リンクを編集</string>
     <string name="share_name_placeholder">名前</string>
     <string name="share_no_links">共有リンクはありません</string>
     <string name="share_read_only">読み取り専用</string>

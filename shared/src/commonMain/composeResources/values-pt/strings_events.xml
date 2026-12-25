@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Eventos</string>
+    <string name="event_client">Cliente</string>
+    <string name="events_empty">Nenhum evento</string>
+    <string name="events_load_more">Carregar mais</string>
+    <string name="event_login">Sessão iniciada</string>
+    <string name="event_login_failed">Falha ao iniciar sessão</string>
+    <string name="event_logout">Sessão encerrada</string>
+    <string name="event_revoke">Sessão revogada</string>
+    <string name="event_update_device_name">Nome do dispositivo alterado</string>
+    <string name="event_mount">Disco montado</string>
+    <string name="event_mount_failed">Falha ao montar o disco</string>
+    <string name="event_unmount">Disco desmontado</string>
+    <string name="event_format_disk">Disco formatado</string>
+    <string name="event_format_disk_failed">Falha ao formatar o disco</string>
+    <string name="event_reason_invalid_password">Senha incorreta</string>
+    <string name="event_reason_invalid_login_request">Solicitação de login inválida</string>
+    <string name="event_reason_remote_access_disabled">O acesso remoto está desativado</string>
+    <string name="event_reason_login_expired">Solicitação de login expirada</string>
+    <string name="event_reason_too_many_login_attempts">Muitas tentativas de login</string>
+    <string name="event_reason_rejected">Solicitação de login rejeitada</string>
+    <string name="event_reason_canceled">Solicitação de login cancelada</string>
+    <string name="event_reason_peer_identity_changed">A identidade do cliente mudou</string>
+    <string name="event_reason_password_setup_required">A senha de acesso não está configurada</string>
+    <string name="event_reason_internal_error">Erro interno do servidor</string>
+    <string name="event_view_raw">Ver dados brutos</string>
+</resources>

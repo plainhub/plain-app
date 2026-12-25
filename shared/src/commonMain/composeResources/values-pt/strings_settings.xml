@@ -157,4 +157,14 @@
     <string name="clipboard_history">Histórico da área de transferência</string>
     <string name="clipboard_source_local">Este dispositivo</string>
     <string name="clipboard_sync_tips_dir">Escolha o que cada desktop sincroniza nas configurações do desktop.</string>
+    <string name="app_restore_ready">O backup está pronto para restaurar. Feche e reabra o app para aplicá-lo.</string>
+    <string name="legacy_data_upgrade">Atualização dos dados</string>
+    <string name="legacy_data_upgrade_prompt">Importe os dados antigos do app. Você também pode fazer isso mais tarde em Configurações.</string>
+    <string name="legacy_data_upgrade_skip">Pular</string>
+    <string name="legacy_data_upgrade_retained">Seus dados foram importados. Uma cópia dos dados antigos ainda está neste dispositivo.</string>
+    <string name="legacy_data_upgrade_cleared">Os dados antigos importados foram removidos do local anterior.</string>
+    <string name="legacy_data_upgrade_unavailable">Não há dados antigos para importar neste dispositivo.</string>
+    <string name="legacy_data_upgrade_error">Não foi possível concluir a operação. Tente novamente.</string>
+    <string name="legacy_data_upgrade_delete">Excluir dados antigos</string>
+    <string name="legacy_data_upgrade_delete_prompt">Excluir as cópias antigas dos dados importados? Seus dados importados continuarão disponíveis no app.</string>
 </resources>

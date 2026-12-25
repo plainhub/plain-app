@@ -157,6 +157,7 @@
     <string name="clipboard_history">剪貼簿歷史</string>
     <string name="clipboard_source_local">本機</string>
     <string name="clipboard_sync_tips_dir">每台電腦同步哪些內容，在電腦端設定裡選。</string>
+    <string name="app_restore_ready">備份已準備就緒，可以還原。請關閉並重新開啟應用程式以套用。</string>
     <string name="legacy_data_upgrade">升級資料</string>
     <string name="legacy_data_upgrade_prompt">將舊版應用程式資料匯入新版。你也可以稍後從設定中進行匯入。</string>
     <string name="legacy_data_upgrade_skip">略過</string>

@@ -144,6 +144,7 @@
     <string name="pairing_check_other_device">請在另一台裝置上開啟 PlainApp，\n核對兩台裝置的配對碼。</string>
     <string name="pairing_allow_matching_code">只有配對碼一致時，才點選「%1$s」。</string>
     <string name="pairing_compare_code">兩台裝置的配對碼一致才允許配對。</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">分享資料夾</string>
     <string name="share_this_folder">分享此資料夾</string>
     <string name="folder_card_items">%1$d 項</string>
@@ -221,6 +222,9 @@
     <string name="pair_chat_description">交換訊息和檔案</string>
     <string name="pair_control_description">管理此裝置並交換訊息和檔案</string>
     <string name="pair_continue">繼續</string>
+    <string name="pairing_rejected">配對要求已遭拒絕。</string>
+    <string name="pairing_too_many_attempts">配對嘗試次數過多，請於一分鐘後再試。</string>
+    <string name="pairing_waiting_for_confirmation">請在另一台裝置的 PlainApp 中允許這項請求。</string>
     <string name="choose_storage_location">選擇儲存位置</string>
     <string name="folder_picker_root">根目錄</string>
     <string name="folder_picker_no_subfolders_selectable">沒有子資料夾，仍可選擇目前的資料夾。</string>

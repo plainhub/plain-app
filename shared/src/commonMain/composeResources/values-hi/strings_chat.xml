@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pair_another_device">दूसरा डिवाइस जोड़ें</string>
     <string name="confirm_to_send_files_to_file_assistant">क्या आप इन फ़ाइलों को फ़ाइल ट्रांसफ़र सहायक को भेजना चाहेंगे?</string>
     <string name="confirm_to_send_file_to_file_assistant">क्या आप इन फ़ाइलों को फ़ाइल ट्रांसफ़र सहायक को भेजना चाहेंगे?</string>
     <string name="bluetooth">ब्लूटूथ</string>
@@ -140,6 +141,7 @@
     <string name="pairing_check_other_device">दूसरे डिवाइस पर PlainApp खोलें और दोनों डिवाइस के पेयरिंग कोड मिलाएँ।</string>
     <string name="pairing_allow_matching_code">कोड मेल खाने पर ही “%1$s” पर टैप करें।</string>
     <string name="pairing_compare_code">कोड मेल खाने पर ही पेयरिंग की अनुमति दें।</string>
+    <string name="chat_markdown">Markdown</string>
     <string name="share_folder">फ़ोल्डर साझा करें</string>
     <string name="share_this_folder">इस फ़ोल्डर को साझा करें</string>
     <string name="folder_card_items">%1$d आइटम</string>
@@ -179,6 +181,19 @@
     <string name="no_finished_downloads">कोई पूर्ण डाउनलोड नहीं</string>
     <string name="saved_n_of_m">%2$d में से %1$d सहेजे गए</string>
     <string name="saved_to_x">%1$s में सहेजा गया</string>
+    <string name="pair_chat_only">केवल चैट</string>
+    <string name="peer_manage_access">प्रबंधित कर सकते हैं</string>
+    <string name="remote_management">दूरस्थ प्रबंधन</string>
+    <string name="managed_authorization_changed">प्रबंधन की अनुमति या डिवाइस की पहचान बदल गई है। डिवाइस मेन्यू से डिवाइस फिर से चुनें।</string>
+    <string name="managed_permission_denied">पहुँच की अनुमति नहीं है। लक्ष्य डिवाइस पर दूरस्थ पहुँच और अनुमतियाँ जाँचें।</string>
+    <string name="web_access_request">पहुँच का अनुरोध</string>
+    <string name="web_access_request_message">इस डिवाइस पर %1$s की दूरस्थ पहुँच की अनुमति दें?</string>
+    <string name="request_permission">अनुमति माँगें</string>
+    <string name="remote_permission_request_sent">अनुमति का अनुरोध भेजा गया। दूसरे डिवाइस पर पुष्टि करें।</string>
+    <string name="remote_permission_required">इस डिवाइस ने पहुँच की अनुमति नहीं दी है। आगे बढ़ने के लिए अनुमति माँगें।</string>
+    <string name="pairing_failed">पेयरिंग विफल रही।</string>
+    <string name="pairing_expired">समय समाप्त</string>
+    <string name="pairing_qr_expired">इस पेयरिंग QR कोड की अवधि समाप्त हो गई है। दूसरे डिवाइस पर QR कोड फिर से खोलें और स्कैन करें।</string>
     <string name="confirm_unpair_device">%1$s को अनपेयर करें?</string>
     <string name="delete_chat_history">चैट इतिहास हटाएँ</string>
     <string name="nearby_my_devices">मेरे डिवाइस</string>
@@ -196,5 +211,24 @@
     <string name="nearby_bluetooth_unavailable">ब्लूटूथ डिवाइस नहीं खोजे जा सकते</string>
     <string name="nearby_search_lan_only">केवल स्थानीय नेटवर्क पर खोज जारी है</string>
     <string name="nearby_bluetooth_enable">ब्लूटूथ चालू करें</string>
+    <string name="pairing_scan_qrcode">इस फ़ोन के साथ पेयर करने के लिए दूसरे फ़ोन से स्कैन करें।</string>
+    <string name="pairing_manage_identity_changed">डिवाइस की सार्वजनिक कुंजी बदल गई है। तभी भरोसा करें जब आप डिवाइस को पहचानते हों और इस बदलाव की उम्मीद हो।</string>
+    <string name="nearby_lan_permission_hint">अपने Wi-Fi पर डिवाइस खोजने और कनेक्ट करने के लिए स्थानीय नेटवर्क की अनुमति दें।</string>
+    <string name="nearby_lan_allow">ऐक्सेस की अनुमति दें</string>
+    <string name="wifi_aware_title">Wi-Fi Aware</string>
+    <string name="wifi_aware_transfer_hint">राउटर के बिना सीधे Wi-Fi से संदेश और फ़ाइलें भेजें।</string>
     <string name="unpair_device_hint">चैट इतिहास बना रहेगा। इस डिवाइस का उपयोग करने के लिए फिर से पेयर करें।</string>
+    <string name="pair_choose_connection">चुनें कि इस डिवाइस से कैसे जुड़ना है</string>
+    <string name="pair_chat_description">संदेश और फ़ाइलें भेजें</string>
+    <string name="pair_control_description">इस डिवाइस को प्रबंधित करें और संदेश व फ़ाइलें भेजें</string>
+    <string name="pair_continue">जारी रखें</string>
+    <string name="pairing_rejected">पेयरिंग अनुरोध अस्वीकार कर दिया गया।</string>
+    <string name="pairing_too_many_attempts">पेयरिंग के बहुत अधिक प्रयास हुए। एक मिनट बाद फिर से कोशिश करें।</string>
+    <string name="pairing_waiting_for_confirmation">दूसरे डिवाइस के PlainApp में इस अनुरोध की अनुमति दें।</string>
+    <string name="choose_storage_location">स्टोरेज स्थान चुनें</string>
+    <string name="folder_picker_root">मूल फ़ोल्डर</string>
+    <string name="folder_picker_no_subfolders_selectable">कोई उपफ़ोल्डर नहीं है। फिर भी आप यह फ़ोल्डर चुन सकते हैं।</string>
+    <string name="folder_picker_no_subfolders">कोई उपफ़ोल्डर नहीं</string>
+    <string name="folder_picker_title">फ़ोल्डर चुनें</string>
+    <string name="add_to_bookmarks">बुकमार्क में जोड़ें</string>
 </resources>

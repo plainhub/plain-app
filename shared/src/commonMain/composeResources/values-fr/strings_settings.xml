@@ -157,4 +157,14 @@
     <string name="clipboard_history">Historique du presse-papiers</string>
     <string name="clipboard_source_local">Cet appareil</string>
     <string name="clipboard_sync_tips_dir">Choisissez ce que chaque bureau synchronise dans les réglages du bureau.</string>
+    <string name="app_restore_ready">La sauvegarde est prête à être restaurée. Fermez et rouvrez l’application pour l’appliquer.</string>
+    <string name="legacy_data_upgrade">Mise à niveau des données</string>
+    <string name="legacy_data_upgrade_prompt">Importez vos anciennes données de l’application. Vous pourrez également le faire plus tard dans Réglages.</string>
+    <string name="legacy_data_upgrade_skip">Ignorer</string>
+    <string name="legacy_data_upgrade_retained">Vos données ont été importées. Une copie des anciennes données se trouve encore sur cet appareil.</string>
+    <string name="legacy_data_upgrade_cleared">Les anciennes données importées ont été supprimées de leur emplacement précédent.</string>
+    <string name="legacy_data_upgrade_unavailable">Aucune ancienne donnée à importer sur cet appareil.</string>
+    <string name="legacy_data_upgrade_error">L’opération n’a pas pu se terminer. Réessayez.</string>
+    <string name="legacy_data_upgrade_delete">Supprimer les anciennes données</string>
+    <string name="legacy_data_upgrade_delete_prompt">Supprimer les anciennes copies des données importées ? Vos données importées resteront disponibles dans l’application.</string>
 </resources>

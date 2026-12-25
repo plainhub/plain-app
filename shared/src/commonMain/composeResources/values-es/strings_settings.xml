@@ -157,4 +157,14 @@
     <string name="clipboard_history">Historial del portapapeles</string>
     <string name="clipboard_source_local">Este dispositivo</string>
     <string name="clipboard_sync_tips_dir">Elige qué sincroniza cada escritorio en los ajustes del escritorio.</string>
+    <string name="app_restore_ready">La copia de seguridad está lista para restaurar. Cierra y vuelve a abrir la aplicación para aplicarla.</string>
+    <string name="legacy_data_upgrade">Actualización de datos</string>
+    <string name="legacy_data_upgrade_prompt">Importa los datos antiguos de la aplicación. También puedes hacerlo más tarde desde Ajustes.</string>
+    <string name="legacy_data_upgrade_skip">Omitir</string>
+    <string name="legacy_data_upgrade_retained">Se han importado tus datos. Aún hay una copia de los datos antiguos en este dispositivo.</string>
+    <string name="legacy_data_upgrade_cleared">Los datos antiguos importados se han eliminado de su ubicación anterior.</string>
+    <string name="legacy_data_upgrade_unavailable">No hay datos antiguos que importar en este dispositivo.</string>
+    <string name="legacy_data_upgrade_error">No se pudo completar la operación. Inténtalo de nuevo.</string>
+    <string name="legacy_data_upgrade_delete">Eliminar datos antiguos</string>
+    <string name="legacy_data_upgrade_delete_prompt">¿Eliminar las copias antiguas de los datos importados? Los datos importados seguirán disponibles en la aplicación.</string>
 </resources>

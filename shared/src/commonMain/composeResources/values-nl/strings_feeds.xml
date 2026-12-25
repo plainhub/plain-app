@@ -75,4 +75,12 @@
     <string name="feed_err_server">Serverfout</string>
     <string name="feed_err_ssl">Certificaatfout</string>
     <string name="feed_err_parse">Ongeldig feedformaat</string>
+    <string name="n_unread">%1$d ongelezen</string>
+    <string name="all_read">Alles gelezen</string>
+    <string name="mark_all_read">Alles markeren als gelezen</string>
+    <string name="latest_entry">Laatste: %1$s</string>
+    <string name="mark_as_read">Markeren als gelezen</string>
+    <string name="mark_as_unread">Markeren als ongelezen</string>
+    <string name="read">Gelezen</string>
+    <string name="unread">Ongelezen</string>
 </resources>

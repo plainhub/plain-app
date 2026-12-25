@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events">Sự kiện</string>
+    <string name="event_client">Máy khách</string>
+    <string name="events_empty">Không có sự kiện</string>
+    <string name="events_load_more">Tải thêm</string>
+    <string name="event_login">Đã đăng nhập</string>
+    <string name="event_login_failed">Đăng nhập thất bại</string>
+    <string name="event_logout">Đã đăng xuất</string>
+    <string name="event_revoke">Đã thu hồi phiên</string>
+    <string name="event_update_device_name">Đã đổi tên thiết bị</string>
+    <string name="event_mount">Đã gắn ổ đĩa</string>
+    <string name="event_mount_failed">Không thể gắn ổ đĩa</string>
+    <string name="event_unmount">Đã tháo ổ đĩa</string>
+    <string name="event_format_disk">Đã định dạng ổ đĩa</string>
+    <string name="event_format_disk_failed">Không thể định dạng ổ đĩa</string>
+    <string name="event_reason_invalid_password">Mật khẩu không đúng</string>
+    <string name="event_reason_invalid_login_request">Yêu cầu đăng nhập không hợp lệ</string>
+    <string name="event_reason_remote_access_disabled">Truy cập từ xa đã tắt</string>
+    <string name="event_reason_login_expired">Yêu cầu đăng nhập đã hết hạn</string>
+    <string name="event_reason_too_many_login_attempts">Quá nhiều lần thử đăng nhập</string>
+    <string name="event_reason_rejected">Yêu cầu đăng nhập bị từ chối</string>
+    <string name="event_reason_canceled">Yêu cầu đăng nhập đã bị hủy</string>
+    <string name="event_reason_peer_identity_changed">Danh tính máy khách đã thay đổi</string>
+    <string name="event_reason_password_setup_required">Chưa thiết lập mật khẩu đăng nhập</string>
+    <string name="event_reason_internal_error">Lỗi máy chủ nội bộ</string>
+    <string name="event_view_raw">Xem dữ liệu gốc</string>
+</resources>

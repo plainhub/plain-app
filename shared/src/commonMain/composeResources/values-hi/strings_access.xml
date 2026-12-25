@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="access_choose_folder">फ़ोल्डर फिर से चुनें</string>
+    <string name="access_photos_request_help">सिस्टम की फ़ोटो और वीडियो यहाँ दिखाने के लिए पहुँच की अनुमति दें।</string>
+    <string name="access_photos_settings_help">सिस्टम सेटिंग्स में PlainApp को फ़ोटो और वीडियो की पहुँच दें।</string>
+    <string name="access_photos_restricted_help">स्क्रीन टाइम या डिवाइस प्रबंधन ने फ़ोटो की पहुँच सीमित की है। डिवाइस व्यवस्थापक से अनुमति माँगें।</string>
+    <string name="access_photos_limited_help">PlainApp आपकी कुछ ही फ़ोटो और वीडियो दिखा सकता है। और देखने के लिए सेटिंग्स में पहुँच की अनुमति दें।</string>
+    <string name="photo_access_settings">फ़ोटो पहुँच सेटिंग्स</string>
+    <string name="photo_full_access_hint">सभी फ़ोटो और वीडियो देखने के लिए सेटिंग्स में पूर्ण पहुँच चुनें।</string>
+    <string name="access_add_folder_help">फ़ाइलों की प्रतिलिपि बनाए बिना संगीत, वीडियो और दस्तावेज़ दिखाने के लिए फ़ोल्डर चुनें।</string>
+    <string name="access_folder_unavailable_help">फ़ोल्डर कहीं और चला गया हो सकता है या पहुँच की अवधि समाप्त हो गई होगी। फ़ाइलें ऐप में इसे फिर से चुनें।</string>
+    <string name="access_files_help">चित्र, वीडियो, संगीत और दस्तावेज़ दिखाने के लिए सिस्टम सेटिंग्स में PlainApp को फ़ाइलें प्रबंधित करने की अनुमति दें।</string>
     <string name="access_feature_help">सिस्टम की अनुमति ज़रूरी है। अनुमति देने के लिए स्विच चालू करें।</string>
     <string name="access_settings_title">रिमोट ऐक्सेस सेटिंग</string>
     <string name="access_settings_description">चुनें कि रिमोट क्लाइंट फ़ोन के किन डेटा और सुविधाओं का उपयोग कर सकते हैं।</string>
@@ -14,6 +24,7 @@
     <string name="access_notifications_description">फ़ोन की सूचनाएँ देखें, उनका जवाब दें और उन्हें हटाएँ</string>
     <string name="access_clipboard_description">इस फ़ोन और रिमोट क्लाइंट के बीच कॉपी किए गए टेक्स्ट को सिंक करें</string>
     <string name="access_permission_denied">सिस्टम की अनुमति नहीं मिली। रिमोट ऐक्सेस चालू नहीं हुआ।</string>
+    <string name="access_shizuku_required">Shizuku अधिकृत नहीं है। इस सुविधा के लिए वायरलेस डीबगिंग में Shizuku सेट करें।</string>
     <string name="access_permission_unavailable">सिस्टम की अनुमति नहीं है। रिमोट ऐक्सेस उपलब्ध नहीं है।</string>
     <string name="access_contacts">संपर्क</string>
     <string name="access_sms">टेक्स्ट संदेश</string>
@@ -21,7 +32,21 @@
     <string name="access_phone_number">फ़ोन नंबर</string>
     <string name="access_go_to_settings">सिस्टम सेटिंग खोलें</string>
     <string name="access_allow">ऐक्सेस की अनुमति दें</string>
+    <string name="files_choose_folder">फ़ोल्डर चुनें</string>
+    <string name="files_choose_folder_help">“मेरे iPhone पर” या iCloud Drive में फ़ोल्डर चुनें।</string>
+    <string name="files_local_storage">स्थानीय फ़ाइलें</string>
     <string name="hardware_sharing">हार्डवेयर शेयरिंग</string>
     <string name="hardware_speaker">स्पीकर</string>
     <string name="hardware_speaker_access_description">पेयर किए गए डिवाइसों को इस डिवाइस पर आवाज़ चलाने दें।</string>
+    <string name="hardware_microphone">माइक्रोफ़ोन</string>
+    <string name="hardware_camera">कैमरा</string>
+    <string name="hardware_microphone_description">जोड़े गए डिवाइसों को इस माइक्रोफ़ोन का उपयोग करने दें।</string>
+    <string name="hardware_camera_description">जोड़े गए डिवाइसों को इस कैमरे का उपयोग करने दें।</string>
+    <string name="camera_switch_lens">कैमरा बदलें</string>
+    <string name="camera_unavailable">कैमरा उपलब्ध नहीं है</string>
+    <string name="camera_retry_hint">%1$s पर PlainApp खुला रखें और कैमरा अनुमति तथा नेटवर्क कनेक्शन जाँचें।</string>
+    <string name="camera_photo">फ़ोटो</string>
+    <string name="camera_video">वीडियो</string>
+    <string name="camera_save_failed">फ़ोटो लाइब्रेरी में सहेजा नहीं जा सका। अनुमतियाँ और खाली स्टोरेज जाँचें।</string>
+    <string name="camera_control_failed">कैमरा नियंत्रण उपलब्ध नहीं है</string>
 </resources>
