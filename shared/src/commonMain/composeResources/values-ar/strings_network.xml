@@ -50,11 +50,15 @@
     <string name="faq_stay_online_q">ينقطع الاتصال عند إطفاء الشاشة؟</string>
     <string name="faq_stay_online_a">عند إطفاء الشاشة، قد يوقف Android تطبيق PlainApp مؤقتًا أو يقطع وصوله إلى الشبكة، فيفقد الكمبيوتر الاتصال. اضغط «البقاء متصلًا» في الشاشة الرئيسية أثناء تشغيل الخدمة: يبقى التطبيق في المقدمة وتبقى الشاشة مضاءة (وقد تظهر سوداء بالكامل)، فيستمر الاتصال.</string>
     <string name="more_help">مساعدة إضافية</string>
+    <string name="http_server_state_off">الخدمة متوقفة</string>
+    <string name="http_service_features">يحتاج الوصول عن بُعد والدردشة والبث إلى هذه الخدمة.</string>
+    <string name="http_service_features_off">الوصول عن بُعد والدردشة والبث غير متاحة.</string>
     <string name="http_server_state_on">الخدمة قيد التشغيل</string>
     <string name="http_server_state_starting">جارٍ بدء الخدمة…</string>
     <string name="http_server_state_stopping">جارٍ إيقاف الخدمة…</string>
     <string name="http_server_state_error">تعذّر بدء الخدمة</string>
     <string name="change_port">تغيير المنفذ</string>
+    <string name="plainapp_service_required_for_chat">يرجى بدء خدمة PlainApp لاستخدام الدردشة.</string>
     <string name="start_service">بدء الخدمة</string>
     <string name="stop_service">إيقاف الخدمة</string>
     <string name="run">تشغيل</string>
@@ -190,4 +194,21 @@
     <string name="check_root_access">السماح بصلاحيات الجذر</string>
     <string name="root_terminal_access_hint">للطرفية عن بُعد فقط. لا تحتاج إلى Shizuku.</string>
     <string name="terminal_setup_shizuku_hint">لاستخدام الطرفية، اضبط Shizuku في صفحة تصحيح الأخطاء لاسلكيًا.</string>
+    <string name="screen_mirror">مشاركة الشاشة</string>
+    <string name="mirror_view">عرض الشاشة</string>
+    <string name="mirror_title">عرض شاشة %1$s</string>
+    <string name="mirror_intro">بعد أن يسمح الجهاز الآخر بالمشاركة، يمكنك عرض شاشته وتفعيل التحكم عن بُعد.</string>
+    <string name="mirror_wait">انتقل إلى %1$s. في رسالة النظام، حدد ما تريد مشاركته، ثم أكّد مشاركة الشاشة.</string>
+    <string name="mirror_failed">انتهت مشاركة الشاشة أو تعذّر بدؤها. تحقق من الاتصال وأكّد المشاركة على %1$s.</string>
+    <string name="mirror_view_only">عرض فقط</string>
+    <string name="mirror_control">التحكم عن بُعد</string>
+    <string name="mirror_controlling">قيد التحكم</string>
+    <string name="mirror_control_permission">لاستخدام إمكانية الوصول بدلًا من ذلك، فعّل PlainApp من إعدادات إمكانية الوصول على %1$s، ثم اضغط على «التحكم عن بُعد» مرة أخرى.</string>
+    <string name="mirror_stop_control">إيقاف التحكم</string>
+    <string name="mirror_quality">الجودة</string>
+    <string name="mirror_hd">دقة عالية</string>
+    <string name="mirror_smooth">سلس</string>
+    <string name="mirror_checking">جاري التحقق من Shizuku…</string>
+    <string name="mirror_unavailable">Shizuku غير متاح</string>
+    <string name="mirror_accessibility">استخدام إمكانية الوصول</string>
 </resources>
