@@ -203,81 +203,111 @@ compose.resources {
     publicResClass = true
 }
 
-// ============================================================================
-// Compile-time validation: detect duplicate string resource keys.
-//
-// Compose Resources treats all strings*.xml files in the same values/ or
-// values-{lang}/ directory as a SINGLE namespace. A key appearing in more than
-// one file within the same locale causes a runtime crash:
-//   "Resource with ID='string:X' has more than one file"
-// This task fails the build at compile time so the issue is caught before any
-// device/emulator run. Also detects within-file duplicates.
-// ============================================================================
-val checkStringResourceDuplicates = tasks.register("checkStringResourceDuplicates") {
+// Check every string resource namespace before Compose resource processing.
+val checkStringResources = tasks.register("checkStringResources") {
     group = "verification"
-    description = "Checks for duplicate string resource keys within each locale directory."
+    description = "Checks localized keys, duplicate definitions, and format arguments."
 
-    val resourcesDir = layout.projectDirectory.dir("src/commonMain/composeResources")
-    inputs.dir(resourcesDir).withPropertyName("composeResources")
+    val resourceDirs = listOf(
+        "shared/src/commonMain/composeResources",
+        "plain-common/src/commonMain/composeResources",
+        "app/src/main/res",
+        "shared/src/androidMain/res",
+    ).map(rootProject::file)
+    val localeConfig = rootProject.file("app/src/main/res/xml/locales_config.xml")
+    inputs.files(resourceDirs + localeConfig)
 
     doLast {
-        val keyPattern = Regex("""<string\s+name="([^"]+)"""")
+        val parser = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply {
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        }.newDocumentBuilder()
         val errors = mutableListOf<String>()
-
-        resourcesDir.asFile.listFiles()?.sortedBy { it.name }?.forEach { localeDir ->
-            if (!localeDir.isDirectory) return@forEach
-            val name = localeDir.name
-            if (name != "values" && !name.startsWith("values-")) return@forEach
-
-            // key -> set of files containing it
-            val keyToFiles = mutableMapOf<String, MutableMap<String, Int>>()
-            localeDir.listFiles { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
-                ?.sortedBy { it.name }
-                ?.forEach { xmlFile ->
-                    val content = xmlFile.readText()
-                    keyPattern.findAll(content).forEach { match ->
-                        val fileMap = keyToFiles.getOrPut(match.groupValues[1]) { mutableMapOf() }
-                        fileMap[xmlFile.name] = (fileMap[xmlFile.name] ?: 0) + 1
+        val localePattern = Regex("""values-[a-z]{2,3}(-r[A-Z]{2})?""")
+        val formatPattern = Regex("""(?<!%)%(?:[0-9]+\$)?[a-zA-Z]""")
+        val resourceTypes = setOf("string", "plurals", "string-array")
+        fun org.w3c.dom.Element.children(): List<org.w3c.dom.Element> =
+            (0 until childNodes.length).mapNotNull { childNodes.item(it) as? org.w3c.dom.Element }
+        fun arguments(text: String) = formatPattern.findAll(text).map { it.value }.groupingBy { it }.eachCount()
+        fun read(dir: java.io.File): Map<String, Pair<java.io.File, org.w3c.dom.Element>> {
+            val entries = linkedMapOf<String, Pair<java.io.File, org.w3c.dom.Element>>()
+            dir.listFiles { file -> file.isFile && file.extension == "xml" }
+                ?.sortedBy { it.name }?.forEach { file ->
+                    parser.parse(file).documentElement.children().filter { it.tagName in resourceTypes }.forEach { element ->
+                        val key = "${element.tagName}:${element.getAttribute("name")}"
+                        val previous = entries.putIfAbsent(key, file to element)
+                        if (previous != null) errors.add("${file.relativeTo(rootProject.projectDir)}: duplicate $key (also in ${previous.first.name})")
                     }
                 }
+            return entries
+        }
 
-            keyToFiles.forEach { (key, fileCounts) ->
-                val totalOccurrences = fileCounts.values.sum()
-                val distinctFiles = fileCounts.keys
-                // Cross-file duplicate (the crash scenario)
-                if (distinctFiles.size > 1) {
-                    errors.add("  $name/ key='$key' appears in multiple files: ${distinctFiles.sorted().joinToString(", ")}")
-                }
-                // Within-file duplicate (same key twice in one file)
-                fileCounts.forEach { (file, count) ->
-                    if (count > 1) {
-                        errors.add("  $name/$file key='$key' appears $count times within the same file")
+        // Include declared languages even if an entire translated directory is removed.
+        val locales = resourceDirs.flatMap { root ->
+            root.listFiles().orEmpty().filter { it.isDirectory && localePattern.matches(it.name) }.map { it.name }
+        }.toMutableSet()
+        parser.parse(localeConfig).documentElement.children().forEach { entry ->
+            val language = entry.getAttribute("android:name")
+            if (language != "en-US") {
+                locales.add("values-" + language.replace(Regex("""-([A-Z]{2})$"""), "-r$1"))
+            }
+        }
+
+        resourceDirs.forEach { root ->
+            val baseline = read(root.resolve("values"))
+            if (baseline.isEmpty()) errors.add("${root.relativeTo(rootProject.projectDir)}/values: no English string resources")
+            locales.sorted().forEach { locale ->
+                val translated = read(root.resolve(locale))
+                baseline.forEach keyLoop@{ (key, source) ->
+                    if (source.second.getAttribute("translatable") == "false") return@keyLoop
+                    val target = translated[key]
+                    if (target == null) {
+                        errors.add("${root.relativeTo(rootProject.projectDir)}/$locale/${source.first.name}: missing $key")
+                        return@keyLoop
+                    }
+                    val location = "${target.first.relativeTo(rootProject.projectDir)}: $key"
+                    val from = source.second
+                    val to = target.second
+                    fun compareArguments(expected: String, actual: String, label: String = location) {
+                        if (actual.isBlank()) errors.add("$label: empty translation")
+                        if (arguments(expected) != arguments(actual)) errors.add("$label: format arguments differ from English")
+                    }
+                    when (from.tagName) {
+                        "string" -> compareArguments(from.textContent, to.textContent)
+                        "string-array" -> {
+                            val expected = from.children()
+                            val actual = to.children()
+                            if (expected.size != actual.size) errors.add("$location: array item count differs from English")
+                            expected.zip(actual).forEachIndexed { index, (a, b) ->
+                                compareArguments(a.textContent, b.textContent, "$location item $index")
+                            }
+                        }
+                        "plurals" -> {
+                            val expected = from.children().firstOrNull { it.getAttribute("quantity") == "other" }
+                            val actual = to.children().firstOrNull { it.getAttribute("quantity") == "other" }
+                            if (expected == null || actual == null) errors.add("$location: missing plural quantity 'other'")
+                            else compareArguments(expected.textContent, actual.textContent, "$location (other)")
+                            // Other plural forms can spell out fixed numbers, but may not introduce arguments.
+                            val available = from.children().flatMap { arguments(it.textContent).keys }.toSet()
+                            to.children().forEach { item ->
+                                val label = "$location (${item.getAttribute("quantity")})"
+                                if (item.textContent.isBlank()) errors.add("$label: empty translation")
+                                if (!available.containsAll(arguments(item.textContent).keys)) errors.add("$label: unexpected format argument")
+                            }
+                        }
                     }
                 }
             }
         }
-
-        if (errors.isNotEmpty()) {
-            throw GradleException(
-                buildString {
-                    appendLine("Found ${errors.size} duplicate string resource key(s) in Compose Resources.")
-                    appendLine("Compose Resources does not allow the same key in multiple strings*.xml files")
-                    appendLine("within the same locale directory, nor the same key twice in one file.")
-                    appendLine("Fix by removing the duplicate key from all but one location.")
-                    appendLine()
-                    errors.forEach { appendLine(it) }
-                }
-            )
-        }
+        if (errors.isNotEmpty()) throw GradleException(
+            "Found ${errors.size} string resource error(s):\n" + errors.joinToString("\n"),
+        )
     }
 }
 
-// Run the check before Compose Resources are processed and as part of `check`.
-// This ensures the build fails at compile time, not at runtime.
 tasks.matching { it.name.contains("ComposeResources", ignoreCase = true) }.configureEach {
-    dependsOn(checkStringResourceDuplicates)
+    dependsOn(checkStringResources)
 }
-tasks.named("check").configure { dependsOn(checkStringResourceDuplicates) }
+tasks.named("check").configure { dependsOn(checkStringResources) }
 
 val checkJava21Collisions = tasks.register("checkJava21Collisions") {
     group = "verification"
