@@ -14,6 +14,8 @@
     <locale android:name="pt"/>
     <locale android:name="ru"/>
     <locale android:name="ta"/>
+    <locale android:name="tr"/>
+    <locale android:name="vi"/>
     <locale android:name="zh-CN"/>
     <locale android:name="zh-TW"/>
 </locale-config>

@@ -241,16 +241,20 @@ val checkStringResources = tasks.register("checkStringResources") {
             return entries
         }
 
-        // Include declared languages even if an entire translated directory is removed.
-        val locales = resourceDirs.flatMap { root ->
+        // A translated language must also be available in Android's app-language picker.
+        val resourceLocales = resourceDirs.flatMap { root ->
             root.listFiles().orEmpty().filter { it.isDirectory && localePattern.matches(it.name) }.map { it.name }
-        }.toMutableSet()
-        parser.parse(localeConfig).documentElement.children().forEach { entry ->
-            val language = entry.getAttribute("android:name")
-            if (language != "en-US") {
-                locales.add("values-" + language.replace(Regex("""-([A-Z]{2})$"""), "-r$1"))
-            }
+        }.toSet()
+        val declaredLanguages = parser.parse(localeConfig).documentElement.children()
+            .map { it.getAttribute("android:name") }
+        val declaredLocales = declaredLanguages.filter { it != "en-US" }
+            .map { "values-" + it.replace(Regex("""-([A-Z]{2})$"""), "-r$1") }.toSet()
+        if ("en-US" !in declaredLanguages) errors.add("locales_config.xml: missing en-US")
+        (resourceLocales - declaredLocales).sorted().forEach { locale ->
+            errors.add("locales_config.xml: missing ${locale.removePrefix("values-").replace("-r", "-")}")
         }
+        // Include declared languages even if an entire translated directory is removed.
+        val locales = resourceLocales + declaredLocales
 
         resourceDirs.forEach { root ->
             val baseline = read(root.resolve("values"))
