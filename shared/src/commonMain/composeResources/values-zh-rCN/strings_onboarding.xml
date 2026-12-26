@@ -48,4 +48,12 @@
     <string name="guide_missing_feature">为什么看不到某项功能？</string>
     <string name="guide_permissions">打开「访问设置」，检查是否允许远程访问该功能，以及手机是否已授予所需权限。</string>
     <string name="onboarding_log_in">登录</string>
+    <string name="wizard_permissions_title">开始之前</string>
+    <string name="wizard_permissions_intro">允许以下权限，就可以连接手机和电脑。</string>
+    <string name="wizard_permission_notifications">通知 · 让连接在后台保持运行。</string>
+    <string name="wizard_permission_files">文件 · 从其他设备浏览和管理文件。</string>
+    <string name="wizard_permission_network">本地网络 · 允许同一 Wi-Fi 下的设备连接你的手机。</string>
+    <string name="wizard_later">稍后</string>
+    <string name="wizard_hint_start">从这里开始</string>
+    <string name="wizard_hint_address">在电脑浏览器中打开。</string>
 </resources>

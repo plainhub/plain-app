@@ -25,6 +25,7 @@ import com.ismartcoding.plain.platform.permissions.isGranted
 import com.ismartcoding.plain.platform.system.supportsBackgroundService
 import com.ismartcoding.plain.ui.components.confirmActionAsync
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.ui.app.MainViewModel
 import com.ismartcoding.plain.features.sessions.onlineClientIds
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.access_settings
@@ -48,6 +49,10 @@ fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
     val accessible = enabled && remoteAccessEnabled
     val scope = rememberCoroutineScope()
     val onlineCount by onlineClientIds.map { it.size }.collectAsState(0)
+    val showAddressGuide = MainViewModel.homeGuide.value == HomeGuide.WEB_ADDRESS
+    LaunchedEffect(onlineCount, showAddressGuide) {
+        if (showAddressGuide && onlineCount > 0) MainViewModel.homeGuide.value = null
+    }
 
     Column {
         PListItem(
@@ -74,6 +79,7 @@ fun DesktopAccessSection(navController: NavHostController, enabled: Boolean) {
             lanIpv4Addresses?.let {
                 WebAddressPager(
                     lanIpv4Addresses = it,
+                    showAddressGuide = showAddressGuide,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
             }

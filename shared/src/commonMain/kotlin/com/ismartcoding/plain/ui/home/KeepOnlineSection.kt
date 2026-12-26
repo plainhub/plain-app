@@ -28,6 +28,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HttpServiceSection(
     state: ServiceState,
     onChange: () -> Unit,
+    guide: Boolean = false,
+    starting: Boolean = false,
 ) {
     val running = state == ServiceState.STARTED
     val title = when (state) {
@@ -52,12 +54,18 @@ internal fun HttpServiceSection(
                     onClick = onChange,
                 )
             } else {
-                PFilledButton(
-                    text = stringResource(Res.string.start_service),
-                    buttonSize = ButtonSize.SMALL,
-                    enabled = !state.isProcessing(),
-                    onClick = onChange,
-                )
+                HomeGuideTarget(
+                    active = guide,
+                    text = stringResource(Res.string.wizard_hint_start),
+                    pill = true,
+                ) {
+                    PFilledButton(
+                        text = stringResource(Res.string.start_service),
+                        buttonSize = ButtonSize.SMALL,
+                        enabled = !state.isProcessing() && !starting,
+                        onClick = onChange,
+                    )
+                }
             }
         },
     )

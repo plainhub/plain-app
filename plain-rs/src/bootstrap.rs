@@ -36,6 +36,7 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
             std::path::Path::new(&cache_directory),
         )?;
         plain_rs::infrastructure::platform::system::log::init_file(&paths.rust_log_file(), "info")?;
+        let fresh_install = !paths.prefs().exists();
         let prefs = Arc::new(
             plain_rs::features::prefs::Prefs::load(&paths.prefs()).map_err(|e| e.to_string())?,
         );
@@ -46,8 +47,6 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
                 legacy_upgrade_error = Some(format!("Legacy identity import failed: {error:#}"));
             }
         }
-        #[cfg(not(target_os = "android"))]
-        let http_server_enabled = prefs.http_server_enabled().map_err(|e| e.to_string())?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -55,7 +54,7 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
             .map_err(|e| e.to_string())?;
         #[cfg_attr(target_os = "android", allow(unused_mut))]
         let mut server = runtime.block_on(async {
-            ContentServer::start_core_with_config(directory, token, prefs, config)
+            ContentServer::start_core_with_config(directory, token, Arc::clone(&prefs), config)
         })?;
         #[cfg(target_os = "android")]
         if legacy_upgrade_error.is_none() && let Some(storage) = &server.runtime().host.startup().legacy_storage {
@@ -65,9 +64,14 @@ pub(crate) fn start(data_dir: &str, token: &str, config: &str) -> Result<String,
                 Err(error) => legacy_upgrade_error = Some(format!("Legacy upgrade status failed: {error:#}")),
             }
         }
+        if fresh_install && !offer_legacy_upgrade && legacy_upgrade_error.is_none() {
+            prefs
+                .set(plain_rs::features::prefs::pref_keys::HTTP_SERVER_ENABLED, false)
+                .map_err(|e| e.to_string())?;
+        }
         // Android also creates the process for background components, so the app starts HTTP when opened.
         #[cfg(not(target_os = "android"))]
-        if http_server_enabled {
+        if prefs.http_server_enabled().map_err(|e| e.to_string())? {
             match runtime.block_on(server.start_configured_public()) {
                 Ok((http, _)) => server.port = http,
                 Err(error) => log::write_log(

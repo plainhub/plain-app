@@ -48,4 +48,12 @@
     <string name="wizard_access_body">원격 클라이언트가 접근할 수 있는 휴대전화 데이터와 기능을 선택하세요.</string>
     <string name="guide_connect">빠른 시작</string>
     <string name="onboarding_log_in">로그인</string>
+    <string name="wizard_permissions_title">시작하기 전에</string>
+    <string name="wizard_permissions_intro">휴대전화를 컴퓨터에 연결하려면 다음 권한을 허용하세요.</string>
+    <string name="wizard_permission_notifications">알림 · 백그라운드에서 연결을 유지합니다.</string>
+    <string name="wizard_permission_files">파일 · 다른 기기에서 파일을 탐색하고 관리합니다.</string>
+    <string name="wizard_permission_network">로컬 네트워크 · 동일한 Wi-Fi에 연결된 기기가 휴대전화에 연결할 수 있습니다.</string>
+    <string name="wizard_later">나중에</string>
+    <string name="wizard_hint_start">여기서 시작</string>
+    <string name="wizard_hint_address">컴퓨터 브라우저에서 여세요.</string>
 </resources>

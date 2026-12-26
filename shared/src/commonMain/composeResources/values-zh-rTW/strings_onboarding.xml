@@ -48,4 +48,12 @@
     <string name="guide_missing_feature">為什麼看不到某項功能？</string>
     <string name="guide_permissions">開啟存取設定，檢查是否允許遠端存取該功能，以及手機是否已授予所需權限。</string>
     <string name="onboarding_log_in">登入</string>
+    <string name="wizard_permissions_title">開始之前</string>
+    <string name="wizard_permissions_intro">允許以下權限，就能連接手機和電腦。</string>
+    <string name="wizard_permission_notifications">通知 · 讓連線在背景保持運作。</string>
+    <string name="wizard_permission_files">檔案 · 從其他裝置瀏覽和管理檔案。</string>
+    <string name="wizard_permission_network">區域網路 · 允許同一 Wi-Fi 下的裝置連線至手機。</string>
+    <string name="wizard_later">稍後</string>
+    <string name="wizard_hint_start">從這裡開始</string>
+    <string name="wizard_hint_address">在電腦瀏覽器中開啟。</string>
 </resources>

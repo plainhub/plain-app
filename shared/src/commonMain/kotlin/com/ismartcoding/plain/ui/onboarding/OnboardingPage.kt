@@ -14,6 +14,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.features.settings.ServiceState
+import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.ui.home.HomeGuide
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.ui.base.*
 import com.ismartcoding.plain.ui.components.ButtonSize
@@ -28,14 +32,20 @@ fun OnboardingPage(navController: NavHostController) {
     val pages = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
 
-    fun complete(openGuide: Boolean) {
+    fun complete(startGuide: Boolean) {
         scope.launch {
+            val firstLaunch = !Prefs.onboardingCompleted.value
             Prefs.completeOnboarding()
-            if (openGuide) {
-                navController.navigate(Routing.HowToUse) {
-                    popUpTo(Routing.Onboarding) { inclusive = true }
-                    launchSingleTop = true
+            if (startGuide || firstLaunch) {
+                MainViewModel.selectRootTab(0)
+                if (startGuide) {
+                    MainViewModel.homeGuide.value = when {
+                        HttpServerManager.httpServerState.value != ServiceState.STARTED -> HomeGuide.START_SERVICE
+                        Prefs.remoteAccess.value -> HomeGuide.WEB_ADDRESS
+                        else -> null
+                    }
                 }
+                navController.popBackStack<Routing.Home>(inclusive = false)
             } else {
                 navController.popBackStack()
             }
@@ -88,7 +98,7 @@ fun OnboardingPage(navController: NavHostController) {
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
             val last = pages.currentPage == pages.pageCount - 1
-            PFilledButton(text = stringResource(if (last) Res.string.wizard_view_guide else Res.string.onboarding_next),
+            PFilledButton(text = stringResource(if (last) Res.string.onboarding_get_started else Res.string.onboarding_next),
                 onClick = {
                     if (last) complete(true)
                     else scope.launch { pages.animateScrollToPage(pages.currentPage + 1) }

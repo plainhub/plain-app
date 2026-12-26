@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Scegli a quali dati e funzioni del telefono possono accedere i client remoti.</string>
     <string name="guide_connect">Avvio rapido</string>
     <string name="onboarding_log_in">Accedi</string>
+    <string name="wizard_permissions_title">Prima di iniziare</string>
+    <string name="wizard_permissions_intro">Concedi queste autorizzazioni per collegare il telefono al computer.</string>
+    <string name="wizard_permission_notifications">Notifiche · Mantieni attive le connessioni in background.</string>
+    <string name="wizard_permission_files">File · Sfoglia e gestisci i file da un altro dispositivo.</string>
+    <string name="wizard_permission_network">Rete locale · Consenti ai dispositivi sulla stessa rete Wi-Fi di connettersi al telefono.</string>
+    <string name="wizard_later">Più tardi</string>
+    <string name="wizard_hint_start">Inizia qui</string>
+    <string name="wizard_hint_address">Apri nel browser del computer.</string>
 </resources>

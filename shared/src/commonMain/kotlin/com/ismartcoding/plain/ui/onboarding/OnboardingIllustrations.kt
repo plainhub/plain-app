@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -26,11 +25,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.ismartcoding.plain.i18n.*
-import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.devices
-import com.ismartcoding.plain.ui.resources.lock
-import com.ismartcoding.plain.ui.resources.settings
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal val ink = Color(0xff202124)
@@ -98,24 +92,21 @@ private fun DrawScope.drawPhoto(left: Float, top: Float, width: Float, height: F
 
 @Composable
 internal fun AccessSettingsIllustration() {
-    val title = stringResource(Res.string.access_settings)
-    val rows = listOf(
-        painterResource(UiRes.drawable.devices) to stringResource(Res.string.connections),
-        painterResource(UiRes.drawable.lock) to stringResource(Res.string.security),
-        painterResource(UiRes.drawable.settings) to stringResource(Res.string.access_remote_permissions),
-    )
-    val description = (listOf(title) + rows.map { it.second }).joinToString(". ")
+    val title = stringResource(Res.string.access_remote_permissions)
+    val files = stringResource(Res.string.files)
+    val clipboard = stringResource(Res.string.clipboard_sync)
     val text = rememberTextMeasurer()
+    val description = "$title. $files. $clipboard"
     OnboardingCanvas(Modifier.semantics { contentDescription = description }) {
         panel(100f, 52f, 520f, 296f, 23f)
         label(text, title, 136f, 100f, 30f)
-        rows.forEachIndexed { index, (icon, name) ->
-            val y = 168f + 68f * index
-            drawLine(Color(0xffe7e8ec), Offset(136f, y - 34f), Offset(584f, y - 34f))
-            translate(136f, y - 15f) {
-                with(icon) { draw(Size(30f, 30f), colorFilter = ColorFilter.tint(accent)) }
-            }
-            label(text, name, 190f, y, 24f)
-        }
+        label(text, files, 136f, 180f, 26f)
+        drawLine(Color(0xffe7e8ec), Offset(136f, 222f), Offset(584f, 222f))
+        label(text, clipboard, 136f, 266f, 26f)
+        drawRoundRect(accent, Offset(512f, 158f), Size(72f, 44f), CornerRadius(22f))
+        drawCircle(Color.White, 17f, Offset(562f, 180f))
+        drawRoundRect(Color(0xffe7e8ec), Offset(512f, 244f), Size(72f, 44f), CornerRadius(22f))
+        drawRoundRect(Color(0xff9da0a7), Offset(512f, 244f), Size(72f, 44f), CornerRadius(22f), style = Stroke(2f))
+        drawCircle(Color(0xff9da0a7), 14f, Offset(534f, 266f))
     }
 }

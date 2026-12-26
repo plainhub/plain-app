@@ -48,4 +48,12 @@
     <string name="wizard_access_body">দূরবর্তী ক্লায়েন্ট ফোনের কোন ডেটা ও বৈশিষ্ট্য ব্যবহার করতে পারবে তা বেছে নিন।</string>
     <string name="guide_connect">দ্রুত শুরু</string>
     <string name="onboarding_log_in">লগ ইন</string>
+    <string name="wizard_permissions_title">শুরু করার আগে</string>
+    <string name="wizard_permissions_intro">ফোনকে কম্পিউটারের সঙ্গে যুক্ত করতে এই অনুমতিগুলি দিন।</string>
+    <string name="wizard_permission_notifications">বিজ্ঞপ্তি · পটভূমিতে সংযোগ সচল রাখুন।</string>
+    <string name="wizard_permission_files">ফাইল · অন্য ডিভাইস থেকে ফাইল দেখুন ও পরিচালনা করুন।</string>
+    <string name="wizard_permission_network">স্থানীয় নেটওয়ার্ক · একই Wi-Fi-তে থাকা ডিভাইসগুলিকে আপনার ফোনে সংযোগ করতে দিন।</string>
+    <string name="wizard_later">পরে</string>
+    <string name="wizard_hint_start">এখানে শুরু করুন</string>
+    <string name="wizard_hint_address">কম্পিউটারের ব্রাউজারে খুলুন।</string>
 </resources>

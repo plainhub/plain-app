@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Wähle, auf welche Telefondaten und Funktionen entfernte Clients zugreifen dürfen.</string>
     <string name="guide_connect">Schnellstart</string>
     <string name="onboarding_log_in">Anmelden</string>
+    <string name="wizard_permissions_title">Bevor du startest</string>
+    <string name="wizard_permissions_intro">Erlaube diese Berechtigungen, um dein Handy mit deinem Computer zu verbinden.</string>
+    <string name="wizard_permission_notifications">Benachrichtigungen · Verbindungen im Hintergrund aufrechterhalten.</string>
+    <string name="wizard_permission_files">Dateien · Dateien von einem anderen Gerät durchsuchen und verwalten.</string>
+    <string name="wizard_permission_network">Lokales Netzwerk · Geräten im selben WLAN die Verbindung mit deinem Telefon erlauben.</string>
+    <string name="wizard_later">Später</string>
+    <string name="wizard_hint_start">Hier starten</string>
+    <string name="wizard_hint_address">Im Browser deines Computers öffnen.</string>
 </resources>

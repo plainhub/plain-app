@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 fun WebAddressPager(
     lanIpv4Addresses: List<String>,
     modifier: Modifier = Modifier,
+    showAddressGuide: Boolean = false,
 ) {
     val isHttps = Prefs.https.collectAsState()
     val pagerState = rememberPagerState(
@@ -74,6 +75,6 @@ fun WebAddressPager(
         }
     }
     HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
-        WebAddressBar(isHttps = page == 1, lanIpv4Addresses = lanIpv4Addresses)
+        WebAddressBar(isHttps = page == 1, lanIpv4Addresses = lanIpv4Addresses, showAddressGuide = showAddressGuide && pagerState.currentPage == page)
     }
 }

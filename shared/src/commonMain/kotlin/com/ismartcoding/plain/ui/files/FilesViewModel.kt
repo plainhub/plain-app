@@ -111,6 +111,10 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
 
     fun currentFolderTitleOverride(): String? = drawerFolderTitle.value?.takeIf { it.first == selectedPath }?.second
 
+    internal fun applyRename(oldPath: String, newPath: String) {
+        _itemsFlow.update { it.withRenamedEntry(oldPath, newPath) }
+    }
+
     internal fun updateItemsInternal(items: List<FileEntry>) { _itemsFlow.value = items }
 
     fun navigateToDirectory(newPath: String) {
@@ -327,3 +331,6 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
         }
     }
 }
+
+internal fun List<FileEntry>.withRenamedEntry(oldPath: String, newPath: String): List<FileEntry> =
+    map { if (it.path == oldPath) it.copy(path = newPath, name = newPath.substringAfterLast('/')) else it }

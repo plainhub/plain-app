@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.sessions.WebLoginRequestFacts
 import com.ismartcoding.plain.models.WebAccessRequest
 import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.ui.home.HomeGuide
 import com.ismartcoding.plain.ui.navigation.mainNavItems
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
@@ -25,6 +26,7 @@ import kotlinx.coroutines.sync.withLock
 
 internal data class DeviceIdentity(val peerId: String, val publicKey: String)
 object MainViewModel {
+    internal val homeGuide = mutableStateOf<HomeGuide?>(null)
     internal val selectedDevice = mutableStateOf<DeviceIdentity?>(null)
     internal val pendingSearchHit = mutableStateOf<GlobalSearchHit?>(null)
     internal val restoringDeviceSelection = mutableStateOf(false)

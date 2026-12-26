@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Выберите данные и функции телефона, доступные удалённым клиентам.</string>
     <string name="guide_connect">Быстрый старт</string>
     <string name="onboarding_log_in">Войти</string>
+    <string name="wizard_permissions_title">Перед началом</string>
+    <string name="wizard_permissions_intro">Предоставьте эти разрешения, чтобы подключить телефон к компьютеру.</string>
+    <string name="wizard_permission_notifications">Уведомления · Поддерживать соединения в фоновом режиме.</string>
+    <string name="wizard_permission_files">Файлы · Просматривать файлы и управлять ими с другого устройства.</string>
+    <string name="wizard_permission_network">Локальная сеть · Разрешить устройствам в той же сети Wi-Fi подключаться к телефону.</string>
+    <string name="wizard_later">Позже</string>
+    <string name="wizard_hint_start">Начните здесь</string>
+    <string name="wizard_hint_address">Откройте в браузере компьютера.</string>
 </resources>

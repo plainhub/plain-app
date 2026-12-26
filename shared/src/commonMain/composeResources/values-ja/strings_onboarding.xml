@@ -48,4 +48,12 @@
     <string name="wizard_access_body">リモートクライアントがアクセスできるスマートフォンのデータと機能を選択します。</string>
     <string name="guide_connect">クイックスタート</string>
     <string name="onboarding_log_in">ログイン</string>
+    <string name="wizard_permissions_title">はじめる前に</string>
+    <string name="wizard_permissions_intro">スマートフォンをパソコンに接続するため、以下の権限を許可してください。</string>
+    <string name="wizard_permission_notifications">通知 · バックグラウンドで接続を維持します。</string>
+    <string name="wizard_permission_files">ファイル · 別のデバイスからファイルを閲覧・管理します。</string>
+    <string name="wizard_permission_network">ローカルネットワーク · 同じ Wi-Fi のデバイスからスマートフォンに接続できるようにします。</string>
+    <string name="wizard_later">後で</string>
+    <string name="wizard_hint_start">ここから開始</string>
+    <string name="wizard_hint_address">パソコンのブラウザで開いてください。</string>
 </resources>

@@ -48,4 +48,12 @@
     <string name="guide_missing_feature">لماذا لا تظهر ميزة ما؟</string>
     <string name="guide_permissions">في إعدادات الوصول، تحقّق من تفعيل الميزة ومنح إذن النظام المطلوب.</string>
     <string name="onboarding_log_in">تسجيل الدخول</string>
+    <string name="wizard_permissions_title">قبل أن تبدأ</string>
+    <string name="wizard_permissions_intro">اسمح بهذه الأذونات لتوصيل هاتفك بالكمبيوتر.</string>
+    <string name="wizard_permission_notifications">الإشعارات · إبقاء الاتصالات قيد التشغيل في الخلفية.</string>
+    <string name="wizard_permission_files">الملفات · تصفح الملفات وإدارتها من جهاز آخر.</string>
+    <string name="wizard_permission_network">الشبكة المحلية · السماح للأجهزة المتصلة بشبكة Wi-Fi نفسها بالاتصال بهاتفك.</string>
+    <string name="wizard_later">لاحقًا</string>
+    <string name="wizard_hint_start">ابدأ هنا</string>
+    <string name="wizard_hint_address">افتح في متصفح الكمبيوتر.</string>
 </resources>

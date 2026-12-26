@@ -48,4 +48,12 @@
     <string name="wizard_access_body">தொலைநிலை கிளையன்ட்கள் அணுகக்கூடிய ஃபோன் தரவையும் அம்சங்களையும் தேர்வுசெய்யவும்.</string>
     <string name="guide_connect">விரைவுத் தொடக்கம்</string>
     <string name="onboarding_log_in">உள்நுழை</string>
+    <string name="wizard_permissions_title">தொடங்குவதற்கு முன்</string>
+    <string name="wizard_permissions_intro">உங்கள் தொலைபேசியைக் கணினியுடன் இணைக்க இந்த அனுமதிகளை வழங்கவும்.</string>
+    <string name="wizard_permission_notifications">அறிவிப்புகள் · பின்னணியில் இணைப்புகளைச் செயல்பாட்டில் வைத்திருங்கள்.</string>
+    <string name="wizard_permission_files">கோப்புகள் · மற்றொரு சாதனத்திலிருந்து கோப்புகளைப் பார்த்து நிர்வகிக்கவும்.</string>
+    <string name="wizard_permission_network">உள்ளூர் நெட்வொர்க் · அதே Wi-Fi இல் உள்ள சாதனங்களை உங்கள் தொலைபேசியுடன் இணைக்க அனுமதிக்கவும்.</string>
+    <string name="wizard_later">பின்னர்</string>
+    <string name="wizard_hint_start">இங்கே தொடங்கவும்</string>
+    <string name="wizard_hint_address">கணினியின் உலாவியில் திறக்கவும்.</string>
 </resources>

@@ -46,15 +46,14 @@ fun FilesSelectModeBottomActions(
             onRename = { p, name -> filesVM.source.files.rename(p, name) },
             onRenamed = { newPath ->
                 val oldPath = file.path
-                file.name = newPath.substringAfterLast("/")
-                file.path = newPath
+                filesVM.exitSelectMode()
+                filesVM.applyRename(oldPath, newPath)
                 if (file.isDir) {
                     filesVM.breadcrumbs.find { b -> b.path == oldPath }?.let { b ->
                         b.path = newPath
-                        b.name = file.name
+                        b.name = newPath.substringAfterLast('/')
                     }
                 }
-                filesVM.exitSelectMode()
             },
         )
     }

@@ -48,4 +48,12 @@
     <string name="guide_missing_feature">Why is a feature missing?</string>
     <string name="guide_permissions">In Access settings, check whether the feature is enabled and the required system permission is granted.</string>
     <string name="onboarding_log_in">Log in</string>
+    <string name="wizard_permissions_title">Before you start</string>
+    <string name="wizard_permissions_intro">Allow these permissions to connect your phone to your computer.</string>
+    <string name="wizard_permission_notifications">Notifications · Keep connections running in the background.</string>
+    <string name="wizard_permission_files">Files · Browse and manage files from another device.</string>
+    <string name="wizard_permission_network">Local network · Let devices on the same Wi-Fi connect to your phone.</string>
+    <string name="wizard_later">Later</string>
+    <string name="wizard_hint_start">Start here</string>
+    <string name="wizard_hint_address">Open in your computer’s browser.</string>
 </resources>

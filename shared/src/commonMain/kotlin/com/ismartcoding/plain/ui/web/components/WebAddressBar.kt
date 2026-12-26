@@ -46,6 +46,9 @@ import com.ismartcoding.plain.i18n.show_qr_code
 import com.ismartcoding.plain.platform.setClipboardText
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.Prefs
+import com.ismartcoding.plain.ui.home.HomeGuideTarget
+import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.i18n.wizard_hint_address
 import com.ismartcoding.plain.ui.base.PExpandableSection
 import com.ismartcoding.plain.ui.base.PIcon
 import com.ismartcoding.plain.ui.base.VerticalSpace
@@ -61,6 +64,7 @@ fun WebAddressBar(
     isHttps: Boolean,
     lanIpv4Addresses: List<String>,
     modifier: Modifier = Modifier,
+    showAddressGuide: Boolean = false,
 ) {
     val port = if (isHttps) Prefs.httpsPort.collectAsState() else Prefs.httpPort.collectAsState()
     // Shared persisted state so the HTTP/HTTPS pager pages stay in sync.
@@ -88,6 +92,7 @@ fun WebAddressBar(
                 qrCodeUrl = primaryUrl
                 qrCodeDialogVisible = true
             },
+            showGuide = showAddressGuide,
         )
         if (backupAddresses.isNotEmpty()) {
             val expansion = stringResource(if (expanded.value) Res.string.expanded else Res.string.collapsed)
@@ -175,6 +180,7 @@ private fun AddressRow(
     isHostname: Boolean,
     onEdit: () -> Unit,
     onQr: () -> Unit,
+    showGuide: Boolean = false,
 ) {
     var copiedTick by remember(url) { mutableIntStateOf(0) }
     LaunchedEffect(url, copiedTick) {
@@ -187,46 +193,53 @@ private fun AddressRow(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Crossfade(
-            targetState = copiedTick > 0,
-            modifier = Modifier.weight(1f)
-                .clip(MaterialTheme.shapes.small)
-                .clickable {
-                    setClipboardText("url", url)
-                    copiedTick++
-                }
-                .padding(vertical = 8.dp),
-            animationSpec = tween(150),
-            label = "webAddressCopied",
-        ) { copied ->
-            if (copied) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PIcon(
-                        modifier = Modifier.size(16.dp),
-                        icon = painterResource(UiRes.drawable.ui_drawable_check),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(Res.string.copied),
-                        modifier = Modifier.padding(start = 8.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            } else {
-                SelectionContainer {
-                    Text(
-                        text = url,
-                        modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+        HomeGuideTarget(
+            active = showGuide,
+            text = stringResource(Res.string.wizard_hint_address),
+            modifier = Modifier.weight(1f),
+            onDismiss = { MainViewModel.homeGuide.value = null },
+        ) {
+            Crossfade(
+                targetState = copiedTick > 0,
+                modifier = Modifier.fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable {
+                        setClipboardText("url", url)
+                        copiedTick++
+                    }
+                    .padding(vertical = 8.dp),
+                animationSpec = tween(150),
+                label = "webAddressCopied",
+            ) { copied ->
+                if (copied) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PIcon(
+                            modifier = Modifier.size(16.dp),
+                            icon = painterResource(UiRes.drawable.ui_drawable_check),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = stringResource(Res.string.copied),
+                            modifier = Modifier.padding(start = 8.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                } else {
+                    SelectionContainer {
+                        Text(
+                            text = url,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }

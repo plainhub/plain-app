@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Kies welke telefoongegevens en functies externe clients mogen gebruiken.</string>
     <string name="guide_connect">Snelstart</string>
     <string name="onboarding_log_in">Inloggen</string>
+    <string name="wizard_permissions_title">Voordat je begint</string>
+    <string name="wizard_permissions_intro">Geef deze toestemmingen om je telefoon met je computer te verbinden.</string>
+    <string name="wizard_permission_notifications">Meldingen · Houd verbindingen actief op de achtergrond.</string>
+    <string name="wizard_permission_files">Bestanden · Bekijk en beheer bestanden vanaf een ander apparaat.</string>
+    <string name="wizard_permission_network">Lokaal netwerk · Laat apparaten op hetzelfde Wi-Fi-netwerk verbinding maken met je telefoon.</string>
+    <string name="wizard_later">Later</string>
+    <string name="wizard_hint_start">Begin hier</string>
+    <string name="wizard_hint_address">Open in de browser van je computer.</string>
 </resources>

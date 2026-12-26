@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,9 +54,13 @@ import com.ismartcoding.plain.ui.settings.UpdateViewModel
 import com.ismartcoding.plain.ui.navigation.MainNavScaffold
 import com.ismartcoding.plain.ui.settings.UpdateDialog
 import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.features.settings.ServiceState
 import com.ismartcoding.plain.lib.coIO
 import com.ismartcoding.plain.platform.system.supportsBackgroundService
+import com.ismartcoding.plain.platform.system.setRemoteAccessEnabled
+import com.ismartcoding.plain.ui.app.MainViewModel
+import com.ismartcoding.plain.ui.state.launchSafe
 import org.jetbrains.compose.resources.stringResource
 
 private val occupiedPortError = Regex("Port ([0-9]+) is occupied")
@@ -77,6 +82,29 @@ fun HomePage(
     }
     val serviceState = HttpServerManager.httpServerState.collectAsStateValue()
     val running = serviceState == ServiceState.STARTED
+    val scope = rememberCoroutineScope()
+    val guide by MainViewModel.homeGuide
+    var permissionSheet by remember { mutableStateOf<List<Permission>?>(null) }
+    var starting by remember { mutableStateOf(false) }
+
+    fun startGuided(permissions: List<Permission>) {
+        permissionSheet = null
+        starting = true
+        scope.launchSafe(onDone = { starting = false }) {
+            if (!requestStartPermissions(permissions)) return@launchSafe
+            val ready = if (Prefs.remoteAccess.value) {
+                HttpServerManager.configure(true)
+            } else {
+                setRemoteAccessEnabled(true)
+            }
+            if (ready) MainViewModel.homeGuide.value = HomeGuide.WEB_ADDRESS
+        }
+    }
+
+    permissionSheet?.let {
+        StartPermissionsSheet(it, onContinue = { startGuided(it) }, onDismiss = { permissionSheet = null })
+    }
+
     val httpServerError = HttpServerManager.httpServerError.collectAsStateValue()
     val occupiedPort = occupiedPortError.matchEntire(httpServerError)?.groupValues?.get(1)
     val httpServerResourcesError = HttpServerManager.httpServerResourcesError.collectAsStateValue()
@@ -124,13 +152,6 @@ fun HomePage(
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
                     TopSpace()
-                    PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("http-service")) {
-                        HttpServiceSection(
-                            state = serviceState,
-                            onChange = { coIO { HttpServerManager.configure(!running) } },
-                        )
-                    }
-                    VerticalSpace(16.dp)
                     val serviceError = httpServerError.ifEmpty { httpServerResourcesError }.ifEmpty { foregroundServiceError }
                     if (serviceError.isNotEmpty()) {
                         PAlert(
@@ -148,11 +169,6 @@ fun HomePage(
                         }
                         VerticalSpace(16.dp)
                     }
-                    if (AppFeatureType.CHECK_UPDATES.has()) {
-                        UpdateBanner(updateVM)
-                    }
-                }
-                item {
                     val showVpnWarning = running && supportsBackgroundService && isVpnActive
                     val showOverlayWarning = running && supportsBackgroundService && !systemAlertWindow
                     if (showVpnWarning) {
@@ -176,6 +192,28 @@ fun HomePage(
                         }
                     }
                     if (showVpnWarning || showNotificationWarning || showOverlayWarning) VerticalSpace(16.dp)
+                    PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("http-service")) {
+                        HttpServiceSection(
+                            state = serviceState,
+                            guide = guide == HomeGuide.START_SERVICE && !running && permissionSheet == null && !starting,
+                            starting = starting,
+                            onChange = {
+                                if (!running && guide == HomeGuide.START_SERVICE) {
+                                    val missing = missingStartPermissions()
+                                    if (missing.isEmpty()) startGuided(missing) else permissionSheet = missing
+                                } else {
+                                    if (running) MainViewModel.homeGuide.value = null
+                                    coIO { HttpServerManager.configure(!running) }
+                                }
+                            },
+                        )
+                    }
+                    VerticalSpace(16.dp)
+                    if (AppFeatureType.CHECK_UPDATES.has()) {
+                        UpdateBanner(updateVM)
+                    }
+                }
+                item {
                     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN).testTag("settings-remote-access")) {
                         DesktopAccessSection(navController, enabled = running)
                     }

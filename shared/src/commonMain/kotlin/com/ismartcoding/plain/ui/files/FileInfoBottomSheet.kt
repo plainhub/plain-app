@@ -18,7 +18,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.ismartcoding.plain.lib.extensions.formatBytes
-import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
 import com.ismartcoding.plain.lib.extensions.getFilenameExtension
 import com.ismartcoding.plain.lib.extensions.getMimeType
 import com.ismartcoding.plain.platform.system.formatDateTime
@@ -59,8 +58,7 @@ fun FileInfoBottomSheet(filesVM: FilesViewModel, showingTrash: Boolean) {
         FileRenameDialog(path = file.path, onDismiss = {
             showRenameDialog.value = false
         }, onRename = { p, name -> filesVM.source.files.rename(p, name) }, onRenamed = {
-            file.name = it.getFilenameFromPath()
-            file.path = it
+            filesVM.applyRename(file.path, it)
             filesVM.selectedFile.value = null
             filesVM.loadAsync()
         })

@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Uzaktaki istemcilerin erişebileceği telefon verilerini ve özelliklerini seçin.</string>
     <string name="guide_connect">Hızlı başlangıç</string>
     <string name="onboarding_log_in">Giriş yap</string>
+    <string name="wizard_permissions_title">Başlamadan önce</string>
+    <string name="wizard_permissions_intro">Telefonunuzu bilgisayarınıza bağlamak için bu izinleri verin.</string>
+    <string name="wizard_permission_notifications">Bildirimler · Bağlantıların arka planda çalışmasını sağlayın.</string>
+    <string name="wizard_permission_files">Dosyalar · Başka bir cihazdan dosyalara göz atın ve yönetin.</string>
+    <string name="wizard_permission_network">Yerel ağ · Aynı Wi-Fi ağındaki cihazların telefonunuza bağlanmasına izin verin.</string>
+    <string name="wizard_later">Daha sonra</string>
+    <string name="wizard_hint_start">Buradan başlayın</string>
+    <string name="wizard_hint_address">Bilgisayarınızın tarayıcısında açın.</string>
 </resources>

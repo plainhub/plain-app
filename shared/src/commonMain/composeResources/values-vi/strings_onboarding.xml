@@ -48,4 +48,12 @@
     <string name="wizard_access_body">Chọn dữ liệu và tính năng trên điện thoại mà máy khách từ xa được phép truy cập.</string>
     <string name="guide_connect">Bắt đầu nhanh</string>
     <string name="onboarding_log_in">Đăng nhập</string>
+    <string name="wizard_permissions_title">Trước khi bắt đầu</string>
+    <string name="wizard_permissions_intro">Cho phép các quyền này để kết nối điện thoại với máy tính.</string>
+    <string name="wizard_permission_notifications">Thông báo · Duy trì kết nối chạy trong nền.</string>
+    <string name="wizard_permission_files">Tệp · Duyệt và quản lý tệp từ thiết bị khác.</string>
+    <string name="wizard_permission_network">Mạng cục bộ · Cho phép các thiết bị trên cùng Wi-Fi kết nối với điện thoại.</string>
+    <string name="wizard_later">Để sau</string>
+    <string name="wizard_hint_start">Bắt đầu tại đây</string>
+    <string name="wizard_hint_address">Mở trong trình duyệt trên máy tính.</string>
 </resources>

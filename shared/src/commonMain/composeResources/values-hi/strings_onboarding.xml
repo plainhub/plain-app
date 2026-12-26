@@ -48,4 +48,12 @@
     <string name="wizard_access_body">चुनें कि रिमोट क्लाइंट फ़ोन के किन डेटा और सुविधाओं का उपयोग कर सकते हैं।</string>
     <string name="guide_connect">त्वरित प्रारंभ</string>
     <string name="onboarding_log_in">लॉग इन करें</string>
+    <string name="wizard_permissions_title">शुरू करने से पहले</string>
+    <string name="wizard_permissions_intro">अपने फ़ोन को कंप्यूटर से जोड़ने के लिए ये अनुमतियाँ दें।</string>
+    <string name="wizard_permission_notifications">सूचनाएँ · बैकग्राउंड में कनेक्शन चालू रखें।</string>
+    <string name="wizard_permission_files">फ़ाइलें · दूसरे डिवाइस से फ़ाइलें देखें और प्रबंधित करें।</string>
+    <string name="wizard_permission_network">स्थानीय नेटवर्क · उसी Wi-Fi से जुड़े डिवाइस को अपने फ़ोन से कनेक्ट करने दें।</string>
+    <string name="wizard_later">बाद में</string>
+    <string name="wizard_hint_start">यहाँ से शुरू करें</string>
+    <string name="wizard_hint_address">अपने कंप्यूटर के ब्राउज़र में खोलें।</string>
 </resources>
