@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.lib.extensions.getFilenameExtension
 import com.ismartcoding.plain.models.ImageFileInfo
@@ -69,19 +70,24 @@ private fun getWhiteBalanceText(whiteBalance: Int): String {
     }
 }
 
-private fun getFlashText(flash: Int): String {
-    return when (flash) {
-        1 -> LocaleHelper.getString(Res.string.flash_fired)
-        4 -> LocaleHelper.getString(Res.string.flash_return_light_not_detected)
-        6 -> LocaleHelper.getString(Res.string.flash_return_light_detected)
-        8 -> LocaleHelper.getString(Res.string.flash_mode_compulsory_firing)
-        16 -> LocaleHelper.getString(Res.string.flash_mode_compulsory_suppression)
-        24 -> LocaleHelper.getString(Res.string.flash_mode_auto)
-        32 -> LocaleHelper.getString(Res.string.flash_no_flash_function)
-        64 -> LocaleHelper.getString(Res.string.flash_red_eye_supported)
-        else -> ""
+/** The EXIF Flash tag is a bit field, for example 25 means that the flash fired in auto mode. */
+internal fun flashTextResources(flash: Int): List<StringResource> = buildList {
+    if ((flash and 0x01) != 0) add(Res.string.flash_fired)
+    when ((flash shr 3) and 0x03) {
+        1 -> add(Res.string.flash_mode_compulsory_firing)
+        2 -> add(Res.string.flash_mode_compulsory_suppression)
+        3 -> add(Res.string.flash_mode_auto)
     }
+    when ((flash shr 1) and 0x03) {
+        2 -> add(Res.string.flash_return_light_not_detected)
+        3 -> add(Res.string.flash_return_light_detected)
+    }
+    if ((flash and 0x20) != 0) add(Res.string.flash_no_flash_function)
+    if ((flash and 0x40) != 0) add(Res.string.flash_red_eye_supported)
 }
+
+private fun getFlashText(flash: Int): String =
+    flashTextResources(flash).joinToString(", ") { LocaleHelper.getString(it) }
 
 @Composable
 fun ImageMetaRows(
