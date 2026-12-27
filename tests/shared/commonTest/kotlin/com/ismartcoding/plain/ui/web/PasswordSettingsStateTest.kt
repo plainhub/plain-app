@@ -226,6 +226,51 @@ class PasswordSettingsStateTest {
     }
 
     @Test
+    fun password_cannot_be_disabled_when_confirmation_is_off() = runTest {
+        val fixture = Fixture(configured = true, type = PasswordType.FIXED)
+        fixture.approval = false
+        fixture.state.refresh()
+        assertFalse(fixture.state.canTogglePassword)
+        assertTrue(fixture.state.canToggleApproval)
+        fixture.state.setEnabled(false)
+        assertTrue(fixture.toggles.isEmpty())
+        assertEquals(PasswordType.FIXED, fixture.state.settings?.passwordType)
+    }
+
+    @Test
+    fun only_an_enabled_password_allows_disabling_confirmation() = runTest {
+        val fixture = Fixture(configured = true)
+        val state = fixture.state
+        state.refresh()
+        assertFalse(state.canToggleApproval)
+        state.setApproval(false)
+        assertTrue(fixture.approval)
+        state.setEnabled(true)
+        assertTrue(state.canToggleApproval)
+        state.setApproval(false)
+        assertFalse(fixture.approval)
+        assertFalse(state.canTogglePassword)
+        state.setApproval(true)
+        assertTrue(state.canTogglePassword)
+        state.setEnabled(false)
+        assertFalse(state.canToggleApproval)
+    }
+
+    @Test
+    fun existing_unprotected_settings_allow_enabling_either_switch_without_automatic_writes() = runTest {
+        val fixture = Fixture()
+        fixture.approval = false
+        fixture.state.refresh()
+        assertTrue(fixture.state.canTogglePassword)
+        assertTrue(fixture.state.canToggleApproval)
+        assertFalse(fixture.approval)
+        assertTrue(fixture.toggles.isEmpty())
+        fixture.state.setApproval(true)
+        assertTrue(fixture.approval)
+        assertFalse(fixture.state.canToggleApproval)
+    }
+
+    @Test
     fun configured_password_can_be_enabled_and_disabled_without_editing() = runTest {
         val fixture = Fixture(configured = true)
         fixture.state.refresh()
@@ -355,6 +400,7 @@ class PasswordSettingsStateTest {
 
     private class Fixture(configured: Boolean = false, type: PasswordType = PasswordType.NONE) {
         var source = PasswordSettings(configured, type)
+        var approval = true
         val passwords = mutableListOf<String>()
         val toggles = mutableListOf<Boolean>()
         val effects = mutableListOf<String>()
@@ -376,6 +422,8 @@ class PasswordSettingsStateTest {
                 effects += "enable:$it"
                 toggle(it)
             },
+            readApproval = { approval },
+            writeApproval = { approval = it },
             createPassword = { generate() },
         )
 

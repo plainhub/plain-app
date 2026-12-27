@@ -15,6 +15,8 @@ internal class PasswordSettingsState(
     private val readSettings: suspend () -> PasswordSettings,
     private val writePassword: suspend (String) -> Unit,
     private val writeEnabled: suspend (Boolean) -> Unit,
+    private val readApproval: () -> Boolean,
+    private val writeApproval: suspend (Boolean) -> Unit,
     private val createPassword: suspend () -> String,
 ) {
     var settings by mutableStateOf<PasswordSettings?>(null)
@@ -24,6 +26,8 @@ internal class PasswordSettingsState(
     var operation by mutableStateOf<PasswordSettingsOperation?>(null)
         private set
     val busy get() = operation != null
+    val canTogglePassword get() = !busy && (settings?.passwordType == PasswordType.NONE || readApproval())
+    val canToggleApproval get() = !busy && (!readApproval() || settings?.passwordType == PasswordType.FIXED)
     var editing by mutableStateOf(false)
         private set
     var password by mutableStateOf("")
@@ -146,19 +150,30 @@ internal class PasswordSettingsState(
         }
     }
 
+    suspend fun setApproval(enabled: Boolean) {
+        if (!canToggleApproval || enabled == readApproval()) return
+        toggle { writeApproval(enabled) }
+    }
+
     suspend fun setEnabled(enabled: Boolean) {
-        if (busy) return
+        if (!canTogglePassword) return
         val current = settings ?: return
         if (enabled && !current.passwordConfigured) {
             edit(enableOnSave = true)
             return
         }
-        operation = PasswordSettingsOperation.TOGGLE
-        error = null
         saved = false
-        try {
+        toggle {
             writeEnabled(enabled)
             settings = readSettings()
+        }
+    }
+
+    private suspend fun toggle(write: suspend () -> Unit) {
+        operation = PasswordSettingsOperation.TOGGLE
+        error = null
+        try {
+            write()
         } catch (canceled: CancellationException) {
             throw canceled
         } catch (_: Exception) {

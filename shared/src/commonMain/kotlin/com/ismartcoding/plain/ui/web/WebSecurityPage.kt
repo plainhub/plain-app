@@ -10,6 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import com.ismartcoding.plain.ui.navigation.Routing
 import com.ismartcoding.plain.ui.theme.PlainTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -44,13 +46,15 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 fun WebSecurityPage(navController: NavHostController) {
     val scope = rememberCoroutineScope()
     val passwordType = Prefs.passwordType.collectAsStateValue()
-    val loginRequireApproval = Prefs.loginRequireApproval.collectAsStateValue()
+    val loginRequireApproval by Prefs.loginRequireApproval.collectAsState()
     var sslSignature by remember { mutableStateOf("") }
     val state = remember {
         PasswordSettingsState(
             readSettings = { PasswordSettings(RustNativeApi.passwordConfigured(), Prefs.passwordType.value) },
             writePassword = { Prefs.setPassword(it) },
             writeEnabled = { Prefs.setPasswordType(if (it) PasswordType.FIXED else PasswordType.NONE) },
+            readApproval = { loginRequireApproval },
+            writeApproval = { enabled -> withContext(Dispatchers.Default) { Prefs.setLoginRequireApproval(enabled) } },
             createPassword = { Prefs.generatePassword() },
         )
     }
@@ -128,13 +132,12 @@ fun WebSecurityPage(navController: NavHostController) {
             item {
                 VerticalSpace(dp = 16.dp)
                 PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
+                    val changeApproval: (Boolean) -> Unit = { enabled -> scope.launch { state.setApproval(enabled) } }
                     PListItem(
-                        modifier = Modifier.clickable { scope.launch(Dispatchers.Default) { Prefs.setLoginRequireApproval(!loginRequireApproval )} },
+                        modifier = Modifier.clickable(enabled = state.canToggleApproval) { changeApproval(!loginRequireApproval) },
                         title = stringResource(Res.string.require_confirmation)
                     ) {
-                        PSwitch(checked = loginRequireApproval, onCheckedChange = {
-                            scope.launch(Dispatchers.Default) { Prefs.setLoginRequireApproval(it )}
-                        })
+                        PSwitch(checked = loginRequireApproval, enabled = state.canToggleApproval, onCheckedChange = changeApproval)
                     }
                 }
                 Tips(text = stringResource(Res.string.two_factor_auth_tips)); VerticalSpace(dp = 24.dp)

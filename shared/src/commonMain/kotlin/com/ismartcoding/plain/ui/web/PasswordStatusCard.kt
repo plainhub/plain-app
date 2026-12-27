@@ -55,7 +55,7 @@ internal fun PasswordStatusCard(
         ) {
             PSwitch(
                 modifier = Modifier.semantics { contentDescription = loginLabel },
-                checked = enabled, onCheckedChange = onToggle, enabled = !state.busy,
+                checked = enabled, onCheckedChange = onToggle, enabled = state.canTogglePassword,
             )
         }
         Column(
