@@ -61,3 +61,22 @@ if LATEST_RELEASE=v4.0.15 GITHUB_EVENT_NAME=workflow_dispatch select_tag ''; the
   exit 1
 fi
 echo "Play Internal tag selection passed."
+
+mkdir -p app/src/main
+cp "$root/app/src/main/AndroidManifest.xml" app/src/main/
+cat > gradlew <<'MOCK'
+#!/usr/bin/env bash
+set -eu
+test "$1" = :app:bundleGoogleRelease
+manifest=app/src/main/AndroidManifest.xml
+for name in QUERY_ALL_PACKAGES REQUEST_INSTALL_PACKAGES BIND_ACCESSIBILITY_SERVICE; do
+  grep -Fq "android.permission.$name\"" "$manifest" || { echo "Missing $name" >&2; exit 1; }
+done
+grep -Fq 'android:name=".services.PlainAccessibilityService"' "$manifest"
+mkdir -p app/build/outputs/bundle/googleRelease
+touch app/build/outputs/bundle/googleRelease/app-google-release.aab
+MOCK
+chmod +x gradlew
+bash "$root/build-aab.sh"
+cmp "$root/app/src/main/AndroidManifest.xml" app/src/main/AndroidManifest.xml
+echo "Play bundle manifest passed."

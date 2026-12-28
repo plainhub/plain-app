@@ -11,8 +11,6 @@ function getVersionName()
   echo $(grep versionName ./app/build.gradle.kts | awk -F '"' '{print $2}')
 }
 
-perl -i -0pe 's/\n\s+<service\n[^<]*\.services\.PlainAccessibilityService[\s\S]*?<\/service>//g' ./app/src/main/AndroidManifest.xml
-
 cat > ./keystore.properties <<EOF
 storePassword=$ANDROID_STORE_PASSWORD
 keyPassword=$ANDROID_KEY_PASSWORD
