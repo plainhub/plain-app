@@ -46,10 +46,25 @@ final class VerifyAndroidApk {
                 }
                 var elf = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
                 int sizeOffset = wide ? 54 : 42;
-                checkTable(artifact, entry.getSize(), "program header", readOffset(elf, wide ? 32 : 28, wide),
+                long programOffset = readOffset(elf, wide ? 32 : 28, wide);
+                checkTable(artifact, entry.getSize(), "program header", programOffset,
                         elf, sizeOffset, wide ? 56 : 32, headerSize, width);
                 checkTable(artifact, entry.getSize(), "section header", readOffset(elf, wide ? 40 : 32, wide),
                         elf, sizeOffset + 4, wide ? 64 : 40, headerSize, width);
+                if (wide) {
+                    input.skipNBytes(programOffset - headerSize);
+                    int count = Short.toUnsignedInt(elf.getShort(sizeOffset + 2));
+                    var segment = ByteBuffer.allocate(56).order(ByteOrder.LITTLE_ENDIAN);
+                    for (int i = 0; i < count; i++) {
+                        if (input.readNBytes(segment.array(), 0, 56) != 56) throw new IOException(artifact + ": truncated program header");
+                        if (segment.getInt(0) != 1) continue; // PT_LOAD
+                        long alignment = segment.getLong(48);
+                        if (alignment < 16384 || Long.bitCount(alignment) != 1
+                                || (segment.getLong(8) - segment.getLong(16)) % 16384 != 0) {
+                            throw new IOException(artifact + ": load segment " + i + " is not 16 KB aligned");
+                        }
+                    }
+                }
             }
         }
     }

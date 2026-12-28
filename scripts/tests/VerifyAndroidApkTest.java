@@ -30,6 +30,7 @@ final class VerifyAndroidApkTest {
             if (wide) {
                 header.putLong(32, 64).putShort(54, (short) 56).putShort(56, (short) 1);
                 header.putLong(40, 128).putShort(58, (short) 64).putShort(60, (short) 2);
+                header.putInt(64, 1).putLong(64 + 48, 16384);
             } else {
                 header.putInt(28, 52).putShort(42, (short) 32).putShort(44, (short) 1);
                 header.putInt(32, 128).putShort(46, (short) 40).putShort(48, (short) 2);
@@ -42,6 +43,16 @@ final class VerifyAndroidApkTest {
                 throw new AssertionError("accepted a truncated section table: " + abi + extension);
             } catch (IOException expected) {
                 if (!expected.getMessage().contains("invalid section header offset/size: 128/" + sectionSize)) throw expected;
+            }
+            if (wide) {
+                header.putLong(64 + 48, 4096);
+                writeArchive(complete, entry, bytes);
+                try {
+                    VerifyAndroidApk.main(new String[]{complete.toString(), abi});
+                    throw new AssertionError("accepted a 4 KB load segment: " + abi + extension);
+                } catch (IOException expected) {
+                    if (!expected.getMessage().contains("16 KB")) throw expected;
+                }
             }
         } finally {
             Files.deleteIfExists(complete);

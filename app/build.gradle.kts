@@ -271,6 +271,9 @@ val rustPackages = listOf("debug" to "dev", "release" to "release").associate { 
         commandLine(listOfNotNull(cargoExe, "rustc", "--locked".takeUnless { localCoreOverride },
             "--manifest-path", File(rustCoreDir, "Cargo.toml"), "--lib", "--crate-type", "cdylib",
             "--profile", profile, "--target", rustAndroidTarget))
+        if (rustAbi == "arm64-v8a" || rustAbi == "x86_64") {
+            args("--", "-C", "link-arg=-Wl,-z,max-page-size=16384,-z,common-page-size=16384")
+        }
     }
     val packageRust = tasks.register<PackageNativeFiles>("packagePlainRustAndroid$suffix") {
         dependsOn(buildRust)
