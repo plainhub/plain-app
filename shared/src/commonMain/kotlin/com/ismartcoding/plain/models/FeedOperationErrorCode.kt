@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class FeedOperationErrorCode {
     FEED_NOT_FOUND,
+    FEED_ALREADY_EXISTS,
     INVALID_FEED_URL;
 
     val wire: String get() = name

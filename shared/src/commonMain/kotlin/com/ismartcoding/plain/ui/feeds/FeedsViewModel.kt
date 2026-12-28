@@ -11,7 +11,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ismartcoding.plain.models.BusinessException
 import com.ismartcoding.plain.models.Feed
+import com.ismartcoding.plain.models.FeedOperationErrorCode
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.error
 import com.ismartcoding.plain.i18n.already_added
@@ -131,9 +133,9 @@ class FeedsViewModel internal constructor(val source: ContentSource = ContentSou
         }
     }
 
-    private suspend fun feedErrorText(error: Exception): String = when (error.message) {
-        "feed_already_exists" -> LocaleHelper.getStringAsync(Res.string.already_added)
-        "invalid_feed_url" -> LocaleHelper.getStringAsync(Res.string.invalid_url)
+    private suspend fun feedErrorText(error: Exception): String = when (FeedOperationErrorCode.fromWire((error as? BusinessException)?.code)) {
+        FeedOperationErrorCode.INVALID_FEED_URL -> LocaleHelper.getStringAsync(Res.string.invalid_url)
+        FeedOperationErrorCode.FEED_ALREADY_EXISTS -> LocaleHelper.getStringAsync(Res.string.already_added)
         else -> error.message ?: LocaleHelper.getStringAsync(Res.string.error)
     }
 
