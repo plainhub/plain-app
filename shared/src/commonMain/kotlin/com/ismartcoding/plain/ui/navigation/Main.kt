@@ -15,7 +15,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -23,9 +22,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.rememberNavController
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.ui.platform.system.applySystemBarAppearanceForDarkTheme
-import com.ismartcoding.plain.platform.system.isDebugBuild
 import com.ismartcoding.plain.ui.theme.DarkTheme
-import com.ismartcoding.plain.ui.base.DebugCornerBadge
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.chat.ChannelViewModel
 import com.ismartcoding.plain.ui.app.MainViewModel
@@ -128,8 +125,5 @@ fun Main(
 
         DlnaReceiverOverlay()
         MainDialogs()
-        if (isDebugBuild()) {
-            DebugCornerBadge(Modifier.align(Alignment.TopStart))
-        }
     }
 }
