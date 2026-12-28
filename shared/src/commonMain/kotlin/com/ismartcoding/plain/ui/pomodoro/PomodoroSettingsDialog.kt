@@ -96,13 +96,21 @@ fun PomodoroSettingsDialog(
             }
         },
         confirmButton = {
+            // Core converts durations to seconds and validates all four values against this range.
+            fun String.settingValue() = toIntOrNull()?.takeIf { it in 1..(Int.MAX_VALUE / 60) }
+            val work = workDurationMin.settingValue()
+            val shortBreak = shortBreakDurationMin.settingValue()
+            val longBreak = longBreakDurationMin.settingValue()
+            val count = pomodorosBeforeLongBreak.settingValue()
             PFilledButton(
                 text = stringResource(Res.string.save),
                 buttonSize = ButtonSize.MEDIUM,
+                enabled = work != null && shortBreak != null && longBreak != null && count != null,
                 onClick = {
+                    if (work == null || shortBreak == null || longBreak == null || count == null) return@PFilledButton
                     onSettingsChange(PomodoroSettings(
-                        workDurationMin = workDurationMin.toIntOrNull() ?: 25, shortBreakDurationMin = shortBreakDurationMin.toIntOrNull() ?: 5,
-                        longBreakDurationMin = longBreakDurationMin.toIntOrNull() ?: 15, pomodorosBeforeLongBreak = pomodorosBeforeLongBreak.toIntOrNull() ?: 4,
+                        workDurationMin = work, shortBreakDurationMin = shortBreak,
+                        longBreakDurationMin = longBreak, pomodorosBeforeLongBreak = count,
                         showNotification = showNotification, playSoundOnComplete = playSoundOnComplete,
                         soundPath = soundPath, originalSoundName = originalFileName,
                     ))

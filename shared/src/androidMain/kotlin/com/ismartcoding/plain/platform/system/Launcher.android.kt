@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.platform.system
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -68,7 +69,11 @@ actual fun openFileExternal(path: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    ctx.startActivity(intent)
+    try {
+        ctx.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        DialogHelper.showErrorMessage(LocaleHelper.getString(Res.string.cannot_open_file_not_accessible))
+    }
 }
 
 actual fun isFileShareable(path: String): Boolean {
