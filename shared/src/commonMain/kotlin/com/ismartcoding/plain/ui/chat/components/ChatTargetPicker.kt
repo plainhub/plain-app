@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,10 @@ import com.ismartcoding.plain.ui.resources.send as ui_drawable_send
 import com.ismartcoding.plain.ui.base.PCircularProgressIndicator
 import com.ismartcoding.plain.ui.base.VerticalSpace
 import com.ismartcoding.plain.ui.components.CheckCircle
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.send_message
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 
 /**
@@ -138,7 +142,7 @@ private fun SendButton(count: Int, enabled: Boolean, sending: Boolean, onClick: 
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(if (enabled || sending) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(enabled = enabled, onClick = onClick),
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             if (sending) {
@@ -150,7 +154,7 @@ private fun SendButton(count: Int, enabled: Boolean, sending: Boolean, onClick: 
             } else {
                 Icon(
                     painter = painterResource(UiRes.drawable.ui_drawable_send),
-                    contentDescription = null,
+                    contentDescription = stringResource(Res.string.send_message),
                     tint = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
                 )

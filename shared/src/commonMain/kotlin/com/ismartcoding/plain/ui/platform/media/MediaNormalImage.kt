@@ -22,6 +22,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.ismartcoding.plain.rust.graphql.ContentSource
 import androidx.compose.ui.unit.IntSize
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
@@ -94,6 +97,8 @@ fun MediaNormalImage(
     val viewerAlpha = remember { Animatable(0F) }
     val gestureEnabled = !useDecodedSize || decoded != null
     val ready = decoded != null && layout != null
+    val failedLocalImage = painterState is AsyncImagePainter.State.Error &&
+        model.source is ContentSource.Local && !useDecodedSize && model.resourcePath.isNotBlank()
     LaunchedEffect(ready) {
         if (ready) {
             viewerAlpha.animateTo(1F, DEFAULT_CROSS_FADE_ANIMATE_SPEC)
@@ -104,7 +109,8 @@ fun MediaNormalImage(
     Box(
         modifier = modifier.fillMaxSize()
             .then(sizeResolver)
-            .graphicsLayer { clip = boundClip; alpha = viewerAlpha.value }
+            .then(if (failedLocalImage) Modifier.semantics { contentDescription = model.resourcePath } else Modifier)
+            .graphicsLayer { clip = boundClip; alpha = if (failedLocalImage) 1f else viewerAlpha.value }
             .onSizeChanged { containerSize = it }
             .pointerInput(Unit) { detectTapGestures(onLongPress = gesture.onLongPress) }
             .pointerInput(gestureEnabled) {

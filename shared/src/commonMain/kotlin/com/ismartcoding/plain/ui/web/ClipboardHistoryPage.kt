@@ -123,6 +123,7 @@ fun ClipboardHistoryPage(
                                 setClipboardText(
                                     LocaleHelper.getString(Res.string.clipboard_history),
                                     entry.text,
+                                    sensitive = entry.sensitive,
                                 )
                             },
                             onDelete = { scope.launch { vm.deleteAsync(entry.id) } }

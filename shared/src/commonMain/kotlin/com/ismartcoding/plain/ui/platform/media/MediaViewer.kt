@@ -11,6 +11,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import com.ismartcoding.plain.i18n.Res
+import com.ismartcoding.plain.i18n.load_failed
+import com.ismartcoding.plain.ui.components.ToastManager
 import com.ismartcoding.plain.ui.media.viewer.GestureScope
 import com.ismartcoding.plain.ui.media.viewer.MediaViewerState
 import com.ismartcoding.plain.ui.media.viewer.PreviewItem
@@ -22,6 +25,7 @@ import com.ismartcoding.plain.ui.media.viewer.video.MediaVideo
 import com.ismartcoding.plain.ui.media.viewer.video.VideoState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,7 +84,13 @@ internal fun MediaViewer(
                 ViewerImage(original, state, rawGesture, sizeChange, onOriginalReady, boundClip, onOriginalError)
             }
             if (!originalReady && model.resourcePath.isNotEmpty()) {
-                ViewerImage(model, state, rawGesture, sizeChange, onMounted, boundClip)
+                val loadFailed = stringResource(Res.string.load_failed)
+                ViewerImage(model, state, rawGesture, sizeChange, onMounted, boundClip) {
+                    if (pagerState.currentPage == page) {
+                        ToastManager.showErrorToast(loadFailed)
+                        onMounted()
+                    }
+                }
             }
         }
     }

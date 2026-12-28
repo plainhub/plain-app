@@ -20,6 +20,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.text.SimpleDateFormat
@@ -33,7 +35,9 @@ object ClipboardWatcher {
     private const val MAX_TEXT_LENGTH = 256 * 1024
 
     @Volatile private var scope: CoroutineScope? = null
-    private var report: (suspend (ClipboardReportData) -> Unit)? = null
+    private val capture = Mutex()
+    private var lastReportedTimestamp = 0L
+    @Volatile private var report: (suspend (ClipboardReportData) -> Unit)? = null
     private var listener: ClipboardManager.OnPrimaryClipChangedListener? = null
     private var eventJob: Job? = null
     private var logcatJob: Job? = null
@@ -50,8 +54,9 @@ object ClipboardWatcher {
     @Synchronized
     fun start(scope: CoroutineScope, report: suspend (ClipboardReportData) -> Unit) {
         check(this.scope == null) { "Clipboard observation already started" }
-        this.scope = scope
+        lastReportedTimestamp = 0L
         this.report = report
+        this.scope = scope
         try {
             val l = ClipboardManager.OnPrimaryClipChangedListener { handleChange() }
             clipboardManager.addPrimaryClipChangedListener(l)
@@ -145,17 +150,22 @@ object ClipboardWatcher {
         }
     }
 
-    private suspend fun handleClipboardChange() {
+    private suspend fun handleClipboardChange(): Unit = capture.withLock {
+        val publish = report ?: return
         if (AccessFeature.CLIPBOARD !in Prefs.apiAccessFeatures.value) return
         val clip = clipboardManager.primaryClip ?: return
         if (clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true) return
         if (clip.itemCount == 0) return
+        // Focus and the primary-clip listener can report the same copy, even after history deletion.
+        val timestamp = clip.description.timestamp
+        if (timestamp > 0 && timestamp == lastReportedTimestamp) return
         val text = clip.getItemAt(0).coerceToText(appContext)?.toString() ?: return
         if (text.isBlank()) return
         if (text.length > MAX_TEXT_LENGTH) {
             LogCat.d("ClipboardWatcher: clip too large (${text.length} chars), skipped")
             return
         }
-        report?.invoke(ClipboardReportData(text, sensitive = false))
+        publish(ClipboardReportData(text, sensitive = false))
+        if (report === publish) lastReportedTimestamp = timestamp
     }
 }

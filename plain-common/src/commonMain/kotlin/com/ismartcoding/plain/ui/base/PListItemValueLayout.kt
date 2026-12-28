@@ -37,7 +37,9 @@ internal fun PListItemValueLayout(
         val endWidth = endPlaceable.width
         val gap = 16.dp.roundToPx().coerceAtMost(width)
         val available = width - gap
-        val stacked = listItemStacksValue(available, titleWidth, endWidth)
+        val minimumValueWidth = measurables[1].minIntrinsicWidth(Constraints.Infinity)
+        val stacked = listItemStacksValue(available, titleWidth, endWidth) ||
+            available - titleWidth - endWidth < minimumValueWidth
         val allocatedValue = if (stacked) width else listItemValueWidth(available, titleWidth, valueWidth + endWidth)
         val allocatedTitle = if (stacked) width else available - allocatedValue
         val titlePlaceable = measurables[0].measure(Constraints(maxWidth = allocatedTitle))

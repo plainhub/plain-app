@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.rust.graphql
 
 import com.ismartcoding.plain.models.PeerSubscriptionTarget
+import com.ismartcoding.plain.models.SubscriptionErrorCode
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.rust.native.RustNativeBindings
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -37,7 +40,9 @@ object RustGraphqlSubscriptions {
                             "next" -> {
                                 val response = JsonHelper.jsonDecodeFromElement<GraphqlResponse>(requireNotNull(message.payload))
                                 if (!consumer.trySend(response).isSuccess) {
-                                    consumer.close(GraphqlSubscriptionException(listOf(GraphqlError("resync_required"))))
+                                    val code = SubscriptionErrorCode.RESYNC_REQUIRED.wire
+                                    val error = GraphqlError(code, extensions = buildJsonObject { put("code", code) })
+                                    consumer.close(GraphqlSubscriptionException(listOf(error)))
                                     consumers.remove(id)
                                     send(opened, GraphqlSubscriptionCommand.Complete(id))
                                 }
