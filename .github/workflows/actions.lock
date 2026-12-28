@@ -21,6 +21,9 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+    '.github/workflows/plumber.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'getplumber/plumber@f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d'
     '.github/workflows/publish-plain-common.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880'
@@ -57,6 +60,14 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
+    'getplumber/plumber@f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d':
+        ref: 'v0.7.40'
+        commit: 'sha1-f2818a49b87f65b0b8f73c6bd5d255a4ac6f194d'
+        owner_id: 255179076
+        repo_id: 1137327132
+        uses:
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
     'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
         ref: 'v4.39.5'
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'

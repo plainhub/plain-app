@@ -1,0 +1,13 @@
+---
+# Plumber runs its built-in checks and applies only the changes below.
+extends: plumber:default
+version: "2.0"
+
+github:
+  controls:
+    # Delete these two blocks once main is protected and a tag ruleset
+    # covers all tags: both are repository settings, not files.
+    branchMustBeProtected:
+      enabled: false
+    tagMustBeProtected:
+      enabled: false
