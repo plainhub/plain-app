@@ -200,6 +200,11 @@
     <string name="mirror_intro">Une fois que l’autre appareil autorise le partage, vous pouvez voir son écran et activer le contrôle à distance.</string>
     <string name="mirror_wait">Prenez %1$s en main. Dans la demande système, choisissez ce que vous souhaitez partager, puis confirmez le partage d’écran.</string>
     <string name="mirror_failed">Le partage d’écran a pris fin ou n’a pas pu démarrer. Vérifiez la connexion et confirmez le partage sur %1$s.</string>
+    <string name="mirror_consent_title">Autoriser le contrôle à distance de ce téléphone ?</string>
+    <string name="mirror_consent_body">L’appareil connecté voit déjà votre écran. Il pourra aussi utiliser d’autres applications ou verrouiller le téléphone. N’acceptez que si vous lui faites confiance.\n\nPlainApp utilise le service d’accessibilité pour exécuter les gestes et commandes reçus avec leurs coordonnées, notamment les appuis, appuis longs, balayages et le retour. Ce service ne lit ni ne partage le contenu de l’écran.\n\nVous pouvez continuer à partager l’écran sans autoriser le contrôle. Désactivez le service à tout moment dans les paramètres d’accessibilité Android.</string>
+    <string name="mirror_only">Affichage seul</string>
+    <string name="mirror_agree_settings">Accepter et ouvrir les paramètres</string>
+    <string name="mirror_allow_session">Autoriser cette session</string>
     <string name="mirror_view_only">Affichage seul</string>
     <string name="mirror_control">Contrôle à distance</string>
     <string name="mirror_controlling">Contrôle en cours</string>

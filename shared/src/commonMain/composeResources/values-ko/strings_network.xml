@@ -200,6 +200,11 @@
     <string name="mirror_intro">다른 기기에서 공유를 허용하면 화면을 보고 원격 제어를 켤 수 있습니다.</string>
     <string name="mirror_wait">%1$s을(를) 사용하여 시스템 안내에서 공유할 항목을 선택하고 화면 공유를 확인하세요.</string>
     <string name="mirror_failed">화면 공유가 종료되었거나 시작되지 못했습니다. 연결을 확인하고 %1$s에서 공유를 확인하세요.</string>
+    <string name="mirror_consent_title">이 휴대전화의 원격 제어를 허용할까요?</string>
+    <string name="mirror_consent_body">연결된 기기에서 이미 화면을 볼 수 있습니다. 제어를 허용하면 다른 앱을 조작하거나 휴대전화를 잠글 수도 있습니다. 신뢰하는 기기만 허용하세요.\n\nPlainApp은 접근성 서비스를 사용하여 연결된 기기에서 보낸 터치 위치와 명령에 따라 탭, 길게 누르기, 스와이프, 뒤로 가기 등을 실행합니다. 이 서비스는 화면 내용을 읽거나 공유하지 않습니다.\n\n제어를 거부해도 화면 공유는 계속됩니다. Android 접근성 설정에서 언제든지 서비스를 끌 수 있습니다.</string>
+    <string name="mirror_only">보기만 허용</string>
+    <string name="mirror_agree_settings">동의하고 설정 열기</string>
+    <string name="mirror_allow_session">이번 세션만 허용</string>
     <string name="mirror_view_only">보기 전용</string>
     <string name="mirror_control">원격 제어</string>
     <string name="mirror_controlling">제어 중</string>

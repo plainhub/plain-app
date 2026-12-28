@@ -200,6 +200,11 @@
     <string name="mirror_intro">もう一方のデバイスで共有を許可すると、画面を表示し、リモート操作を有効にできます。</string>
     <string name="mirror_wait">%1$s を手に取ってください。システムの確認画面で共有内容を選択し、画面共有を許可してください。</string>
     <string name="mirror_failed">画面共有が終了したか、開始できませんでした。接続を確認し、%1$s で共有を許可してください。</string>
+    <string name="mirror_consent_title">このスマートフォンの遠隔操作を許可しますか？</string>
+    <string name="mirror_consent_body">接続した端末には画面が表示されています。遠隔操作を許可すると、他のアプリの操作や画面のロックも可能になります。信頼できる端末にのみ許可してください。\n\nPlainApp はユーザー補助サービスを使い、端末から届くタッチ位置と指示に従ってタップ、長押し、スワイプ、戻るなどの操作を行います。このサービスは画面の内容を読み取ったり共有したりしません。\n\n許可しなくても画面共有は続けられます。Android のユーザー補助設定でいつでもサービスをオフにできます。</string>
+    <string name="mirror_only">表示のみ</string>
+    <string name="mirror_agree_settings">同意して設定を開く</string>
+    <string name="mirror_allow_session">今回のみ許可</string>
     <string name="mirror_view_only">表示のみ</string>
     <string name="mirror_control">リモート操作</string>
     <string name="mirror_controlling">操作中</string>

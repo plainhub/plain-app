@@ -200,6 +200,11 @@
     <string name="mirror_intro">Diğer cihaz paylaşmaya izin verdiğinde ekranını görebilir ve uzaktan kontrolü açabilirsiniz.</string>
     <string name="mirror_wait">%1$s cihazını elinize alın. Sistem isteminde neyi paylaşacağınızı seçin ve ekran paylaşımını onaylayın.</string>
     <string name="mirror_failed">Ekran paylaşımı sonlandı veya başlatılamadı. Bağlantıyı kontrol edin ve %1$s üzerinde paylaşımı onaylayın.</string>
+    <string name="mirror_consent_title">Bu telefonun uzaktan kontrolüne izin verilsin mi?</string>
+    <string name="mirror_consent_body">Bağlı cihaz ekranınızı zaten görebilir. Uzaktan kontrol ile diğer uygulamaları da kullanabilir veya telefonunuzu kilitleyebilir. Yalnızca güvendiğiniz cihazlara izin verin.\n\nPlainApp, cihazdan gelen dokunma konumları ve komutlara göre dokunma, basılı tutma, kaydırma ve geri gitme işlemleri için Erişilebilirlik Hizmetini kullanır. Hizmet ekran içeriğini okumaz veya paylaşmaz.\n\nKontrol izni vermeden ekranı paylaşmaya devam edebilirsiniz. Hizmeti Android erişilebilirlik ayarlarından istediğiniz zaman kapatabilirsiniz.</string>
+    <string name="mirror_only">Yalnızca görüntüle</string>
+    <string name="mirror_agree_settings">Kabul et ve ayarları aç</string>
+    <string name="mirror_allow_session">Bu oturuma izin ver</string>
     <string name="mirror_view_only">Yalnızca görüntüle</string>
     <string name="mirror_control">Uzaktan kontrol</string>
     <string name="mirror_controlling">Kontrol ediliyor</string>

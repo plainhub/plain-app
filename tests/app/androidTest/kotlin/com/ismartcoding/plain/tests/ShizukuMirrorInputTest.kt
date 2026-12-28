@@ -8,6 +8,7 @@ import com.ismartcoding.plain.MainActivity
 import com.ismartcoding.plain.features.screenmirror.ScreenMirrorControlAction.*
 import com.ismartcoding.plain.features.screenmirror.ScreenMirrorControlInput
 import com.ismartcoding.plain.platform.media.dispatchScreenMirrorControls
+import com.ismartcoding.plain.platform.media.isScreenMirrorControlEnabled
 import com.ismartcoding.plain.platform.media.isScreenMirrorRunning
 import com.ismartcoding.plain.platform.system.ShizukuHelper
 import com.ismartcoding.plain.rust.graphql.GraphqlApi
@@ -35,15 +36,6 @@ class ShizukuMirrorInputTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             if (!shizuku) withTimeout(30_000) { while (!PlainAccessibilityService.isEnabled()) delay(100) }
             assertEquals(!shizuku, PlainAccessibilityService.isEnabled())
-            val events = LinkedBlockingQueue<Pair<Int, Int>>()
-            scenario.onActivity { activity ->
-                val target = View(activity)
-                target.setOnTouchListener { _, event ->
-                    events.offer(event.actionMasked to event.pointerCount)
-                    true
-                }
-                activity.setContentView(target)
-            }
             GraphqlApi.execute(GraphqlRequest<Unit>("mutation { startScreenMirror(audio:false) }"))
             try {
                 withTimeout(90_000) {
@@ -55,6 +47,20 @@ class ShizukuMirrorInputTest {
                         }
                         if (!ready) delay(100)
                     }
+                }
+                if (!shizuku) {
+                    assertEquals(false, isScreenMirrorControlEnabled())
+                    GraphqlApi.execute(GraphqlRequest<Unit>("mutation { openAccessibilitySettings }"))
+                    withTimeout(30_000) { while (!isScreenMirrorControlEnabled()) delay(100) }
+                }
+                val events = LinkedBlockingQueue<Pair<Int, Int>>()
+                scenario.onActivity { activity ->
+                    val target = View(activity)
+                    target.setOnTouchListener { _, event ->
+                        events.offer(event.actionMasked to event.pointerCount)
+                        true
+                    }
+                    activity.setContentView(target)
                 }
                 val inputs = if (shizuku) listOf(
                     ScreenMirrorControlInput(TOUCH_DOWN, 0.4f, 0.5f, pointerId = 80),

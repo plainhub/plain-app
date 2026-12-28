@@ -24,7 +24,7 @@ internal enum class MirrorInput { ACCESSIBILITY, SHIZUKU }
 internal fun mirrorInput(accessibility: Boolean, granted: Boolean, connected: Boolean, useAccessibility: Boolean): MirrorInput? =
     when {
         granted && connected -> MirrorInput.SHIZUKU
-        accessibility && (!granted || useAccessibility) -> MirrorInput.ACCESSIBILITY
+        accessibility && useAccessibility -> MirrorInput.ACCESSIBILITY
         else -> null
     }
 
@@ -32,7 +32,7 @@ private fun ScreenMirrorService.input() = mirrorInput(
     PlainAccessibilityService.isEnabled(), ShizukuHelper.isGranted(), shizukuInput.connected, useAccessibility,
 )
 
-fun isScreenMirrorControlEnabled(): Boolean = ScreenMirrorService.instance?.input() != null
+fun isScreenMirrorControlEnabled(): Boolean = ScreenMirrorService.instance?.takeIf { it.isRunning() }?.input() != null
 
 fun stopScreenMirror() {
     ScreenMirrorService.instance?.stop()

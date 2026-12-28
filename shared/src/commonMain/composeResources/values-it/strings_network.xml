@@ -200,6 +200,11 @@
     <string name="mirror_intro">Quando l’altro dispositivo consente la condivisione, puoi vederne lo schermo e attivare il controllo remoto.</string>
     <string name="mirror_wait">Prendi %1$s. Nella richiesta di sistema, scegli cosa condividere e conferma la condivisione dello schermo.</string>
     <string name="mirror_failed">La condivisione dello schermo è terminata o non è stata avviata. Controlla la connessione e conferma la condivisione su %1$s.</string>
+    <string name="mirror_consent_title">Consentire il controllo remoto di questo telefono?</string>
+    <string name="mirror_consent_body">Il dispositivo connesso vede già lo schermo. Con il controllo remoto può anche usare altre app o bloccare il telefono. Accetta solo se ti fidi del dispositivo.\n\nPlainApp usa il servizio di accessibilità per eseguire tocchi, pressioni prolungate, scorrimenti e il comando Indietro in base alle coordinate e ai comandi ricevuti. Il servizio non legge né condivide i contenuti dello schermo.\n\nPuoi continuare a condividere lo schermo senza consentire il controllo. Puoi disattivare il servizio in qualsiasi momento nelle impostazioni di accessibilità di Android.</string>
+    <string name="mirror_only">Solo visualizzazione</string>
+    <string name="mirror_agree_settings">Accetta e apri le impostazioni</string>
+    <string name="mirror_allow_session">Consenti per questa sessione</string>
     <string name="mirror_view_only">Sola visualizzazione</string>
     <string name="mirror_control">Controllo remoto</string>
     <string name="mirror_controlling">Controllo in corso</string>

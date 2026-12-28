@@ -200,6 +200,11 @@
     <string name="mirror_intro">Sobald das andere Gerät die Bildschirmfreigabe erlaubt, kannst du seinen Bildschirm anzeigen und die Fernsteuerung aktivieren.</string>
     <string name="mirror_wait">Nimm %1$s zur Hand. Wähle im Systemdialog aus, was du teilen möchtest, und bestätige die Bildschirmfreigabe.</string>
     <string name="mirror_failed">Die Bildschirmfreigabe wurde beendet oder konnte nicht gestartet werden. Prüfe die Verbindung und bestätige die Freigabe auf %1$s.</string>
+    <string name="mirror_consent_title">Fernsteuerung dieses Smartphones erlauben?</string>
+    <string name="mirror_consent_body">Das verbundene Gerät sieht bereits deinen Bildschirm. Mit der Fernsteuerung kann es auch andere Apps bedienen oder dein Smartphone sperren. Stimme nur zu, wenn du dem Gerät vertraust.\n\nPlainApp nutzt den Bedienungshilfedienst, um Berührungspositionen und Befehle vom Gerät umzusetzen, etwa Tippen, langes Drücken, Wischen und Zurück. Der Dienst liest keine Bildschirminhalte und gibt sie nicht weiter.\n\nDu kannst den Bildschirm auch ohne Fernsteuerung spiegeln. Den Dienst kannst du jederzeit in den Android-Bedienungshilfen deaktivieren.</string>
+    <string name="mirror_only">Nur ansehen</string>
+    <string name="mirror_agree_settings">Zustimmen und Einstellungen öffnen</string>
+    <string name="mirror_allow_session">Für diese Sitzung erlauben</string>
     <string name="mirror_view_only">Nur ansehen</string>
     <string name="mirror_control">Fernsteuerung</string>
     <string name="mirror_controlling">Steuerung aktiv</string>

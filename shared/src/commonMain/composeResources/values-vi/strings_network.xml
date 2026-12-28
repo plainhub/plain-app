@@ -200,6 +200,11 @@
     <string name="mirror_intro">Sau khi thiết bị kia cho phép chia sẻ, bạn có thể xem màn hình và bật điều khiển từ xa.</string>
     <string name="mirror_wait">Cầm %1$s lên. Trong hộp thoại hệ thống, chọn nội dung cần chia sẻ rồi xác nhận chia sẻ màn hình.</string>
     <string name="mirror_failed">Chia sẻ màn hình đã kết thúc hoặc không thể bắt đầu. Kiểm tra kết nối và xác nhận chia sẻ trên %1$s.</string>
+    <string name="mirror_consent_title">Cho phép điều khiển điện thoại này từ xa?</string>
+    <string name="mirror_consent_body">Thiết bị đã kết nối có thể xem màn hình của bạn. Nếu được phép điều khiển, thiết bị đó cũng có thể dùng ứng dụng khác hoặc khóa điện thoại. Chỉ cho phép thiết bị bạn tin cậy.\n\nPlainApp dùng dịch vụ hỗ trợ tiếp cận để thực hiện thao tác nhấn, nhấn giữ, vuốt và quay lại theo vị trí chạm và lệnh nhận từ thiết bị đó. Dịch vụ này không đọc hay chia sẻ nội dung màn hình.\n\nBạn vẫn có thể chia sẻ màn hình mà không cho phép điều khiển. Bạn có thể tắt dịch vụ bất cứ lúc nào trong phần cài đặt hỗ trợ tiếp cận của Android.</string>
+    <string name="mirror_only">Chỉ xem</string>
+    <string name="mirror_agree_settings">Đồng ý và mở cài đặt</string>
+    <string name="mirror_allow_session">Cho phép phiên này</string>
     <string name="mirror_view_only">Chỉ xem</string>
     <string name="mirror_control">Điều khiển từ xa</string>
     <string name="mirror_controlling">Đang điều khiển</string>

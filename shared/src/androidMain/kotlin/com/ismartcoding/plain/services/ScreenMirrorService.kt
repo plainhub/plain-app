@@ -1,5 +1,9 @@
 package com.ismartcoding.plain.services
 
+import com.ismartcoding.plain.MainActivity
+import com.ismartcoding.plain.app.AppHelper
+import com.ismartcoding.plain.ui.components.ConfirmDialog
+import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.rust.native.RustHostReports
 import com.ismartcoding.plain.lib.JsonHelper
 import com.ismartcoding.plain.models.ScreenMirrorState
@@ -37,6 +41,8 @@ class ScreenMirrorService : LifecycleService() {
 
     internal val shizukuInput = ShizukuMirrorConnection()
     @Volatile internal var useAccessibility = false
+        private set
+    private var controlRequest: ConfirmDialog? = null
 
     private var pipeline: ScreenMirrorPipeline? = null
 
@@ -138,6 +144,7 @@ class ScreenMirrorService : LifecycleService() {
             return START_NOT_STICKY
         }
 
+        clearControlRequest()
         running = true
 
         val p = ScreenMirrorPipeline(
@@ -162,7 +169,35 @@ class ScreenMirrorService : LifecycleService() {
         return START_NOT_STICKY
     }
 
+    internal fun requestAccessibilityControl(activity: MainActivity) {
+        if (!AppHelper.foregrounded()) activity.openNew()
+        val enabled = PlainAccessibilityService.isEnabled()
+        val action = if (enabled) Res.string.mirror_allow_session else Res.string.mirror_agree_settings
+        val dialog = ConfirmDialog(
+            title = LocaleHelper.getString(Res.string.mirror_consent_title),
+            message = LocaleHelper.getString(Res.string.mirror_consent_body),
+            confirmButton = Pair(LocaleHelper.getString(action)) {
+                if (instance === this && running) {
+                    useAccessibility = true
+                    if (!PlainAccessibilityService.isEnabled()) PlainAccessibilityService.openAccessibilitySettings(this)
+                }
+            },
+            dismissButton = Pair(LocaleHelper.getString(Res.string.mirror_only)) { useAccessibility = false },
+        )
+        controlRequest = dialog
+        DialogHelper.confirmation.value = dialog
+    }
+
+    private fun clearControlRequest() {
+        useAccessibility = false
+        if (controlRequest != null && DialogHelper.confirmation.value === controlRequest) {
+            DialogHelper.confirmation.value = null
+        }
+        controlRequest = null
+    }
+
     override fun onDestroy() {
+        clearControlRequest()
         super.onDestroy()
         running = false
         try {
@@ -182,6 +217,7 @@ class ScreenMirrorService : LifecycleService() {
     fun stop() {
         if (!running) return
         running = false
+        clearControlRequest()
         reportMirrorRunning(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()

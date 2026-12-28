@@ -200,6 +200,11 @@
     <string name="mirror_intro">Quando o outro dispositivo permitir o compartilhamento, você poderá ver sua tela e ativar o controle remoto.</string>
     <string name="mirror_wait">Pegue %1$s. Na solicitação do sistema, escolha o que compartilhar e confirme o compartilhamento da tela.</string>
     <string name="mirror_failed">O compartilhamento de tela terminou ou não pôde ser iniciado. Verifique a conexão e confirme o compartilhamento em %1$s.</string>
+    <string name="mirror_consent_title">Permitir o controle remoto deste celular?</string>
+    <string name="mirror_consent_body">O dispositivo conectado já pode ver sua tela. Com o controle remoto, ele também poderá usar outros apps ou bloquear o celular. Só permita se confiar no dispositivo.\n\nO PlainApp usa o serviço de acessibilidade para executar toques, toques longos, gestos de deslizar e a ação Voltar conforme as coordenadas e os comandos recebidos. O serviço não lê nem compartilha o conteúdo da tela.\n\nVocê pode continuar espelhando a tela sem permitir o controle. Desative o serviço quando quiser nas configurações de acessibilidade do Android.</string>
+    <string name="mirror_only">Apenas visualizar</string>
+    <string name="mirror_agree_settings">Concordar e abrir configurações</string>
+    <string name="mirror_allow_session">Permitir nesta sessão</string>
     <string name="mirror_view_only">Somente visualizar</string>
     <string name="mirror_control">Controle remoto</string>
     <string name="mirror_controlling">Controlando</string>

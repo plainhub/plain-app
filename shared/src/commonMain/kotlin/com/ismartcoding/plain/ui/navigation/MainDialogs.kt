@@ -1,6 +1,8 @@
 package com.ismartcoding.plain.ui.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
@@ -107,7 +109,7 @@ fun MainDialogs() {
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(it.message)
+                    Text(it.message, modifier = Modifier.verticalScroll(rememberScrollState()))
                     it.checkbox?.let { checkbox ->
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(

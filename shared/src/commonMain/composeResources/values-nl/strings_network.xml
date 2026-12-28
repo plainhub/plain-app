@@ -200,6 +200,11 @@
     <string name="mirror_intro">Zodra het andere apparaat schermdeling toestaat, kun je het scherm bekijken en bediening op afstand inschakelen.</string>
     <string name="mirror_wait">Pak %1$s. Kies in de systeemmelding wat je wilt delen en bevestig schermdeling.</string>
     <string name="mirror_failed">Schermdeling is beëindigd of kon niet worden gestart. Controleer de verbinding en bevestig schermdeling op %1$s.</string>
+    <string name="mirror_consent_title">Dit toestel op afstand laten bedienen?</string>
+    <string name="mirror_consent_body">Het verbonden apparaat kan je scherm al zien. Met bediening op afstand kan het ook andere apps gebruiken of je telefoon vergrendelen. Sta dit alleen toe als je het apparaat vertrouwt.\n\nPlainApp gebruikt de toegankelijkheidsservice om de ontvangen aanraakposities en opdrachten uit te voeren, zoals tikken, lang indrukken, vegen en Terug. De service leest of deelt de scherminhoud niet.\n\nJe kunt je scherm blijven delen zonder bediening. Je kunt de service altijd uitschakelen in de toegankelijkheidsinstellingen van Android.</string>
+    <string name="mirror_only">Alleen bekijken</string>
+    <string name="mirror_agree_settings">Akkoord en instellingen openen</string>
+    <string name="mirror_allow_session">Deze sessie toestaan</string>
     <string name="mirror_view_only">Alleen bekijken</string>
     <string name="mirror_control">Afstandsbediening</string>
     <string name="mirror_controlling">Bediening actief</string>

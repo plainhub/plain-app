@@ -200,6 +200,11 @@
     <string name="mirror_intro">Once the other device allows sharing, you can view its screen and turn on remote control.</string>
     <string name="mirror_wait">Pick up %1$s. In the system prompt, select what to share, then confirm screen sharing.</string>
     <string name="mirror_failed">Screen sharing ended or could not start. Check the connection and confirm sharing on %1$s.</string>
+    <string name="mirror_consent_title">Allow remote control of this phone?</string>
+    <string name="mirror_consent_body">The connected device can already see your screen. Remote control also lets it use other apps or lock your phone. Only agree if you trust the device.\n\nPlainApp uses the Accessibility Service to act on touch positions and commands sent by that device, including taps, long presses, swipes and Back. The service does not read or share screen content.\n\nYou can keep mirroring without control. Turn off the service anytime in Android Accessibility settings.</string>
+    <string name="mirror_only">View only</string>
+    <string name="mirror_agree_settings">Agree and open settings</string>
+    <string name="mirror_allow_session">Allow this session</string>
     <string name="mirror_view_only">View only</string>
     <string name="mirror_control">Remote control</string>
     <string name="mirror_controlling">Controlling</string>

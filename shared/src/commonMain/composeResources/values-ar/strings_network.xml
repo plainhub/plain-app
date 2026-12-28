@@ -200,6 +200,11 @@
     <string name="mirror_intro">بعد أن يسمح الجهاز الآخر بالمشاركة، يمكنك عرض شاشته وتفعيل التحكم عن بُعد.</string>
     <string name="mirror_wait">انتقل إلى %1$s. في رسالة النظام، حدد ما تريد مشاركته، ثم أكّد مشاركة الشاشة.</string>
     <string name="mirror_failed">انتهت مشاركة الشاشة أو تعذّر بدؤها. تحقق من الاتصال وأكّد المشاركة على %1$s.</string>
+    <string name="mirror_consent_title">هل تسمح بالتحكم في هذا الهاتف عن بُعد؟</string>
+    <string name="mirror_consent_body">يرى الجهاز المتصل شاشتك أثناء البث. ويمكنه أيضًا استخدام تطبيقات أخرى أو قفل الهاتف عند السماح بالتحكم. وافق فقط إذا كنت تثق بالجهاز.\n\nيستخدم PlainApp خدمة تسهيل الاستخدام لتنفيذ أوامر اللمس الواردة من الجهاز وفق مواضعها، مثل النقر والضغط المطول والتمرير والرجوع. لا تقرأ الخدمة محتوى الشاشة ولا تشاركه.\n\nيمكنك متابعة البث دون تحكم وإيقاف الخدمة متى شئت من إعدادات تسهيل الاستخدام في Android.</string>
+    <string name="mirror_only">عرض فقط</string>
+    <string name="mirror_agree_settings">الموافقة وفتح الإعدادات</string>
+    <string name="mirror_allow_session">السماح لهذه الجلسة</string>
     <string name="mirror_view_only">عرض فقط</string>
     <string name="mirror_control">التحكم عن بُعد</string>
     <string name="mirror_controlling">قيد التحكم</string>

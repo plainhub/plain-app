@@ -200,6 +200,11 @@
     <string name="mirror_intro">对方同意共享后，你可以在这台手机上查看画面，再按需开启远程控制。</string>
     <string name="mirror_wait">请拿起 %1$s，在系统弹窗中选择共享范围，然后确认共享屏幕。</string>
     <string name="mirror_failed">屏幕共享已结束或未能启动。请检查连接，并在 %1$s 上确认共享。</string>
+    <string name="mirror_consent_title">允许远程控制此手机？</string>
+    <string name="mirror_consent_body">投屏期间，对方能看到你的屏幕。允许远程控制后，对方还能操作其他应用或锁屏。请只允许你信任的设备。\n\nPlainApp 使用无障碍服务，按对方发送的触点和指令执行点击、长按、滑动和返回等操作。该服务不读取或分享屏幕内容。\n\n拒绝后仍可投屏。你可以随时在 Android 无障碍设置中关闭此服务。</string>
+    <string name="mirror_only">仅投屏</string>
+    <string name="mirror_agree_settings">同意并前往设置</string>
+    <string name="mirror_allow_session">同意本次控制</string>
     <string name="mirror_view_only">仅查看</string>
     <string name="mirror_control">远程控制</string>
     <string name="mirror_controlling">控制中</string>
