@@ -5,14 +5,10 @@ import com.ismartcoding.plain.preferences.*
 import com.ismartcoding.plain.i18n.*
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import com.ismartcoding.plain.Prefs
 import org.jetbrains.compose.resources.stringResource
-import com.ismartcoding.plain.ui.components.TextFieldDialog
+import com.ismartcoding.plain.ui.components.FileNameDialog
 import com.ismartcoding.plain.ui.components.FileSortDialog
-import com.ismartcoding.plain.ui.components.DialogHelper
-import com.ismartcoding.plain.lib.withIO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,43 +23,18 @@ internal fun FilesPageDialogs(
         }, onDismiss = { filesVM.showSortDialog.value = false })
     }
 
-    if (filesVM.showCreateFolderDialog.value) {
-        val folderNameValue = remember { mutableStateOf("") }
-        TextFieldDialog(
-            title = stringResource(Res.string.create_folder), value = folderNameValue.value,
-            placeholder = stringResource(Res.string.name),
-            onValueChange = { folderNameValue.value = it },
-            onDismissRequest = { filesVM.showCreateFolderDialog.value = false },
-            onConfirm = { name ->
-                scope.launch {
-                    DialogHelper.showLoading()
-                        val error = withIO { runCatching { filesVM.source.files.createDirectory(filesVM.selectedPath + "/" + name) }.exceptionOrNull() }
-                        DialogHelper.hideLoading()
-                        if (error != null) { DialogHelper.showMessage(error); return@launch }
-                        filesVM.loadAsync()
-                    filesVM.showCreateFolderDialog.value = false
-                }
-            }
-        )
-    }
-
-    if (filesVM.showCreateFileDialog.value) {
-        val fileNameValue = remember { mutableStateOf("") }
-        TextFieldDialog(
-            title = stringResource(Res.string.create_file), value = fileNameValue.value,
-            placeholder = stringResource(Res.string.name),
-            onValueChange = { fileNameValue.value = it },
-            onDismissRequest = { filesVM.showCreateFileDialog.value = false },
-            onConfirm = { name ->
-                scope.launch {
-                    DialogHelper.showLoading()
-                        val error = withIO { runCatching { filesVM.source.files.createFile(filesVM.selectedPath + "/" + name) }.exceptionOrNull() }
-                        DialogHelper.hideLoading()
-                        if (error != null) { DialogHelper.showMessage(error); return@launch }
-                        filesVM.loadAsync()
-                    filesVM.showCreateFileDialog.value = false
-                }
-            }
+    if (filesVM.showCreateFolderDialog.value || filesVM.showCreateFileDialog.value) {
+        val folder = filesVM.showCreateFolderDialog.value
+        val dialog = if (folder) filesVM.showCreateFolderDialog else filesVM.showCreateFileDialog
+        FileNameDialog(
+            title = stringResource(if (folder) Res.string.create_folder else Res.string.create_file),
+            showLoading = true,
+            onDismiss = { dialog.value = false },
+            submit = { name ->
+                val path = filesVM.selectedPath + "/" + name
+                if (folder) filesVM.source.files.createDirectory(path) else filesVM.source.files.createFile(path)
+            },
+            onSuccess = { filesVM.loadAsync() },
         )
     }
 
