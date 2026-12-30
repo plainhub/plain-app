@@ -3,6 +3,7 @@ package com.ismartcoding.plain.ui.chat
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.features.chat.readChatSnapshot
 
+import com.ismartcoding.plain.rust.graphql.SubscriptionUpdate
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.chat.data.ChatTarget
@@ -44,9 +45,13 @@ class ChatViewModel internal constructor(
         downloads.refresh()
         val fields = listOf("accessUpdated", "messagesCreated { id }", "messagesUpdated { id }", "messagesDeleted", "peersChanged", "channelsChanged { changed }", "downloadsChanged")
         remote.client.subscriptionUpdates(fields.map { com.ismartcoding.plain.rust.graphql.GraphqlOperation("subscription { $it }") }).collect { update ->
-            if (update is com.ismartcoding.plain.rust.graphql.SubscriptionUpdate.Failed) throw update.error
-            if (update is com.ismartcoding.plain.rust.graphql.SubscriptionUpdate.Attached ||
-                update is com.ismartcoding.plain.rust.graphql.SubscriptionUpdate.Data && update.value.data?.containsKey("accessUpdated") == true) remote.client.refreshAccess()
+            if (update is SubscriptionUpdate.Failed) throw update.error
+            val data = (update as? SubscriptionUpdate.Data)?.value?.data
+            if (data?.size == 1 && "downloadsChanged" in data) {
+                downloads.refresh()
+                return@collect
+            }
+            if (update is SubscriptionUpdate.Attached || data?.containsKey("accessUpdated") == true) remote.client.refreshAccess()
             fetchAsync(target.value.toId)
             downloads.refresh()
             sourceChanges.emit(Unit)
