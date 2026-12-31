@@ -103,8 +103,10 @@ def populate_content(db, file_root, stored_file_root, client_id, peer_id, is_own
     tag_id = "rx7b96vgy1a8"
     feed_id = "s0kx8nbzca9s"
     entry_id = "s9jk362nyh5s"
-    insert(db, "notes", id=note_id, title="Fixture note", deleted_at=None,
-           content="# Heading\n\n合成笔记 🌱\n\n![Fixture image](app://note-images/fixture.png)", **timestamps)
+    content = "# Heading\n\n合成笔记 🌱\n\n![Fixture image](app://note-images/fixture.png)"
+    if version == 26:
+        content += "\n![Missing](app://note-images/missing.png)"
+    insert(db, "notes", id=note_id, title="Fixture note", deleted_at=None, content=content, **timestamps)
     insert(db, "notes", id="rwc3k2t342bk", title="Trashed fixture note", content="Trashed content", deleted_at=UPDATED, **timestamps)
     insert(db, "pomodoro_items", id="s7ujs7x37gjo", date="2025-04-03", completed_count=2,
            total_work_seconds=3000, total_break_seconds=600, **timestamps)
@@ -234,7 +236,7 @@ def write_device(root, schema, identity, peer, is_owner, stored_file_root):
                                       "soundPath": "app://audio/pomodoro_sound.mp3", "originalSoundName": "Fixture tone.wav"}),
         "favorite_folders": payload([{"rootPath": str(stored_file_root),
                                       "fullPath": str(stored_file_root / "FixtureShared"), "alias": "Fixture favorite"}]),
-        "quick_note_draft": "Fixture note draft",
+        "quick_note_draft": "![Draft](app://note-images/missing.png)" if version == 26 else "Fixture note draft",
         "chat_input_text": "Fixture global chat draft",
     }))
 
