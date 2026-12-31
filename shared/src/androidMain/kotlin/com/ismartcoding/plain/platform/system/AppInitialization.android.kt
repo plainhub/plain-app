@@ -9,7 +9,6 @@ import com.ismartcoding.plain.features.PackageHelper
 import com.ismartcoding.plain.ui.app.MainViewModel
 import com.ismartcoding.plain.ui.components.DialogHelper
 import java.io.File
-import kotlin.system.exitProcess
 
 internal actual val supportsBackgroundService: Boolean = true
 
@@ -24,7 +23,6 @@ internal actual fun initializePlatformApp() {
     MainViewModel.installAppUpdate = { path ->
         try {
             PackageHelper.install(appContext, File(path))
-            exitProcess(0)
         } catch (error: Exception) {
             DialogHelper.showMessage(error)
         }
