@@ -103,7 +103,7 @@
     <string name="certificate">प्रमाणपत्र</string>
     <string name="certificate_file">प्रमाणपत्र फ़ाइल</string>
     <string name="certificate_password">प्रमाणपत्र पासवर्ड</string>
-    <string name="collapse_backup_addresses">बैकअप पते सिकोड़ें</string>
+    <string name="collapse_backup_addresses">कम पते</string>
     <string name="https_certificate">HTTPS प्रमाणपत्र</string>
     <string name="import_certificate">आयात करें</string>
     <string name="import_ssl_certificate_tips">आयात के बाद नया प्रमाणपत्र लागू करने के लिए ऐप पुनर्आरंभ करें। वेब क्लाइंट को HTTPS प्रमाणपत्र पर फिर से भरोसा करना होगा।</string>

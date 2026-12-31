@@ -122,7 +122,7 @@
     <string name="adb_cmd_stop">Stop HTTP Server</string>
     <string name="enable_adb_token">Enable ADB token</string>
     <string name="try_more_addresses">Can't connect? Try more addresses</string>
-    <string name="collapse_backup_addresses">Collapse backup addresses</string>
+    <string name="collapse_backup_addresses">Less addresses</string>
     <string name="connection_keeps_dropping">Connection keeps dropping?</string>
     <string name="connection_keeps_dropping_help">Some phones pause apps in the background. Try keeping PlainApp open with a dark screen.</string>
     <string name="stay_online_foreground_desc">Remote access only works while PlainApp is in the foreground. Stay Online keeps the screen awake and can show a black screen.</string>

@@ -103,7 +103,7 @@
     <string name="certificate">証明書</string>
     <string name="certificate_file">証明書ファイル</string>
     <string name="certificate_password">証明書のパスワード</string>
-    <string name="collapse_backup_addresses">バックアップアドレスを折りたたむ</string>
+    <string name="collapse_backup_addresses">アドレスを減らす</string>
     <string name="https_certificate">HTTPS 証明書</string>
     <string name="import_certificate">インポート</string>
     <string name="import_ssl_certificate_tips">インポート後、アプリを再起動すると新しい証明書が適用されます。Web クライアントは HTTPS 証明書を再度信頼する必要があります。</string>

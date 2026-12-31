@@ -103,7 +103,7 @@
     <string name="certificate">সার্টিফিকেট</string>
     <string name="certificate_file">সার্টিফিকেট ফাইল</string>
     <string name="certificate_password">সার্টিফিকেট পাসওয়ার্ড</string>
-    <string name="collapse_backup_addresses">ব্যাকআপ ঠিকানা সংকুচিত করুন</string>
+    <string name="collapse_backup_addresses">কম ঠিকানা</string>
     <string name="https_certificate">HTTPS সার্টিফিকেট</string>
     <string name="import_certificate">ইমপোর্ট</string>
     <string name="import_ssl_certificate_tips">ইমপোর্টের পরে নতুন সার্টিফিকেট প্রয়োগ করতে অ্যাপ পুনরায় চালু করুন। ওয়েব ক্লায়েন্টকে আবার HTTPS সার্টিফিকেট বিশ্বাস করতে হবে।</string>

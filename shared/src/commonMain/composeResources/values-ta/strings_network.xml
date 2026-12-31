@@ -103,7 +103,7 @@
     <string name="certificate">சான்றிதழ்</string>
     <string name="certificate_file">சான்றிதழ் கோப்பு</string>
     <string name="certificate_password">சான்றிதழ் கடவுச்சொல்</string>
-    <string name="collapse_backup_addresses">காப்பு முகவரிகளை சுருக்கு</string>
+    <string name="collapse_backup_addresses">குறைவான முகவரிகள்</string>
     <string name="https_certificate">HTTPS சான்றிதழ்</string>
     <string name="import_certificate">இறக்குமதி</string>
     <string name="import_ssl_certificate_tips">இறக்குமதி செய்த பிறகு புதிய சான்றிதழைப் பயன்படுத்த ஆப்பை மறுதொடக்கம் செய்யவும். வலை கிளையன்டுகள் HTTPS சான்றிதழை மீண்டும் நம்ப வேண்டும்.</string>

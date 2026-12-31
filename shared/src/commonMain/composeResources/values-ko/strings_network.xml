@@ -103,7 +103,7 @@
     <string name="certificate">인증서</string>
     <string name="certificate_file">인증서 파일</string>
     <string name="certificate_password">인증서 비밀번호</string>
-    <string name="collapse_backup_addresses">대체 주소 접기</string>
+    <string name="collapse_backup_addresses">주소 줄이기</string>
     <string name="https_certificate">HTTPS 인증서</string>
     <string name="import_certificate">가져오기</string>
     <string name="import_ssl_certificate_tips">가져온 후 앱을 재시작하면 새 인증서가 적용됩니다. 웹 클라이언트는 HTTPS 인증서를 다시 신뢰해야 합니다.</string>

@@ -103,7 +103,7 @@
     <string name="certificate">Certificaat</string>
     <string name="certificate_file">Certificaatbestand</string>
     <string name="certificate_password">Certificaatwachtwoord</string>
-    <string name="collapse_backup_addresses">Reserveadressen samenvouwen</string>
+    <string name="collapse_backup_addresses">Minder adressen</string>
     <string name="https_certificate">HTTPS-certificaat</string>
     <string name="import_certificate">Importeren</string>
     <string name="import_ssl_certificate_tips">Start de app na het importeren opnieuw om het nieuwe certificaat toe te passen. Webclients moeten het HTTPS-certificaat opnieuw vertrouwen.</string>

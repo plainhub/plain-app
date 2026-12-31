@@ -103,7 +103,7 @@
     <string name="certificate">Certificato</string>
     <string name="certificate_file">File certificato</string>
     <string name="certificate_password">Password del certificato</string>
-    <string name="collapse_backup_addresses">Comprimi indirizzi alternativi</string>
+    <string name="collapse_backup_addresses">Meno indirizzi</string>
     <string name="https_certificate">Certificato HTTPS</string>
     <string name="import_certificate">Importa</string>
     <string name="import_ssl_certificate_tips">Dopo l'importazione, riavvia l'app per applicare il nuovo certificato. I client web dovranno riapprovare il certificato HTTPS.</string>

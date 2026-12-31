@@ -104,7 +104,7 @@
     <string name="certificate">憑證</string>
     <string name="certificate_file">憑證檔案</string>
     <string name="certificate_password">憑證密碼</string>
-    <string name="collapse_backup_addresses">收合備用位址</string>
+    <string name="collapse_backup_addresses">較少位址</string>
     <string name="https_certificate">HTTPS 憑證</string>
     <string name="import_certificate">匯入</string>
     <string name="import_ssl_certificate_tips">匯入後需重新啟動應用程式以套用新憑證。Web 用戶端需要重新信任 HTTPS 憑證。</string>

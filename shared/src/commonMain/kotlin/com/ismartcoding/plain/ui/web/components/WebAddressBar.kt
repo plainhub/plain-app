@@ -89,33 +89,29 @@ internal fun WebAddressBar(
             },
             showGuide = showAddressGuide,
         )
-        if (backupAddresses.isNotEmpty()) {
-            AnimatedVisibility(
-                visible = showBackupAddresses,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                Column {
-                    backupAddresses.forEach { address ->
-                        val url = UrlHelper.buildUrl(scheme, address, port.value)
-                        AddressRow(
-                            url,
-                            address == hostname,
+        AnimatedVisibility(
+            visible = showBackupAddresses,
+            enter = expandVertically(),
+            exit = shrinkVertically(),
+        ) {
+            Column {
+                backupWebUrls(scheme, port.value, backupAddresses).forEach { (address, url) ->
+                    AddressRow(
+                        url = url,
+                        isHostname = address == hostname,
+                        onEdit = address?.let {
                             {
-                                if (address == hostname) {
-                                    mdnsEditDialogVisible = true
-                                } else {
-                                    portDialogVisible = true
-                                }
-                            },
-                            {
-                                qrCodeUrl = url
-                                qrCodeDialogVisible = true
-                            },
-                        )
-                    }
-                    VerticalSpace(8.dp)
+                                if (address == hostname) mdnsEditDialogVisible = true
+                                else portDialogVisible = true
+                            }
+                        },
+                        onQr = {
+                            qrCodeUrl = url
+                            qrCodeDialogVisible = true
+                        },
+                    )
                 }
+                VerticalSpace(8.dp)
             }
         }
     }
@@ -159,11 +155,14 @@ internal fun WebAddressBar(
     }
 }
 
+internal fun backupWebUrls(scheme: String, port: Int, addresses: List<String>): List<Pair<String?, String>> =
+    addresses.map { it to UrlHelper.buildUrl(scheme, it, port) } + (null to "https://plain.icu/usb")
+
 @Composable
 private fun AddressRow(
     url: String,
     isHostname: Boolean,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     onQr: () -> Unit,
     showGuide: Boolean = false,
 ) {
@@ -228,13 +227,15 @@ private fun AddressRow(
                 }
             }
         }
-        PIconButton(
-            icon = UiRes.drawable.ui_drawable_pen,
-            modifier = Modifier.size(32.dp),
-            iconSize = 16.dp,
-            contentDescription = stringResource(if (isHostname) Res.string.mdns_hostname else Res.string.change_port),
-            click = onEdit,
-        )
+        if (onEdit != null) {
+            PIconButton(
+                icon = UiRes.drawable.ui_drawable_pen,
+                modifier = Modifier.size(32.dp),
+                iconSize = 16.dp,
+                contentDescription = stringResource(if (isHostname) Res.string.mdns_hostname else Res.string.change_port),
+                click = onEdit,
+            )
+        }
         PIconButton(
             icon = UiRes.drawable.ui_drawable_qr_code,
             modifier = Modifier.size(32.dp),

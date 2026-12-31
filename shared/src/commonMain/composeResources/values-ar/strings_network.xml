@@ -122,7 +122,7 @@
     <string name="adb_cmd_stop">إيقاف خادم HTTP</string>
     <string name="enable_adb_token">تفعيل رمز ADB</string>
     <string name="try_more_addresses">تعذّر الاتصال؟ جرّب عناوين أخرى</string>
-    <string name="collapse_backup_addresses">طيّ العناوين الاحتياطية</string>
+    <string name="collapse_backup_addresses">عناوين أقل</string>
     <string name="connection_keeps_dropping">ينقطع الاتصال باستمرار؟</string>
     <string name="connection_keeps_dropping_help">قد توقف بعض الهواتف التطبيقات في الخلفية. جرّب إبقاء PlainApp مفتوحًا مع شاشة داكنة.</string>
     <string name="stay_online_foreground_desc">يعمل الوصول عن بُعد فقط أثناء وجود PlainApp في المقدمة. يُبقي «البقاء متصلًا» الشاشة مضاءة، وقد يعرض شاشة سوداء.</string>

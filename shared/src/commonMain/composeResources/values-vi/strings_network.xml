@@ -103,7 +103,7 @@
     <string name="certificate">Chứng chỉ</string>
     <string name="certificate_file">Tệp chứng chỉ</string>
     <string name="certificate_password">Mật khẩu chứng chỉ</string>
-    <string name="collapse_backup_addresses">Thu gọn các địa chỉ dự phòng</string>
+    <string name="collapse_backup_addresses">Ít địa chỉ hơn</string>
     <string name="https_certificate">Chứng chỉ HTTPS</string>
     <string name="import_certificate">Nhập</string>
     <string name="import_ssl_certificate_tips">Sau khi nhập, hãy khởi động lại ứng dụng để áp dụng chứng chỉ mới. Máy khách web sẽ cần tin tưởng lại chứng chỉ HTTPS.</string>

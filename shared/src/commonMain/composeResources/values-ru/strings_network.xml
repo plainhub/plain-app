@@ -103,7 +103,7 @@
     <string name="certificate">Сертификат</string>
     <string name="certificate_file">Файл сертификата</string>
     <string name="certificate_password">Пароль сертификата</string>
-    <string name="collapse_backup_addresses">Свернуть резервные адреса</string>
+    <string name="collapse_backup_addresses">Меньше адресов</string>
     <string name="https_certificate">Сертификат HTTPS</string>
     <string name="import_certificate">Импортировать</string>
     <string name="import_ssl_certificate_tips">После импорта перезапустите приложение, чтобы применить новый сертификат. Веб-клиентам потребуется снова доверять сертификату HTTPS.</string>

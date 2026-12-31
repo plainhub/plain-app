@@ -103,7 +103,7 @@
     <string name="certificate">Sertifika</string>
     <string name="certificate_file">Sertifika dosyası</string>
     <string name="certificate_password">Sertifika parolası</string>
-    <string name="collapse_backup_addresses">Yedek adresleri daralt</string>
+    <string name="collapse_backup_addresses">Daha az adres</string>
     <string name="https_certificate">HTTPS sertifikası</string>
     <string name="import_certificate">İçe aktar</string>
     <string name="import_ssl_certificate_tips">İçe aktardıktan sonra yeni sertifikanın uygulanması için uygulamayı yeniden başlatın. Web istemcileri HTTPS sertifikasına yeniden güvenmelidir.</string>

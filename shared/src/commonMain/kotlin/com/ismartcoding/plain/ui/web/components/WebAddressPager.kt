@@ -102,41 +102,39 @@ fun WebAddressPager(
                     }
                 }
             }
-            if (backupAddresses.isNotEmpty()) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    val expansionState = stringResource(if (expanded) Res.string.expanded else Res.string.collapsed)
-                    val toggleLabel = stringResource(
-                        if (expanded) Res.string.collapse_backup_addresses else Res.string.home_try_other_addresses,
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                val expansionState = stringResource(if (expanded) Res.string.expanded else Res.string.collapsed)
+                val toggleLabel = stringResource(
+                    if (expanded) Res.string.collapse_backup_addresses else Res.string.home_try_other_addresses,
+                )
+                val toggleColor = MaterialTheme.colorScheme.onSurfaceVariant
+                Row(
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) {
+                            scope.launch { Prefs.set(PrefKeys.WEB_ADDRESS_BAR_EXPANDED, !expanded) }
+                        }
+                        .semantics { stateDescription = expansionState }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = toggleLabel,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = labelStyle,
+                        color = toggleColor,
+                        textAlign = TextAlign.End,
                     )
-                    val toggleColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    Row(
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .clickable(role = Role.Button) {
-                                scope.launch { Prefs.set(PrefKeys.WEB_ADDRESS_BAR_EXPANDED, !expanded) }
-                            }
-                            .semantics { stateDescription = expansionState }
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = toggleLabel,
-                            modifier = Modifier.weight(1f, fill = false),
-                            style = labelStyle,
-                            color = toggleColor,
-                            textAlign = TextAlign.End,
-                        )
-                        Icon(
-                            painter = painterResource(
-                                if (expanded) UiRes.drawable.ui_drawable_chevron_up else UiRes.drawable.ui_drawable_chevron_down,
-                            ),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = toggleColor,
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(
+                            if (expanded) UiRes.drawable.ui_drawable_chevron_up else UiRes.drawable.ui_drawable_chevron_down,
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = toggleColor,
+                    )
                 }
             }
         }
