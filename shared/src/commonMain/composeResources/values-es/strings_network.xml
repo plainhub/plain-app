@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">Conecta ambos dispositivos a la misma red Wi-Fi y abre esta dirección en el navegador del ordenador.</string>
     <string name="home_remote_access">Acceso remoto</string>
     <string name="login_compare_code">Compara este código en ambos dispositivos antes de permitir el inicio de sesión.</string>
-    <string name="home_try_other_addresses">Probar otras direcciones</string>
+    <string name="home_try_other_addresses">Más direcciones</string>
     <string name="connection_keeps_dropping">¿La conexión se interrumpe?</string>
     <string name="connection_keeps_dropping_help">Algunos teléfonos pausan las aplicaciones en segundo plano. Prueba a dejar PlainApp abierta con la pantalla oscura.</string>
     <string name="stay_online_foreground_desc">El acceso remoto solo funciona mientras PlainApp está en primer plano. Permanecer en línea mantiene la pantalla encendida y permite mostrarla en negro.</string>

@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">இரு சாதனங்களையும் ஒரே Wi-Fi வலையுடன் இணைத்து, கணினி உலாவியில் இந்த முகவரியைத் திறக்கவும்.</string>
     <string name="home_remote_access">தொலைநிலை அணுகல்</string>
     <string name="login_compare_code">உள்நுழைவை அனுமதிக்கும் முன் இரு சாதனங்களிலும் இந்தக் குறியீட்டை ஒப்பிட்டுப் பார்க்கவும்.</string>
-    <string name="home_try_other_addresses">பிற முகவரிகளை முயற்சிக்கவும்</string>
+    <string name="home_try_other_addresses">மேலும் முகவரிகள்</string>
     <string name="connection_keeps_dropping">இணைப்பு அடிக்கடி துண்டிக்கப்படுகிறதா?</string>
     <string name="connection_keeps_dropping_help">சில கைப்பேசிகள் பின்னணிச் செயலிகளை இடைநிறுத்துகின்றன. திரையை இருட்டாக்கி PlainApp-ஐத் திறந்தபடியே வைத்திருக்க முயற்சிக்கவும்.</string>
     <string name="stay_online_foreground_desc">PlainApp முன்புறத்தில் இருக்கும்போது மட்டுமே தொலைநிலை அணுகல் செயல்படும். ஆன்லைனில் இருக்க திரையை அணையாமல் வைத்திருக்கும்; கருப்புத் திரையாக மாற்றவும் முடியும்.</string>

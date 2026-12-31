@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">दोनों डिवाइस एक ही Wi-Fi से जोड़ें और कंप्यूटर के ब्राउज़र में यह पता खोलें।</string>
     <string name="home_remote_access">रिमोट एक्सेस</string>
     <string name="login_compare_code">साइन इन की अनुमति देने से पहले दोनों डिवाइसों पर यह कोड मिलाएँ।</string>
-    <string name="home_try_other_addresses">दूसरे पते आज़माएँ</string>
+    <string name="home_try_other_addresses">और पते</string>
     <string name="connection_keeps_dropping">कनेक्शन बार-बार टूट रहा है?</string>
     <string name="connection_keeps_dropping_help">कुछ फ़ोन बैकग्राउंड में ऐप रोक देते हैं। स्क्रीन अँधेरी करके PlainApp खुला रखने की कोशिश करें।</string>
     <string name="stay_online_foreground_desc">रिमोट एक्सेस केवल तब काम करता है जब PlainApp फ़ोरग्राउंड में खुला हो। ऑनलाइन रहें स्क्रीन को चालू रखता है और काली स्क्रीन दिखाने का विकल्प देता है।</string>

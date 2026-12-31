@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">두 기기를 같은 Wi-Fi에 연결하고 컴퓨터 브라우저에서 이 주소를 여세요.</string>
     <string name="home_remote_access">원격 액세스</string>
     <string name="login_compare_code">로그인을 허용하기 전에 두 기기의 코드를 비교하세요.</string>
-    <string name="home_try_other_addresses">다른 주소 시도</string>
+    <string name="home_try_other_addresses">추가 주소</string>
     <string name="connection_keeps_dropping">연결이 자꾸 끊기나요?</string>
     <string name="connection_keeps_dropping_help">일부 휴대전화는 백그라운드 앱을 일시 중지합니다. 화면을 어둡게 한 채 PlainApp을 열어 두세요.</string>
     <string name="stay_online_foreground_desc">원격 액세스는 PlainApp이 전면에 있을 때만 작동합니다. 온라인 유지는 화면 자동 잠금을 방지하며 검은 화면으로 전환할 수 있습니다.</string>

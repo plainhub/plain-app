@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">Connectez les deux appareils au même Wi-Fi, puis ouvrez cette adresse dans le navigateur de votre ordinateur.</string>
     <string name="home_remote_access">Accès à distance</string>
     <string name="login_compare_code">Comparez ce code sur les deux appareils avant d’autoriser la connexion.</string>
-    <string name="home_try_other_addresses">Essayer d’autres adresses</string>
+    <string name="home_try_other_addresses">Plus d’adresses</string>
     <string name="connection_keeps_dropping">La connexion se coupe souvent ?</string>
     <string name="connection_keeps_dropping_help">Certains téléphones mettent les applications en pause en arrière-plan. Essayez de laisser PlainApp ouverte avec l’écran sombre.</string>
     <string name="stay_online_foreground_desc">L’accès à distance fonctionne uniquement lorsque PlainApp est au premier plan. Rester en ligne maintient l’écran allumé et permet de le rendre noir.</string>

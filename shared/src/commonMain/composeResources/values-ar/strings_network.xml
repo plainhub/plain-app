@@ -133,7 +133,7 @@
     <string name="enable_desktop_access">تفعيل الوصول من سطح المكتب</string>
     <string name="disable_desktop_access">تعطيل الوصول من سطح المكتب</string>
     <string name="login_compare_code">قارن هذا الرمز على الجهازين قبل السماح بتسجيل الدخول.</string>
-    <string name="home_try_other_addresses">تجربة عناوين أخرى</string>
+    <string name="home_try_other_addresses">المزيد من العناوين</string>
     <string name="home_remote_access">الوصول عن بُعد</string>
     <string name="services">الخدمات</string>
     <string name="change_login_password">تغيير كلمة المرور</string>

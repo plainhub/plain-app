@@ -43,7 +43,7 @@
     <string name="guide_enable">تفعيل الوصول عن بُعد</string>
     <string name="guide_enable_desc">استخدم مفتاح التبديل في الشاشة الرئيسية للهاتف. يظهر العنوان أسفله.</string>
     <string name="guide_address_desc">أدخل العنوان الكامل، بما في ذلك البروتوكول وأي منفذ معروض.</string>
-    <string name="guide_unreachable">تحقّق من أن الجهازين على الشبكة نفسها وأن الوصول عن بُعد مفعّل. إن كان متاحًا، فوسّع خيار «تجربة عناوين أخرى» في الشاشة الرئيسية.</string>
+    <string name="guide_unreachable">تحقّق من أن الجهازين على الشبكة نفسها وأن الوصول عن بُعد مفعّل. إن كان متاحًا، فوسّع خيار «المزيد من العناوين» في الشاشة الرئيسية.</string>
     <string name="guide_certificate">قد تؤدي الشهادة الموقّعة ذاتيًا إلى ظهور هذا التحذير. تحقّق من أن عنوان HTTPS يطابق العنوان المعروض على هاتفك.</string>
     <string name="guide_missing_feature">لماذا لا تظهر ميزة ما؟</string>
     <string name="guide_permissions">في إعدادات الوصول، تحقّق من تفعيل الميزة ومنح إذن النظام المطلوب.</string>

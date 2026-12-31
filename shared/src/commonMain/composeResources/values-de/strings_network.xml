@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">Verbinde beide Geräte mit demselben WLAN und öffne diese Adresse im Browser deines Computers.</string>
     <string name="home_remote_access">Fernzugriff</string>
     <string name="login_compare_code">Vergleiche diesen Code auf beiden Geräten, bevor du die Anmeldung erlaubst.</string>
-    <string name="home_try_other_addresses">Andere Adressen versuchen</string>
+    <string name="home_try_other_addresses">Weitere Adressen</string>
     <string name="connection_keeps_dropping">Verbindung bricht immer wieder ab?</string>
     <string name="connection_keeps_dropping_help">Manche Smartphones pausieren Apps im Hintergrund. Lass PlainApp mit dunklem Bildschirm geöffnet.</string>
     <string name="stay_online_foreground_desc">Fernzugriff funktioniert nur, solange PlainApp im Vordergrund ist. Online bleiben hält den Bildschirm wach und kann einen schwarzen Bildschirm anzeigen.</string>

@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">Verbind beide apparaten met hetzelfde wifi-netwerk en open dit adres in de browser op je computer.</string>
     <string name="home_remote_access">Toegang op afstand</string>
     <string name="login_compare_code">Vergelijk deze code op beide apparaten voordat je aanmelding toestaat.</string>
-    <string name="home_try_other_addresses">Andere adressen proberen</string>
+    <string name="home_try_other_addresses">Meer adressen</string>
     <string name="connection_keeps_dropping">Valt de verbinding steeds weg?</string>
     <string name="connection_keeps_dropping_help">Sommige telefoons pauzeren apps op de achtergrond. Probeer PlainApp open te houden met een donker scherm.</string>
     <string name="stay_online_foreground_desc">Toegang op afstand werkt alleen als PlainApp op de voorgrond staat. Online blijven houdt het scherm aan en kan een zwart scherm tonen.</string>

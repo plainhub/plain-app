@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">Подключите оба устройства к одной сети Wi-Fi и откройте этот адрес в браузере на компьютере.</string>
     <string name="home_remote_access">Удалённый доступ</string>
     <string name="login_compare_code">Сравните этот код на обоих устройствах, прежде чем разрешить вход.</string>
-    <string name="home_try_other_addresses">Попробовать другие адреса</string>
+    <string name="home_try_other_addresses">Другие адреса</string>
     <string name="connection_keeps_dropping">Соединение постоянно обрывается?</string>
     <string name="connection_keeps_dropping_help">Некоторые телефоны приостанавливают приложения в фоне. Попробуйте оставить PlainApp открытым с тёмным экраном.</string>
     <string name="stay_online_foreground_desc">Удалённый доступ работает, только пока PlainApp на переднем плане. Режим «Оставаться онлайн» не даёт экрану выключиться и позволяет сделать его чёрным.</string>

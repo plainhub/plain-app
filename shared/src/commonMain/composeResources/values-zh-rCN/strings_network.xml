@@ -133,7 +133,7 @@
     <string name="enable_desktop_access">开启桌面访问</string>
     <string name="disable_desktop_access">关闭桌面访问</string>
     <string name="login_compare_code">允许登录前，请核对两台设备显示的匹配码一致。</string>
-    <string name="home_try_other_addresses">尝试其他地址</string>
+    <string name="home_try_other_addresses">更多地址</string>
     <string name="home_remote_access">远程访问</string>
     <string name="services">服务</string>
     <string name="change_login_password">修改密码</string>

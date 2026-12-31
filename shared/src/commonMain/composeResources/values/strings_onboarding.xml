@@ -43,7 +43,7 @@
     <string name="guide_enable">Turn on Remote access</string>
     <string name="guide_enable_desc">Use the switch on the phone’s home screen. The address appears below it.</string>
     <string name="guide_address_desc">Enter the full address, including the protocol and any port shown.</string>
-    <string name="guide_unreachable">Check that both devices are on the same network and Remote access is on. If available, expand Try other addresses on the home screen.</string>
+    <string name="guide_unreachable">Check that both devices are on the same network and Remote access is on. If available, expand “More addresses” on the home screen.</string>
     <string name="guide_certificate">A self-signed certificate can trigger this warning. Check that the HTTPS address matches the one shown on your phone.</string>
     <string name="guide_missing_feature">Why is a feature missing?</string>
     <string name="guide_permissions">In Access settings, check whether the feature is enabled and the required system permission is granted.</string>

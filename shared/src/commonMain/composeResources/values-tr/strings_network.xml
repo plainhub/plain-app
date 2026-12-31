@@ -125,7 +125,7 @@
     <string name="desktop_access_instructions">İki cihazı da aynı Wi-Fi ağına bağlayın ve bu adresi bilgisayarınızın tarayıcısında açın.</string>
     <string name="home_remote_access">Uzaktan erişim</string>
     <string name="login_compare_code">Oturum açmaya izin vermeden önce bu kodu her iki cihazda karşılaştırın.</string>
-    <string name="home_try_other_addresses">Diğer adresleri dene</string>
+    <string name="home_try_other_addresses">Daha fazla adres</string>
     <string name="connection_keeps_dropping">Bağlantı sürekli kopuyor mu?</string>
     <string name="connection_keeps_dropping_help">Bazı telefonlar arka plandaki uygulamaları duraklatır. PlainApp’i karanlık ekranla açık tutmayı deneyin.</string>
     <string name="stay_online_foreground_desc">Uzaktan erişim yalnızca PlainApp ön plandayken çalışır. Çevrimiçi kal ekranı açık tutar ve siyah ekran gösterebilir.</string>

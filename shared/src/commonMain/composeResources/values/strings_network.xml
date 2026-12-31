@@ -133,7 +133,7 @@
     <string name="enable_desktop_access">Enable Desktop Access</string>
     <string name="disable_desktop_access">Disable Desktop Access</string>
     <string name="login_compare_code">Compare this code on both devices before allowing login.</string>
-    <string name="home_try_other_addresses">Try other addresses</string>
+    <string name="home_try_other_addresses">More addresses</string>
     <string name="home_remote_access">Remote Access</string>
     <string name="services">Services</string>
     <string name="change_login_password">Change password</string>
