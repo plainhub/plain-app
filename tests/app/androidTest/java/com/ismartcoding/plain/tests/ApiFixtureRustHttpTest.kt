@@ -16,8 +16,7 @@ import android.os.Environment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.lib.JsonHelper
-import com.ismartcoding.plain.platform.permissions.Permission
-import com.ismartcoding.plain.HttpServerManager
+import com.ismartcoding.plain.preferences.PrefKeys
 import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.rust.native.RustNativeApi
 import java.io.File
@@ -51,13 +50,15 @@ class ApiFixtureRustHttpTest {
         var clientId = ""
         var peerCreated = false
         var rootCreated = false
-        val oldAccess = Prefs.remoteAccess.value
-        Prefs.remoteAccess.value = true
         withIO { RustRuntime.start() }
+        val oldAccess = Prefs.remoteAccess.value
+        val wasRunning = RustNativeApi.checkHttp()
         val oldPermissions = Prefs.apiAccessFeatures.value
         try {
             withTimeout(30_000) {
-                HttpServerManager.startOnAppOpen()
+                if (!oldAccess) Prefs.set(PrefKeys.REMOTE_ACCESS, true)
+                check(Prefs.remoteAccess.value)
+                check(RustNativeApi.configureHttpServer(true))
                 while (!RustNativeApi.checkHttp()) delay(100)
             }
             Prefs.setApiAccessFeatures(setOf(com.ismartcoding.plain.features.web.AccessFeature.IMAGES, com.ismartcoding.plain.features.web.AccessFeature.VIDEOS, com.ismartcoding.plain.features.web.AccessFeature.AUDIO, com.ismartcoding.plain.features.web.AccessFeature.DOCS, com.ismartcoding.plain.features.web.AccessFeature.FILES, com.ismartcoding.plain.features.web.AccessFeature.CONTACTS, com.ismartcoding.plain.features.web.AccessFeature.CALLS, com.ismartcoding.plain.features.web.AccessFeature.SMS, com.ismartcoding.plain.features.web.AccessFeature.APPS, com.ismartcoding.plain.features.web.AccessFeature.NOTIFICATIONS))
@@ -111,7 +112,9 @@ class ApiFixtureRustHttpTest {
             if (peerCreated) GraphqlApi.execute(GraphqlRequest<JsonObject>("mutation { deletePeer(peerId: ${JsonPrimitive(peerId)}) }"))
             if (rootCreated) root.deleteRecursively()
             Prefs.setApiAccessFeatures(oldPermissions)
-            Prefs.remoteAccess.value = oldAccess
+            if (!oldAccess) Prefs.set(PrefKeys.REMOTE_ACCESS, false)
+            check(Prefs.remoteAccess.value == oldAccess)
+            if (!wasRunning) check(RustNativeApi.configureHttpServer(false))
         }
     }
 }
