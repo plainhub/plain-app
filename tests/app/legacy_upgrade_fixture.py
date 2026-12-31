@@ -10,7 +10,7 @@ import wave
 import zlib
 
 
-SCHEMA = "v3.3.25:room-db/schemas/com.ismartcoding.plain.platform.AppDatabase/{version}.json"
+SCHEMA = "{revision}:room-db/schemas/com.ismartcoding.plain.platform.AppDatabase/{version}.json"
 CREATED = "2025-04-03T07:08:09Z"
 UPDATED = "2025-04-04T08:09:10.123Z"
 CHANNEL_ID = "rva5lbpv4u0w"
@@ -163,6 +163,9 @@ def populate_other_data(db, file_root, stored_file_root, peer_id, version):
     insert(db, "bookmark_groups", id=group, name="Fixture group", collapsed=1, sort_order=0, **timestamps)
     insert(db, "bookmarks", id="rwhjogdk8co0", url="https://example.com/bookmark", title="Fixture bookmark",
            favicon_path="", group_id=group, pinned=1, click_count=3, last_clicked_at=UPDATED, sort_order=0, **timestamps)
+    if version >= 26:
+        for message_id, is_mms in (("17", 0), ("mms_17", 1)):
+            insert(db, "trashed_messages", message_id=message_id, is_mms=is_mms, trashed_at=CREATED)
     if version >= 25:
         clipboard = "合成剪贴板"
         insert(db, "clipboard", id="rx9qnweslg1s", text=clipboard, hash=hashlib.sha256(clipboard.encode()).hexdigest(),
@@ -240,13 +243,14 @@ def main():
     parser = argparse.ArgumentParser(description="Generate synthetic PlainApp upgrade data for two paired devices.")
     parser.add_argument("directory", type=Path, help="New output directory, typically inside the system temporary directory.")
     parser.add_argument("--stored-files-root", type=Path, help="Absolute app files directory on the test device.")
-    parser.add_argument("--room-version", type=int, choices=(8, 16, 25), default=25)
+    parser.add_argument("--room-version", type=int, choices=(8, 16, 25, 26), default=25)
     args = parser.parse_args()
     if args.stored_files_root is not None and not args.stored_files_root.is_absolute():
         parser.error("--stored-files-root must be absolute")
     repo = Path(__file__).resolve().parents[2]
+    revision = "6c8fdfeeae82d768b4de71a98d79f78ac05b95af" if args.room_version == 26 else "v3.3.25"
     schema = json.loads(subprocess.check_output(
-        ["git", "show", SCHEMA.format(version=args.room_version)], cwd=repo))["database"]
+        ["git", "show", SCHEMA.format(revision=revision, version=args.room_version)], cwd=repo))["database"]
     args.directory.mkdir()
     write_device(args.directory / "device-a", schema, IDENTITIES[0], IDENTITIES[1], True, args.stored_files_root)
     write_device(args.directory / "device-b", schema, IDENTITIES[1], IDENTITIES[0], False, args.stored_files_root)
