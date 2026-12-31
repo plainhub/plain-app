@@ -90,7 +90,7 @@ fun ChatInput(
     onChangeFormat: () -> Unit = {},
 ) {
     var hasFocus by remember { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
         Column(
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth()
@@ -198,8 +198,6 @@ fun ChatInput(
                     if (!sending) onSend()
                 }
             }
-        } else {
-            Spacer(modifier = Modifier.navigationBarsPadding())
         }
     }
 }

@@ -10,11 +10,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -22,6 +26,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,6 +45,7 @@ import com.ismartcoding.plain.i18n.onboarding_skip
 import com.ismartcoding.plain.i18n.pause
 import com.ismartcoding.plain.i18n.remove
 import com.ismartcoding.plain.i18n.share_folder
+import com.ismartcoding.plain.i18n.send_message
 import com.ismartcoding.plain.lib.sendEvent
 import com.ismartcoding.plain.ui.chat.components.ChatInput
 import com.ismartcoding.plain.ui.chat.components.FolderShareSheet
@@ -56,6 +63,43 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class ChatInputToolbarTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test
+    fun expandedToolbarStaysAboveTheSystemNavigationBar() {
+        var sendLabel = ""
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTheme(useDarkTheme = false) {
+                        val label = stringResource(Res.string.send_message)
+                        SideEffect { sendLabel = label }
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                            ChatInput(
+                                value = "",
+                                previewerState = rememberPreviewerState(),
+                                markdown = true,
+                            )
+                        }
+                    }
+                }
+            }
+            val send = await("Send icon") { control(it, sendLabel) }
+            scenario.onActivity { activity ->
+                val decor = activity.window.decorView
+                val navigation = requireNotNull(ViewCompat.getRootWindowInsets(decor))
+                    .getInsets(WindowInsetsCompat.Type.navigationBars())
+                assertTrue("The test requires a visible bottom navigation bar", navigation.bottom > 0)
+                val safeBottom = decor.height - navigation.bottom
+                assertTrue(
+                    "Send button overlaps the system navigation bar",
+                    send.boundsInWindow.bottom <= safeBottom + 1f,
+                )
+                val gap = safeBottom - send.boundsInWindow.bottom
+                val maxToolbarGap = 16 * activity.resources.displayMetrics.density
+                assertTrue("Do not apply navigation bar padding twice", gap <= maxToolbarGap)
+            }
+        }
+    }
 
     @Test
     fun markdownIconFollowsShareFolderAndShareOpensTheChooser() {
