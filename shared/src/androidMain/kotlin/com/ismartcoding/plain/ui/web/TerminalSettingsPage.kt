@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.i18n.*
+import com.ismartcoding.plain.platform.system.suPath
 import com.ismartcoding.plain.rust.host.terminal.AndroidTerminalHost
 import com.ismartcoding.plain.rust.host.terminal.TerminalAccess
 import com.ismartcoding.plain.ui.base.*
@@ -51,7 +52,7 @@ internal fun TerminalSettingsPage(navController: NavHostController) {
         }
     }
     val terminalAccess = if (rootGranted || step == ShizukuStep.Ready) AndroidTerminalHost.access(rootGranted) else null
-    val offerRoot = !terminalEnabled && !rootGranted && AndroidTerminalHost.su != null
+    val offerRoot = !terminalEnabled && !rootGranted && suPath != null
     val actionModifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
     PScaffold(topBar = {
         PTopAppBar(title = stringResource(Res.string.terminal_title), onNavigateBack = { navController.navigateUp() })

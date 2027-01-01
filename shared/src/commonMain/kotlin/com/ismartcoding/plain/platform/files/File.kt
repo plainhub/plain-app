@@ -4,6 +4,12 @@ import com.ismartcoding.plain.models.File as FileEntry
 
 import com.ismartcoding.plain.platform.files.StreamSink
 
+private val systemFolder = Regex("^/storage/(?:emulated/[0-9]+|[A-Za-z0-9_-]+)/Android/(?:data|obb)(?:/|$)")
+
+internal fun String.isSystemFolderPath() = systemFolder.containsMatchIn(this)
+
+internal expect fun hasSystemFolderAccess(): Boolean
+
 expect fun deleteFileAt(path: String)
 
 /** Size in bytes of the file at [path], or 0 if it does not exist. */

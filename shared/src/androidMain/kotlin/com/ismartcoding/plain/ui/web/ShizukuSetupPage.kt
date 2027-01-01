@@ -9,6 +9,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.ismartcoding.plain.platform.system.suPath
+import com.ismartcoding.plain.rust.host.files.RootFiles
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.LinkAnnotation
@@ -25,6 +35,7 @@ import com.ismartcoding.plain.ui.base.*
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.cast
+import com.ismartcoding.plain.ui.resources.folder
 import com.ismartcoding.plain.ui.resources.message_circle
 import com.ismartcoding.plain.ui.theme.PlainTheme
 import com.ismartcoding.plain.ui.theme.listItemSubtitle
@@ -42,10 +53,38 @@ internal fun ShizukuSetupPage(navController: NavHostController) {
     }) { padding ->
         val margin = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
+            val root by RootFiles.service.collectAsState()
+            if (root == null && remember { suPath != null }) {
+                val scope = rememberCoroutineScope()
+                var pending by remember { mutableStateOf(false) }
+                PCard(modifier = margin) {
+                    PListItem(title = stringResource(Res.string.root_files_hint))
+                    PFilledButton(
+                        text = stringResource(Res.string.check_root_access),
+                        modifier = actionModifier,
+                        enabled = !pending,
+                        onClick = {
+                            pending = true
+                            scope.launch {
+                                try {
+                                    if (!RootFiles.authorize()) DialogHelper.showMessage(Res.string.root_access_not_granted)
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    DialogHelper.showMessage(error)
+                                } finally {
+                                    pending = false
+                                }
+                            }
+                        },
+                    )
+                }
+            }
             PSectionTitle(stringResource(Res.string.shizuku_features_section))
             PCard(modifier = margin) {
                 PListItem(title = stringResource(Res.string.shizuku_control_title), subtitle = stringResource(Res.string.shizuku_control_hint), icon = UiRes.drawable.cast)
                 PListItem(title = stringResource(Res.string.shizuku_sms_title), subtitle = stringResource(Res.string.shizuku_sms_hint), icon = UiRes.drawable.message_circle)
+                PListItem(title = stringResource(Res.string.shizuku_files_title), subtitle = stringResource(Res.string.shizuku_files_hint), icon = UiRes.drawable.folder)
                 if (step == ShizukuStep.Ready) {
                     PListItem(
                         title = { Text(stringResource(step.title), style = MaterialTheme.typography.listItemTitle()) },

@@ -29,7 +29,7 @@ open class FileTaskApi internal constructor(
     suspend fun execute(type: FileTaskType, src: List<String>, dstDir: String, dstPeerId: String? = null): FileTask =
         api.execute(Mutation.transferFiles(type, src, dstDir, dstPeerId))
 
-    internal suspend fun awaitCompletion(task: FileTask): FileTask = when (task.status) {
+    suspend fun awaitCompletion(task: FileTask): FileTask = when (task.status) {
         FileTaskStatus.DONE, FileTaskStatus.ERROR -> task
         else -> subscribe(Subscription.fileTasksChanged()).transform { snapshots ->
             val current = checkNotNull(snapshots.firstOrNull { it.id == task.id }) { "File task status unavailable" }

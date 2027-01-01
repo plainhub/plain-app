@@ -57,6 +57,8 @@ import platform.posix.read as posixRead
 import platform.posix.tmpfile
 
 @OptIn(ExperimentalForeignApi::class)
+internal actual fun hasSystemFolderAccess() = false
+
 actual fun deleteFileAt(path: String) {
     NSFileManager.defaultManager.removeItemAtPath(path, null)
 }

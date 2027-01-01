@@ -49,6 +49,7 @@ internal actual suspend fun executePlatformHostRequest(method: String, params: J
     "systemScreenMirrorControls", "systemScreenMirrorResetTouch", "systemScreenMirrorState",
     "systemStartScreenMirror", "systemStopScreenMirror", "systemRequestScreenMirrorAudio",
     "systemRequestScreenMirrorKeyFrame", "systemOpenAccessibilitySettings" -> SystemScreenMirrorHost.handle(method, params)
+    "systemRestrictedFile" -> com.ismartcoding.plain.rust.host.files.RestrictedFiles.handle(params)
     "systemFileIndexId", "systemFileIndexRows", "systemFileIndexCount" -> SystemFilesHost.handle(method, params)
     "systemMediaBucketItemFacts", "systemMediaRows", "systemMediaCount", "systemMediaIdsFacts" -> SystemMediaHost.handle(method, params)
     "fileTaskScan", "fileTaskMediaSnapshot" -> FileTaskHost.handle(method, params)

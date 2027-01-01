@@ -151,9 +151,12 @@
     <string name="root_terminal_switch_description">Toestaan dat opdrachten op afstand als root worden uitgevoerd op deze telefoon.</string>
     <string name="access_settings_advanced">Geavanceerd</string>
     <string name="wireless_debugging">Draadloze foutopsporing</string>
-    <string name="shizuku_features_section">Scherm bedienen en sms wissen</string>
+    <string name="shizuku_features_section">Functies met Shizuku</string>
+    <string name="shizuku_files_title">Systeemmappen beheren</string>
+    <string name="shizuku_files_hint">Als Shizuku actief is en je PlainApp toestemming geeft, kun je bestanden in Android/data en Android/obb op dit apparaat lezen en wijzigen.</string>
     <string name="authorize_shizuku">Shizuku toestaan</string>
     <string name="authorize_shizuku_hint">Kies Toestaan in Shizuku. PlainApp krijgt hierdoor geen rootrechten.</string>
+    <string name="root_files_hint">Geef PlainApp roottoegang om Android/data en Android/obb zonder Shizuku te beheren.</string>
     <string name="check_root_access">Roottoegang toestaan</string>
     <string name="root_terminal_access_hint">Alleen voor de terminal op afstand. Shizuku is niet nodig.</string>
     <string name="terminal_setup_shizuku_hint">Stel Shizuku in bij Draadloze foutopsporing om de terminal te gebruiken.</string>

@@ -26,8 +26,12 @@ import android.os.Environment
 import com.ismartcoding.plain.helpers.PathHelper
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.rust.native.RustNativeBindings
+import com.ismartcoding.plain.rust.host.files.RootFiles
+import com.ismartcoding.plain.platform.system.ShizukuHelper
 import com.ismartcoding.plain.ui.media.thumbnail.ThumbnailGenerator
 import kotlinx.coroutines.CancellationException
+
+internal actual fun hasSystemFolderAccess() = RootFiles.service.value != null || ShizukuHelper.isGranted()
 
 actual fun deleteFileAt(path: String) {
     File(path).delete()
@@ -59,7 +63,9 @@ actual suspend fun saveFileToDownloads(path: String, fileName: String): String =
     }
 }
 
-actual fun fileToUriString(path: String): String = File(path).toUri().toString()
+actual fun fileToUriString(path: String): String = if (path.isSystemFolderPath()) {
+    Uri.Builder().scheme("content").authority(appContext.packageName + ".systemfolders").path(path).build().toString()
+} else File(path).toUri().toString()
 
 internal actual fun fileUriPath(uri: String): String = requireNotNull(URI(uri).path) { "Invalid file URI" }
 

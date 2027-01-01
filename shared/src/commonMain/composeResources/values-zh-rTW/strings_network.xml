@@ -188,9 +188,12 @@
     <string name="root_terminal_switch_description">允許遠端以 Root 權限在這支手機上執行指令。</string>
     <string name="access_settings_advanced">進階</string>
     <string name="wireless_debugging">無線偵錯</string>
-    <string name="shizuku_features_section">投影控制與刪除簡訊</string>
+    <string name="shizuku_features_section">Shizuku 支援的功能</string>
+    <string name="shizuku_files_title">管理系統資料夾</string>
+    <string name="shizuku_files_hint">啟動 Shizuku 並授權 PlainApp 後，你可以讀取和修改本機 Android/data 和 Android/obb 中的檔案。</string>
     <string name="authorize_shizuku">授權 Shizuku</string>
     <string name="authorize_shizuku_hint">在 Shizuku 視窗中點選允許。這不會授予 PlainApp Root 權限。</string>
+    <string name="root_files_hint">授予 PlainApp Root 權限後，無需 Shizuku 即可管理 Android/data 和 Android/obb。</string>
     <string name="check_root_access">授權 Root</string>
     <string name="root_terminal_access_hint">僅用於遠端終端機，不需要 Shizuku。</string>
     <string name="terminal_setup_shizuku_hint">若要使用終端機，請先在「無線偵錯」中設定 Shizuku。</string>

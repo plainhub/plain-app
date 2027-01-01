@@ -12,6 +12,7 @@ import com.ismartcoding.plain.models.AccessErrorCode
 import com.ismartcoding.plain.rust.native.RustHostReports
 import com.ismartcoding.plain.platform.system.ShizukuHelper
 import com.ismartcoding.plain.platform.system.getDeviceName
+import com.ismartcoding.plain.platform.system.suPath
 import com.ismartcoding.plain.rust.host.HostResult
 import com.ismartcoding.plain.rust.host.hostResult
 import kotlinx.coroutines.CancellationException
@@ -29,7 +30,6 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import rikka.shizuku.Shizuku
-import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -75,8 +75,6 @@ internal object AndroidTerminalHost {
     val enabled = status.asStateFlow()
     private var binding: TerminalConnection? = null
     private var generation = 0
-    val su: String? get() = System.getenv("PATH")?.split(File.pathSeparatorChar)
-        ?.firstNotNullOfOrNull { dir -> File(dir, "su").takeIf { it.isAbsolute && it.canExecute() }?.path }
     private val root = MutableStateFlow(false)
     val rootGranted = root.asStateFlow()
 
@@ -93,7 +91,7 @@ internal object AndroidTerminalHost {
         runCatching { Shizuku.getUid() == ShizukuTerminalService.SHELL_UID }.getOrDefault(false)
 
     suspend fun checkRoot(): Boolean = withContext(Dispatchers.IO) {
-        val path = su ?: return@withContext false
+        val path = suPath ?: return@withContext false
         val child = ProcessBuilder(path, "-c", "/system/bin/id -u").redirectErrorStream(true).start()
         try {
             val granted = child.waitFor(30, TimeUnit.SECONDS) && child.exitValue() == 0 &&
@@ -120,7 +118,7 @@ internal object AndroidTerminalHost {
                 var opened: RootTerminalBinding? = null
                 try {
                     withContext(Dispatchers.IO) {
-                        RootTerminalBinding(TerminalSession.openRoot(requireNotNull(su), terminalDeviceName())).also { opened = it }
+                        RootTerminalBinding(TerminalSession.openRoot(requireNotNull(suPath), terminalDeviceName())).also { opened = it }
                     }
                 } catch (error: Exception) {
                     opened?.beginClose()

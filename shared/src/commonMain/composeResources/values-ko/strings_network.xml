@@ -151,9 +151,12 @@
     <string name="root_terminal_switch_description">이 휴대전화에서 루트 권한으로 원격 명령을 실행하도록 허용합니다.</string>
     <string name="access_settings_advanced">고급 설정</string>
     <string name="wireless_debugging">무선 디버깅</string>
-    <string name="shizuku_features_section">화면 제어 및 SMS 삭제</string>
+    <string name="shizuku_features_section">Shizuku 지원 기능</string>
+    <string name="shizuku_files_title">시스템 폴더 관리</string>
+    <string name="shizuku_files_hint">Shizuku를 실행하고 PlainApp에 권한을 부여하면 이 기기의 Android/data 및 Android/obb에 있는 파일을 읽고 수정할 수 있습니다.</string>
     <string name="authorize_shizuku">Shizuku 허용</string>
     <string name="authorize_shizuku_hint">Shizuku에서 허용을 선택하세요. PlainApp에 루트 권한을 부여하는 것은 아닙니다.</string>
+    <string name="root_files_hint">PlainApp에 루트 권한을 부여하면 Shizuku 없이 Android/data 및 Android/obb를 관리할 수 있습니다.</string>
     <string name="check_root_access">루트 권한 허용</string>
     <string name="root_terminal_access_hint">원격 터미널에만 사용하며 Shizuku가 필요하지 않습니다.</string>
     <string name="terminal_setup_shizuku_hint">터미널을 사용하려면 무선 디버깅에서 Shizuku를 설정하세요.</string>

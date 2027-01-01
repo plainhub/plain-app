@@ -151,9 +151,12 @@
     <string name="root_terminal_switch_description">Consenti di eseguire comandi da remoto come root su questo telefono.</string>
     <string name="access_settings_advanced">Impostazioni avanzate</string>
     <string name="wireless_debugging">Debug wireless</string>
-    <string name="shizuku_features_section">Controllo schermo ed eliminazione SMS</string>
+    <string name="shizuku_features_section">Funzioni di Shizuku</string>
+    <string name="shizuku_files_title">Gestisci cartelle di sistema</string>
+    <string name="shizuku_files_hint">Con Shizuku attivo e PlainApp autorizzata puoi leggere e modificare i file in Android/data e Android/obb su questo dispositivo.</string>
     <string name="authorize_shizuku">Autorizza Shizuku</string>
     <string name="authorize_shizuku_hint">Seleziona Consenti in Shizuku. Questo non concede a PlainApp i permessi di root.</string>
+    <string name="root_files_hint">Concedi a PlainApp i permessi di root per gestire Android/data e Android/obb senza Shizuku.</string>
     <string name="check_root_access">Autorizza accesso root</string>
     <string name="root_terminal_access_hint">Solo per il terminale remoto. Shizuku non è necessario.</string>
     <string name="terminal_setup_shizuku_hint">Per usare il terminale, configura Shizuku in Debug wireless.</string>

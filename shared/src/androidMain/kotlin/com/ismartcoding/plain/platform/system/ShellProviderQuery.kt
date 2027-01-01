@@ -2,6 +2,8 @@ package com.ismartcoding.plain.platform.system
 
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.util.Base64
 import androidx.annotation.Keep
 import org.json.JSONArray
@@ -80,6 +82,29 @@ object ShellProviderQuery {
             String::class.java,
         )
         return ctor.newInstance(android.os.Process.myUid(), callingPackage(), null)
+    }
+
+    internal fun call(uri: Uri, method: String, extras: Bundle): Bundle {
+        val (remote, token) = provider(uri)
+        try {
+            val string = String::class.java
+            val bundle = Bundle::class.java
+            return when {
+                Build.VERSION.SDK_INT >= 31 -> remote.javaClass
+                    .getMethod("call", android.content.AttributionSource::class.java, string, string, string, bundle)
+                    .invoke(remote, attribution(), uri.authority, method, null, extras)
+                Build.VERSION.SDK_INT == 30 -> remote.javaClass
+                    .getMethod("call", string, string, string, string, string, bundle)
+                    .invoke(remote, callingPackage(), null, uri.authority, method, null, extras)
+                Build.VERSION.SDK_INT == 29 -> remote.javaClass
+                    .getMethod("call", string, string, string, string, bundle)
+                    .invoke(remote, callingPackage(), uri.authority, method, null, extras)
+                else -> remote.javaClass.getMethod("call", string, string, string, bundle)
+                    .invoke(remote, callingPackage(), method, null, extras)
+            } as Bundle
+        } finally {
+            release(uri, token)
+        }
     }
 
     private fun query(request: JSONObject): JSONObject {

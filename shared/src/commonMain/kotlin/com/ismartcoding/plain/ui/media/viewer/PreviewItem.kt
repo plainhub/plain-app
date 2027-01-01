@@ -20,6 +20,8 @@ import com.ismartcoding.plain.lib.extensions.getMimeType
 import com.ismartcoding.plain.lib.extensions.isImageFast
 import com.ismartcoding.plain.lib.extensions.isVideoFast
 import com.ismartcoding.plain.lib.extensions.isUrl
+import com.ismartcoding.plain.platform.files.isSystemFolderPath
+import com.ismartcoding.plain.platform.files.fileToUriString
 import com.ismartcoding.plain.platform.media.ViewerResource
 import com.ismartcoding.plain.platform.media.prepareViewerResource
 import com.ismartcoding.plain.platform.media.imageRequiresLocalFile
@@ -37,9 +39,10 @@ data class PreviewItem(
     private val reportDownloadProgress: Boolean = true,
 ) {
     private var remoteResource by mutableStateOf<ViewerResource?>(null)
-    val resourcePath: String get() = if (source is ContentSource.Local) path else remoteResource?.path.orEmpty()
+    private val localPath get() = if (path.isSystemFolderPath()) fileToUriString(path) else path
+    val resourcePath: String get() = if (source is ContentSource.Local) localPath else remoteResource?.path.orEmpty()
 
-    val imageModel: Any? get() = if (source is ContentSource.Local) path else remoteResource?.let { value ->
+    val imageModel: Any? get() = if (source is ContentSource.Local) localPath else remoteResource?.let { value ->
         value.tlsCertificateSha256?.let { ManagedResource(value.path, it, value.thumbnail) } ?: value.path
     }
     val tlsCertificateSha256: String? get() = remoteResource?.tlsCertificateSha256

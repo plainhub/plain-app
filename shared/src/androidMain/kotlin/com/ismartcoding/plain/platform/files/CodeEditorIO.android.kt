@@ -11,8 +11,13 @@ import java.nio.channels.FileChannel
 import android.os.ParcelFileDescriptor
 
 actual fun openByteSource(path: String): ByteSource {
-    val channel: FileChannel = if (path.startsWith("content://")) {
-        val pfd = appContext.contentResolver.openFileDescriptor(Uri.parse(path), "r")
+    val uri = when {
+        path.isSystemFolderPath() -> Uri.parse(fileToUriString(path))
+        path.startsWith("content://") -> Uri.parse(path)
+        else -> null
+    }
+    val channel: FileChannel = if (uri != null) {
+        val pfd = appContext.contentResolver.openFileDescriptor(uri, "r")
             ?: throw IllegalArgumentException("cannot open $path")
         try {
             ParcelFileDescriptor.AutoCloseInputStream(pfd).channel

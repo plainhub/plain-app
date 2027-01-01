@@ -34,6 +34,12 @@ import com.ismartcoding.plain.ui.media.viewer.previewer.rememberTransformItemSta
 import com.ismartcoding.plain.ui.audio.AudioQueueViewModel
 import com.ismartcoding.plain.ui.files.FilesViewModel
 import com.ismartcoding.plain.ui.navigation.navigateZipFile
+import com.ismartcoding.plain.ui.navigation.Routing
+import com.ismartcoding.plain.platform.files.isSystemFolderPath
+import com.ismartcoding.plain.platform.files.hasSystemFolderAccess
+import com.ismartcoding.plain.platform.system.Capability
+import com.ismartcoding.plain.platform.system.getDeviceCapabilities
+import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.ui.state.exitSelectMode
 import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.state.select
@@ -80,6 +86,9 @@ fun FileListContent(
                 when {
                     filesVM.selectMode.value -> toggleSelection()
                     file.isDir && showingTrash -> filesVM.selectedFile.value = file
+                    file.isDir && filesVM.source is ContentSource.Local && file.path.isSystemFolderPath() &&
+                        Capability.ADB in getDeviceCapabilities() && !hasSystemFolderAccess() ->
+                        navController.navigate(Routing.ShizukuSetup)
                     file.isDir -> filesVM.navigateToDirectory(file.path)
                     !ZipBrowserHelper.isZipPath(file.path) && file.extension.equals("zip", ignoreCase = true) -> {
                         if (showingTrash) navController.navigateZipFile(file.path, file.name)

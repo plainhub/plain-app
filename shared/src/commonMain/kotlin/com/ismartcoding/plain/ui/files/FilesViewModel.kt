@@ -1,5 +1,6 @@
 package com.ismartcoding.plain.ui.files
 
+import com.ismartcoding.plain.platform.files.isSystemFolderPath
 import com.ismartcoding.plain.rust.graphql.ContentSource
 
 
@@ -271,7 +272,7 @@ class FilesViewModel internal constructor(val source: ContentSource = ContentSou
     }
 
     internal val removals = RemovalState(viewModelScope)
-    val deletesPermanently get() = type == FilesType.APP
+    val deletesPermanently get() = type == FilesType.APP || (source is ContentSource.Local && selectedPath.isSystemFolderPath())
 
     fun requestRemoval(paths: Set<String>, onAccepted: () -> Unit) {
         if (deletesPermanently) {
