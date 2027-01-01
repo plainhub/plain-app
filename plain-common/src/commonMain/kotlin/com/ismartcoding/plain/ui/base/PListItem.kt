@@ -39,12 +39,14 @@ fun PListItem(
     separatedActions: Boolean = false,
     showMore: Boolean = false,
     verticalPadding: Dp = Spacing.sm,
+    iconAlignment: Alignment.Vertical = Alignment.CenterVertically,
     action: (@Composable () -> Unit)? = null,
 ) {
     val hasValue = !value.isNullOrEmpty()
     PListItemRow(
         modifier, dimmed, if (subtitle.isNotEmpty()) 72.dp else 56.dp, icon, start, contentColor,
         verticalPadding = verticalPadding,
+        iconAlignment = iconAlignment,
     ) {
         if (hasValue) {
             PListKeyValueContent(title, value.orEmpty(), subtitle, showMore, contentColor)
@@ -72,9 +74,13 @@ fun PListItem(
     start: (@Composable RowScope.() -> Unit)? = null,
     statusColor: Color? = null,
     minHeight: Dp = if (subtitle != null || description != null) 72.dp else 56.dp,
+    iconAlignment: Alignment.Vertical = Alignment.CenterVertically,
     action: (@Composable () -> Unit)? = null,
 ) {
-    PListItemRow(modifier, dimmed, minHeight, icon, start, contentColor = null, statusColor = statusColor) {
+    PListItemRow(
+        modifier, dimmed, minHeight, icon, start, contentColor = null,
+        statusColor = statusColor, iconAlignment = iconAlignment,
+    ) {
         PListTextContent(title, subtitle, description, action = action)
     }
 }
@@ -89,6 +95,7 @@ private fun PListItemRow(
     contentColor: Color?,
     statusColor: Color? = null,
     verticalPadding: Dp = Spacing.sm,
+    iconAlignment: Alignment.Vertical,
     content: @Composable RowScope.() -> Unit,
 ) {
     val status = if (statusColor == null) Modifier else Modifier.drawBehind {
@@ -109,11 +116,11 @@ private fun PListItemRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (start != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, content = start)
+            Row(Modifier.align(iconAlignment), verticalAlignment = Alignment.CenterVertically, content = start)
             HorizontalSpace(16.dp)
         } else if (icon != null) {
             Image(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.align(iconAlignment).size(24.dp),
                 painter = painterResource(icon),
                 colorFilter = ColorFilter.tint(contentColor ?: MaterialTheme.colorScheme.primary),
                 contentDescription = null,

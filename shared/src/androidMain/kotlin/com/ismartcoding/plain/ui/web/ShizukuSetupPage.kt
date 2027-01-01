@@ -2,7 +2,6 @@ package com.ismartcoding.plain.ui.web
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -101,20 +101,20 @@ private fun AccessItem(
     tint: Color = MaterialTheme.colorScheme.primary,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.padding(top = 8.dp), tint = tint)
-        PListItem(
-            minHeight = 0.dp,
-            title = { Text(stringResource(title)) },
-            subtitle = {
-                Text(stringResource(hint))
-                if (action != null) {
-                    VerticalSpace(4.dp)
-                    action()
-                }
-            },
-        )
-    }
+    PListItem(
+        modifier = Modifier.padding(vertical = 4.dp),
+        minHeight = 0.dp,
+        iconAlignment = Alignment.Top,
+        start = { Icon(painterResource(icon), contentDescription = null, tint = tint) },
+        title = { Text(stringResource(title)) },
+        subtitle = {
+            Text(stringResource(hint))
+            if (action != null) {
+                VerticalSpace(4.dp)
+                action()
+            }
+        },
+    )
 }
 
 @Composable
