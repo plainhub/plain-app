@@ -8,6 +8,8 @@ private val systemFolder = Regex("^/storage/(?:emulated/[0-9]+|[A-Za-z0-9_-]+)/A
 
 internal fun String.isSystemFolderPath() = systemFolder.containsMatchIn(this)
 
+internal fun String.localMediaPath() = if (isSystemFolderPath()) fileToUriString(this) else this
+
 internal expect fun hasSystemFolderAccess(): Boolean
 
 expect fun deleteFileAt(path: String)

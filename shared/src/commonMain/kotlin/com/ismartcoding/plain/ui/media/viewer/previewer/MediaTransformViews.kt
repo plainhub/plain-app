@@ -44,6 +44,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Instant
 import com.ismartcoding.plain.lib.extensions.isImageFast
 import com.ismartcoding.plain.platform.files.isContentUri
+import com.ismartcoding.plain.platform.files.localMediaPath
 import com.ismartcoding.plain.platform.media.applyForceVideoDecoder
 import com.ismartcoding.plain.platform.system.ThumbnailNetworkSchedule
 import com.ismartcoding.plain.ui.media.ThumbnailPlaceholder
@@ -75,9 +76,12 @@ internal fun TransformImageViewWithUri(
     val localPhotoPlaceholder = if (showPlaceholder && thumbHash == null && fileName.isImageFast() &&
         source is com.ismartcoding.plain.rust.graphql.ContentSource.Local && uri?.let(::isContentUri) == true
     ) ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest) else null
+    val model = if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) {
+        uri ?: remember(path) { path.localMediaPath() }
+    } else managedThumbnail ?: resource?.getOrNull()
     val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(LocalPlatformContext.current)
-            .data(managedThumbnail ?: if (source is com.ismartcoding.plain.rust.graphql.ContentSource.Local) uri ?: path else resource?.getOrNull())
+            .data(model)
             .size(widthPx)
             .apply { if (managedThumbnail != null || showPlaceholder) crossfade(false) }
             .applyForceVideoDecoder(forceVideoDecoder && source is com.ismartcoding.plain.rust.graphql.ContentSource.Local).build(),
