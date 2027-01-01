@@ -58,6 +58,7 @@ object Prefs {
     val dlna = MutableStateFlow(false)
     val developerMode = MutableStateFlow(false)
     val allowAnyHost = MutableStateFlow(false)
+    val tailscaleEnabled = MutableStateFlow(false)
     val https = MutableStateFlow(false)
     val webAddressBarExpanded = MutableStateFlow(false)
     val audioPlayMode = MutableStateFlow(MediaPlayMode.REPEAT)
@@ -141,6 +142,7 @@ object Prefs {
             PrefKeys.DLNA -> dlna.value = value.jsonPrimitive.boolean
             PrefKeys.DEVELOPER_MODE -> developerMode.value = value.jsonPrimitive.boolean
             PrefKeys.ALLOW_ANY_HOST -> allowAnyHost.value = value.jsonPrimitive.boolean
+            PrefKeys.TAILSCALE_ENABLED -> tailscaleEnabled.value = value.jsonPrimitive.boolean
             PrefKeys.HTTPS -> https.value = value.jsonPrimitive.boolean
             PrefKeys.WEB_ADDRESS_BAR_EXPANDED -> webAddressBarExpanded.value = value.jsonPrimitive.boolean
             PrefKeys.AUDIO_PLAY_MODE -> audioPlayMode.value = MediaPlayMode.valueOf(value.jsonPrimitive.content)

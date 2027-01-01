@@ -14,6 +14,9 @@ object RustPeerStore {
 
     suspend fun unpair(id: String): Boolean = GraphqlApi.execute(Mutation.unpairPeer(id))
 
+    suspend fun updateAddress(id: String, host: String, port: Int): Boolean =
+        GraphqlApi.execute(Mutation.updatePeerAddress(id, host, port))
+
     suspend fun fileUrl(peer: Peer, fileId: String): String {
         return GraphqlApi.execute(Query.peerFileUrl(peer.id, fileId))
     }

@@ -98,10 +98,10 @@ class ApiContractTest {
         val mutations = operationFieldNamesIn("Mutation")
         val subscriptions = operationFieldDeclarationsIn("Subscription")
         assertTrue("sharesChanged: [Share!]!" in subscriptions)
-        if (queries.size != 126 || mutations.size != 189 || subscriptions.size != 43) {
+        if (queries.size != 126 || mutations.size != 191 || subscriptions.size != 43) {
             fail(
                 "Shared Rust schema fragments declare ${queries.size} Query / ${mutations.size} " +
-                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 126 / 189 / 43. The snapshot looks truncated or " +
+                    "Mutation and ${subscriptions.size} Subscription operations — the contract has 126 / 191 / 43. The snapshot looks truncated or " +
                     "drifted; every check in this class reads it, so they would pass on an empty file.",
             )
         }
