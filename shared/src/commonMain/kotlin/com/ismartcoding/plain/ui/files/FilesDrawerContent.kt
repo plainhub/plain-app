@@ -30,7 +30,6 @@ import com.ismartcoding.plain.features.files.FilesType
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.models.FavoriteFolder
 import com.ismartcoding.plain.models.Share
-import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.removeGrantedDirectory
 import com.ismartcoding.plain.rust.graphql.ContentSource
 import com.ismartcoding.plain.i18n.*
@@ -99,7 +98,13 @@ fun FilesDrawerContent(
     }
     val isLocal = filesVM.source is ContentSource.Local
     LaunchedEffect(favoriteFolders, filesVM.selectedPathVersion.intValue, isLocal) {
-        visibleFavorites = if (isLocal) withIO { favoriteFolders.filter { fileExists(it.fullPath) } } else favoriteFolders
+        try {
+            visibleFavorites = if (isLocal) withIO {
+                favoriteFolders.filter { filesVM.source.exists(it.fullPath) }
+            } else favoriteFolders
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (error: Exception) { DialogHelper.showMessage(error) }
     }
     val options = buildFolderOptions(
         volumes = filesVM.volumes,

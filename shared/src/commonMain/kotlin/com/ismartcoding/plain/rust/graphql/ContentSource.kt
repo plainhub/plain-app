@@ -11,14 +11,19 @@ import com.ismartcoding.plain.features.files.FilesApi
 import com.ismartcoding.plain.features.files.FilesClient
 import com.ismartcoding.plain.features.shares.SharesApi
 import com.ismartcoding.plain.features.shares.SharesClient
+import com.ismartcoding.plain.graphql.Query
 import com.ismartcoding.plain.graphql.Subscription
 import com.ismartcoding.plain.models.ManagedDeviceInfo
 import com.ismartcoding.plain.models.Volume
 import com.ismartcoding.plain.platform.files.fileExists
 import com.ismartcoding.plain.platform.files.getInternalStoragePath
+import com.ismartcoding.plain.platform.files.hasSystemFolderAccess
+import com.ismartcoding.plain.platform.files.isSystemFolderPath
 import com.ismartcoding.plain.platform.permissions.supportsDirectorySelection
 import com.ismartcoding.plain.platform.media.prepareFileForExternalUse
+import com.ismartcoding.plain.platform.system.AppFeatureType
 import com.ismartcoding.plain.platform.system.appDir
+import com.ismartcoding.plain.platform.system.hasPermission
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
@@ -107,7 +112,9 @@ sealed class ContentSource(val api: GraphqlClient) {
     }
 
     suspend fun exists(path: String): Boolean = when (this) {
-        Local -> fileExists(path)
+        Local -> if (path.isSystemFolderPath() && hasSystemFolderAccess() && AppFeatureType.FILES.hasPermission()) {
+            api.execute(Query.fileInfo(path)) != null
+        } else fileExists(path)
         is Remote -> if (path == info.appDir || path == info.downloadsDir) true else {
             val parent = path.trimEnd('/').substringBeforeLast('/', "/")
             files.searchName(path.trimEnd('/').substringAfterLast('/'), parent, true, com.ismartcoding.plain.features.files.FileSortBy.NAME_ASC).any { it.path == path }
