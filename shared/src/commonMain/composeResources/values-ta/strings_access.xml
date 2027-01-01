@@ -24,7 +24,7 @@
     <string name="access_notifications_description">ஃபோன் அறிவிப்புகளைப் பார்க்கவும், பதிலளிக்கவும், அகற்றவும்</string>
     <string name="access_clipboard_description">இந்த ஃபோனுக்கும் தொலைநிலை கிளையன்ட்களுக்கும் இடையில் நகலெடுத்த உரையை ஒத்திசைக்கவும்</string>
     <string name="access_permission_denied">கணினி அனுமதி வழங்கப்படவில்லை. தொலைநிலை அணுகல் இயக்கப்படவில்லை.</string>
-    <string name="access_shizuku_required">Shizuku-வுக்கு அனுமதி வழங்கப்படவில்லை. இந்த அம்சத்தைப் பயன்படுத்த வயர்லெஸ் பிழைத்திருத்தத்தில் Shizuku-வை அமைக்கவும்.</string>
+    <string name="access_shizuku_required">Shizuku-வுக்கு அனுமதி வழங்கப்படவில்லை. இந்த அம்சத்தைப் பயன்படுத்த மேம்பட்ட அணுகல் பிரிவில் Shizuku-வை அமைக்கவும்.</string>
     <string name="access_permission_unavailable">கணினி அனுமதி இல்லை. தொலைநிலை அணுகல் கிடைக்கவில்லை.</string>
     <string name="access_contacts">தொடர்புகள்</string>
     <string name="access_sms">குறுஞ்செய்திகள்</string>

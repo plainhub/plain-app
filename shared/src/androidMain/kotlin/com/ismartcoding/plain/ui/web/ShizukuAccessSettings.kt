@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.platform.system.ShizukuHelper
+import com.ismartcoding.plain.rust.host.files.RootFiles
 import com.ismartcoding.plain.rust.host.terminal.AndroidTerminalHost
 import com.ismartcoding.plain.ui.base.PListItem
 import com.ismartcoding.plain.ui.components.DialogHelper
@@ -22,7 +23,7 @@ internal enum class ShizukuStep(val title: StringResource, val hint: StringResou
     Start(Res.string.shizuku_start_title, Res.string.start_shizuku_hint, Res.string.open_shizuku),
     Authorize(Res.string.authorize_shizuku, Res.string.authorize_shizuku_hint, Res.string.authorize_shizuku),
     Manage(Res.string.shizuku_manage_title, Res.string.authorize_in_manager_hint, Res.string.open_shizuku),
-    Ready(Res.string.access_status_enabled, Res.string.shizuku_ready)
+    Ready(Res.string.shizuku_connected, Res.string.shizuku_ready)
 }
 
 internal fun currentShizukuStep(
@@ -64,20 +65,38 @@ internal fun openShizuku() {
     else DialogHelper.showMessage(Res.string.install_shizuku_hint)
 }
 
-@Composable
-internal actual fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit) {
-    val wirelessDebuggingEnabled = rememberShizukuStep() == ShizukuStep.Ready
-    val terminalEnabled by AndroidTerminalHost.enabled.collectAsState()
-    AccessStatusRow(Res.string.wireless_debugging, wirelessDebuggingEnabled, onWirelessDebugging)
-    AccessStatusRow(Res.string.terminal_title, terminalEnabled, onTerminal)
+internal enum class AdvancedAccess(val summary: StringResource) {
+    Shizuku(Res.string.access_status_enabled),
+    FilesOnly(Res.string.files_only),
+    Setup(Res.string.access_status_disabled),
+}
+
+internal fun advancedAccess(step: ShizukuStep, rootConnected: Boolean) = when {
+    step == ShizukuStep.Ready -> AdvancedAccess.Shizuku
+    rootConnected -> AdvancedAccess.FilesOnly
+    else -> AdvancedAccess.Setup
 }
 
 @Composable
-private fun AccessStatusRow(title: StringResource, enabled: Boolean, onClick: () -> Unit) {
+internal fun rememberAdvancedAccess(step: ShizukuStep): AdvancedAccess {
+    val root by RootFiles.service.collectAsState()
+    return advancedAccess(step, root != null)
+}
+
+@Composable
+internal actual fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit) {
+    val access = rememberAdvancedAccess(rememberShizukuStep())
+    val terminalEnabled by AndroidTerminalHost.enabled.collectAsState()
+    AccessStatusRow(Res.string.advanced_access, access.summary, onWirelessDebugging)
+    AccessStatusRow(Res.string.terminal_title, if (terminalEnabled) Res.string.access_status_enabled else Res.string.access_status_disabled, onTerminal)
+}
+
+@Composable
+private fun AccessStatusRow(title: StringResource, status: StringResource, onClick: () -> Unit) {
     PListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable { onClick() },
         title = stringResource(title),
-        value = stringResource(if (enabled) Res.string.access_status_enabled else Res.string.access_status_disabled),
+        value = stringResource(status),
         showMore = true,
     )
 }

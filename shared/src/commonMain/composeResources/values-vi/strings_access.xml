@@ -24,7 +24,7 @@
     <string name="access_notifications_description">Xem, trả lời và xóa thông báo trên điện thoại</string>
     <string name="access_clipboard_description">Đồng bộ văn bản đã sao chép giữa điện thoại này và máy khách từ xa</string>
     <string name="access_permission_denied">Chưa được cấp quyền hệ thống. Truy cập từ xa chưa được bật.</string>
-    <string name="access_shizuku_required">Shizuku chưa được cấp quyền. Hãy thiết lập Shizuku trong Gỡ lỗi không dây để sử dụng tính năng này.</string>
+    <string name="access_shizuku_required">Shizuku chưa được cấp quyền. Hãy thiết lập Shizuku trong Quyền truy cập nâng cao để sử dụng tính năng này.</string>
     <string name="access_permission_unavailable">Thiếu quyền hệ thống. Không thể truy cập từ xa.</string>
     <string name="access_contacts">Danh bạ</string>
     <string name="access_sms">Tin nhắn SMS</string>

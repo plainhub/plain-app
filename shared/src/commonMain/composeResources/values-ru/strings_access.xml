@@ -24,7 +24,7 @@
     <string name="access_notifications_description">Просмотр уведомлений телефона, ответы на них и их закрытие</string>
     <string name="access_clipboard_description">Синхронизация скопированного текста между телефоном и удалёнными клиентами</string>
     <string name="access_permission_denied">Системное разрешение не предоставлено. Удалённый доступ не включён.</string>
-    <string name="access_shizuku_required">Нет разрешения для Shizuku. Настройте Shizuku через беспроводную отладку, чтобы использовать эту функцию.</string>
+    <string name="access_shizuku_required">Нет разрешения для Shizuku. Настройте Shizuku в разделе «Расширенный доступ», чтобы использовать эту функцию.</string>
     <string name="access_permission_unavailable">Нет системного разрешения. Удалённый доступ недоступен.</string>
     <string name="access_contacts">Контакты</string>
     <string name="access_sms">SMS</string>

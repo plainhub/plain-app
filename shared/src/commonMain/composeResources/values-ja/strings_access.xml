@@ -24,7 +24,7 @@
     <string name="access_notifications_description">スマートフォンの通知を表示・返信・消去</string>
     <string name="access_clipboard_description">スマートフォンとリモートクライアント間でコピーしたテキストを同期</string>
     <string name="access_permission_denied">システム権限が許可されなかったため、リモートアクセスは有効になっていません。</string>
-    <string name="access_shizuku_required">Shizuku が許可されていません。この機能を使うには、ワイヤレスデバッグで Shizuku を設定してください。</string>
+    <string name="access_shizuku_required">Shizuku が許可されていません。この機能を使うには、高度なアクセスで Shizuku を設定してください。</string>
     <string name="access_permission_unavailable">システム権限がないため、リモートアクセスは利用できません。</string>
     <string name="access_contacts">連絡先</string>
     <string name="access_sms">SMS</string>

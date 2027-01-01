@@ -24,7 +24,7 @@
     <string name="access_notifications_description">Visualizza le notifiche del telefono, rispondi e rimuovile</string>
     <string name="access_clipboard_description">Sincronizza il testo copiato tra questo telefono e i client remoti</string>
     <string name="access_permission_denied">L’autorizzazione di sistema non è stata concessa. L’accesso remoto non è stato attivato.</string>
-    <string name="access_shizuku_required">Shizuku non è autorizzato. Configura Shizuku in Debug wireless per usare questa funzione.</string>
+    <string name="access_shizuku_required">Shizuku non è autorizzato. Configura Shizuku in Accesso avanzato per usare questa funzione.</string>
     <string name="access_permission_unavailable">Manca l’autorizzazione di sistema. L’accesso remoto non è disponibile.</string>
     <string name="access_contacts">Contatti</string>
     <string name="access_sms">SMS</string>

@@ -24,7 +24,7 @@
     <string name="access_notifications_description">Telefon bildirimlerini görüntüle, yanıtla ve temizle</string>
     <string name="access_clipboard_description">Kopyalanan metni bu telefon ile uzaktaki istemciler arasında eşitle</string>
     <string name="access_permission_denied">Sistem izni verilmedi. Uzaktan erişim açılmadı.</string>
-    <string name="access_shizuku_required">Shizuku yetkilendirilmemiş. Bu özelliği kullanmak için Kablosuz hata ayıklama üzerinden Shizuku\'yu ayarlayın.</string>
+    <string name="access_shizuku_required">Shizuku yetkilendirilmemiş. Bu özelliği kullanmak için Gelişmiş erişim üzerinden Shizuku\'yu ayarlayın.</string>
     <string name="access_permission_unavailable">Sistem izni eksik. Uzaktan erişim kullanılamıyor.</string>
     <string name="access_contacts">Kişiler</string>
     <string name="access_sms">Kısa mesajlar</string>

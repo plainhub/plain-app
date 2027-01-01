@@ -53,7 +53,7 @@ internal actual fun Set<AccessFeature>.accessIssues(): List<AccessIssue> {
         if (ShizukuHelper.isGranted()) return emptyList()
         if (!declaresSmsAndCallLogPermissions()) {
             return listOf(AccessIssue(
-                Res.string.access_shizuku_required, this, AccessAction.WIRELESS_DEBUGGING, Res.string.wireless_debugging,
+                Res.string.access_shizuku_required, this, AccessAction.WIRELESS_DEBUGGING, Res.string.advanced_access,
             ))
         }
     }

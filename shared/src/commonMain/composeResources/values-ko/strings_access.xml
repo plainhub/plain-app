@@ -24,7 +24,7 @@
     <string name="access_notifications_description">휴대전화 알림 보기, 답장 및 지우기</string>
     <string name="access_clipboard_description">휴대전화와 원격 클라이언트 간에 복사한 텍스트 동기화</string>
     <string name="access_permission_denied">시스템 권한이 허용되지 않아 원격 접근이 켜지지 않았습니다.</string>
-    <string name="access_shizuku_required">Shizuku 사용 권한이 없습니다. 이 기능을 사용하려면 무선 디버깅에서 Shizuku를 설정하세요.</string>
+    <string name="access_shizuku_required">Shizuku 사용 권한이 없습니다. 이 기능을 사용하려면 고급 액세스에서 Shizuku를 설정하세요.</string>
     <string name="access_permission_unavailable">시스템 권한이 없어 원격 접근을 사용할 수 없습니다.</string>
     <string name="access_contacts">연락처</string>
     <string name="access_sms">문자 메시지</string>

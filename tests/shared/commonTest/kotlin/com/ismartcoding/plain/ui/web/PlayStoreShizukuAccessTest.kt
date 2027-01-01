@@ -39,7 +39,7 @@ class PlayStoreShizukuAccessTest {
     }
 
     @Test
-    fun missing_shizuku_keeps_sms_and_call_logs_off_and_points_to_wireless_debugging() = runTest {
+    fun missing_shizuku_keeps_sms_and_call_logs_off_and_points_to_advanced_access() = runTest {
         for (feature in listOf(AccessFeature.SMS, AccessFeature.CALLS)) {
             val features = setOf(feature)
             val writes = mutableListOf<Boolean>()
@@ -48,7 +48,7 @@ class PlayStoreShizukuAccessTest {
             assertTrue(writes.isEmpty())
             assertEquals(features, state.deniedFeatures)
 
-            val issue = AccessIssue(Res.string.access_shizuku_required, features, AccessAction.WIRELESS_DEBUGGING, Res.string.wireless_debugging)
+            val issue = AccessIssue(Res.string.access_shizuku_required, features, AccessAction.WIRELESS_DEBUGGING, Res.string.advanced_access)
             assertEquals(AccessAction.WIRELESS_DEBUGGING, issue.actionFor(
                 denied = true,
                 granted = { false },

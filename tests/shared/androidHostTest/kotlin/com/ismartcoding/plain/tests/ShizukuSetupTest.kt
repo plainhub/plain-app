@@ -1,5 +1,7 @@
 package com.ismartcoding.plain.tests
 
+import com.ismartcoding.plain.ui.web.AdvancedAccess
+import com.ismartcoding.plain.ui.web.advancedAccess
 import com.ismartcoding.plain.ui.web.ShizukuStep
 import com.ismartcoding.plain.ui.web.currentShizukuStep
 import org.junit.Assert.assertEquals
@@ -23,6 +25,18 @@ class ShizukuSetupTest {
 
     @Test fun blockedPermissionRequestOpensManager() {
         assertEquals(ShizukuStep.Manage, currentShizukuStep({ false }, { true }, { true }, { true }))
+    }
+
+    @Test fun authorizedShizukuNeverOffersRootSetup() {
+        assertEquals(AdvancedAccess.Shizuku, advancedAccess(ShizukuStep.Ready, false))
+        assertEquals(AdvancedAccess.Shizuku, advancedAccess(ShizukuStep.Ready, true))
+    }
+
+    @Test fun rootEnablesOnlyFilesAtEveryIncompleteShizukuStep() {
+        for (step in ShizukuStep.entries - ShizukuStep.Ready) {
+            assertEquals(AdvancedAccess.FilesOnly, advancedAccess(step, true))
+            assertEquals(AdvancedAccess.Setup, advancedAccess(step, false))
+        }
     }
 
     @Test fun grantCompletesSetup() {
