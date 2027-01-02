@@ -117,16 +117,6 @@ internal fun NearbyPairChallenge(attempt: NearbyPairingAttempt, state: PairingVi
                 },
             )
         }
-        PairingStep.FAILED -> if (attempt.addressTarget != null) {
-            val dismiss = { NearbyViewModel.pairingViews.remove(device.id); Unit }
-            AlertDialog(
-                onDismissRequest = dismiss,
-                containerColor = MaterialTheme.colorScheme.dialogSheetBackground,
-                title = { Text(stringResource(Res.string.pairing_failed)) },
-                text = { Text(device.name, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                confirmButton = { PTextButton(text = stringResource(Res.string.close), onClick = dismiss) },
-            )
-        }
         else -> Unit
     }
 }

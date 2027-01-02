@@ -30,7 +30,6 @@ import com.ismartcoding.plain.models.ImageEditorProject
 import com.ismartcoding.plain.models.ImageEditorProjectInput
 import com.ismartcoding.plain.models.Note
 import com.ismartcoding.plain.models.NoteInput
-import com.ismartcoding.plain.models.PairAddressInput
 import com.ismartcoding.plain.models.PairPeerInput
 import com.ismartcoding.plain.models.PomodoroToday
 import com.ismartcoding.plain.models.Share
@@ -101,18 +100,6 @@ object Mutation {
         $$"mutation($peerId: ID!, $input: PairPeerInput!) { pairPeer(peerId: $peerId, input: $input) }",
         mapOf(variable("peerId", peerId), variable("input", input)),
         field = "pairPeer",
-    )
-
-    fun pairPeerByAddress(input: PairAddressInput): GraphqlRequest<Boolean> = GraphqlRequest(
-        $$"mutation($input: PairAddressInput!) { pairPeerByAddress(input: $input) }",
-        mapOf(variable("input", input)),
-        field = "pairPeerByAddress",
-    )
-
-    fun updatePeerAddress(peerId: String, host: String, port: Int): GraphqlRequest<Boolean> = GraphqlRequest(
-        $$"mutation($peerId: ID!, $host: String!, $port: Int!) { updatePeerAddress(peerId: $peerId, host: $host, port: $port) }",
-        mapOf(variable("peerId", peerId), variable("host", host), variable("port", port)),
-        field = "updatePeerAddress",
     )
 
     fun cancelPairing(peerId: String): GraphqlRequest<Boolean> = GraphqlRequest(
