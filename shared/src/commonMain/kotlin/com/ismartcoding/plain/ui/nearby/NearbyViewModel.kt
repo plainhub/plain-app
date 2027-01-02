@@ -5,10 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.ismartcoding.plain.features.chat.peer.PeerManager
 import com.ismartcoding.plain.features.nearby.DiscoveryMethod
 import com.ismartcoding.plain.features.nearby.PairingMode
-import com.ismartcoding.plain.features.nearby.PeerStatus
 import com.ismartcoding.plain.features.nearby.RustPairingRuntime
-import com.ismartcoding.plain.platform.system.DeviceType
-import kotlin.time.Instant
 import com.ismartcoding.plain.i18n.Res
 import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_title
 import com.ismartcoding.plain.i18n.nearby_bluetooth_full_control_message
@@ -75,36 +72,6 @@ object NearbyViewModel {
         submitPairing(attempt) { start(device, mode) }
     }
 
-    internal fun startAddressPairing(
-        rawHost: String,
-        port: Int,
-        start: suspend (String, Int, String?) -> Boolean = RustPairingRuntime::startByAddress,
-    ) {
-        val host = rawHost.trim().trimStart('[').trimEnd(']')
-        if (host.isEmpty() || port !in 1..65535) return
-        val key = "address:$host:$port"
-        if (pairingViews[key]?.active == true) return
-        val display = if (':' in host) "[$host]:$port" else "$host:$port"
-        val device = NearbyDevice(
-            id = key,
-            name = display,
-            signaturePublicKey = "",
-            ips = listOf(host),
-            port = port,
-            remoteAccess = true,
-            deviceType = DeviceType.OTHER,
-            version = "",
-            platform = "",
-            lastSeen = Instant.fromEpochMilliseconds(0),
-            discoveryMethods = listOf(DiscoveryMethod.LAN),
-            bestIp = host,
-            status = PeerStatus.UNPAIRED,
-        )
-        val attempt = NearbyPairingAttempt(device, PairingMode.MANAGE, AddressPairingTarget(host, port))
-        PairingProjection.starting(key, attempt)
-        submitPairing(attempt) { start(host, port, null) }
-    }
-
     internal fun closePairingCode(view: PairingView) {
         if (pairingViews[view.peerId] === view) {
             pairingViews[view.peerId] = view.copy(verificationCode = null)
@@ -124,12 +91,7 @@ object NearbyViewModel {
         val view = pairingViews[peerId] ?: return
         if (view.attempt !== attempt || view.step != PairingStep.PASSWORD_REQUIRED) return
         PairingProjection.starting(peerId, attempt)
-        val addressTarget = attempt.addressTarget
-        if (addressTarget != null) {
-            submitPairing(attempt) { RustPairingRuntime.startByAddress(addressTarget.host, addressTarget.port, password) }
-        } else {
-            submitPairing(attempt) { RustPairingRuntime.submit(peerId, attempt.mode, password) }
-        }
+        submitPairing(attempt) { RustPairingRuntime.submit(peerId, attempt.mode, password) }
     }
 
     private fun submitPairing(attempt: NearbyPairingAttempt, send: suspend () -> Boolean) {
@@ -182,12 +144,6 @@ object NearbyViewModel {
     }
 }
 
-internal data class AddressPairingTarget(val host: String, val port: Int)
-
-internal class NearbyPairingAttempt(
-    val device: NearbyDevice,
-    val mode: PairingMode,
-    val addressTarget: AddressPairingTarget? = null,
-) {
+internal class NearbyPairingAttempt(val device: NearbyDevice, val mode: PairingMode) {
     var command: Job? = null
 }

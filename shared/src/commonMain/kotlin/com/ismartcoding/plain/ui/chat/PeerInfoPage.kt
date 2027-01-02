@@ -3,7 +3,6 @@ package com.ismartcoding.plain.ui.chat
 import com.ismartcoding.plain.ui.permissions.getText
 import com.ismartcoding.plain.ui.permissions.getGrantAccessText
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,15 +14,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ismartcoding.plain.features.chat.data.ChatTarget
-import com.ismartcoding.plain.features.chat.peer.RustPeerStore
-import com.ismartcoding.plain.ui.nearby.PeerAddressDialog
-import com.ismartcoding.plain.ui.state.launchSafe
 import com.ismartcoding.plain.ui.components.ButtonType
 import com.ismartcoding.plain.platform.system.DeviceType
 import com.ismartcoding.plain.ui.platform.system.getText
@@ -53,27 +48,7 @@ fun PeerInfoPage(
     val chatTarget = target.collectAsState()
     val peers by peerVM.peersMap.collectAsState()
     val peer = peers[chatTarget.value.toId]
-    var editingAddress by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     LaunchedEffect(peerVM) { peerVM.observe() }
-
-    if (editingAddress && peer != null) {
-        PeerAddressDialog(
-            title = stringResource(Res.string.edit_peer_address),
-            confirmText = stringResource(Res.string.save),
-            initialHost = peer.ip,
-            initialPort = peer.port ?: 8443,
-            onDismiss = { editingAddress = false },
-            onConfirm = { host, port ->
-                editingAddress = false
-                scope.launchSafe {
-                    if (!RustPeerStore.updateAddress(peer.id, host, port)) {
-                        DialogHelper.showErrorDialog(com.ismartcoding.plain.ui.i18n.LocaleHelper.getStringAsync(Res.string.connect_by_address_invalid))
-                    }
-                }
-            },
-        )
-    }
 
     PScaffold(
         topBar = {
@@ -92,9 +67,8 @@ fun PeerInfoPage(
                 item {
                     PCard(modifier = Modifier.padding(horizontal = PlainTheme.PAGE_HORIZONTAL_MARGIN)) {
                         PListItem(title = stringResource(Res.string.peer_id), value = peer.id)
-                        val editableModifier = if (peer.isPaired()) Modifier.clickable { editingAddress = true } else Modifier
-                        PListItem(modifier = editableModifier, title = stringResource(Res.string.ip_address), value = peer.ip)
-                        PListItem(modifier = editableModifier, title = stringResource(Res.string.port), value = peer.port?.toString().orEmpty())
+                        PListItem(title = stringResource(Res.string.ip_address), value = peer.ip)
+                        PListItem(title = stringResource(Res.string.port), value = peer.port?.toString().orEmpty())
                         PListItem(title = stringResource(Res.string.device_type), value = peer.deviceType.getText())
                         val status = peer.status.getText()
                         if (status.isNotEmpty()) {

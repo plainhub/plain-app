@@ -67,7 +67,6 @@ import com.ismartcoding.plain.rust.native.PairingQr
 import com.ismartcoding.plain.rust.native.RustNativeApi
 import com.ismartcoding.plain.ui.components.PIconButton
 import com.ismartcoding.plain.ui.resources.Res as UiRes
-import com.ismartcoding.plain.ui.resources.add as ui_drawable_add
 import com.ismartcoding.plain.ui.resources.qr_code as ui_drawable_qr_code
 import com.ismartcoding.plain.ui.components.DialogHelper
 import com.ismartcoding.plain.ui.web.components.WebAddressBarQrDialog
@@ -120,18 +119,6 @@ fun NearbyPage(
     pairingCode?.let { code ->
         WebAddressBarQrDialog(code.payload, pairing = true) { pairingCode = null }
     }
-    var connectByAddressOpen by remember { mutableStateOf(false) }
-    if (connectByAddressOpen) {
-        PeerAddressDialog(
-            title = stringResource(Res.string.connect_by_address),
-            confirmText = stringResource(Res.string.pair),
-            onDismiss = { connectByAddressOpen = false },
-            onConfirm = { host, port ->
-                connectByAddressOpen = false
-                NearbyViewModel.startAddressPairing(host, port)
-            },
-        )
-    }
     LaunchedEffect(peerVM) { peerVM.observe() }
 
     LaunchedEffect(lanAllowed) {
@@ -155,11 +142,6 @@ fun NearbyPage(
                 },
                 title = stringResource(Res.string.nearby_devices),
                 actions = {
-                    PIconButton(
-                        icon = UiRes.drawable.ui_drawable_add,
-                        contentDescription = stringResource(Res.string.connect_by_address),
-                        click = { connectByAddressOpen = true },
-                    )
                     PIconButton(
                         icon = UiRes.drawable.ui_drawable_qr_code,
                         contentDescription = stringResource(Res.string.show_qr_code),

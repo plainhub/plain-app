@@ -169,8 +169,7 @@ fun HomePage(
                         }
                         VerticalSpace(16.dp)
                     }
-                    val tailscaleEnabled = Prefs.tailscaleEnabled.collectAsStateValue()
-                    val showVpnWarning = running && supportsBackgroundService && isVpnActive && !tailscaleEnabled
+                    val showVpnWarning = running && supportsBackgroundService && isVpnActive
                     val showOverlayWarning = running && supportsBackgroundService && !systemAlertWindow
                     if (showVpnWarning) {
                         PAlert(
