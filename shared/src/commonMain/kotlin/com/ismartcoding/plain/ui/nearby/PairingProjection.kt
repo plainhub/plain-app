@@ -32,7 +32,8 @@ object PairingProjection {
             PairingErrorCode.PASSWORD_REQUIRED, PairingErrorCode.INVALID_PASSWORD -> PairingStep.PASSWORD_REQUIRED
             else -> PairingStep.FAILED
         }
-        val attempt = if (step == PairingStep.PASSWORD_REQUIRED) NearbyViewModel.pairingViews[notice.deviceId]?.attempt else null
+        val existingAttempt = NearbyViewModel.pairingViews[notice.deviceId]?.attempt
+        val attempt = if (step == PairingStep.PASSWORD_REQUIRED || (step == PairingStep.FAILED && existingAttempt?.addressTarget != null)) existingAttempt else null
         NearbyViewModel.pairingViews[notice.deviceId] = PairingView(notice.deviceId, step, error, attempt = attempt)
         NearbyViewModel.itemStatus.remove(notice.deviceId)
     }
