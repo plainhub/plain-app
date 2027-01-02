@@ -228,4 +228,10 @@
     <string name="mirror_checking">Checking Shizuku…</string>
     <string name="mirror_unavailable">Shizuku unavailable</string>
     <string name="mirror_accessibility">Use accessibility</string>
+    <string name="tailscale_title">Allow Tailscale access</string>
+    <string name="tailscale_desc">Include Tailscale (100.64.0.0/10) addresses and accept *.ts.net MagicDNS hostnames. Off by default.</string>
+    <string name="connect_by_address">Connect by address</string>
+    <string name="connect_by_address_hint">host:port (e.g. 100.64.0.10:8443)</string>
+    <string name="connect_by_address_invalid">Enter a valid host and port (1–65535).</string>
+    <string name="edit_peer_address">Edit address</string>
 </resources>

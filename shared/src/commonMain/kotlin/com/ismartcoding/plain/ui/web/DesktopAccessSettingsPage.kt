@@ -129,6 +129,7 @@ fun DesktopAccessSettingsPage(
                     if (wifiAwareAvailable) {
                         WifiAwareAccessSettings()
                     }
+                    TailscaleAccessSettings()
                     if (AccessFeature.hardware.any { Capability.valueOf(it.name) in capabilities }) {
                         PListItem(
                             modifier = Modifier.clickable { navController.navigate(Routing.HardwareSharing) },
